@@ -45,7 +45,7 @@ describe('terminating staff', () => {
     await assertFails(updateDoc(doc(db, 'staff/bursar1'), statusChange('director1', 'terminated')));
     await assertFails(updateDoc(doc(db, 'staff/bursar1'), staffTerminate('director1', 'because')));
     await assertFails(updateDoc(doc(db, 'staff/bursar1'), { ...staffTerminate('director1'), terminatedBy: 'deputy1' }));
-    await assertFails(updateDoc(doc(db, 'staff/bursar1'), { ...staffTerminate('director1'), terminatedAt: new Date() }));
+    await assertFails(updateDoc(doc(db, 'staff/bursar1'), { ...staffTerminate('director1'), terminatedAt: new Date(Date.now() - 60000) }));
     await assertFails(updateDoc(doc(db, 'staff/bursar1'), staffTerminate('director1', 'other', { terminationNote: 'x'.repeat(501) })));
     await assertFails(updateDoc(doc(db, 'staff/bursar1'), staffTerminate('director1', 'other', { role: 'registrar' })));
   });

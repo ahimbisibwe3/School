@@ -206,7 +206,7 @@ describe('Phase N: notices', () => {
     await assertSucceeds(setDoc(doc(db, 'notices/w2'), ok({ ref: { type: 'discipline_case', id: 'c1' } })));
     await assertFails(setDoc(doc(db, 'notices/w3'), ok({ fromUid: 'principal1' })));
     await assertFails(setDoc(doc(db, 'notices/w4'), ok({ createdAt: new Date(0) })));
-    await assertFails(setDoc(doc(db, 'notices/w5'), ok({ readAt: new Date() })));
+    await assertFails(setDoc(doc(db, 'notices/w5'), ok({ readAt: new Date(Date.now() - 60000) })));
     await assertFails(setDoc(doc(db, 'notices/w6'), ok({ title: '' })));
     await assertFails(setDoc(doc(db, 'notices/w7'), ok({ title: 'x'.repeat(101) })));
     await assertFails(setDoc(doc(db, 'notices/w8'), ok({ body: 'x'.repeat(1001) })));

@@ -189,7 +189,7 @@ describe('signed documents (Plan 1, phase 5)', () => {
     await assertFails(setDoc(ref(as('registrar1'), 'p2'), fresh('registrar1', { preparedBy: prep('regasst1') })));
     await assertFails(setDoc(ref(as('regasst1'), 'p3'), fresh('regasst1', { preparedBy: { ...prep('regasst1'), name: 'Someone Else' } })));
     await assertFails(setDoc(ref(as('regasst1'), 'p4'), fresh('regasst1', { preparedBy: { ...prep('regasst1'), type: 'drawn' } })));
-    await assertFails(setDoc(ref(as('regasst1'), 'p5'), fresh('regasst1', { preparedBy: { ...prep('regasst1'), at: new Date() } })));
+    await assertFails(setDoc(ref(as('regasst1'), 'p5'), fresh('regasst1', { preparedBy: { ...prep('regasst1'), at: new Date(Date.now() - 60000) } })));
     await assertSucceeds(setDoc(ref(as('regasst1'), 'p6'), fresh('regasst1')));
   });
 

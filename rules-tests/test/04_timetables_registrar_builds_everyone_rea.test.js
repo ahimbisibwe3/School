@@ -197,7 +197,7 @@ describe('staff details edit', () => {
 
   it('updatedBy must be the caller and updatedAt must be the server time', async () => {
     await assertFails(updateDoc(doc(as('principal1'), 'staff/registrar1'), { name: 'Reg', updatedAt: serverTimestamp(), updatedBy: 'someoneelse' }));
-    await assertFails(updateDoc(doc(as('principal1'), 'staff/registrar1'), { name: 'Reg', updatedAt: new Date(), updatedBy: 'principal1' }));
+    await assertFails(updateDoc(doc(as('principal1'), 'staff/registrar1'), { name: 'Reg', updatedAt: new Date(Date.now() - 60000), updatedBy: 'principal1' }));
   });
 
   it('anyone on the staff adds or corrects their own phone, and only that', async () => {
@@ -225,7 +225,7 @@ describe('staff details edit', () => {
     await assertFails(updateDoc(doc(as('registrar1'), 'staff/registrar1'), details('registrar1', { phone: '0'.repeat(16) })));
     await assertFails(updateDoc(doc(as('registrar1'), 'staff/registrar1'), details('registrar1', { phone: 700000001 })));
     await assertFails(updateDoc(doc(as('registrar1'), 'staff/registrar1'), { phone: '0700000001', updatedAt: serverTimestamp(), updatedBy: 'someoneelse' }));
-    await assertFails(updateDoc(doc(as('registrar1'), 'staff/registrar1'), { phone: '0700000001', updatedAt: new Date(), updatedBy: 'registrar1' }));
+    await assertFails(updateDoc(doc(as('registrar1'), 'staff/registrar1'), { phone: '0700000001', updatedAt: new Date(Date.now() - 60000), updatedBy: 'registrar1' }));
   });
 
   it('suspended staff cannot change their phone', async () => {

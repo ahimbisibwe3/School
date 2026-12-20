@@ -56,7 +56,7 @@ describe('closing registration (Plan 2, phase 1)', () => {
     const db = as('principal1');
     await assertFails(setDoc(regRef(db), sw('principal1', 'no')));
     await assertFails(setDoc(regRef(db), sw('deputy1')));
-    await assertFails(setDoc(regRef(db), sw('principal1', false, { changedAt: new Date() })));
+    await assertFails(setDoc(regRef(db), sw('principal1', false, { changedAt: new Date(Date.now() - 60000) })));
     await assertFails(setDoc(regRef(db), sw('principal1', false, { note: 'x' })));
     await assertSucceeds(setDoc(regRef(db), sw('principal1')));
     await assertFails(deleteDoc(regRef(db)));

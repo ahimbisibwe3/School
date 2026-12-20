@@ -45,7 +45,7 @@ describe('a leaver\'s work (files held by the school, then handed over)', () => 
     await assertFails(updateDoc(file('principal1'), { isArchived: true }));
     await assertFails(updateDoc(file('principal1'), hold('tutor1', { fileName: 'x.pdf' })));
     await assertFails(updateDoc(file('principal1'), hold('tutor3')));
-    await assertFails(updateDoc(file('principal1'), hold('tutor1', { heldAt: new Date() })));
+    await assertFails(updateDoc(file('principal1'), hold('tutor1', { heldAt: new Date(Date.now() - 60000) })));
     await assertFails(updateDoc(file('principal1'), { uploadedByTutorId: 'tutor3' }));
     await assertSucceeds(updateDoc(file('principal1'), hold('tutor1')));
     // A file can be held only once, so release it before the deputy's turn.

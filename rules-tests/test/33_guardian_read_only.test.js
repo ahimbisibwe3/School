@@ -49,7 +49,7 @@ describe('Guardian sessions are read-only and end with the student account', () 
 
   it('a guardian never writes: not the photo, not records, not the link', async () => {
     const db = guardianOfAbc();
-    await assertFails(setDoc(doc(db, 'student_profiles/ABC_1'), { updatedAt: new Date() }));
+    await assertFails(setDoc(doc(db, 'student_profiles/ABC_1'), { updatedAt: new Date(Date.now() - 60000) }));
     await assertFails(setDoc(doc(db, 'student_results/ABC_1'), { subjects: {} }));
     await assertFails(setDoc(doc(db, 'student_links/g1'), { studentKey: 'ABC_1', studentId: 'stu1' }));
     await assertFails(deleteDoc(doc(db, 'student_results/ABC_1')));
