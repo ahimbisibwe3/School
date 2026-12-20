@@ -64,7 +64,11 @@ let files = 0, hits = 0;
 const walk = (dir) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) walk(p); continue; }
+    if (e.isDirectory()) {
+      // 'schools' is the school folders at the top; Android's com/schools/ package folder must still be configured.
+      if (SKIP_DIRS.has(e.name) && !(e.name === 'schools' && dir !== root)) continue;
+      walk(p); continue;
+    }
     if (dir === root && e.name === 'README.md') continue;
     const buf = fs.readFileSync(p);
     if (buf.includes(0)) continue; // binary
