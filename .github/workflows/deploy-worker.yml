@@ -1,0 +1,85 @@
+name: Deploy storage Worker
+
+# Tests and deploys worker/ to Cloudflare. Runs when the Worker changes on main,
+# or manually from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/deploy-worker.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm install --no-audit --no-fund
+
+      - run: npm test
+
+      # Fails first, and clearly, instead of at the first wrangler call.
+      - name: Check secrets
+        env:
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ACCESS_CODE_KEY: ${{ secrets.ACCESS_CODE_KEY }}
+        run: |
+          for name in CLOUDFLARE_API_KEY CLOUDFLARE_EMAIL CLOUDFLARE_ACCOUNT_ID FIREBASE_SERVICE_ACCOUNT ACCESS_CODE_KEY; do
+            eval "value=\${$name}"
+            test -n "$value" || { echo "::error::Secret $name is empty or missing"; exit 1; }
+          done
+
+      - name: Create R2 bucket if missing
+        env:
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          B=$(grep -E '^bucket_name' wrangler.toml | head -1 | cut -d'"' -f2)
+          if npx wrangler r2 bucket list 2>&1 | grep -q "name:[[:space:]]*$B\$"; then echo "bucket $B exists"; else npx wrangler r2 bucket create "$B"; fi
+
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_KEY" || { echo "::error::Secret CLOUDFLARE_API_KEY is empty or missing"; exit 1; }
+          test -n "$CLOUDFLARE_EMAIL" || { echo "::error::Secret CLOUDFLARE_EMAIL is empty or missing"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Secret CLOUDFLARE_ACCOUNT_ID is empty or missing"; exit 1; }
+          npx wrangler deploy 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "::notice title=WORKER-URL::$URL"
+
+      # Lets the Worker read private fee records (POST /fees).
+      - name: Give the Worker the Firebase service account
+        env:
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is empty or missing"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | npx wrangler secret put FIREBASE_SERVICE_ACCOUNT
+
+      # Signs and checks staff access codes (worker/src/devices.js). Set it once
+      # and never change it: every stored code and device hash depends on it.
+      - name: Give the Worker the access code key
+        env:
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ACCESS_CODE_KEY: ${{ secrets.ACCESS_CODE_KEY }}
+        run: |
+          printf '%s' "$ACCESS_CODE_KEY" | npx wrangler secret put ACCESS_CODE_KEY

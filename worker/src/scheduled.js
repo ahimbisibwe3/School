@@ -1,0 +1,25 @@
+// The daily cron jobs.
+
+import { ACCESS_CLEANUP_CRON, runAccessCleanup } from './recovery.js';
+import { ROLLOVER_CRON, runRolloverJob } from './rollover.js';
+import { runTrashJob } from './trash.js';
+import { cleanDraftApplications } from './admissions.js';
+import { cleanRejectedApplications } from './admissions_decision.js';
+import { deleteDocument, deleteDocuments, query } from './service_account.js';
+
+// Daily crons (wrangler.toml), each a separate run with its own subrequest
+// budget: the semester clean of Trash at 03:00 UTC, then the semester
+// rollover at 03:10 so Trash is clean before the calendar moves on.
+export async function scheduled(event, env, ctx) {
+  const job =
+    event.cron === ROLLOVER_CRON
+      ? ['Rollover', () => runRolloverJob(env)]
+      : event.cron === ACCESS_CLEANUP_CRON
+        ? ['Access cleanup', async () => {
+            await runAccessCleanup(env, { query, deleteDocuments });
+            await cleanDraftApplications(env, { query, deleteDocument });
+            await cleanRejectedApplications(env, { query, deleteDocument });
+          }]
+        : ['Trash', () => runTrashJob(env)];
+  ctx.waitUntil(job[1]().catch((e) => console.error(`${job[0]} job failed`, e)));
+}

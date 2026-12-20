@@ -1,0 +1,99 @@
+    // --- discipline_reports: the Registrar's inbox ---
+    // A report stays here, off the student's profile, until the Registrar
+    // verifies it (which creates the case) or ignores it. Ignoring moves it to
+    // Trash (08d_trash.rules); a verified report is never deleted.
+    match /discipline_reports/{reportId} {
+      function isReporter() {
+        return isStaff() || isActiveTutor();
+      }
+      // Name and role must match the sender's own account.
+      function isOwnIdentity(d) {
+        return isStaff()
+          ? (!isRegistrar()
+              && d.reportedByRole
+                   == get(/databases/$(database)/documents/staff/$(request.auth.uid))
+                        .data.role
+              && d.reportedByName
+                   == get(/databases/$(database)/documents/staff/$(request.auth.uid))
+                        .data.name)
+          : (isActiveTutor()
+              && d.reportedByRole == 'tutor'
+              && d.reportedByName
+                   == get(/databases/$(database)/documents/tutors/$(request.auth.uid))
+                        .data.name);
+      }
+      function isNewReport() {
+        let d = request.resource.data;
+        let keys = ['studentNumber', 'studentName', 'date', 'offence', 'action',
+                    'reportedBy', 'reportedByName', 'reportedByRole',
+                    'createdAt', 'state', 'outcome', 'decidedBy', 'decidedAt'];
+        return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+          && d.studentNumber is string && d.studentNumber.size() >= 3 && d.studentNumber.size() <= 30
+          && isLine(d.studentName)
+          && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && d.offence is string
+          && d.offence.size() >= 1 && d.offence.size() <= 500
+          && d.action is string && d.action.size() <= 500
+          && d.reportedBy == request.auth.uid
+          && d.createdAt == request.time
+          && d.state == 'pending'
+          && d.outcome == ''
+          && d.decidedBy == null
+          && d.decidedAt == null;
+      }
+      // Decided once, with a message. Verifying must create the case.
+      function isReportDecision() {
+        let d = request.resource.data;
+        return resource.data.state == 'pending'
+          && d.diff(resource.data).affectedKeys()
+               .hasOnly(['state', 'outcome', 'decidedBy', 'decidedAt'])
+          && d.state in ['verified', 'ignored']
+          && d.outcome is string
+          && d.outcome.size() >= 1 && d.outcome.size() <= 1000
+          && d.decidedBy == request.auth.uid
+          && d.decidedAt == request.time
+          && (d.state == 'ignored'
+              || getAfter(/databases/$(database)/documents/discipline_cases/$(reportId))
+                   .data.studentNumber == resource.data.studentNumber);
+      }
+
+      function trashItem() {
+        return /databases/$(database)/documents/trash/$('discipline_report_' + reportId);
+      }
+      // Restored from Trash: the item exists now and is gone after; the report
+      // is the same one, back in the inbox undecided.
+      function isRestoredReport() {
+        let d = request.resource.data;
+        return isRegistrar()
+          && exists(trashItem()) && !existsAfter(trashItem())
+          && get(trashItem()).data.originalPath == 'discipline_reports/' + reportId
+          && d.diff(get(trashItem()).data.snapshot).affectedKeys()
+               .hasOnly(['state', 'outcome', 'decidedBy', 'decidedAt'])
+          && d.state == 'pending'
+          && d.outcome == ''
+          && d.decidedBy == null
+          && d.decidedAt == null;
+      }
+      // Moved to Trash: the item is created in the same batch.
+      function isTrashed() {
+        return isRegistrarWriter()
+          && resource.data.state != 'verified'
+          && existsAfter(trashItem())
+          && getAfter(trashItem()).data.originalPath
+               == 'discipline_reports/' + reportId;
+      }
+
+      // The Principal and Deputy read all reports (they count them for the
+      // Directors' discipline report); a reporter reads their own.
+      allow read: if isRegistrarDuty()
+        || isPrincipalLevel()
+        || (isReporter() && resource.data.reportedBy == request.auth.uid);
+      allow create: if (isNewReport() && isOwnIdentity(request.resource.data))
+        || isRestoredReport();
+      // The Registrar decides; an assistant (while Auto-verify is on) may
+      // verify here, and ignores by moving the report to Trash (delete below).
+      allow update: if isRegistrarWriter() && isReportDecision()
+        && (isRegistrar() || request.resource.data.state == 'verified');
+      allow delete: if isTrashed();
+    }
+

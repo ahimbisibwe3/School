@@ -1,0 +1,57 @@
+    // --- intakes --- One document per admission intake, with the intake's label
+    // as its ID (e.g. `JULY26`). The Registrar opens an intake, closes and
+    // reopens admission to it, and marks it UHPAB-verified. Once verified it
+    // stays closed and cannot be reopened. `sets` holds the set number each
+    // series gives this intake (typed by the Registrar, raw). The Registrar and
+    // the Registrar's assistants read.
+    match /intakes/{intakeId} {
+      function intakeSetsOk(s) {
+        return s is map
+          && s.keys().hasOnly(['certificate', 'diplomaDirect', 'diplomaExtension'])
+          && s.get('certificate', 1) is number
+          && s.get('certificate', 1) >= 1
+          && s.get('certificate', 1) <= 999
+          && s.get('diplomaDirect', 1) is number
+          && s.get('diplomaDirect', 1) >= 1
+          && s.get('diplomaDirect', 1) <= 999
+          && s.get('diplomaExtension', 1) is number
+          && s.get('diplomaExtension', 1) >= 1
+          && s.get('diplomaExtension', 1) <= 999;
+      }
+
+      // Once verified, admission stays closed; verifying closes it.
+      function intakeLockOk() {
+        let d = request.resource.data;
+        return d.admissionOpen is bool
+          && d.uhpabVerified is bool
+          && (!d.uhpabVerified || d.admissionOpen == false)
+          && (!resource.data.uhpabVerified || d.uhpabVerified);
+      }
+
+      allow read: if isRegistrarDuty();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['label', 'admissionOpen',
+             'uhpabVerified', 'sets', 'createdBy', 'createdAt'])
+        && request.resource.data.label is string
+        && request.resource.data.label.matches('[A-Z0-9][A-Z0-9-]{1,19}')
+        && intakeId == request.resource.data.label
+        && request.resource.data.admissionOpen == true
+        && request.resource.data.uhpabVerified == false
+        && intakeSetsOk(request.resource.data.get('sets', {}))
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isRegistrarWriter()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['admissionOpen', 'uhpabVerified', 'sets',
+                       'updatedBy', 'updatedAt'])
+        && intakeLockOk()
+        && intakeSetsOk(request.resource.data.get('sets', {}))
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+
+      // An intake is never deleted: students point to it.
+      allow delete: if false;
+    }
+

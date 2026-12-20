@@ -1,0 +1,37 @@
+    // What a student still owes from before, shown on the next circular. One
+    // record per student per circular: `YYYY-MM_PAYMENTCODE`, where the month
+    // is the circular it appears on. The Bursar ticks "no tuition behind" and
+    // "no requirements behind"; a student who still owes leaves the tick off
+    // and gives the amount left and the items left with their numbers.
+    // The class fee table and requirements are the same for the whole class;
+    // this is the only thing that differs per student. It is never added to
+    // `student_fees.tuition`. Editable only while the circular is a draft.
+    function isCarriedBalance(d, id) {
+      let parts = id.split('_');
+      return d.keys().hasOnly(['semester', 'paymentNumber', 'tuitionClear',
+                               'tuitionBehind', 'requirementsClear',
+                               'requirementsBehind', 'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['semester', 'paymentNumber', 'tuitionClear',
+                            'tuitionBehind', 'requirementsClear',
+                            'requirementsBehind', 'updatedBy', 'updatedAt'])
+        && d.semester == parts[0] && d.paymentNumber == parts[1]
+        && d.tuitionClear is bool && isCircularAmount(d.tuitionBehind)
+        && (d.tuitionClear ? d.tuitionBehind == 0 : d.tuitionBehind > 0)
+        && d.requirementsClear is bool
+        && d.requirementsBehind is list && d.requirementsBehind.size() <= 40
+        && (d.requirementsClear
+              ? d.requirementsBehind.size() == 0
+              : d.requirementsBehind.size() >= 1);
+    }
+
+    match /circular_balances/{id} {
+      allow read: if isBursarDuty();
+      allow create, update: if isBursarWriter()
+        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && isCircularDraft(id.split('_')[0])
+        && isCarriedBalance(request.resource.data, id)
+        && isFeeStamp();
+      allow delete: if isBursarWriter()
+        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && isCircularDraft(id.split('_')[0]);
+    }

@@ -1,0 +1,3936 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper functions ---
+
+    /// Any active record in `staff`, Directors included. Status is read live, so
+    /// suspension is immediate; the role claim is never trusted.
+    function isActiveStaffRecord() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.status == 'active';
+    }
+
+    /// Active day-to-day staff. Directors are NOT included: they read only
+    /// what is released to them, never the school's raw records.
+    function isStaff() {
+      return isActiveStaffRecord()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role != 'director';
+    }
+
+    /// Active staff with the given role.
+    function isStaffRole(role) {
+      return isStaff()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role == role;
+    }
+
+    /// An active Director. Many are allowed.
+    function isDirector() {
+      return isActiveStaffRecord()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role == 'director';
+    }
+
+    /// The one Leading Director.
+    function isLeadingDirector() {
+      return isDirector()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.get('leading', false) == true;
+    }
+
+    /// Coursework marks within their weights; a draft may miss some.
+    function isMark(marks, part, max) {
+      return !(part in marks)
+        || (marks[part] is number && marks[part] >= 0 && marks[part] <= max);
+    }
+    function isCourseworkMarks(marks) {
+      return marks is map
+        && marks.keys().hasOnly(
+             ['practical', 'assignments', 'tests', 'clinical', 'recordBook'])
+        && isMark(marks, 'practical', 10)
+        && isMark(marks, 'assignments', 5)
+        && isMark(marks, 'tests', 5)
+        && isMark(marks, 'clinical', 10)
+        && isMark(marks, 'recordBook', 10);
+    }
+
+    /// A short line of text, which may be blank.
+    function isLine(value) {
+      return value is string && value.size() <= 200;
+    }
+
+    function isPrincipal()      { return isStaffRole('principal'); }
+    function isDeputy()         { return isStaffRole('deputyPrincipal'); }
+    /// The Deputy has the Principal's powers, except where isPrincipal() is
+    /// used.
+    function isPrincipalLevel() { return isPrincipal() || isDeputy(); }
+    function isRegistrar()      { return isStaffRole('registrar'); }
+    function isBursar()         { return isStaffRole('bursar'); }
+
+    /// Grantable roles for a staffMember (none by default): registrarAssistant,
+    /// bursarAssistant, publisher.
+    function isRoleList(roles) {
+      return roles is list
+        && roles.size() <= 3
+        && roles.toSet().size() == roles.size()
+        && roles.hasOnly(['registrarAssistant', 'bursarAssistant', 'publisher']);
+    }
+
+    /// True for an active custom-position staff member holding `role`.
+    function hasAssignedRole(role) {
+      return isStaffRole('staffMember')
+        && role in get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.get('roles', []);
+    }
+
+    /// Registrar or assistant. Elsewhere use isRegistrar().
+    function isRegistrarDuty() { return isRegistrar() || hasAssignedRole('registrarAssistant'); }
+    /// The built-in Bursar (senior) or a Bursar assistant.
+    function isBursarDuty()    { return isBursar() || hasAssignedRole('bursarAssistant'); }
+
+    /// Who may read the school's academic records (students, results,
+    /// discipline, placements, attendance, subjects, content): the Registrar
+    /// and assistants, the Principal and Deputy. A custom staff member with no
+    /// assigned role is NOT included, and neither is a Director.
+    function isRecordsStaff() { return isRegistrarDuty() || isPrincipalLevel(); }
+    /// Who may look a student up by number: the above, and the Bursar side,
+    /// who need the student number for fees.
+    function isStudentLookupStaff() { return isRecordsStaff() || isBursarDuty(); }
+
+    /// May publish to the Public Space directly.
+    function isPostingStaff() {
+      return (isStaff()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role in ['principal', 'deputyPrincipal', 'registrar', 'bursar'])
+        || hasAssignedRole('publisher');
+    }
+
+    /// Owners: Principal level: staff, tutors, Public
+    /// Space removal. Registrar: academics and students. Bursar: fees.
+
+    /// Student statuses. Students are never deleted; 'terminated' is the old
+    /// 'courseTerminated'.
+    function isStudentStatus(status) {
+      return status in ['active', 'suspended', 'courseTerminated',
+                        'pushedBack', 'retake', 'graduated', 'archived',
+                        'onLeave', 'completedCourse', 'transferredOut'];
+    }
+
+    /// A transfer out records the UHPAB letter reference; leave records why and
+    /// for how many semesters (a dead semester).
+    function studentDetailsOk() {
+      let d = request.resource.data;
+      let status = d.get('status', 'active');
+      return (status != 'transferredOut'
+              || (d.get('transferLetter', null) is string
+                  && d.transferLetter.size() >= 2
+                  && d.transferLetter.size() <= 100))
+        && (status != 'onLeave'
+            || (d.get('leaveReason', null) is string
+                && d.leaveReason.size() >= 2
+                && d.leaveReason.size() <= 300
+                && d.get('leaveSemesters', null) is int
+                && d.leaveSemesters >= 1
+                && d.leaveSemesters <= 8))
+        // Intake label, set (x.5 after a pushback) and the UHPAB NSIN typed
+        // later; each is optional here.
+        && d.get('intake', 'AA') is string
+        && d.get('intake', 'AA').size() <= 20
+        && d.get('setNumber', 1) is number
+        && d.get('setNumber', 1) >= 1
+        && d.get('setNumber', 1) <= 999
+        && d.get('uhpabNsin', 'AAA') is string
+        && d.get('movedTo', 'AAA') is string
+        && d.get('movedTo', 'AAA').size() <= 30
+        && d.get('movedToId', 'AAA') is string
+        && d.get('reentryOf', 'AAA') is string
+        && d.get('uhpabNsin', 'AAA').size() >= 3
+        && d.get('uhpabNsin', 'AAA').size() <= 30;
+    }
+
+    /// A student record belongs to a person. A new person's ID is the ID of
+    /// their first record; a returning person (pushed back, back from leave)
+    /// gets a new record that keeps it, and it must be the first record's ID.
+    function personLinkOk(studentId) {
+      let pid = request.resource.data.get('personId', null);
+      return pid is string
+        && (pid == studentId
+            || (exists(/databases/$(database)/documents/students/$(pid))
+                && get(/databases/$(database)/documents/students/$(pid))
+                     .data.get('personId', pid) == pid));
+    }
+
+    function personUnchanged() {
+      return request.resource.data.get('personId', null)
+               == resource.data.get('personId', null);
+    }
+
+    /// A re-entry: a new record for a held person (pushed back or on leave)
+    /// under a new student number, into any existing intake, open or not. It
+    /// points at the record it replaces (`reentryOf`), which must be the same
+    /// person's, the same name and programme, under a different number, and
+    /// still held. The old record must be closed in the same batch: archived
+    /// and pointing at the new number, so it can be re-entered only once. The
+    /// new record starts active and has no `movedTo` of its own. The closed
+    /// record names this record (`movedToId`), and closesForReentry checks the
+    /// other way round, so neither can be written without the other.
+    function reentryOk(studentId) {
+      let d = request.resource.data;
+      let from = d.get('reentryOf', null);
+      return from is string
+        && d.get('personId', null) is string
+        && d.get('intake', null) is string
+        && d.status == 'active'
+        && !('movedTo' in d)
+        && !('movedToId' in d)
+        && from != studentId
+        && exists(/databases/$(database)/documents/students/$(from))
+        && get(/databases/$(database)/documents/students/$(from))
+             .data.get('personId', from) == d.personId
+        && get(/databases/$(database)/documents/students/$(from))
+             .data.status in ['pushedBack', 'onLeave']
+        && get(/databases/$(database)/documents/students/$(from))
+             .data.name == d.name
+        && get(/databases/$(database)/documents/students/$(from))
+             .data.programType == d.programType
+        && get(/databases/$(database)/documents/students/$(from))
+             .data.studentNumber != d.studentNumber
+        && getAfter(/databases/$(database)/documents/students/$(from))
+             .data.status == 'archived'
+        && getAfter(/databases/$(database)/documents/students/$(from))
+             .data.get('movedTo', null) == d.studentNumber
+        && getAfter(/databases/$(database)/documents/students/$(from))
+             .data.get('movedToId', null) == studentId
+        && exists(/databases/$(database)/documents/intakes/$(d.intake));
+    }
+
+    /// The Registrar closing a held record for a re-entry: archived, and
+    /// pointing at the new record and its student number, nothing else
+    /// changed. The new record must exist in the same batch, with that number
+    /// and pointing back (`reentryOf`): a record closed alone would be frozen
+    /// with nowhere to go.
+    function closesForReentry(studentId) {
+      let d = request.resource.data;
+      return isRegistrarWriter()
+        && resource.data.status in ['pushedBack', 'onLeave']
+        && d.status == 'archived'
+        && d.movedTo is string
+        && d.movedTo.size() >= 3
+        && d.movedTo.size() <= 30
+        && d.movedToId is string
+        && d.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'movedTo', 'movedToId'])
+        && getAfter(/databases/$(database)/documents/students/$(d.movedToId))
+             .data.get('reentryOf', null) == studentId
+        && getAfter(/databases/$(database)/documents/students/$(d.movedToId))
+             .data.studentNumber == d.movedTo;
+    }
+
+    /// Admission is only to an intake that exists and is open.
+    function intakeAdmitting(intakeId) {
+      return get(/databases/$(database)/documents/intakes/$(intakeId))
+               .data.admissionOpen == true;
+    }
+
+    function studentStatusAllowed() {
+      return isStudentStatus(request.resource.data.get('status', 'active'))
+        || (resource != null
+            && request.resource.data.get('status', 'active')
+               == resource.data.get('status', 'active'));
+    }
+
+    /// Principal level may edit another's name and position only; never their
+    /// own or the Principal's; only the Principal edits the Deputy.
+    function isStaffDetailsEdit(staffId) {
+      return isPrincipalWriter()
+        && staffId != request.auth.uid
+        && resource.data.role != 'principal'
+        && resource.data.role != 'director'
+        && (resource.data.role != 'deputyPrincipal' || isPrincipal())
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'position', 'updatedAt', 'updatedBy'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && (
+          (resource.data.role == 'staffMember'
+            && request.resource.data.position is string
+            && request.resource.data.position.size() >= 2
+            && request.resource.data.position.size() <= 60)
+          || (resource.data.role != 'staffMember'
+            && !('position' in request.resource.data))
+        )
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// A phone number the staff record may hold.
+    function validPhone(p) {
+      return p is string && p.size() >= 5 && p.size() <= 15;
+    }
+
+    /// Anyone on the staff, whatever their role, adds or corrects their own
+    /// phone number, and nothing else. Suspended staff cannot.
+    function isOwnPhoneEdit(staffId) {
+      return request.auth.uid == staffId
+        && resource.data.status == 'active'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['phone', 'updatedAt', 'updatedBy'])
+        && validPhone(request.resource.data.phone)
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// Principal level changes a staffMember's roles only; never their own.
+    function isRolesEdit(staffId) {
+      return isPrincipalWriter()
+        && staffId != request.auth.uid
+        && resource.data.role == 'staffMember'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['roles', 'updatedAt', 'updatedBy'])
+        && isRoleList(request.resource.data.roles)
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// True once the first Director has registered. Nobody else may register
+    /// before.
+    function setupDone() {
+      return exists(/databases/$(database)/documents/system/setup);
+    }
+
+    /// Self-registration (tutors, staff applications) is open unless the
+    /// Principal or Deputy closed it. No record means open.
+    function registrationOpen() {
+      return !exists(/databases/$(database)/documents/system/registration)
+        || get(/databases/$(database)/documents/system/registration)
+             .data.open == true;
+    }
+
+    /// First Director (the Leading Director) self-registers once, in the same
+    /// batch as the setup marker.
+    function isFirstDirectorCreate(staffId) {
+      return request.auth != null
+        && request.auth.uid == staffId
+        && !setupDone()
+        && existsAfter(/databases/$(database)/documents/system/setup)
+        && getAfter(/databases/$(database)/documents/system/setup)
+             .data.get('directorUid', '') == staffId
+        && request.resource.data.keys().hasAll(
+             ['name', 'email', 'role', 'status', 'createdAt', 'createdBy',
+              'leading'])
+        && request.resource.data.keys().hasOnly(
+             ['name', 'email', 'role', 'status', 'createdAt', 'createdBy',
+              'leading'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.matches('.+@.+[.].+')
+        && request.resource.data.role == 'director'
+        && request.resource.data.leading == true
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdBy == staffId
+        && request.resource.data.createdAt == request.time;
+    }
+
+    /// The Leading Director adds another Director (never leading) or invites
+    /// the Principal or the Deputy (never leading, like the Principal).
+    function isLeadingDirectorCreate(staffId) {
+      let d = request.resource.data;
+      return isLeadingDirector()
+        && d.keys().hasAll(
+             ['name', 'email', 'role', 'status', 'createdAt', 'createdBy'])
+        && d.keys().hasOnly(
+             ['name', 'email', 'role', 'status', 'createdAt', 'createdBy',
+              'leading', 'phone'])
+        && (!('phone' in d) || validPhone(d.phone))
+        && d.name is string
+        && d.name.size() >= 2
+        && d.name.size() <= 100
+        && d.email is string
+        && d.email.matches('.+@.+[.].+')
+        && ((d.role == 'director'
+              && d.get('leading', null) == false
+              // Joins the roster in the same batch, so approvals count them.
+              && staffId in getAfter(
+                   /databases/$(database)/documents/director_roster/current)
+                     .data.uids)
+            || (d.role in ['principal', 'deputyPrincipal'] && !('leading' in d)))
+        && d.status == 'active'
+        && d.createdBy == request.auth.uid
+        && d.createdAt == request.time;
+    }
+
+    /// A Director corrects their own name, nothing else.
+    function isOwnDirectorNameEdit(staffId) {
+      return isDirector()
+        && staffId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'updatedAt', 'updatedBy'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// The Leading Director alone suspends or reinstates the Principal.
+    function isPrincipalSuspension() {
+      return isLeadingDirector()
+        && resource.data.role == 'principal'
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status in ['active', 'suspended']
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// Only in the batch that executes a fully approved proposal.
+    function isPrincipalTermination(staffId) {
+      let proposalId = request.resource.data.get('terminationProposal', '-');
+      let path = /databases/$(database)/documents/principal_terminations/$(proposalId);
+      return isLeadingDirector()
+        && resource.data.role == 'principal'
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote',
+                       'terminationProposal'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && get(path).data.state == 'open'
+        && get(path).data.principalUid == staffId
+        && get(path).data.reason == request.resource.data.terminationReason
+        && getAfter(path).data.state == 'executed';
+    }
+
+    /// Only in the batch that executes a fully approved proposal to terminate
+    /// the Deputy. Unlike the Principal, no replacement is named.
+    function isDeputyTermination(staffId) {
+      let proposalId = request.resource.data.get('terminationProposal', '-');
+      let path = /databases/$(database)/documents/deputy_terminations/$(proposalId);
+      return isLeadingDirector()
+        && resource.data.role == 'deputyPrincipal'
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote',
+                       'terminationProposal'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && get(path).data.state == 'open'
+        && get(path).data.deputyUid == staffId
+        && get(path).data.reason == request.resource.data.terminationReason
+        && getAfter(path).data.state == 'executed';
+    }
+
+    /// Any Director suspends or reactivates the Deputy, Registrar, Bursar and
+    /// other staff. The Principal is suspended by the Leading Director alone
+    /// (isPrincipalSuspension) and Directors by the Leading Director.
+    function isDirectorStaffSuspension() {
+      return resource.data.role in
+               ['deputyPrincipal', 'registrar', 'bursar', 'staffMember']
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status in ['active', 'suspended']
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && isDirector();
+    }
+
+    /// A Registrar suspends or reactivates his own assistants; a Bursar his.
+    function isBossSuspension() {
+      return resource.data.role == 'staffMember'
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status in ['active', 'suspended']
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && ((isRegistrar()
+             && 'registrarAssistant' in resource.data.get('roles', []))
+            || (isBursar()
+                && 'bursarAssistant' in resource.data.get('roles', [])));
+    }
+
+    /// Only the Leading Director terminates the Registrar, Bursar and other
+    /// staff. (The Principal and Deputy have their own Directors' flows.)
+    function isStaffTerminationByLeader() {
+      return resource.data.role in ['registrar', 'bursar', 'staffMember']
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && isLeadingDirector();
+    }
+
+    /// Only the Leading Director brings a terminated staff member back.
+    function isStaffReinstatementByLeader() {
+      return resource.data.role in ['registrar', 'bursar', 'staffMember']
+        && resource.data.status == 'terminated'
+        && isReinstatement()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy',
+                       'terminatedAt', 'terminatedBy',
+                       'terminationReason', 'terminationNote',
+                       'reinstatedAt', 'reinstatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && isLeadingDirector();
+    }
+
+    /// Active tutor; the document ID is the Auth uid.
+    function isActiveTutor() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/tutors/$(request.auth.uid))
+        && get(/databases/$(database)/documents/tutors/$(request.auth.uid))
+             .data.status == 'active';
+    }
+
+    /// Assignment IDs are `{tutorId}_{subjectId}`. The ID must be concatenated
+    /// inside one `$()`, or rules fail to compile.
+    function isAssignedToSubject(tutorId, subjectId) {
+      return exists(
+        /databases/$(database)/documents/tutor_assignments/$(tutorId + '_' + subjectId)
+      );
+    }
+
+    /// Topics the tutor covers; empty means all. Call only for an assigned
+    /// tutor.
+    function assignmentTopics(tutorId, subjectId) {
+      return get(
+        /databases/$(database)/documents/tutor_assignments/$(tutorId + '_' + subjectId)
+      ).data.get('topics', []);
+    }
+
+    /// Whole-subject tutors may use any topic or none; others must name one of
+    /// theirs.
+    function coversTopic(tutorId, subjectId, topic) {
+      return assignmentTopics(tutorId, subjectId).size() == 0
+        || (topic != null && topic in assignmentTopics(tutorId, subjectId));
+    }
+
+    /// A list of topics that all belong to the subject's own `topics` list.
+    function topicsInSubject(subjectId, topics) {
+      return topics is list && topics.size() <= 30
+        && topics.hasOnly(
+             get(/databases/$(database)/documents/subjects/$(subjectId))
+               .data.get('topics', []));
+    }
+
+    /// Termination stamp: reason, time and who did it (kept in the Archive).
+    function isTerminationStamp() {
+      return request.resource.data.terminatedAt == request.time
+        && request.resource.data.terminatedBy == request.auth.uid
+        && request.resource.data.terminationReason in
+             ['dismissed', 'leftAndAbsent', 'resigned', 'contractEnded', 'other']
+        && (!('terminationNote' in request.resource.data)
+            || (request.resource.data.terminationNote is string
+                && request.resource.data.terminationNote.size() <= 500));
+    }
+
+    /// Reinstatement: a fresh start, nothing returns.
+    function isReinstatement() {
+      return request.resource.data.status == 'active'
+        && request.resource.data.reinstatedAt == request.time
+        && request.resource.data.reinstatedBy == request.auth.uid;
+    }
+
+    /// A leaving tutor's file becomes held by the school.
+    function isHold(tutorId) {
+      return request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['heldBySchool', 'formerTutorId',
+                         'formerTutorName', 'heldAt'])
+        && request.resource.data.heldBySchool == true
+        && resource.data.get('heldBySchool', false) == false
+        && request.resource.data.formerTutorId == tutorId
+        && request.resource.data.formerTutorName is string
+        && request.resource.data.heldAt == request.time;
+    }
+
+    function isTuition(amount) {
+      return amount is int && amount > 0 && amount <= 1000000000;
+    }
+
+    function isStudentNumberOrEmpty(studentNumber) {
+      return studentNumber is string
+        && (studentNumber == ''
+            || studentNumber.matches('[A-Z0-9][A-Z0-9/.\\-]{2,29}'));
+    }
+
+    /// Doc id of a student number in student_numbers. Same key as the app's
+    /// StudentNumber.bioKey, so a number with a slash cannot break the path.
+    function studentNumberKey(number) {
+      return number.matches('.*/.*') ? number.replace('/', '_') : 'N_' + number;
+    }
+
+    /// The batch that makes a student record also reserves its number: the
+    /// reservation points back at this record and carries the same number.
+    function numberReservedFor(studentId) {
+      let n = request.resource.data.studentNumber;
+      return existsAfter(/databases/$(database)/documents/student_numbers/$(studentNumberKey(n)))
+        && getAfter(/databases/$(database)/documents/student_numbers/$(studentNumberKey(n)))
+             .data.studentId == studentId
+        && getAfter(/databases/$(database)/documents/student_numbers/$(studentNumberKey(n)))
+             .data.studentNumber == n;
+    }
+
+    function isFeeStamp() {
+      return request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function paymentPath(feeId, paymentId) {
+      return /databases/$(database)/documents/student_fees/$(feeId)/payments/$(paymentId);
+    }
+
+    function tuitionChangePath(feeId, changeId) {
+      return /databases/$(database)/documents/student_fees/$(feeId)/tuition_changes/$(changeId);
+    }
+
+    // --- Assistant verification ---
+
+    /// Senior's Auto-verify switch; missing means ON.
+    function autoVerify(senior) {
+      return !exists(/databases/$(database)/documents/settings/autoVerify)
+        || get(/databases/$(database)/documents/settings/autoVerify)
+             .data.get(senior, true) == true;
+    }
+
+    /// The Principal, or the Deputy while the Principal's Auto-verify is on.
+    /// Every Principal-level write goes through this; reads do not.
+    function isPrincipalWriter() {
+      return isPrincipal() || (isDeputy() && autoVerify('principal'));
+    }
+
+    /// Direct writes: the senior, or an assistant while Auto-verify is on.
+    function isRegistrarWriter() {
+      return isRegistrar()
+        || (hasAssignedRole('registrarAssistant') && autoVerify('registrar'));
+    }
+    function isBursarWriter() {
+      return isBursar()
+        || (hasAssignedRole('bursarAssistant') && autoVerify('bursar'));
+    }
+
+    // --- Leadership of the Directors: handover, replacement of a lost
+    // Leading Director, and removal or return of a Director. Each change touches
+    // several records, so every side checks the others with getAfter. ---
+
+    function staffPath(uid) {
+      return /databases/$(database)/documents/staff/$(uid);
+    }
+
+    /// The caller's own staff record is read once per update (see 02_staff)
+    /// and passed in as `me`, so each check below costs a few comparisons
+    /// instead of three more reads. Rules allow 1000 expressions per request.
+    function isActiveDirectorRec(me) {
+      return me.role == 'director' && me.status == 'active';
+    }
+    function isLeaderRec(me) {
+      return isActiveDirectorRec(me) && me.get('leading', false) == true;
+    }
+
+    function leadershipStamp() {
+      return request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// Handover, giving side: the Leading Director stops leading and names the
+    /// active Director who takes over (that record must say leading after).
+    function isHandoverGive(staffId, me) {
+      let to = request.resource.data.get('handedTo', '');
+      return isLeaderRec(me)
+        && staffId == request.auth.uid
+        && resource.data.get('leading', false) == true
+        && request.resource.data.leading == false
+        && to is string
+        && to != staffId
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['leading', 'handedTo', 'updatedAt', 'updatedBy'])
+        && leadershipStamp()
+        && getAfter(staffPath(to)).data.role == 'director'
+        && getAfter(staffPath(to)).data.status == 'active'
+        && getAfter(staffPath(to)).data.get('leading', false) == true;
+    }
+
+    /// Handover, receiving side: written by the Leading Director in the same
+    /// batch; the giver must name this Director and have stopped leading.
+    function isHandoverReceive(staffId, me) {
+      return isLeaderRec(me)
+        && staffId != request.auth.uid
+        && resource.data.role == 'director'
+        && resource.data.status == 'active'
+        && resource.data.get('leading', false) == false
+        && request.resource.data.leading == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['leading', 'updatedAt', 'updatedBy'])
+        && leadershipStamp()
+        && getAfter(staffPath(request.auth.uid)).data.get('leading', false) == false
+        && getAfter(staffPath(request.auth.uid)).data.get('handedTo', '') == staffId;
+    }
+
+    /// Every Director except the old leader has approved the proposal.
+    function replacementApproved(path, leaderUid) {
+      return get(path).data.approvals.hasAll(
+        get(/databases/$(database)/documents/director_roster/current)
+          .data.uids.removeAll([leaderUid]));
+    }
+
+    /// Lost-account replacement, old leader's record: another Director writes
+    /// it in the batch that executes a fully approved proposal.
+    function isReplacedLeader(staffId, me) {
+      let pid = request.resource.data.get('replacementProposal', '-');
+      let path = /databases/$(database)/documents/leader_replacements/$(pid);
+      return isActiveDirectorRec(me)
+        && staffId != request.auth.uid
+        && resource.data.role == 'director'
+        && resource.data.get('leading', false) == true
+        && request.resource.data.leading == false
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['leading', 'replacementProposal', 'updatedAt', 'updatedBy'])
+        && leadershipStamp()
+        && get(path).data.state == 'open'
+        && get(path).data.leaderUid == staffId
+        && replacementApproved(path, staffId)
+        && getAfter(path).data.state == 'executed'
+        && getAfter(staffPath(get(path).data.candidateUid)).data
+             .get('leading', false) == true;
+    }
+
+    /// Lost-account replacement, the new leader's record.
+    function isReplacementLeader(staffId, me) {
+      let pid = request.resource.data.get('replacementProposal', '-');
+      let path = /databases/$(database)/documents/leader_replacements/$(pid);
+      return isActiveDirectorRec(me)
+        && resource.data.role == 'director'
+        && resource.data.status == 'active'
+        && resource.data.get('leading', false) == false
+        && request.resource.data.leading == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['leading', 'replacementProposal', 'updatedAt', 'updatedBy'])
+        && leadershipStamp()
+        && get(path).data.state == 'open'
+        && get(path).data.candidateUid == staffId
+        && get(staffPath(get(path).data.leaderUid)).data.get('leading', false) == true
+        && getAfter(path).data.state == 'executed'
+        && getAfter(staffPath(get(path).data.leaderUid)).data
+             .get('leading', false) == false;
+    }
+
+    /// The Leading Director removes another active Director. The record is
+    /// terminated and the Director leaves the roster in the same batch. The
+    /// leader cannot remove themselves: they hand over first.
+    function isDirectorRemoval(staffId, me) {
+      return isLeaderRec(me)
+        && staffId != request.auth.uid
+        && resource.data.role == 'director'
+        && resource.data.status == 'active'
+        && resource.data.get('leading', false) == false
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote'])
+        && leadershipStamp()
+        && !(staffId in getAfter(
+             /databases/$(database)/documents/director_roster/current)
+             .data.uids);
+    }
+
+    /// The Leading Director brings a removed Director back: active, not
+    /// leading, and on the roster again in the same batch.
+    function isDirectorReinstatement(staffId, me) {
+      return isLeaderRec(me)
+        && resource.data.role == 'director'
+        && resource.data.status == 'terminated'
+        && isReinstatement()
+        && request.resource.data.get('leading', false) == false
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'reinstatedAt', 'reinstatedBy', 'updatedAt',
+                       'updatedBy', 'terminatedAt', 'terminatedBy',
+                       'terminationReason', 'terminationNote'])
+        && leadershipStamp()
+        && staffId in getAfter(
+             /databases/$(database)/documents/director_roster/current)
+             .data.uids;
+    }
+
+
+    // --- A signed-in student, or a guardian looking in ---
+    //
+    // A student signs in with a username, admission number, email or Google.
+    // student_links/{uid} (written only by the Worker, at activation) ties
+    // that account to one student number. There is no separate PIN: a Registrar
+    // reset or block deletes the link, so a link means a live account.
+    //
+    // A guardian signs in with the student's admission number, full names and
+    // password. The Worker gives that session two claims, `guardianOf` (the
+    // student key) and `guardianOfId` (the students record id). It can only
+    // READ what the student can read, never write, and it stops working the
+    // moment the student's account is reset or blocked (the owner record goes).
+
+    /// The Worker records an account as staff or student at sign-up. Only a
+    /// staff account may apply or register as a tutor.
+    function isStaffKind() {
+      return exists(/databases/$(database)/documents/account_kinds/$(request.auth.uid))
+        && get(/databases/$(database)/documents/account_kinds/$(request.auth.uid))
+             .data.kind == 'staff';
+    }
+
+    function studentLinkPath() {
+      return /databases/$(database)/documents/student_links/$(request.auth.uid);
+    }
+
+    /// Any linked student account (not a guardian).
+    function hasStudentSession() {
+      return request.auth != null && exists(studentLinkPath());
+    }
+
+    /// The account tied to this student (key = StudentNumber.bioKey, the id of
+    /// student_numbers and of the per-student records). Use for WRITES.
+    function studentLinked(studentKey) {
+      return hasStudentSession()
+        && get(studentLinkPath()).data.studentKey == studentKey;
+    }
+
+    /// The same, by the id of the `students` record.
+    function studentLinkedToId(studentId) {
+      return hasStudentSession()
+        && get(studentLinkPath()).data.studentId == studentId;
+    }
+
+    /// The student key a guardian session is for, or '' when this is not one.
+    function guardianKey() {
+      return request.auth != null && request.auth.token.get('guardianOf', '') is string
+        ? request.auth.token.get('guardianOf', '') : '';
+    }
+
+    /// A guardian session whose student still has a live account.
+    function guardianLive() {
+      return guardianKey() != ''
+        && exists(/databases/$(database)/documents/student_link_owners/$(guardianKey()));
+    }
+
+    /// Read-only: the student's own account, or that student's guardian.
+    function viewsStudentKey(studentKey) {
+      return studentLinked(studentKey)
+        || (guardianLive() && guardianKey() == studentKey);
+    }
+
+    function viewsStudentId(studentId) {
+      return studentLinkedToId(studentId)
+        || (guardianLive() && request.auth.token.get('guardianOfId', '') == studentId);
+    }
+
+    /// Read-only: any student account or any live guardian session.
+    function hasStudentView() {
+      return hasStudentSession() || guardianLive();
+    }
+
+    // --- staff (ID = Auth uid) --- No Cloud Functions: these rules are the
+    // security boundary. Only the Principal adds the Registrar and Bursar;
+    // other staff apply and are approved. The Leading Director invites the
+    // Principal and the Deputy. The Principal suspends the Deputy, but only
+    // all the Directors together terminate the Deputy (deputy_terminations).
+    // Every boss suspends his own subordinates and any Director can suspend;
+    // terminating staff is the Leading Director's alone. Directors read every
+    // staff record. Only terminated records can be deleted. Nobody creates another
+    // Principal or changes their own status. Directors are out of the
+    // Principal's reach: only the Leading Director creates them.
+
+    match /staff/{staffId} {
+      // Read own record (even if suspended); Principal level reads all. A
+      // Every Director reads all staff records.
+      allow get: if request.auth != null
+        && (request.auth.uid == staffId
+            || isPrincipalLevel()
+            || isDirector()
+            // A Registrar or Bursar reads his own assistants.
+            || (resource.data.role == 'staffMember'
+                && ((isRegistrar()
+                     && 'registrarAssistant' in resource.data.get('roles', []))
+                    || (isBursar()
+                        && 'bursarAssistant' in resource.data.get('roles', [])))));
+      // The assistants query is `roles array-contains`, which the rules can
+      // prove from the query itself (only a staffMember holds roles).
+      allow list: if isPrincipalLevel()
+        || isDirector()
+        || (isRegistrar() && 'registrarAssistant' in resource.data.roles)
+        || (isBursar() && 'bursarAssistant' in resource.data.roles)
+        // The Registrar picks the Principal or Deputy to sign a document.
+        || (isRegistrar()
+            && resource.data.role in ['principal', 'deputyPrincipal']
+            && resource.data.status == 'active');
+
+      allow create: if isFirstDirectorCreate(staffId)
+        || isApplicationApproval(staffId)
+        || isLeadingDirectorCreate(staffId)
+        // Only the Principal adds the Registrar and Bursar. Everyone else
+        // applies for themselves (staff_applications) and is approved. The
+        // Deputy is invited by the Leading Director.
+        || (isPrincipal()
+          && request.resource.data.keys().hasAll(
+               ['name', 'email', 'role', 'status', 'createdAt', 'createdBy'])
+          && request.resource.data.keys().hasOnly(
+               ['name', 'email', 'role', 'status', 'createdAt', 'createdBy',
+                'phone'])
+          && (!('phone' in request.resource.data)
+              || validPhone(request.resource.data.phone))
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 100
+          && request.resource.data.email is string
+          && request.resource.data.email.matches('.+@.+[.].+')
+          && request.resource.data.role in ['registrar', 'bursar']
+          && request.resource.data.status == 'active'
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time);
+
+      // Updates: status change, details edit, or roles edit. Status: Principal
+      // level, never self or the Principal; Deputy only by the Principal.
+      /// Updates split by the record's role, so a Director's record is never
+      /// tried against the checks for other staff (and the reverse). Each
+      /// check names the role it needs, so this changes no outcome; it only
+      /// stops the 1000-expression limit being spent on checks that cannot
+      /// apply. The caller's record is read once and passed in as `me`.
+
+      /// A Director's record: own name, handover, replacing a lost leader,
+      /// or removal and return by the Leading Director.
+      function directorRecordUpdate(staffId, me) {
+        return (staffId == request.auth.uid && isOwnDirectorNameEdit(staffId))
+          || isHandoverGive(staffId, me)
+          || isHandoverReceive(staffId, me)
+          || isReplacedLeader(staffId, me)
+          || isReplacementLeader(staffId, me)
+          || isDirectorRemoval(staffId, me)
+          || isDirectorReinstatement(staffId, me);
+      }
+
+      /// Anyone else's record. Suspending: Principal level (the Deputy only
+      /// by the Principal), any Director, or the boss of an assistant.
+      /// Terminating and reinstating: the Leading Director alone; the Principal
+      /// and the Deputy go through their Directors' flows.
+      function otherRecordUpdate(staffId) {
+        return (isPrincipalWriter()
+          && staffId != request.auth.uid
+          && resource.data.role != 'principal'
+          && resource.data.role != 'director'
+          && (resource.data.role != 'deputyPrincipal' || isPrincipal())
+          && request.resource.data.updatedBy == request.auth.uid
+          && request.resource.data.updatedAt == request.time
+          && resource.data.status in ['active', 'suspended']
+          && request.resource.data.status in ['active', 'suspended']
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'updatedAt', 'updatedBy']))
+        || isDirectorStaffSuspension()
+        || isBossSuspension()
+        || isStaffTerminationByLeader()
+        || isStaffReinstatementByLeader()
+        || isStaffDetailsEdit(staffId)
+        || isRolesEdit(staffId)
+        || isPrincipalSuspension()
+        || isPrincipalTermination(staffId)
+        || isDeputyTermination(staffId);
+      }
+
+      allow update: if request.auth != null
+        && (isOwnPhoneEdit(staffId)
+            || (resource.data.role == 'director'
+                ? directorRecordUpdate(staffId, get(staffPath(request.auth.uid)).data)
+                : otherRecordUpdate(staffId)));
+
+      // Clear the Archive: terminated records only; never self or the
+      // Principal.
+      allow delete: if isPrincipalWriter()
+        && staffId != request.auth.uid
+        && resource.data.role != 'principal'
+        && resource.data.role != 'director'
+        && (resource.data.role != 'deputyPrincipal' || isPrincipal())
+        && resource.data.status == 'terminated';
+    }
+
+    // --- staff_positions: custom job titles --- Public (shown before sign-in).
+    // A position grants nothing.
+
+    match /staff_positions/{positionId} {
+      allow read: if true;
+
+      allow create: if isPrincipalWriter()
+        && request.resource.data.keys().hasAll(['title', 'createdAt', 'createdBy'])
+        && request.resource.data.keys().hasOnly(['title', 'createdAt', 'createdBy'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.title.size() <= 60
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isPrincipalWriter();
+    }
+
+
+    // --- staff_applications (ID = Auth uid) --- Staff other than the Deputy,
+    // Registrar and Bursar apply for themselves. A pending applicant has no
+    // `staff` record, so no staff permission applies to them. The person
+    // applying may only create their own, as 'pending'; Principal level reads
+    // them. Principal level approves or rejects; a rejected applicant may correct and
+    // apply again.
+
+    match /staff_applications/{uid} {
+      allow get: if request.auth != null
+        && (request.auth.uid == uid || isPrincipalLevel());
+      allow list: if isPrincipalLevel();
+
+      allow create: if request.auth != null
+        && setupDone()
+        && registrationOpen()
+        && request.auth.uid == uid
+        && isStaffKind()
+        && !exists(/databases/$(database)/documents/staff/$(uid))
+        && !exists(/databases/$(database)/documents/tutors/$(uid))
+        && request.resource.data.keys().hasOnly(
+             ['name', 'email', 'phone', 'position', 'description', 'isOther',
+              'status', 'verified', 'createdAt'])
+        && request.resource.data.keys().hasAll(
+             ['name', 'email', 'phone', 'position', 'description', 'isOther',
+              'status', 'verified', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 5
+        && request.resource.data.phone.size() <= 15
+        && request.resource.data.position is string
+        && request.resource.data.position.size() >= 2
+        && request.resource.data.position.size() <= 60
+        && !(request.resource.data.position.lower().trim() in
+             ['director', 'principal', 'deputy principal', 'registrar',
+              'bursar'])
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.isOther is bool
+        && request.resource.data.status == 'pending'
+        && request.resource.data.verified == false
+        && request.resource.data.createdAt == request.time;
+
+      // Updates, one of three:
+      //  - the applicant marks their email verified (only once Firebase says
+      //    so);
+      //  - Principal level rejects a waiting application, with a reason;
+      //  - the applicant corrects a rejected application and applies again.
+      allow update: if request.auth != null
+        && (
+          (request.auth.uid == uid
+            && request.auth.token.email_verified == true
+            && resource.data.status == 'pending'
+            && resource.data.verified == false
+            && request.resource.data.verified == true
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['verified']))
+          || (isPrincipalWriter()
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'rejected'
+            && request.resource.data.rejectionReason is string
+            && request.resource.data.rejectionReason.size() >= 2
+            && request.resource.data.rejectionReason.size() <= 200
+            && request.resource.data.decidedBy == request.auth.uid
+            && request.resource.data.decidedAt == request.time
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'rejectionReason', 'decidedBy',
+                           'decidedAt']))
+          || (request.auth.uid == uid
+            && resource.data.status == 'rejected'
+            && request.resource.data.status == 'pending'
+            && isApplicationDetails(request.resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['name', 'phone', 'position', 'description',
+                           'isOther', 'status']))
+        );
+
+      // Approval: removed in the same batch that creates the staff record.
+      allow delete: if isPrincipalWriter()
+        && existsAfter(/databases/$(database)/documents/staff/$(uid))
+        && getAfter(/databases/$(database)/documents/staff/$(uid))
+             .data.createdBy == request.auth.uid;
+    }
+
+    /// The details an applicant gives, as the rules accept them.
+    function isApplicationDetails(data) {
+      return data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && data.phone is string
+        && data.phone.size() >= 5
+        && data.phone.size() <= 15
+        && data.position is string
+        && data.position.size() >= 2
+        && data.position.size() <= 60
+        && !(data.position.lower().trim() in
+             ['director', 'principal', 'deputy principal', 'registrar',
+              'bursar'])
+        && data.description is string
+        && data.description.size() <= 500
+        && data.isOther is bool;
+    }
+
+    /// Principal level approves a verified application: the staff record is
+    /// created in the same batch that deletes it. Name and email stay as the
+    /// applicant gave them; the position may be corrected; roles are optional.
+    function isApplicationApproval(staffId) {
+      return isPrincipalWriter()
+        && exists(/databases/$(database)/documents/staff_applications/$(staffId))
+        && get(/databases/$(database)/documents/staff_applications/$(staffId))
+             .data.verified == true
+        && get(/databases/$(database)/documents/staff_applications/$(staffId))
+             .data.status == 'pending'
+        && request.resource.data.keys().hasOnly(
+             ['name', 'email', 'role', 'position', 'roles', 'status',
+              'createdAt', 'createdBy', 'phone'])
+        && request.resource.data.keys().hasAll(
+             ['name', 'email', 'role', 'position', 'status', 'createdAt',
+              'createdBy'])
+        // The phone, when copied across, is the one the applicant gave.
+        && (!('phone' in request.resource.data)
+            || request.resource.data.phone == get(
+                 /databases/$(database)/documents/staff_applications/$(staffId))
+                 .data.phone)
+        && request.resource.data.role == 'staffMember'
+        && request.resource.data.name == get(
+             /databases/$(database)/documents/staff_applications/$(staffId))
+             .data.name
+        && request.resource.data.email == get(
+             /databases/$(database)/documents/staff_applications/$(staffId))
+             .data.email
+        && request.resource.data.position is string
+        && request.resource.data.position.size() >= 2
+        && request.resource.data.position.size() <= 60
+        && !(request.resource.data.position.lower().trim() in
+             ['director', 'principal', 'deputy principal', 'registrar',
+              'bursar'])
+        && (!('roles' in request.resource.data)
+            || isRoleList(request.resource.data.roles))
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+    }
+    // --- public_posts --- Public reads published posts only. Active staff and
+    // tutors post live. Nothing is truly deleted: owners edit (versions kept)
+    // or hide; Principal level removes; Registrar and Principal level read all
+    // as the log.
+
+    match /public_posts/{postId} {
+      function postFieldsValid(d) {
+        return d.title is string && d.title.size() >= 3 && d.title.size() <= 120
+          && d.body is string && d.body.size() >= 1 && d.body.size() <= 5000
+          && d.category in ['announcement', 'event', 'sports', 'graduation',
+                            'performance', 'gallery', 'info']
+          && (!('eventDate' in d) || d.eventDate is timestamp)
+          && (d.category != 'event' || 'eventDate' in d)
+          // A video or audio link.
+          && (!('mediaUrl' in d)
+              || (d.mediaUrl is string
+                  && d.mediaUrl.matches('https://.+')
+                  && d.mediaUrl.size() <= 500));
+      }
+
+      /// Signed in as someone who may post: an active staff member or tutor.
+      function canPost() {
+        return request.auth != null && (isStaff() || isActiveTutor());
+      }
+
+      function isOwner() {
+        return request.auth != null && resource.data.authorId == request.auth.uid;
+      }
+
+      // Public queries must filter status == 'published'.
+      allow read: if resource.data.status == 'published'
+        || isPrincipalLevel()
+        || isRegistrar()
+        || isOwner();
+
+      allow create: if canPost()
+        && request.resource.data.keys().hasAll(
+             ['title', 'body', 'category', 'authorId', 'authorName',
+              'authorRole', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(
+             ['title', 'body', 'category', 'authorId', 'authorName',
+              'authorRole', 'status', 'createdAt', 'eventDate', 'mediaUrl',
+              'attachments'])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        // The Deputy's post goes live only while the Principal's Auto-verify
+        // is on; otherwise it is saved pending until the Principal approves.
+        && request.resource.data.status
+             == ((isDeputy() && !autoVerify('principal')) ? 'pending' : 'published')
+        && postFieldsValid(request.resource.data)
+        // Names of the files uploaded for this post.
+        && (!('attachments' in request.resource.data)
+            || (request.resource.data.attachments is list
+                && request.resource.data.attachments.size() >= 1
+                && request.resource.data.attachments.size() <= 10))
+        && (request.resource.data.category != 'gallery'
+            || 'attachments' in request.resource.data)
+        && (
+          // Staff, under their real role and name.
+          (isStaff()
+            && request.resource.data.authorRole ==
+                 get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role
+            && request.resource.data.authorName ==
+                 get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.name)
+          ||
+          // Tutors, under their real name.
+          (isActiveTutor()
+            && request.resource.data.authorRole == 'tutor'
+            && request.resource.data.authorName ==
+                 get(/databases/$(database)/documents/tutors/$(request.auth.uid)).data.name)
+        );
+
+      allow update: if request.auth != null && (
+        // Approve or archive an old pending post.
+        (isPrincipalWriter()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
+          && resource.data.status in ['pending', 'published', 'archived']
+          && request.resource.data.status in ['published', 'archived']
+          && request.resource.data.reviewedBy == request.auth.uid
+          && request.resource.data.reviewedAt == request.time)
+        ||
+        // Removal without the owner's approval.
+        (isPrincipalWriter()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'removedBy', 'removedByName', 'removedAt',
+                         'removedReason'])
+          && resource.data.status != 'removed'
+          && request.resource.data.status == 'removed'
+          && request.resource.data.removedBy == request.auth.uid
+          && request.resource.data.removedByName is string
+          && request.resource.data.removedByName.size() <= 100
+          && request.resource.data.removedAt == request.time
+          && (!('removedReason' in request.resource.data)
+              || (request.resource.data.removedReason is string
+                  && request.resource.data.removedReason.size() <= 300)))
+        ||
+        // The owner deletes their post: it is hidden, not erased.
+        (isOwner() && canPost()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'deletedAt'])
+          && resource.data.status in ['pending', 'published', 'archived']
+          && request.resource.data.status == 'deleted'
+          && request.resource.data.deletedAt == request.time)
+        ||
+        // The owner withdraws (archives) their post.
+        (isOwner()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status'])
+          && resource.data.status in ['pending', 'published']
+          && request.resource.data.status == 'archived')
+        ||
+        // Owner edit: version +1, old text saved in versions/{n}; files and
+        // author fixed.
+        (isOwner() && canPost()
+          && resource.data.status in ['pending', 'published']
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['title', 'body', 'category', 'eventDate', 'mediaUrl',
+                         'editedAt', 'version'])
+          && request.resource.data.version == resource.data.get('version', 1) + 1
+          && request.resource.data.editedAt == request.time
+          // The text being replaced is saved in the same batch.
+          && existsAfter(/databases/$(database)/documents/public_posts/$(postId)/versions/$(string(resource.data.get('version', 1))))
+          && postFieldsValid(request.resource.data)
+          && (request.resource.data.category != 'gallery'
+              || 'attachments' in resource.data))
+      );
+
+      // Posts are hidden, never erased.
+      allow delete: if false;
+
+      // Old versions: owner and log readers only; immutable.
+      match /versions/{versionId} {
+        function parent() {
+          return get(/databases/$(database)/documents/public_posts/$(postId)).data;
+        }
+
+        allow read: if request.auth != null
+          && (isPrincipalLevel() || isRegistrar()
+              || parent().authorId == request.auth.uid);
+
+        allow create: if canPost()
+          && parent().authorId == request.auth.uid
+          && versionId == string(parent().get('version', 1))
+          && request.resource.data.keys().hasOnly(
+               ['title', 'body', 'category', 'eventDate', 'mediaUrl',
+                'version', 'savedAt', 'savedBy'])
+          && request.resource.data.keys().hasAll(
+               ['title', 'body', 'category', 'version', 'savedAt', 'savedBy'])
+          && request.resource.data.version == parent().get('version', 1)
+          && request.resource.data.savedBy == request.auth.uid
+          && request.resource.data.savedAt == request.time
+          // It must be the text being replaced.
+          && request.resource.data.title == parent().title
+          && request.resource.data.body == parent().body
+          && request.resource.data.category == parent().category
+          && request.resource.data.get('eventDate', null) == parent().get('eventDate', null)
+          && request.resource.data.get('mediaUrl', null) == parent().get('mediaUrl', null);
+
+        allow update, delete: if false;
+      }
+    }
+
+    // --- timetables --- Registrar edits; Principal level reads drafts; others
+    // read published. `audience` only controls listing.
+
+    match /timetables/{timetableId} {
+      function validTimetable(d) {
+        return d.keys().hasAll(
+               ['title', 'type', 'audience', 'status', 'rows', 'cols',
+                'colWidths', 'cells', 'footnotes', 'createdBy', 'createdAt',
+                'updatedAt', 'updatedBy'])
+          && d.keys().hasOnly(
+               ['title', 'type', 'audience', 'status', 'rows', 'cols',
+                'colWidths', 'cells', 'footnotes', 'createdBy', 'createdAt',
+                'updatedAt', 'updatedBy', 'subtitle', 'academicYear',
+                'programType', 'year', 'semester', 'publishedAt'])
+          && d.title is string && d.title.size() >= 3 && d.title.size() <= 120
+          && d.type in ['class', 'exam', 'calendar', 'semester_calendar', 'custom']
+          && d.audience in ['everyone', 'students', 'staff']
+          && d.status in ['draft', 'published']
+          && d.rows is int && d.rows >= 1 && d.rows <= 60
+          && d.cols is int && d.cols >= 1 && d.cols <= 20
+          && d.colWidths is list && d.colWidths.size() == d.cols
+          && d.cells is map
+          && d.footnotes is list && d.footnotes.size() <= 12
+          && (!('subtitle' in d)
+              || (d.subtitle is string && d.subtitle.size() <= 200))
+          && (!('academicYear' in d)
+              || (d.academicYear is string && d.academicYear.size() <= 20))
+          && (!('programType' in d) || d.programType is string)
+          && (!('year' in d) || (d.year is int && d.year >= 0 && d.year <= 3))
+          && (!('semester' in d)
+              || (d.semester is int && d.semester >= 0 && d.semester <= 2))
+          && (!('publishedAt' in d) || d.publishedAt is timestamp);
+      }
+
+      allow read: if resource.data.status == 'published'
+        || isRegistrarDuty()
+        || isPrincipalLevel();
+
+      allow create: if isRegistrarWriter()
+        && validTimetable(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+
+      allow update: if isRegistrarWriter()
+        && validTimetable(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+
+      allow delete: if isRegistrarWriter();
+    }
+
+    // --- admins: retired, locked ---
+
+    match /admins/{adminId} {
+      allow read, write: if false;
+    }
+
+    // --- tutors ---
+
+    match /tutors/{tutorId} {
+      // A tutor reads their own profile; the Registrar side, Principal level and
+      // Directors read them all. Custom staff do not.
+      allow read: if request.auth != null
+        && (request.auth.uid == tutorId || isRecordsStaff() || isDirector());
+
+      // Self-registration only: own uid, status 'pending'. Only the Principal
+      // or Deputy approves or rejects, before the tutor can do anything. The
+      // phone is for them to call and confirm who it is.
+      allow create: if request.auth != null
+        && setupDone()
+        && registrationOpen()
+        && request.auth.uid == tutorId
+        && isStaffKind()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && (!('phone' in request.resource.data)
+            || (request.resource.data.phone is string
+                && request.resource.data.phone.size() <= 15));
+
+      // Updates: resign; approve a pending tutor (Principal level only);
+      // suspend/reactivate (Registrar, Principal level or any Director);
+      // terminate or reinstate (the Leading Director only).
+      allow update: if request.auth != null
+        && (
+          (isPrincipalWriter()
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'active'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status']))
+          ||
+          (request.auth.uid == tutorId
+            && resource.data.status == 'active'
+            && request.resource.data.status == 'terminated'
+            && request.resource.data.terminationReason == 'resigned'
+            && isTerminationStamp()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'terminatedAt', 'terminatedBy',
+                           'terminationReason', 'terminationNote']))
+          || ((isRegistrarWriter() || isPrincipalWriter() || isDirector())
+            && resource.data.status in ['active', 'suspended']
+            && request.resource.data.status in ['active', 'suspended']
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status']))
+          || (isLeadingDirector()
+            && resource.data.status in ['active', 'suspended']
+            && request.resource.data.status == 'terminated'
+            && isTerminationStamp()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'terminatedAt', 'terminatedBy',
+                           'terminationReason', 'terminationNote']))
+          || (isLeadingDirector()
+            && resource.data.status == 'terminated'
+            && isReinstatement()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'terminatedAt', 'terminatedBy',
+                           'terminationReason', 'terminationNote',
+                           'reinstatedAt', 'reinstatedBy',
+                           'auditReviewedAt', 'auditReviewedBy',
+                           'auditNote']))
+          // The Registrar (or an assistant) signs off the audit of a departed
+          // tutor's work.
+          || (isRegistrarWriter()
+            && resource.data.status == 'terminated'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['auditReviewedAt', 'auditReviewedBy', 'auditNote'])
+            && request.resource.data.auditReviewedAt == request.time
+            && request.resource.data.auditReviewedBy == request.auth.uid
+            && (!('auditNote' in request.resource.data)
+                || (request.resource.data.auditNote is string
+                    && request.resource.data.auditNote.size() <= 500)))
+        );
+
+      // Delete a terminated tutor (Principal level; files stay), or reject a
+      // pending registration (Principal level).
+      allow delete: if isPrincipalWriter()
+        && resource.data.status in ['terminated', 'pending'];
+    }
+
+    // --- tutor_assignments --- IDs must be `{tutorId}_{subjectId}` (never auto
+    // IDs) so isAssignedToSubject() works.
+
+    match /tutor_assignments/{assignmentId} {
+      // A tutor reads their own assignments (by id for one document, by the
+      // tutorId field for a query); active staff read them all.
+      allow read: if request.auth != null
+        && (assignmentId.matches(request.auth.uid + '_.*')
+            || resource.data.tutorId == request.auth.uid
+            || isRecordsStaff() || isDirector());
+
+      // Registrar or an assistant; ID must match the fields.
+      allow create: if isRegistrarWriter()
+        && request.resource.data.tutorId is string
+        && request.resource.data.subjectId is string
+        && assignmentId == request.resource.data.tutorId + '_' + request.resource.data.subjectId
+        // Optional topics, each listed on the subject; none = whole subject.
+        && (!('topics' in request.resource.data)
+            || topicsInSubject(request.resource.data.subjectId,
+                               request.resource.data.topics));
+
+      // Registrar or an assistant.
+      allow update: if isRegistrarWriter()
+        && (!('topics' in request.resource.data)
+            || topicsInSubject(resource.data.subjectId,
+                               request.resource.data.topics));
+
+      // Registrar or an assistant; Principal level only for a tutor being or
+      // already terminated.
+      // A reinstated tutor starts fresh: the Leading Director's reinstatement
+      // clears the old assignments in the same batch.
+      allow delete: if isRegistrarWriter()
+        || (isLeadingDirector()
+          && get(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'terminated'
+          && getAfter(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'active')
+        || (isPrincipalWriter()
+          && getAfter(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'terminated')
+        || (isPrincipalWriter()
+          && get(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'terminated'
+          && getAfter(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'active');
+    }
+
+    // --- students ---
+
+    match /students/{studentId} {
+      // Staff, or the student's own linked account (a guardian too, read-only).
+      // Only staff may list or search the collection. Holds no fee data.
+      allow get: if isStudentLookupStaff() || viewsStudentId(studentId);
+      allow list: if isStudentLookupStaff();
+
+      // Admission is the Registrar's (or an assistant's while Auto-verify is
+      // on), to an open intake, or a re-entry of a held student into any
+      // existing intake.
+      allow create: if isRegistrarWriter()
+        && request.resource.data.studentNumber is string
+        && request.resource.data.name is string
+        && isStudentStatus(request.resource.data.get('status', 'active'))
+        && request.resource.data.get('intake', null) is string
+        && (reentryOk(studentId)
+            || (intakeAdmitting(request.resource.data.intake)
+                && !('reentryOf' in request.resource.data)
+                && !('movedTo' in request.resource.data)
+                && !('movedToId' in request.resource.data)))
+        && personLinkOk(studentId)
+        && numberReservedFor(studentId)
+        && studentDetailsOk();
+
+      // Registrar only, except that the Registrar's assistants (the
+      // secretary) type the set and the UHPAB NSIN and nothing else. The
+      // Worker moves students up each semester with the service account (it
+      // bypasses these rules).
+      //
+      // A record closed by a re-entry (it has `movedTo`) is frozen. `movedTo`
+      // is set only by closing a held record for a re-entry, and `reentryOf`
+      // never changes after the record is made.
+      //
+      // The student number never changes: student_numbers points at it.
+      allow update: if resource.data.get('movedTo', null) == null
+        && request.resource.data.studentNumber == resource.data.studentNumber
+        && request.resource.data.get('reentryOf', null)
+             == resource.data.get('reentryOf', null)
+        && ((request.resource.data.get('movedTo', null) == null
+             && request.resource.data.get('movedToId', null) == null)
+            || closesForReentry(studentId))
+        && ((isRegistrar()
+          && studentStatusAllowed()
+          && personUnchanged()
+          && studentDetailsOk())
+        // An assistant's re-entry closes the held record, and only that.
+        || (isRegistrarWriter()
+          && closesForReentry(studentId)
+          && personUnchanged()
+          && studentDetailsOk())
+        // Publishing results moves an enrolled student on, to one of the
+        // statuses publishing gives, and changes only that. It comes after the
+        // re-entry and tests the changed keys first, which keeps a re-entry
+        // under the limit on expressions per request.
+        || (request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status'])
+          && resource.data.get('status', 'active')
+               in ['active', 'pushedBack', 'retake']
+          && request.resource.data.status
+               in ['pushedBack', 'courseTerminated', 'completedCourse', 'retake']
+          && isRegistrarWriter())
+        // An assistant sets a student's status, with the details that status
+        // needs, and changes nothing else. After the clauses above, so it
+        // costs nothing for them.
+        || (request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'transferLetter', 'leaveReason',
+                         'leaveSemesters'])
+          && studentStatusAllowed()
+          && isRegistrarWriter()
+          && studentDetailsOk())
+        || (isRegistrarDuty()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['setNumber', 'uhpabNsin'])
+          && studentDetailsOk()));
+
+      // Never deleted: the Registrar sets the status to 'archived' instead.
+      allow delete: if false;
+    }
+
+    // --- student numbers ---
+
+    // One document per student number: the way from a number to its record and
+    // the reservation that keeps numbers unique. Created in the same batch as
+    // the student record it points at, and never changed or deleted. A number
+    // that is taken cannot be created again, so a duplicate admission fails.
+    // Read by staff and by the student whose account is tied to the number.
+    match /student_numbers/{key} {
+      allow get: if isStudentLookupStaff() || viewsStudentKey(key);
+      allow list: if isStudentLookupStaff();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['studentNumber', 'studentId'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.studentId is string
+        && key == studentNumberKey(request.resource.data.studentNumber)
+        && existsAfter(/databases/$(database)/documents/students/$(request.resource.data.studentId))
+        && getAfter(/databases/$(database)/documents/students/$(request.resource.data.studentId))
+             .data.studentNumber == request.resource.data.studentNumber;
+
+      allow update, delete: if false;
+    }
+
+
+    // --- student_links, student_link_owners --- A student's sign-in account
+    // tied to a student number (see worker/src/student_account.js). Only the
+    // Worker writes them: no app can create, change or delete one.
+    // student_links/{uid}: the account's own student; the person it belongs
+    // to can read it, and the Registrar, assistants and Principal level can
+    // read and list. student_link_owners/{studentKey}: which account owns a
+    // number (one account per number); the same staff read it, nobody else.
+    // claim_attempts (the guess counters) has no rule: apps are denied, like
+    // fee_attempts. Old student_pins and student_claims documents are unused.
+
+    match /student_links/{uid} {
+      allow get: if request.auth != null
+        && (request.auth.uid == uid || isRegistrarDuty() || isPrincipalLevel());
+      allow list: if request.auth != null
+        && (isRegistrarDuty() || isPrincipalLevel());
+      allow write: if false;
+    }
+
+    match /student_link_owners/{studentKey} {
+      allow get, list: if request.auth != null
+        && (isRegistrarDuty() || isPrincipalLevel());
+      allow write: if false;
+    }
+    // --- subjects ---
+
+    match /subjects/{subjectId} {
+      // Staff, active tutors, and students (a guardian too, read-only).
+      allow read: if isRecordsStaff() || isActiveTutor() || hasStudentView();
+
+      // Create: admin only (Section 2.1 — only Admin builds structure).
+      allow create: if isRegistrarWriter()
+        && request.resource.data.name is string
+        && request.resource.data.programType is string
+        && request.resource.data.year is int
+        && request.resource.data.semester is int
+        && (!('topics' in request.resource.data)
+            || (request.resource.data.topics is list
+                && request.resource.data.topics.size() <= 50));
+
+      // Registrar only; `topics` optional.
+      allow update: if isRegistrarWriter()
+        && (!('topics' in request.resource.data)
+            || (request.resource.data.topics is list
+                && request.resource.data.topics.size() <= 50));
+
+      // Does not cascade to files or assignments. The delete moves the
+      // subject to Trash (the Registrar or an assistant, see 08d).
+      allow delete: if isRegistrarWriter();
+    }
+
+    // --- content_items: uploaded files ---
+
+    match /content_items/{itemId} {
+      // File metadata: staff, active tutors, and students with a live PIN
+      // session. The file itself is behind the Worker.
+      allow read: if isRecordsStaff() || isActiveTutor() || hasStudentView();
+
+      // Registrar, or an active tutor assigned to the subject. This is the real
+      // security check.
+      allow create: if request.auth != null
+        && (
+          isRegistrar()
+          || (
+            isActiveTutor()
+            && request.resource.data.uploadedByTutorId == request.auth.uid
+            && isAssignedToSubject(
+                 request.auth.uid,
+                 request.resource.data.subjectId
+               )
+            // A tutor given specific topics uploads only into those.
+            && coversTopic(
+                 request.auth.uid,
+                 request.resource.data.subjectId,
+                 request.resource.data.get('topic', null)
+               )
+          )
+        )
+        // A file's topic, if any, is one the subject lists.
+        && (!('topic' in request.resource.data)
+            || (request.resource.data.topic is string
+                && request.resource.data.topic in
+                     get(/databases/$(database)/documents/subjects/$(request.resource.data.subjectId))
+                       .data.get('topics', [])))
+        && request.resource.data.subjectId is string
+        // The uploading tutor's own label for the file.
+        && request.resource.data.category is string
+        && request.resource.data.category.size() >= 2
+        && request.resource.data.category.size() <= 60
+        && request.resource.data.fileName is string
+        && request.resource.data.fileUrl is string
+        && request.resource.data.storagePath is string
+        // The stored file sits in this record's own subject folder.
+        && request.resource.data.storagePath.matches('subjects/[^/]+/content/[^/]+')
+        && request.resource.data.storagePath.split('/')[1]
+             == request.resource.data.subjectId
+        && request.resource.data.isArchived == false;
+
+      // Tutor: archive, describe or relabel own file, or hold it when leaving.
+      // Registrar: edit any; hand a held file to an assigned active tutor.
+      // Principal level: hold only.
+      allow update: if request.auth != null
+        && (
+          (isRegistrar()
+            && request.resource.data.uploadedByTutorId
+                 == resource.data.uploadedByTutorId
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['storagePath', 'subjectId']))
+          || (isRegistrarWriter()
+            && resource.data.get('heldBySchool', false) == true
+            && request.resource.data.heldBySchool == false
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['uploadedByTutorId', 'heldBySchool',
+                           'handedOverAt', 'handedOverBy'])
+            && request.resource.data.handedOverAt == request.time
+            && request.resource.data.handedOverBy == request.auth.uid
+            && isAssignedToSubject(
+                 request.resource.data.uploadedByTutorId,
+                 resource.data.subjectId
+               )
+            // The replacement must cover the file's topic.
+            && coversTopic(
+                 request.resource.data.uploadedByTutorId,
+                 resource.data.subjectId,
+                 resource.data.get('topic', null)
+               )
+            && exists(/databases/$(database)/documents/tutors/$(request.resource.data.uploadedByTutorId))
+            && get(/databases/$(database)/documents/tutors/$(request.resource.data.uploadedByTutorId))
+                 .data.status == 'active')
+          || (isPrincipalWriter() && isHold(resource.data.uploadedByTutorId))
+          || (
+            isActiveTutor()
+            && resource.data.uploadedByTutorId == request.auth.uid
+            && resource.data.get('heldBySchool', false) == false
+            && (
+              (isAssignedToSubject(request.auth.uid, resource.data.subjectId)
+                && request.resource.data.diff(resource.data).affectedKeys()
+                     .hasOnly(['isArchived', 'description', 'category'])
+                // A relabel keeps the 2 to 60 character text rule.
+                && (!request.resource.data.diff(resource.data).affectedKeys()
+                      .hasAny(['category'])
+                    || (request.resource.data.category is string
+                        && request.resource.data.category.size() >= 2
+                        && request.resource.data.category.size() <= 60)))
+              || isHold(request.auth.uid)
+            )
+          )
+        );
+
+      // Never delete a held file unless Registrar. The app deletes the stored
+      // file first.
+      allow delete: if request.auth != null
+        && (
+          isRegistrar()
+          || (
+            isActiveTutor()
+            && resource.data.uploadedByTutorId == request.auth.uid
+            && resource.data.get('heldBySchool', false) == false
+            && isAssignedToSubject(
+                 request.auth.uid,
+                 resource.data.subjectId
+               )
+          )
+        );
+    }
+
+    // --- topic_progress (0 to 100) ---
+
+    // ID derives from subject and topic, so no duplicates.
+    match /topic_progress/{progressId} {
+      // Staff, active tutors, and students (a guardian too, read-only); no names.
+      allow read: if isRecordsStaff() || isActiveTutor() || hasStudentView();
+
+      // Assigned tutor, covered topics only; shared topics share a record.
+      allow create, update: if isActiveTutor()
+        && request.resource.data.keys().hasAll(
+             ['subjectId', 'percent', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(
+             ['subjectId', 'topic', 'percent', 'updatedBy', 'updatedAt'])
+        && request.resource.data.subjectId is string
+        && request.resource.data.percent is int
+        && request.resource.data.percent >= 0
+        && request.resource.data.percent <= 100
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && isAssignedToSubject(request.auth.uid, request.resource.data.subjectId)
+        && coversTopic(request.auth.uid, request.resource.data.subjectId,
+                       request.resource.data.get('topic', null))
+        && isProgressTarget(progressId, request.resource.data);
+
+      allow delete: if false;
+    }
+
+    /// Topic record for divided subjects, else one per subject.
+    function isProgressTarget(progressId, data) {
+      let topics = get(/databases/$(database)/documents/subjects/$(data.subjectId))
+                     .data.get('topics', []);
+      return ('topic' in data)
+        ? (data.topic is string && data.topic in topics
+            && progressId == data.subjectId + '__'
+                 + data.topic.replace('%', '%25').replace('/', '%2F'))
+        : (topics.size() == 0 && progressId == data.subjectId);
+    }
+
+    // --- student_fees --- Private. Parents use the Worker (POST /fees). Never
+    // deleted; `paid` moves only with a matching payment.
+
+    // Payment number owner; an empty student number may be set once.
+    match /fee_numbers/{number} {
+      allow read: if isBursarDuty();
+      allow create: if isBursarWriter()
+        && number.matches('[A-Z0-9]{4,10}')
+        && request.resource.data.keys().hasOnly(['studentNumber', 'updatedBy', 'updatedAt'])
+        && isStudentNumberOrEmpty(request.resource.data.studentNumber)
+        && isFeeStamp();
+      allow update: if isBursarWriter()
+        && resource.data.studentNumber == ''
+        && request.resource.data.studentNumber != ''
+        && isStudentNumberOrEmpty(request.resource.data.studentNumber)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['studentNumber', 'updatedBy', 'updatedAt'])
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Saved class tuition; applied separately.
+    match /class_tuition/{id} {
+      allow read: if isBursarDuty() || isPrincipalLevel();
+      allow create, update: if isBursar()
+        && request.resource.data.keys().hasOnly(
+             ['programType', 'year', 'semester', 'tuition', 'updatedBy',
+              'updatedAt'])
+        && request.resource.data.programType in
+             ['certificateMidwifery', 'certificateNursing',
+              'diplomaDirectMidwifery', 'diplomaDirectNursing',
+              'diplomaExtensionMidwifery', 'diplomaExtensionNursing']
+        && request.resource.data.year in [1, 2, 3]
+        && request.resource.data.semester in [1, 2]
+        && id == request.resource.data.programType
+             + '_Y' + string(request.resource.data.year)
+             + 'S' + string(request.resource.data.semester)
+        && isTuition(request.resource.data.tuition)
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    match /student_fees/{feeId} {
+      allow read: if isBursarDuty() || isPrincipalLevel();
+
+      allow create: if isBursarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['paymentNumber', 'studentNumber', 'name', 'programType', 'year', 'semester',
+              'tuition', 'broughtForward', 'paid', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(
+             ['paymentNumber', 'studentNumber', 'name', 'programType', 'year', 'semester',
+              'tuition', 'paid', 'updatedBy', 'updatedAt'])
+        && isStudentNumberOrEmpty(request.resource.data.studentNumber)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.programType in
+             ['certificateMidwifery', 'certificateNursing',
+              'diplomaDirectMidwifery', 'diplomaDirectNursing',
+              'diplomaExtensionMidwifery', 'diplomaExtensionNursing']
+        && request.resource.data.year in [1, 2, 3]
+        && request.resource.data.semester in [1, 2]
+        && request.resource.data.paymentNumber is string
+        && getAfter(/databases/$(database)/documents/fee_numbers/$(request.resource.data.paymentNumber))
+             .data.studentNumber == request.resource.data.studentNumber
+        && feeId == request.resource.data.paymentNumber
+             + '_Y' + string(request.resource.data.year)
+             + 'S' + string(request.resource.data.semester)
+        && isTuition(request.resource.data.tuition)
+        // An opening balance from before the app; fixed once the record exists.
+        && (!request.resource.data.keys().hasAny(['broughtForward'])
+            || (request.resource.data.broughtForward is int
+                && request.resource.data.broughtForward > 0
+                && request.resource.data.broughtForward <= 1000000000))
+        && request.resource.data.paid is int
+        && request.resource.data.paid == 0
+        && isFeeStamp();
+
+      allow update: if isBursarWriter()
+        && isFeeStamp()
+        && (
+          // Fill in a missing student number, matching the payment number's owner.
+          (resource.data.studentNumber == ''
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['studentNumber', 'updatedBy', 'updatedAt'])
+            && request.resource.data.studentNumber
+                 == getAfter(/databases/$(database)/documents/fee_numbers/$(resource.data.paymentNumber))
+                      .data.studentNumber)
+          ||
+          // Change the tuition: one log entry (old amount, new amount, why)
+          // in the same write, so no change is ever made in silence.
+          (request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['tuition', 'lastTuitionChangeId', 'updatedBy', 'updatedAt'])
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAll(['tuition', 'lastTuitionChangeId'])
+            && isTuition(request.resource.data.tuition)
+            && request.resource.data.lastTuitionChangeId is string
+            && getAfter(tuitionChangePath(feeId, request.resource.data.lastTuitionChangeId))
+                 .data.from == resource.data.tuition
+            && getAfter(tuitionChangePath(feeId, request.resource.data.lastTuitionChangeId))
+                 .data.to == request.resource.data.tuition)
+          ||
+          // Record a payment: a new entry in the same write, same amount.
+          (request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['paid', 'lastPaymentId', 'updatedBy', 'updatedAt'])
+            && !exists(paymentPath(feeId, request.resource.data.lastPaymentId))
+            && existsAfter(paymentPath(feeId, request.resource.data.lastPaymentId))
+            && request.resource.data.paid == resource.data.paid
+                 + getAfter(paymentPath(feeId, request.resource.data.lastPaymentId))
+                     .data.amount
+            && request.resource.data.paid >= 0)
+        );
+
+      allow delete: if false;
+
+      match /payments/{paymentId} {
+        allow read: if isBursarDuty() || isPrincipalLevel();
+
+        // The parent must point here in the same write, so its rule checks the
+        // amount.
+        allow create: if isBursarWriter()
+          && request.resource.data.keys().hasOnly(
+               ['amount', 'method', 'reference', 'paidAt', 'preparedBy', 'recordedBy',
+                'createdAt'])
+          && request.resource.data.keys().hasAll(
+               ['amount', 'method', 'reference', 'paidAt', 'recordedBy', 'createdAt'])
+          && request.resource.data.amount is int
+          && request.resource.data.amount != 0
+          && request.resource.data.amount >= -1000000000
+          && request.resource.data.amount <= 1000000000
+          && request.resource.data.method in
+               ['bank', 'schoolPay', 'correction']
+          && (request.resource.data.amount > 0
+              || request.resource.data.method == 'correction')
+          && request.resource.data.reference is string
+          && request.resource.data.reference.size() >= 1
+          && request.resource.data.reference.size() <= 100
+          && request.resource.data.paidAt is timestamp
+          // The app refuses future dates; a day of slack covers a fast clock.
+          && request.resource.data.paidAt <= request.time + duration.value(1, 'd')
+          // The assistant who entered it, when a senior approved it.
+          && (!request.resource.data.keys().hasAny(['preparedBy'])
+              || (request.resource.data.preparedBy is string
+                  && request.resource.data.preparedBy.size() <= 128
+                  && request.resource.data.preparedBy != request.auth.uid))
+          && request.resource.data.recordedBy == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && getAfter(/databases/$(database)/documents/student_fees/$(feeId))
+               .data.lastPaymentId == paymentId;
+
+        allow update, delete: if false;
+      }
+
+      // The tuition log. The fee must point here in the same write, and its
+      // rule checks the old and new amounts. Never edited, never deleted.
+      match /tuition_changes/{changeId} {
+        allow read: if isBursarDuty() || isPrincipalLevel();
+        allow create: if isBursarWriter()
+          && request.resource.data.keys().hasOnly(
+               ['from', 'to', 'reason', 'recordedBy', 'createdAt'])
+          && request.resource.data.keys().hasAll(
+               ['from', 'to', 'reason', 'recordedBy', 'createdAt'])
+          && isTuition(request.resource.data.from)
+          && isTuition(request.resource.data.to)
+          && request.resource.data.from != request.resource.data.to
+          && request.resource.data.reason is string
+          && request.resource.data.reason.size() >= 3
+          && request.resource.data.reason.size() <= 200
+          && request.resource.data.recordedBy == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && getAfter(/databases/$(database)/documents/student_fees/$(feeId))
+               .data.lastTuitionChangeId == changeId;
+        allow update, delete: if false;
+      }
+    }
+
+
+    // --- circulars --- One per semester, named YYYY-MM. Fees, requirements and
+    // the payment plan change every semester and for every class, so none of
+    // it is fixed in the app. Three owners, three places:
+    //   circulars/{id}                    the Bursar: wording, payment details,
+    //                                     draft or published
+    //   circulars/{id}/classes/{classKey} the Bursar: fee lines, plan and
+    //                                     requirements of one class
+    //   circulars/{id}/dates/{classKey}   the Registrar: reporting date and time
+    //   circular_balances/{id}            the Bursar: what a student still owes
+    //                                     from before, shown on this circular
+    // The senior Bursar writes, and so does an assistant while Auto-verify is
+    // on (isBursarWriter). With it off the app sends the change to the senior
+    // to approve; the senior then writes it. A published circular is locked for
+    // the Bursar and kept for good. The Registrar may still move dates. Rules
+    // cannot loop over a list, so each fee line and requirement is checked by
+    // the app; the sizes are bounded here.
+    // Parents read the published circular through the Worker, never here.
+
+    function isCircularAmount(a) { return a is int && a >= 0 && a <= 100000000; }
+    function isCircularText(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+    function isCircularDay(v) {
+      return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    }
+    function isCircularClassKey(key) {
+      return key.matches('(certificate|diplomaDirect|diplomaExtension)(Midwifery|Nursing)_Y[1-3]S[1-2]');
+    }
+    function isCircularDraft(circularId) {
+      return exists(/databases/$(database)/documents/circulars/$(circularId))
+        && get(/databases/$(database)/documents/circulars/$(circularId))
+             .data.status == 'draft';
+    }
+
+    function isCircularPayment(p) {
+      return p is map
+        && p.keys().hasOnly(['schoolPay', 'noCash', 'bankName', 'accountName',
+                             'accountNumber'])
+        && p.keys().hasAll(['schoolPay', 'noCash', 'bankName', 'accountName',
+                            'accountNumber'])
+        && p.schoolPay is bool && p.noCash is bool
+        && p.bankName is string && p.bankName.size() <= 60
+        && p.accountName is string && p.accountName.size() <= 80
+        && p.accountNumber is string && p.accountNumber.size() <= 30;
+    }
+
+    function isCircularBody(d, circularId) {
+      return d.keys().hasOnly(['semester', 'title', 'status', 'intro', 'closing',
+                               'payment', 'publishedAt', 'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['semester', 'title', 'status', 'intro', 'closing',
+                            'payment', 'updatedBy', 'updatedAt'])
+        && circularId.matches('[0-9]{4}-(0[1-9]|1[0-2])')
+        && d.semester == circularId
+        && isCircularText(d.title, 120)
+        && d.status in ['draft', 'published']
+        && d.intro is string && d.intro.size() <= 2000
+        && d.closing is string && d.closing.size() <= 2000
+        && isCircularPayment(d.payment)
+        && (d.status == 'draft'
+              ? !('publishedAt' in d)
+              : d.get('publishedAt', null) == request.time);
+    }
+
+    match /circulars/{circularId} {
+      allow read: if isBursarDuty() || isRegistrarDuty() || isPrincipalLevel();
+      allow create: if isBursarWriter()
+        && isCircularBody(request.resource.data, circularId)
+        && request.resource.data.status == 'draft'
+        && isFeeStamp();
+      // Draft to draft, or draft to published once. Never back.
+      allow update: if isBursarWriter()
+        && resource.data.status == 'draft'
+        && isCircularBody(request.resource.data, circularId)
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // The Bursar's class blocks; see 07_fees_4_circulars.rules.
+    function isCircularClassBody(d, key) {
+      return d.keys().hasOnly(['programType', 'year', 'semester', 'label',
+                               'lines', 'total', 'plan', 'requirements',
+                               'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['programType', 'year', 'semester', 'label',
+                            'lines', 'total', 'plan', 'requirements',
+                            'updatedBy', 'updatedAt'])
+        && d.programType in ['certificateMidwifery', 'certificateNursing',
+                             'diplomaDirectMidwifery', 'diplomaDirectNursing',
+                             'diplomaExtensionMidwifery',
+                             'diplomaExtensionNursing']
+        && d.year in [1, 2, 3] && d.semester in [1, 2]
+        && key == d.programType + '_Y' + string(d.year) + 'S' + string(d.semester)
+        && isCircularText(d.label, 40)
+        && d.lines is list && d.lines.size() >= 1 && d.lines.size() <= 30
+        && isCircularAmount(d.total)
+        && d.plan is map
+        && d.plan.keys().hasOnly(['startMinimum', 'instalments', 'clearBy'])
+        && d.plan.keys().hasAll(['startMinimum', 'instalments', 'clearBy'])
+        && isCircularAmount(d.plan.startMinimum)
+        && d.plan.instalments is list && d.plan.instalments.size() <= 6
+        && d.plan.clearBy is string && d.plan.clearBy.size() <= 200
+        && d.requirements is list && d.requirements.size() <= 40;
+    }
+
+    match /circulars/{circularId}/classes/{classKey} {
+      allow read: if isBursarDuty() || isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isBursarWriter()
+        && isCircularDraft(circularId)
+        && isCircularClassBody(request.resource.data, classKey)
+        && isFeeStamp();
+      allow delete: if isBursarWriter() && isCircularDraft(circularId);
+    }
+
+    // The Registrar's reporting dates; see 07_fees_4_circulars.rules.
+    match /circulars/{circularId}/dates/{classKey} {
+      allow read: if isBursarDuty() || isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isRegistrarWriter()
+        && exists(/databases/$(database)/documents/circulars/$(circularId))
+        && isCircularClassKey(classKey)
+        && request.resource.data.keys().hasOnly(['reportingDate', 'reportingTime',
+                                                 'note', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['reportingDate', 'reportingTime',
+                                                'updatedBy', 'updatedAt'])
+        && isCircularDay(request.resource.data.reportingDate)
+        && request.resource.data.reportingTime is string
+        && request.resource.data.reportingTime.matches('([01][0-9]|2[0-3]):[0-5][0-9]')
+        && request.resource.data.get('note', '') is string
+        && request.resource.data.get('note', '').size() <= 300
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Which requirements a student has brought, one record per student per
+    // semester: `YYYY-MM_PAYMENTCODE`.
+    match /circular_receipts/{id} {
+      allow read: if isBursarDuty();
+      allow create, update: if isBursarWriter()
+        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && request.resource.data.keys().hasOnly(['items', 'updatedBy', 'updatedAt'])
+        && request.resource.data.items is map
+        && request.resource.data.items.size() <= 40
+        && isFeeStamp();
+      allow delete: if false;
+    }
+    // What a student still owes from before, shown on the next circular. One
+    // record per student per circular: `YYYY-MM_PAYMENTCODE`, where the month
+    // is the circular it appears on. The Bursar ticks "no tuition behind" and
+    // "no requirements behind"; a student who still owes leaves the tick off
+    // and gives the amount left and the items left with their numbers.
+    // The class fee table and requirements are the same for the whole class;
+    // this is the only thing that differs per student. It is never added to
+    // `student_fees.tuition`. Editable only while the circular is a draft.
+    function isCarriedBalance(d, id) {
+      let parts = id.split('_');
+      return d.keys().hasOnly(['semester', 'paymentNumber', 'tuitionClear',
+                               'tuitionBehind', 'requirementsClear',
+                               'requirementsBehind', 'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['semester', 'paymentNumber', 'tuitionClear',
+                            'tuitionBehind', 'requirementsClear',
+                            'requirementsBehind', 'updatedBy', 'updatedAt'])
+        && d.semester == parts[0] && d.paymentNumber == parts[1]
+        && d.tuitionClear is bool && isCircularAmount(d.tuitionBehind)
+        && (d.tuitionClear ? d.tuitionBehind == 0 : d.tuitionBehind > 0)
+        && d.requirementsClear is bool
+        && d.requirementsBehind is list && d.requirementsBehind.size() <= 40
+        && (d.requirementsClear
+              ? d.requirementsBehind.size() == 0
+              : d.requirementsBehind.size() >= 1);
+    }
+
+    match /circular_balances/{id} {
+      allow read: if isBursarDuty();
+      allow create, update: if isBursarWriter()
+        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && isCircularDraft(id.split('_')[0])
+        && isCarriedBalance(request.resource.data, id)
+        && isFeeStamp();
+      allow delete: if isBursarWriter()
+        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && isCircularDraft(id.split('_')[0]);
+    }
+    // A student's own circular, once it has been given to him: `YYYY-MM_CODE`.
+    // Created when the Bursar issues it, either as a frozen copy of the built
+    // circular (`kind: 'built'`, with `snapshot`) or as an uploaded picture or
+    // file typed elsewhere, such as Word (`kind: 'file'`, with `file`).
+    // From then on the student has his circular. It is never deleted and never
+    // rewritten in silence: a correction replaces the content, and appends one
+    // entry (when, who, why, what it said before) to `corrections`, which can
+    // only grow by one entry at a time. Rules cannot read inside the snapshot;
+    // the app validates it, and only the Bursar and assistants can write.
+    function isIssuedBody(d, id) {
+      let parts = id.split('_');
+      return d.keys().hasOnly(['semester', 'paymentNumber', 'kind', 'classKey',
+                               'snapshot', 'file', 'issuedAt', 'corrections',
+                               'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['semester', 'paymentNumber', 'kind', 'classKey',
+                            'issuedAt', 'corrections', 'updatedBy', 'updatedAt'])
+        && d.semester == parts[0] && d.paymentNumber == parts[1]
+        && d.classKey is string && d.classKey.size() <= 80
+        && d.corrections is list && d.corrections.size() <= 10
+        && ((d.kind == 'built' && d.keys().hasAll(['snapshot'])
+              && !d.keys().hasAny(['file']) && d.snapshot is map)
+            || (d.kind == 'file' && d.keys().hasAll(['file'])
+              && !d.keys().hasAny(['snapshot']) && d.file is map
+              && d.file.keys().hasOnly(['name', 'key', 'contentType', 'size'])
+              && d.file.key == 'circulars/' + parts[0] + '/' + parts[1] + '/'
+                               + d.file.name
+              && d.file.size is int && d.file.size > 0
+              && d.file.size <= 99614720));
+    }
+
+    // The old log entries stay, in order. Checked one by one (a log holds at
+    // most 10); a list slice made the emulator fail with an index error.
+    function correctionsKept(n, o) {
+      return (o.size() <= 0 || n[0] == o[0]) &&
+      (o.size() <= 1 || n[1] == o[1]) &&
+      (o.size() <= 2 || n[2] == o[2]) &&
+      (o.size() <= 3 || n[3] == o[3]) &&
+      (o.size() <= 4 || n[4] == o[4]) &&
+      (o.size() <= 5 || n[5] == o[5]) &&
+      (o.size() <= 6 || n[6] == o[6]) &&
+      (o.size() <= 7 || n[7] == o[7]) &&
+      (o.size() <= 8 || n[8] == o[8]) &&
+      (o.size() <= 9 || n[9] == o[9]);
+    }
+
+    function isIssuedPath(id) {
+      return id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}');
+    }
+
+    match /circular_issued/{id} {
+      allow read: if isBursarDuty();
+      // Only a published circular can be given to a student.
+      allow create: if isBursarWriter() && isIssuedPath(id)
+        && exists(/databases/$(database)/documents/circulars/$(id.split('_')[0]))
+        && !isCircularDraft(id.split('_')[0])
+        && isIssuedBody(request.resource.data, id)
+        && request.resource.data.corrections.size() == 0
+        && request.resource.data.issuedAt == request.time
+        && isFeeStamp();
+      // A correction: same student, same date issued, one more log entry.
+      allow update: if isBursarWriter() && isIssuedPath(id)
+        && isIssuedBody(request.resource.data, id)
+        && request.resource.data.issuedAt == resource.data.issuedAt
+        && request.resource.data.corrections.size()
+             == resource.data.corrections.size() + 1
+        && correctionsKept(request.resource.data.corrections,
+                           resource.data.corrections)
+        && isFeeStamp();
+      allow delete: if false;
+    }
+    // A reminder sent in the middle of a semester: `YYYY-MM_CODE_N`. It holds
+    // what one student still owed on the day it was sent, so it is created
+    // once and never changed or deleted; the next reminder is a new document.
+    // Only a published circular has reminders. Students read theirs through the
+    // Worker, never from here.
+    function isReminderItems(v) {
+      return v is list && v.size() <= 40;
+    }
+
+    function isReminderBody(d, id) {
+      let parts = id.split('_');
+      return d.keys().hasOnly(['semester', 'paymentNumber', 'seq', 'classKey',
+                               'tuitionOwed', 'tuitionBehind',
+                               'requirementsMissing', 'requirementsBehind',
+                               'note', 'sentAt', 'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['semester', 'paymentNumber', 'seq', 'classKey',
+                            'tuitionOwed', 'tuitionBehind',
+                            'requirementsMissing', 'requirementsBehind',
+                            'note', 'sentAt', 'updatedBy', 'updatedAt'])
+        && d.semester == parts[0] && d.paymentNumber == parts[1]
+        && d.seq is int && d.seq >= 1 && d.seq <= 30
+        && string(d.seq) == parts[2]
+        && d.classKey is string && d.classKey.size() > 0 && d.classKey.size() <= 80
+        && d.tuitionOwed is int && d.tuitionOwed >= 0 && d.tuitionOwed <= 1000000000
+        && d.tuitionBehind is int && d.tuitionBehind >= 0
+        && d.tuitionBehind <= 1000000000
+        && isReminderItems(d.requirementsMissing)
+        && isReminderItems(d.requirementsBehind)
+        && d.note is string && d.note.size() <= 300
+        && (d.tuitionOwed > 0 || d.tuitionBehind > 0
+            || d.requirementsMissing.size() > 0 || d.requirementsBehind.size() > 0);
+    }
+
+    match /circular_reminders/{id} {
+      allow read: if isBursarDuty();
+      allow create: if isBursarWriter()
+        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}_[0-9]{1,2}')
+        && exists(/databases/$(database)/documents/circulars/$(id.split('_')[0]))
+        && !isCircularDraft(id.split('_')[0])
+        && isReminderBody(request.resource.data, id)
+        && request.resource.data.sentAt == request.time
+        && isFeeStamp();
+      allow update, delete: if false;
+    }
+    // Tuition status only, no amounts, so the Registrar can show a badge
+    // without seeing balances, plus the parent names so the Registrar can
+    // search by them. Never the payment code: code and parent name together
+    // are what lets a parent see the fees. ID: the bio key of the student
+    // number, else the payment code. Kept in step by the Bursar's app.
+    match /fee_status/{key} {
+      allow read: if isRegistrarDuty() || isBursarDuty() || isPrincipalLevel();
+      allow create, update: if isBursarWriter()
+        && request.resource.data.keys().hasOnly(['statuses', 'updatedBy', 'updatedAt'])
+        && request.resource.data.statuses is map
+        && request.resource.data.statuses.size() <= 12
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Marks a receipt or slip number as used. Created once with its payment,
+    // never changed, so a number cannot be recorded twice.
+    match /fee_receipt_refs/{key} {
+      allow read: if isBursarDuty() || isPrincipalLevel();
+      allow create: if isBursarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['feeId', 'paymentId', 'recordedBy', 'createdAt'])
+        && request.resource.data.recordedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+    // Bio data, private. ID: student number (/ as _) or payment code.
+    match /student_bio/{key} {
+      function bioShapeOk() {
+        return request.resource.data.keys().hasOnly(
+             ['dateOfBirth', 'district', 'village', 'primarySchool',
+              'secondarySchool', 'officialPhoto', 'updatedBy', 'updatedAt'])
+          && (!('officialPhoto' in request.resource.data)
+              || (request.resource.data.officialPhoto is bytes
+                  && request.resource.data.officialPhoto.size() <= 204800))
+          && request.resource.data.dateOfBirth.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && isFeeStamp();
+      }
+
+      allow read: if isRegistrarDuty() || isBursarDuty() || isPrincipalLevel();
+      // The Registrar, or an assistant while Auto-verify is on (otherwise
+      // the change waits in the Registrar's Approvals).
+      allow create, update: if isRegistrarWriter() && bioShapeOk();
+      allow delete: if false;
+    }
+
+    // Coursework drafts; students read student_results instead.
+    match /coursework/{id} {
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['studentNumber', 'subjectId', 'subjectName', 'programType', 'year',
+              'semester', 'marks', 'published', 'pendingChanges',
+              'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.subjectId is string
+        && request.resource.data.published is bool
+        && isCourseworkMarks(request.resource.data.marks)
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Staff and the student's own linked account; not listable.
+    match /student_results/{key} {
+      allow get: if isRecordsStaff() || viewsStudentKey(key);
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['studentNumber', 'subjects', 'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.get('subjects', {}) is map
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // UHPAB results: students go through the Worker (fee block).
+    //
+    // Which marks the student may see is `publishedUnits`, a list of subject
+    // ids, because rules cannot look inside the `units` map and so cannot
+    // stop an assistant setting `published` there (the Worker ignores that
+    // flag). Only the Registrar may add to the list; anyone who may write
+    // results may take an id off it, which is what typing a new draft mark
+    // over a published one does.
+    match /uhpab_results/{key} {
+      function publishedUnitsOk() {
+        let d = request.resource.data;
+        let before = resource == null ? []
+                       : resource.data.get('publishedUnits', []);
+        let after = d.get('publishedUnits', []);
+        return after is list
+          && after.size() <= 500
+          && (isRegistrarWriter() ? true : before.hasAll(after));
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['studentNumber', 'units', 'documents', 'publishedUnits',
+              'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.get('units', {}) is map
+        && request.resource.data.get('documents', {}) is map
+        && publishedUnitsOk()
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Bursar's override of the UHPAB fee block.
+    match /result_clearance/{key} {
+      allow read: if isBursarDuty() || isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isBursarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['studentNumber', 'allowed', 'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.allowed is bool
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // All cases; students see copies in student_discipline.
+    match /discipline_cases/{id} {
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['studentNumber', 'date', 'offence', 'action', 'status', 'visible',
+              'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && (resource == null
+            || request.resource.data.studentNumber == resource.data.studentNumber)
+        && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.offence is string
+        && request.resource.data.offence.size() >= 1
+        && request.resource.data.offence.size() <= 500
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 500
+        && request.resource.data.status in ['open', 'underReview', 'closed']
+        && request.resource.data.visible is bool
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Visible cases; staff and the student's own linked account; not listable.
+    match /student_discipline/{key} {
+      allow get: if isRecordsStaff() || viewsStudentKey(key);
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['studentNumber', 'cases', 'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.get('cases', {}) is map
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Staff and the student's own linked account; not listable.
+    match /student_placements/{key} {
+      allow get: if isRecordsStaff() || viewsStudentKey(key);
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['studentNumber', 'placements', 'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.get('placements', {}) is map
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Staff and the student's own linked account; only staff search.
+    match /student_attendance/{key} {
+      allow get: if isRecordsStaff() || viewsStudentKey(key);
+      allow list: if isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['studentNumber', 'units', 'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.get('units', {}) is map
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // The wording on result slips and transcripts.
+    match /settings/documents {
+      allow get: if isRegistrar() || isPrincipalLevel();
+      allow create, update: if isRegistrar()
+        && request.resource.data.keys().hasOnly(
+             ['schoolName', 'motto', 'address', 'contact', 'accreditation',
+              'slipTitle', 'transcriptTitle', 'signatory1', 'signatory2',
+              'footer', 'updatedBy', 'updatedAt'])
+        && isLine(request.resource.data.schoolName)
+        && isLine(request.resource.data.motto)
+        && isLine(request.resource.data.address)
+        && isLine(request.resource.data.contact)
+        && isLine(request.resource.data.accreditation)
+        && isLine(request.resource.data.slipTitle)
+        && isLine(request.resource.data.transcriptTitle)
+        && isLine(request.resource.data.signatory1)
+        && isLine(request.resource.data.signatory2)
+        && isLine(request.resource.data.footer)
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Staff, tutors and students (a guardian too, read-only).
+    match /settings/studentNumber {
+      allow get: if (isRecordsStaff() || isBursarDuty()) || isActiveTutor() || hasStudentView();
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['formats', 'updatedBy', 'updatedAt'])
+        && request.resource.data.formats is list
+        && request.resource.data.formats.size() >= 1
+        && request.resource.data.formats.size() <= 5
+        && isFeeStamp();
+      allow delete: if isRegistrar();
+    }
+
+    // --- discipline_reports: the Registrar's inbox ---
+    // A report stays here, off the student's profile, until the Registrar
+    // verifies it (which creates the case) or ignores it. Ignoring moves it to
+    // Trash (08d_trash.rules); a verified report is never deleted.
+    match /discipline_reports/{reportId} {
+      function isReporter() {
+        return isStaff() || isActiveTutor();
+      }
+      // Name and role must match the sender's own account.
+      function isOwnIdentity(d) {
+        return isStaff()
+          ? (!isRegistrar()
+              && d.reportedByRole
+                   == get(/databases/$(database)/documents/staff/$(request.auth.uid))
+                        .data.role
+              && d.reportedByName
+                   == get(/databases/$(database)/documents/staff/$(request.auth.uid))
+                        .data.name)
+          : (isActiveTutor()
+              && d.reportedByRole == 'tutor'
+              && d.reportedByName
+                   == get(/databases/$(database)/documents/tutors/$(request.auth.uid))
+                        .data.name);
+      }
+      function isNewReport() {
+        let d = request.resource.data;
+        let keys = ['studentNumber', 'studentName', 'date', 'offence', 'action',
+                    'reportedBy', 'reportedByName', 'reportedByRole',
+                    'createdAt', 'state', 'outcome', 'decidedBy', 'decidedAt'];
+        return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+          && d.studentNumber is string && d.studentNumber.size() >= 3 && d.studentNumber.size() <= 30
+          && isLine(d.studentName)
+          && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && d.offence is string
+          && d.offence.size() >= 1 && d.offence.size() <= 500
+          && d.action is string && d.action.size() <= 500
+          && d.reportedBy == request.auth.uid
+          && d.createdAt == request.time
+          && d.state == 'pending'
+          && d.outcome == ''
+          && d.decidedBy == null
+          && d.decidedAt == null;
+      }
+      // Decided once, with a message. Verifying must create the case.
+      function isReportDecision() {
+        let d = request.resource.data;
+        return resource.data.state == 'pending'
+          && d.diff(resource.data).affectedKeys()
+               .hasOnly(['state', 'outcome', 'decidedBy', 'decidedAt'])
+          && d.state in ['verified', 'ignored']
+          && d.outcome is string
+          && d.outcome.size() >= 1 && d.outcome.size() <= 1000
+          && d.decidedBy == request.auth.uid
+          && d.decidedAt == request.time
+          && (d.state == 'ignored'
+              || getAfter(/databases/$(database)/documents/discipline_cases/$(reportId))
+                   .data.studentNumber == resource.data.studentNumber);
+      }
+
+      function trashItem() {
+        return /databases/$(database)/documents/trash/$('discipline_report_' + reportId);
+      }
+      // Restored from Trash: the item exists now and is gone after; the report
+      // is the same one, back in the inbox undecided.
+      function isRestoredReport() {
+        let d = request.resource.data;
+        return isRegistrar()
+          && exists(trashItem()) && !existsAfter(trashItem())
+          && get(trashItem()).data.originalPath == 'discipline_reports/' + reportId
+          && d.diff(get(trashItem()).data.snapshot).affectedKeys()
+               .hasOnly(['state', 'outcome', 'decidedBy', 'decidedAt'])
+          && d.state == 'pending'
+          && d.outcome == ''
+          && d.decidedBy == null
+          && d.decidedAt == null;
+      }
+      // Moved to Trash: the item is created in the same batch.
+      function isTrashed() {
+        return isRegistrarWriter()
+          && resource.data.state != 'verified'
+          && existsAfter(trashItem())
+          && getAfter(trashItem()).data.originalPath
+               == 'discipline_reports/' + reportId;
+      }
+
+      // The Principal and Deputy read all reports (they count them for the
+      // Directors' discipline report); a reporter reads their own.
+      allow read: if isRegistrarDuty()
+        || isPrincipalLevel()
+        || (isReporter() && resource.data.reportedBy == request.auth.uid);
+      allow create: if (isNewReport() && isOwnIdentity(request.resource.data))
+        || isRestoredReport();
+      // The Registrar decides; an assistant (while Auto-verify is on) may
+      // verify here, and ignores by moving the report to Trash (delete below).
+      allow update: if isRegistrarWriter() && isReportDecision()
+        && (isRegistrar() || request.resource.data.state == 'verified');
+      allow delete: if isTrashed();
+    }
+
+    // --- notices (one recipient) --- Recipient reads and marks read once.
+    // Senders limited by kind; no edits or deletes. Worker-only kinds are not
+    // creatable here.
+    match /notices/{noticeId} {
+      function canSendNotice(kind) {
+        return (kind == 'discipline_outcome' && isRegistrarWriter())
+          || (kind == 'verification_result' && (isRegistrar() || isBursar() || isPrincipal()))
+          || (kind == 'post_removed' && isPrincipalWriter())
+          || (kind == 'signature_request' && isRegistrar())
+          || (kind == 'document_returned' && isPrincipalLevel());
+      }
+
+      function isNewNotice() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['toUid', 'kind', 'title', 'body', 'fromUid',
+                                 'fromName', 'createdAt', 'readAt', 'ref',
+                                 'sensitive'])
+          && d.keys().hasAll(['toUid', 'kind', 'title', 'body', 'fromUid',
+                              'fromName', 'createdAt', 'readAt'])
+          && d.toUid is string && d.toUid.size() > 0 && d.toUid.size() <= 128
+          && d.toUid != request.auth.uid
+          && d.kind is string && canSendNotice(d.kind)
+          && d.title is string && d.title.size() >= 1 && d.title.size() <= 100
+          && d.body is string && d.body.size() >= 1 && d.body.size() <= 1000
+          && d.fromUid == request.auth.uid
+          && d.fromName is string && d.fromName.size() <= 100
+          && (!('sensitive' in d) || d.sensitive is bool)
+          && d.createdAt == request.time
+          && d.readAt == null
+          && (!('ref' in d)
+              || (d.ref is map
+                  && d.ref.keys().hasOnly(['type', 'id'])
+                  && d.ref.type is string && d.ref.type.size() <= 60
+                  && d.ref.id is string && d.ref.id.size() <= 200));
+      }
+
+      allow read: if request.auth != null
+        && resource.data.toUid == request.auth.uid;
+
+      allow create: if isNewNotice();
+
+      allow update: if request.auth != null
+        && resource.data.toUid == request.auth.uid
+        && resource.data.readAt == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
+        && request.resource.data.readAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // --- Auto-verify and pending actions ---
+
+    // {principal, registrar, bursar}: each senior sets their own.
+    match /settings/autoVerify {
+      function ownSwitch(senior) {
+        return request.resource.data.get(senior, true) is bool
+          && (resource == null
+                ? request.resource.data.keys().hasOnly(
+                    [senior, 'updatedBy', 'updatedAt'])
+                : request.resource.data.diff(resource.data).affectedKeys()
+                    .hasOnly([senior, 'updatedBy', 'updatedAt']));
+      }
+
+      allow get: if isRegistrarDuty() || isBursarDuty() || isPrincipalLevel();
+      allow create, update: if isFeeStamp()
+        && ((isRegistrar() && ownSwitch('registrar'))
+            || (isBursar() && ownSwitch('bursar'))
+            || (isPrincipal() && ownSwitch('principal')));
+      allow delete: if false;
+    }
+
+    // Assistant proposes; the senior decides once.
+    match /pending_actions/{actionId} {
+      function isDecider(senior) {
+        return (senior == 'registrar' && isRegistrar())
+          || (senior == 'bursar' && isBursar())
+          || (senior == 'principal' && isPrincipal());
+      }
+      function isAssistantOf(senior) {
+        return (senior == 'registrar' && hasAssignedRole('registrarAssistant'))
+          || (senior == 'bursar' && hasAssignedRole('bursarAssistant'))
+          || (senior == 'principal' && isDeputy());
+      }
+      function isNewAction() {
+        let d = request.resource.data;
+        let keys = ['senior', 'type', 'target', 'summary', 'payload',
+                    'requestedBy', 'requestedByName', 'status', 'reason',
+                    'createdAt', 'decidedBy', 'decidedAt'];
+        return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+          && d.senior in ['principal', 'registrar', 'bursar']
+          && isAssistantOf(d.senior)
+          && d.type is string && d.type.size() >= 1 && d.type.size() <= 60
+          && d.target is string && d.target.size() >= 1 && d.target.size() <= 300
+          && d.summary is string && d.summary.size() >= 1 && d.summary.size() <= 300
+          && d.payload is map
+          && d.requestedBy == request.auth.uid
+          && d.requestedByName
+               == get(/databases/$(database)/documents/staff/$(request.auth.uid))
+                    .data.name
+          && d.status == 'pending'
+          && d.reason == ''
+          && d.createdAt == request.time
+          && d.decidedBy == null
+          && d.decidedAt == null;
+      }
+      function isDecision() {
+        let d = request.resource.data;
+        return isDecider(resource.data.senior)
+          && resource.data.status == 'pending'
+          && d.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'reason', 'decidedBy', 'decidedAt'])
+          && d.status in ['approved', 'rejected']
+          && d.reason is string && d.reason.size() <= 500
+          && (d.status == 'approved' || d.reason.size() >= 1)
+          && d.decidedBy == request.auth.uid
+          && d.decidedAt == request.time;
+      }
+
+      allow read: if isDecider(resource.data.senior)
+        || (request.auth != null && resource.data.requestedBy == request.auth.uid
+            && (isAssistantOf('principal') || isAssistantOf('registrar')
+                || isAssistantOf('bursar')));
+      allow create: if isNewAction();
+      allow update: if isDecision();
+      allow delete: if false;
+    }
+
+    // --- trash --- Everything the Registrar deletes, except students, waits
+    // here until restored or the semester clean. Registrar only to read,
+    // restore or empty; an assistant may move things in (while Auto-verify is
+    // on). The Worker
+    // empties it with the service account (which bypasses rules).
+    //
+    // A trash item is created in the same batch that removes the original, so
+    // the original must be gone afterwards. Ids of trashed reports are fixed
+    // (`discipline_report_<id>`) so a report delete can require its item.
+    match /trash/{trashId} {
+      function trashCollection(kind) {
+        return kind == 'discipline_report' ? 'discipline_reports'
+          : kind == 'subject' ? 'subjects'
+          : kind == 'tutor_assignment' ? 'tutor_assignments'
+          : kind == 'timetable' ? 'timetables'
+          : '';
+      }
+
+      function isNewTrashItem() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['kind', 'label', 'originalPath', 'snapshot',
+                                 'deletedBy', 'deletedAt'])
+          && d.keys().hasAll(['kind', 'label', 'originalPath', 'snapshot',
+                              'deletedBy', 'deletedAt'])
+          && d.kind is string && trashCollection(d.kind) != ''
+          && d.label is string && d.label.size() >= 1 && d.label.size() <= 200
+          && d.originalPath is string
+          && d.originalPath.matches('[A-Za-z_]+/[A-Za-z0-9_-]{1,128}')
+          && d.originalPath.split('/')[0] == trashCollection(d.kind)
+          && d.snapshot is map
+          && d.deletedBy == request.auth.uid
+          && d.deletedAt == request.time
+          // The original must be gone once the batch lands.
+          && !existsAfter(/databases/$(database)/documents/$(trashCollection(d.kind))/$(d.originalPath.split('/')[1]))
+          // A report's item has a fixed id.
+          && (d.kind != 'discipline_report'
+              || trashId == 'discipline_report_' + d.originalPath.split('/')[1]);
+      }
+
+      allow read: if isRegistrar();
+      allow create: if isRegistrarWriter() && isNewTrashItem();
+      // Restore (the original is recreated in the same batch) or Empty.
+      allow update: if false;
+      allow delete: if isRegistrar();
+    }
+
+    // --- settings/semester --- The Registrar sets the semester calendar: this
+    // semester's start and end (`endsOn` is also when Trash is emptied) and the
+    // next semester's. The Worker keeps `reminderFor` and `cleanedFor` (Trash),
+    // `studentsRolledFor` (the rollover), and moves the next dates into the
+    // current ones when the next semester starts; a new date starts a fresh
+    // reminder and clean. Each date is YYYY-MM-DD, or null once the Worker has
+    // cleared it.
+    match /settings/semester {
+      function isDayOrNull(v) {
+        return v == null
+          || (v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'));
+      }
+
+      function isSemesterEdit() {
+        let d = request.resource.data;
+        return isDayOrNull(d.get('startsOn', null))
+          && isDayOrNull(d.get('endsOn', null))
+          && isDayOrNull(d.get('nextStartsOn', null))
+          && isDayOrNull(d.get('nextEndsOn', null))
+          && d.updatedBy == request.auth.uid
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if isRegistrarDuty();
+      allow create: if isRegistrarWriter() && isSemesterEdit()
+        && request.resource.data.keys().hasAny(['startsOn', 'endsOn',
+                                                'nextStartsOn', 'nextEndsOn'])
+        && request.resource.data.keys().hasOnly(['startsOn', 'endsOn',
+             'nextStartsOn', 'nextEndsOn', 'updatedBy', 'updatedAt']);
+      allow update: if isRegistrarWriter() && isSemesterEdit()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['startsOn', 'endsOn', 'nextStartsOn', 'nextEndsOn',
+                       'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // --- intakes --- One document per admission intake, with the intake's label
+    // as its ID (e.g. `JULY26`). The Registrar opens an intake, closes and
+    // reopens admission to it, and marks it UHPAB-verified. Once verified it
+    // stays closed and cannot be reopened. `sets` holds the set number each
+    // series gives this intake (typed by the Registrar, raw). The Registrar and
+    // the Registrar's assistants read.
+    match /intakes/{intakeId} {
+      function intakeSetsOk(s) {
+        return s is map
+          && s.keys().hasOnly(['certificate', 'diplomaDirect', 'diplomaExtension'])
+          && s.get('certificate', 1) is number
+          && s.get('certificate', 1) >= 1
+          && s.get('certificate', 1) <= 999
+          && s.get('diplomaDirect', 1) is number
+          && s.get('diplomaDirect', 1) >= 1
+          && s.get('diplomaDirect', 1) <= 999
+          && s.get('diplomaExtension', 1) is number
+          && s.get('diplomaExtension', 1) >= 1
+          && s.get('diplomaExtension', 1) <= 999;
+      }
+
+      // Once verified, admission stays closed; verifying closes it.
+      function intakeLockOk() {
+        let d = request.resource.data;
+        return d.admissionOpen is bool
+          && d.uhpabVerified is bool
+          && (!d.uhpabVerified || d.admissionOpen == false)
+          && (!resource.data.uhpabVerified || d.uhpabVerified);
+      }
+
+      allow read: if isRegistrarDuty();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['label', 'admissionOpen',
+             'uhpabVerified', 'sets', 'createdBy', 'createdAt'])
+        && request.resource.data.label is string
+        && request.resource.data.label.matches('[A-Z0-9][A-Z0-9-]{1,19}')
+        && intakeId == request.resource.data.label
+        && request.resource.data.admissionOpen == true
+        && request.resource.data.uhpabVerified == false
+        && intakeSetsOk(request.resource.data.get('sets', {}))
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isRegistrarWriter()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['admissionOpen', 'uhpabVerified', 'sets',
+                       'updatedBy', 'updatedAt'])
+        && intakeLockOk()
+        && intakeSetsOk(request.resource.data.get('sets', {}))
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+
+      // An intake is never deleted: students point to it.
+      allow delete: if false;
+    }
+
+    // --- UHPAB sittings --- The attempts ledger: one entry per UHPAB sitting
+    // of one paper, under the person's ID, so it follows the person when a
+    // pushback or a return from leave gives a new student number. An entry
+    // is a pass, a fail or a missed paper. A pass or fail uses an attempt (it
+    // carries `attempt`, 1 or more) and a mark; a missed paper uses none and
+    // has neither. The entry's ID is `<subjectId>_<sitting>`, where `sitting`
+    // counts this paper's entries from 1. Only the Registrar writes. A mark can
+    // be corrected (pass or fail only); entries are never deleted. Publishing
+    // an entry (`published`) is the Registrar's alone. The
+    // Registrar, assistants and Principal read; students do not.
+    match /uhpab_attempts/{personId}/sittings/{entryId} {
+      function sittingKeysOk(d) {
+        return d.keys().hasOnly(['personId', 'studentNumber', 'subjectId', 'subjectName',
+                 'year', 'semester', 'sitting', 'sittingYear',
+                 'sittingSemester', 'outcome', 'mark', 'attempt',
+                 'published', 'corrected', 'updatedBy', 'updatedAt'])
+          && d.keys().hasAll(['personId', 'studentNumber', 'subjectId', 'subjectName',
+                 'year', 'semester', 'sitting', 'sittingYear',
+                 'sittingSemester', 'outcome', 'updatedBy', 'updatedAt']);
+      }
+
+      function sittingShapeOk(d) {
+        return d.personId is string && d.personId == personId
+          && d.studentNumber is string
+          && d.studentNumber.size() >= 3 && d.studentNumber.size() <= 30
+          && d.subjectId is string
+          && d.subjectId.size() >= 1 && d.subjectId.size() <= 100
+          && d.subjectName is string
+          && d.subjectName.size() >= 1 && d.subjectName.size() <= 150
+          && d.year is int && d.year >= 1 && d.year <= 9
+          && d.semester is int && d.semester >= 1 && d.semester <= 9
+          && d.sitting is int && d.sitting >= 1 && d.sitting <= 99
+          && d.sittingYear is int && d.sittingYear >= 1 && d.sittingYear <= 9
+          && d.sittingSemester is int
+          && d.sittingSemester >= 1 && d.sittingSemester <= 9
+          && entryId == d.subjectId + '_' + string(d.sitting);
+      }
+
+      // Missed: no mark, no attempt. Pass or fail: a mark out of 100 and an
+      // attempt; 50 and above is a pass, as in the app.
+      function sittingOutcomeOk(d) {
+        return (d.outcome == 'missed'
+                  && !d.keys().hasAny(['mark', 'attempt']))
+          || (d.outcome in ['pass', 'fail']
+                  && d.keys().hasAll(['mark', 'attempt'])
+                  && d.mark is number && d.mark >= 0 && d.mark <= 100
+                  && d.attempt is int && d.attempt >= 1 && d.attempt <= 9
+                  && ((d.outcome == 'pass') == (d.mark >= 50)));
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create: if isRegistrarWriter()
+        && exists(/databases/$(database)/documents/students/$(personId))
+        && sittingKeysOk(request.resource.data)
+        && sittingShapeOk(request.resource.data)
+        && sittingOutcomeOk(request.resource.data)
+        && request.resource.data.get('published', false) is bool
+        && (request.resource.data.get('published', false) == false
+            || isRegistrarWriter())
+        && !('corrected' in request.resource.data)
+        && isFeeStamp();
+
+      // A mark's correction: the paper, the sitting and the attempt stay.
+      // Once the entry is published a correction must say so (`corrected`),
+      // and the flag stays: it is flagged, never undone silently.
+      function isCorrection() {
+        let d = request.resource.data;
+        return isRegistrarWriter()
+          && d.diff(resource.data).affectedKeys()
+               .hasOnly(['outcome', 'mark', 'corrected', 'updatedBy',
+                         'updatedAt'])
+          && resource.data.outcome in ['pass', 'fail']
+          && d.outcome in ['pass', 'fail']
+          && sittingOutcomeOk(d)
+          && d.get('corrected', false)
+               == (resource.data.get('published', false) == true
+                   || resource.data.get('corrected', false) == true)
+          && isFeeStamp();
+      }
+
+      // Publishing is the Registrar's alone and final: an entry is published
+      // once and never taken back.
+      function isPublishing() {
+        return isRegistrarWriter()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['published', 'updatedBy', 'updatedAt'])
+          && request.resource.data.published == true
+          && resource.data.get('published', false) != true
+          && isFeeStamp();
+      }
+
+      allow update: if isCorrection() || isPublishing();
+
+      allow delete: if false;
+    }
+
+    // The papers UHPAB registered the student for in one semester, under the
+    // student number, with the semester named by its start date in the
+    // calendar. One per semester and kept, because results come back after the
+    // next semester has begun and a registered paper with no result is missed.
+    // The Registrar ticks the papers from a pre-filled list; saving replaces
+    // that semester's registration. The Registrar writes, and so does an
+    // assistant while Auto-verify is on (otherwise the assistant proposes and
+    // the Registrar approves). The Registrar, assistants and Principal read.
+    match /uhpab_registration/{key}/semesters/{semesterKey} {
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['studentNumber',
+             'semesterKey', 'sittingYear', 'sittingSemester', 'papers',
+             'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['studentNumber',
+             'semesterKey', 'sittingYear', 'sittingSemester', 'papers',
+             'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.studentNumber.size() >= 3
+        && request.resource.data.studentNumber.size() <= 30
+        && request.resource.data.semesterKey == semesterKey
+        && semesterKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.sittingYear is int
+        && request.resource.data.sittingYear >= 1
+        && request.resource.data.sittingYear <= 9
+        && request.resource.data.sittingSemester is int
+        && request.resource.data.sittingSemester >= 1
+        && request.resource.data.sittingSemester <= 9
+        && request.resource.data.papers is map
+        && request.resource.data.papers.size() <= 40
+        && isFeeStamp();
+
+      allow delete: if false;
+    }
+
+    // An automatic change made when results were published, with its reason:
+    // a paper made missed, a pushback, a termination, a completed course or a
+    // retake. Written once by the Registrar and never edited or deleted. The
+    // Registrar, assistants and Principal read.
+    match /lifecycle_log/{logId} {
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['kind', 'personId',
+             'studentNumber', 'studentName', 'semesterKey', 'reason',
+             'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'personId',
+             'studentNumber', 'studentName', 'semesterKey', 'reason',
+             'createdBy', 'createdAt'])
+        && request.resource.data.kind in ['missed', 'pushback', 'termination',
+             'completed', 'retake']
+        && request.resource.data.personId is string
+        && request.resource.data.personId.size() >= 1
+        && request.resource.data.personId.size() <= 100
+        && request.resource.data.studentNumber is string
+        && request.resource.data.studentNumber.size() >= 3
+        && request.resource.data.studentNumber.size() <= 30
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() >= 1
+        && request.resource.data.studentName.size() <= 150
+        && request.resource.data.semesterKey is string
+        && request.resource.data.semesterKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 1
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // The record that results were published: the Registrar's confirmation
+    // that the marks were verified, with what it changed. Written once by the
+    // Registrar and never edited or deleted. The Registrar, assistants and
+    // Principal read.
+    match /uhpab_publishes/{publishId} {
+      function countOk(n) {
+        return n is int && n >= 0 && n <= 100000;
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['semesterKey', 'verified',
+             'headline', 'students', 'pushbacks', 'terminations', 'completed',
+             'retakeStudents', 'retakePapers', 'missedPapers', 'publishedBy',
+             'publishedAt'])
+        && request.resource.data.keys().hasAll(['semesterKey', 'verified',
+             'headline', 'students', 'pushbacks', 'terminations', 'completed',
+             'retakeStudents', 'retakePapers', 'missedPapers', 'publishedBy',
+             'publishedAt'])
+        && request.resource.data.semesterKey is string
+        && request.resource.data.semesterKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.verified == true
+        && request.resource.data.headline is string
+        && request.resource.data.headline.size() >= 1
+        && request.resource.data.headline.size() <= 300
+        && countOk(request.resource.data.students)
+        && countOk(request.resource.data.pushbacks)
+        && countOk(request.resource.data.terminations)
+        && countOk(request.resource.data.completed)
+        && countOk(request.resource.data.retakeStudents)
+        && countOk(request.resource.data.retakePapers)
+        && countOk(request.resource.data.missedPapers)
+        && request.resource.data.publishedBy == request.auth.uid
+        && request.resource.data.publishedAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // --- Movement history --- Where a person went between student numbers
+    // and out of the school: a pushback or a return from leave (written with
+    // the new record), a transfer out (with the UHPAB letter reference) or a
+    // termination. Kept under the person's ID. Written once by the Registrar
+    // and never edited or deleted. The Registrar, assistants and Principal
+    // read.
+    match /student_movements/{personId}/events/{eventId} {
+      function optionalNumberOk(d, field, low, high) {
+        return !(field in d.keys())
+          || (d[field] is number && d[field] >= low && d[field] <= high);
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['kind', 'personId',
+             'studentName', 'fromNumber', 'toNumber', 'fromSet', 'toSet',
+             'toYear', 'toSemester', 'reason', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'personId',
+             'studentName', 'fromNumber', 'reason', 'createdBy', 'createdAt'])
+        && request.resource.data.kind in ['pushback', 'returnFromLeave',
+             'transferOut', 'termination']
+        && request.resource.data.personId == personId
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() >= 1
+        && request.resource.data.studentName.size() <= 150
+        && request.resource.data.fromNumber is string
+        && request.resource.data.fromNumber.size() >= 3
+        && request.resource.data.fromNumber.size() <= 30
+        && (!('toNumber' in request.resource.data.keys())
+            || (request.resource.data.toNumber is string
+                && request.resource.data.toNumber.size() >= 3
+                && request.resource.data.toNumber.size() <= 30))
+        && optionalNumberOk(request.resource.data, 'fromSet', 1, 999)
+        && optionalNumberOk(request.resource.data, 'toSet', 1, 999)
+        && optionalNumberOk(request.resource.data, 'toYear', 1, 9)
+        && optionalNumberOk(request.resource.data, 'toSemester', 1, 9)
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 1
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // --- school/bio: public (welcome mark, PDF header); the Leading Director
+    // alone writes it. ---
+
+    match /school/{docId} {
+      /// A line that may be blank.
+      function text(value, max) {
+        return value is string && value.size() <= max;
+      }
+      /// One accreditation code: nothing blank can be marked verified.
+      function code(c) {
+        return c is map
+          && c.keys().hasAll(['label', 'value', 'verified'])
+          && c.keys().hasOnly(['label', 'value', 'verified'])
+          && text(c.label, 60)
+          && text(c.value, 60)
+          && c.verified is bool
+          && (!c.verified || c.value.size() > 0);
+      }
+      function bioOk() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['name', 'motto', 'address', 'phone', 'email',
+                 'yearFounded', 'codes', 'updatedAt', 'updatedBy'])
+          && d.keys().hasOnly(['name', 'motto', 'address', 'phone', 'email',
+               'yearFounded', 'codes', 'logo', 'updatedAt', 'updatedBy'])
+          && text(d.name, 150) && d.name.size() >= 2
+          && text(d.motto, 200)
+          && text(d.address, 300)
+          && text(d.phone, 60)
+          && text(d.email, 120)
+          && d.yearFounded is int
+          && d.yearFounded >= 1800 && d.yearFounded <= 2200
+          && d.codes.keys().hasAll(['moes', 'unmc', 'uhpab'])
+          && d.codes.keys().hasOnly(['moes', 'unmc', 'uhpab'])
+          && code(d.codes.moes)
+          && code(d.codes.unmc)
+          && code(d.codes.uhpab)
+          && (!('logo' in d) || (d.logo is bytes && d.logo.size() <= 204800))
+          && d.updatedBy == request.auth.uid
+          && d.updatedAt == request.time;
+      }
+
+      allow get: if docId == 'bio';
+      allow list: if false;
+      allow create, update: if docId == 'bio'
+        && isLeadingDirector() && bioOk();
+      allow delete: if false;
+    }
+
+    // --- director_profiles (ID = Auth uid): Directors read; each writes only
+    // their own. ---
+
+    match /director_profiles/{uid} {
+      function profileOk() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['phone', 'address', 'updatedAt'])
+          && d.keys().hasOnly(['phone', 'address', 'photo', 'updatedAt'])
+          && d.phone is string && d.phone.size() <= 60
+          && d.address is string && d.address.size() <= 300
+          && (!('photo' in d) || (d.photo is bytes && d.photo.size() <= 204800))
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if isDirector();
+      allow create, update: if isDirector()
+        && request.auth.uid == uid && profileOk();
+      allow delete: if false;
+    }
+
+    // --- director_roster/current: every Director, so unanimity can be checked.
+    // It changes one real Director at a time (added, or removed with their
+    // record terminated). ---
+
+    match /director_roster/{docId} {
+      function addsOneDirector() {
+        let added = request.resource.data.uids.removeAll(resource.data.uids);
+        return request.resource.data.uids.size() == resource.data.uids.size() + 1
+          && request.resource.data.uids.hasAll(resource.data.uids)
+          && added.size() == 1
+          && getAfter(/databases/$(database)/documents/staff/$(added[0]))
+               .data.role == 'director'
+          && getAfter(/databases/$(database)/documents/staff/$(added[0]))
+               .data.status != 'terminated';
+      }
+
+      /// One Director leaves: terminated in the same batch, never the leader.
+      function removesOneDirector() {
+        let gone = resource.data.uids.removeAll(request.resource.data.uids);
+        return request.resource.data.uids.size() == resource.data.uids.size() - 1
+          && resource.data.uids.hasAll(request.resource.data.uids)
+          && gone.size() == 1
+          && gone[0] != request.auth.uid
+          && getAfter(staffPath(gone[0])).data.role == 'director'
+          && getAfter(staffPath(gone[0])).data.status == 'terminated';
+      }
+
+      allow read: if isDirector();
+      allow create: if docId == 'current' && isLeadingDirector()
+        && request.resource.data.keys().hasOnly(['uids'])
+        && request.resource.data.uids == [request.auth.uid];
+      allow update: if docId == 'current' && isLeadingDirector()
+        && request.resource.data.keys().hasOnly(['uids'])
+        && (addsOneDirector() || removesOneDirector());
+      allow delete: if false;
+    }
+
+    // --- principal_terminations: proposed by the Leading Director with the
+    // replacement named; each Director adds only their own approval; executed
+    // only when all have. ---
+
+    match /principal_terminations/{proposalId} {
+      function changesOnly(keys) {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(keys);
+      }
+      function newProposal() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['principalUid', 'replacementName',
+                 'replacementEmail', 'reason', 'note', 'approvals', 'state',
+                 'createdBy', 'createdAt'])
+          && d.keys().hasOnly(['principalUid', 'replacementName',
+               'replacementEmail', 'reason', 'note', 'approvals', 'state',
+               'createdBy', 'createdAt'])
+          && get(/databases/$(database)/documents/staff/$(d.principalUid))
+               .data.role == 'principal'
+          && get(/databases/$(database)/documents/staff/$(d.principalUid))
+               .data.status in ['active', 'suspended']
+          && d.replacementName is string
+          && d.replacementName.size() >= 2
+          && d.replacementName.size() <= 100
+          && d.replacementEmail is string
+          && d.replacementEmail.matches('.+@.+[.].+')
+          && d.reason in
+               ['dismissed', 'leftAndAbsent', 'resigned', 'contractEnded', 'other']
+          && d.note is string && d.note.size() <= 500
+          && d.approvals == [request.auth.uid]
+          && d.state == 'open'
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time;
+      }
+      function approves() {
+        return isDirector()
+          && changesOnly(['approvals'])
+          && !(request.auth.uid in resource.data.approvals)
+          && request.resource.data.approvals
+               == resource.data.approvals.concat([request.auth.uid]);
+      }
+      function cancels() {
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'cancelled'
+          && request.resource.data.closedAt == request.time;
+      }
+      /// The old Principal is terminated and the named replacement created in
+      /// the same batch.
+      function executes() {
+        let d = request.resource.data;
+        let old = /databases/$(database)/documents/staff/$(d.principalUid);
+        let next = /databases/$(database)/documents/staff/$(d.newPrincipalUid);
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt', 'newPrincipalUid'])
+          && d.state == 'executed'
+          && d.closedAt == request.time
+          && resource.data.approvals.hasAll(
+               get(/databases/$(database)/documents/director_roster/current)
+                 .data.uids)
+          && getAfter(old).data.status == 'terminated'
+          && !exists(next)
+          && getAfter(next).data.role == 'principal'
+          && getAfter(next).data.status == 'active'
+          && getAfter(next).data.email == d.replacementEmail;
+      }
+
+      allow read: if isDirector();
+      allow create: if isLeadingDirector() && newProposal();
+      allow update: if resource.data.state == 'open'
+        && (approves() || cancels() || executes());
+      allow delete: if false;
+    }
+
+    // --- directorReports: what the Principal (or Deputy) releases to the
+    // Directors. Directors read only these, never the raw school records.
+    // A released report is immutable; a change is the next version. The
+    // document itself is the release log (who, when). Every release carries
+    // its preparer's typed stamp (name, role, initials); a release the
+    // Principal approves for the Deputy also carries the Principal's
+    // verification mark. ---
+
+    match /directorReports/{reportId} {
+      function sameKeys(d, keys) {
+        return d.keys().hasAll(keys) && d.keys().hasOnly(keys);
+      }
+      /// A version number as text (1 to 30), without type conversion.
+      function vnum(n) {
+        return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+                '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
+                '21', '22', '23', '24', '25', '26', '27', '28', '29', '30'][n];
+      }
+      /// Version 2 and later must follow the version before it.
+      function previousOk(d) {
+        let prevId = d.type + '_' + d.period + '_v' + vnum(d.version - 1);
+        let prev = /databases/$(database)/documents/directorReports/$(prevId);
+        return d.supersedes == prevId
+          && exists(prev)
+          && get(prev).data.type == d.type
+          && get(prev).data.period == d.period
+          && get(prev).data.version == d.version - 1;
+      }
+      function followsPrevious(d) {
+        return d.version == 1 ? d.supersedes == '' : previousOk(d);
+      }
+      /// A person's stamp as their own account says it: [key] is `type`
+      /// (a preparer's typed signature) or `mark` (the Principal's
+      /// verification), with its value.
+      function personStamp(s, key, value) {
+        return s is map
+          && s.keys().hasOnly(['uid', 'name', 'role', 'initials', key])
+          && s.keys().hasAll(['uid', 'name', 'role', 'initials', key])
+          && s.uid is string && exists(staffPath(s.uid))
+          && s.name == get(staffPath(s.uid)).data.name
+          && s.role == get(staffPath(s.uid)).data.role
+          && s.initials is string && s.initials.size() >= 1
+          && s.initials.size() <= 6
+          && s[key] == value;
+      }
+      /// The releaser prepared it, or the Principal approved the Deputy's
+      /// release and verified it: nobody verifies their own work.
+      function stampsOk(d, me) {
+        return personStamp(d.preparedBy, 'type', 'typed')
+          && (!('verifiedBy' in d)
+              ? d.preparedBy.uid == request.auth.uid
+              : personStamp(d.verifiedBy, 'mark', 'verified')
+                && d.verifiedBy.uid == request.auth.uid
+                && me.data.role == 'principal'
+                && d.preparedBy.uid != request.auth.uid
+                && get(staffPath(d.preparedBy.uid)).data.role
+                     == 'deputyPrincipal');
+      }
+      function isNewRelease() {
+        let d = request.resource.data;
+        let me = get(/databases/$(database)/documents/staff/$(request.auth.uid));
+        let required = ['type', 'period', 'version', 'supersedes', 'title',
+                 'note', 'figures', 'releasedBy', 'releasedByName',
+                 'releasedByRole', 'releasedAt', 'preparedBy'];
+        return d.keys().hasAll(required)
+          && d.keys().hasOnly(required.concat(['verifiedBy']))
+          && stampsOk(d, me)
+          && d.type in ['academic', 'financial', 'discipline', 'lifecycle', 'staff']
+          && d.period is string
+          && d.period.matches('[0-9]{4}-[A-Za-z0-9]{1,6}')
+          && d.version is int && d.version >= 1 && d.version <= 30
+          && reportId == d.type + '_' + d.period + '_v' + vnum(d.version)
+          && d.supersedes is string
+          && followsPrevious(d)
+          && d.title is string && d.title.size() >= 3 && d.title.size() <= 120
+          && d.note is string && d.note.size() <= 2000
+          && d.figures is map && d.figures.keys().size() <= 80
+          && d.releasedBy == request.auth.uid
+          && d.releasedByName == me.data.name
+          && d.releasedByRole == me.data.role
+          && d.releasedAt == request.time;
+      }
+
+      allow read: if isDirector() || isPrincipalLevel();
+      allow create: if isPrincipalWriter() && isNewRelease();
+      allow update, delete: if false;
+    }
+
+    // --- leader_replacements: the Leading Director's account is lost. Another
+    // Director proposes a new leader; every Director except the old leader
+    // must approve; then any approving Director executes it. The old leader
+    // (if they come back) can cancel while it is open. ---
+
+    match /leader_replacements/{proposalId} {
+      function changesOnly(keys) {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(keys);
+      }
+      function newProposal() {
+        let d = request.resource.data;
+        let leader = get(staffPath(d.leaderUid)).data;
+        let cand = get(staffPath(d.candidateUid)).data;
+        return d.keys().hasOnly(['leaderUid', 'candidateUid', 'note',
+                 'approvals', 'state', 'createdBy', 'createdAt'])
+          && d.keys().hasAll(['leaderUid', 'candidateUid', 'note',
+               'approvals', 'state', 'createdBy', 'createdAt'])
+          && leader.role == 'director'
+          && leader.get('leading', false) == true
+          && d.candidateUid != d.leaderUid
+          && cand.role == 'director'
+          && cand.status == 'active'
+          && cand.get('leading', false) == false
+          && d.note is string && d.note.size() <= 500
+          && d.approvals == [request.auth.uid]
+          && d.state == 'open'
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time;
+      }
+      function approves() {
+        return isDirector()
+          && request.auth.uid != resource.data.leaderUid
+          && changesOnly(['approvals'])
+          && !(request.auth.uid in resource.data.approvals)
+          && request.resource.data.approvals
+               == resource.data.approvals.concat([request.auth.uid]);
+      }
+      /// The old leader or the proposer withdraws it.
+      function cancels() {
+        return isDirector()
+          && (request.auth.uid == resource.data.leaderUid
+              || request.auth.uid == resource.data.createdBy)
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'cancelled'
+          && request.resource.data.closedAt == request.time;
+      }
+      /// The two staff records change in the same batch.
+      function executes() {
+        let old = staffPath(resource.data.leaderUid);
+        let next = staffPath(resource.data.candidateUid);
+        return isDirector()
+          && request.auth.uid != resource.data.leaderUid
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'executed'
+          && request.resource.data.closedAt == request.time
+          && replacementApproved(
+               /databases/$(database)/documents/leader_replacements/$(proposalId),
+               resource.data.leaderUid)
+          && get(old).data.get('leading', false) == true
+          && getAfter(old).data.get('leading', false) == false
+          && getAfter(old).data.get('replacementProposal', '') == proposalId
+          && getAfter(next).data.get('leading', false) == true
+          && getAfter(next).data.get('replacementProposal', '') == proposalId;
+      }
+
+      allow read: if isDirector();
+      allow create: if isDirector() && !isLeadingDirector() && newProposal();
+      allow update: if resource.data.state == 'open'
+        && (approves() || cancels() || executes());
+      allow delete: if false;
+    }
+
+    // --- signed_documents (Plan 1, phase 5) --- Result slips and transcripts
+    // that are stored so they can be signed. The Registrar's side prepares,
+    // edits, signs and releases; the chosen signer (Principal or Deputy)
+    // signs or returns. Signatures are the signer's own name, position,
+    // initials and date (type `typed` for now, `drawn` later), taken from
+    // their own account: nobody signs for someone else. The preparer's typed
+    // stamp is on every document; the Registrar's verification mark is added
+    // when the Registrar signs a document someone else prepared. Auto-verify
+    // has no part in any of it. A released document never changes.
+    match /signed_documents/{docId} {
+      function sdOld() { return resource.data; }
+      function sdNew() { return request.resource.data; }
+      function sdChanged() {
+        return sdNew().diff(sdOld()).affectedKeys();
+      }
+      function staffName(uid) {
+        return get(staffPath(uid)).data.name;
+      }
+      function isPrincipalLevelUid(uid) {
+        return exists(staffPath(uid))
+          && get(staffPath(uid)).data.status == 'active'
+          && get(staffPath(uid)).data.role in ['principal', 'deputyPrincipal'];
+      }
+      function sigOk(sig) {
+        return sig is map
+          && sig.keys().hasOnly(['uid', 'name', 'position', 'initials', 'type',
+                                 'signedAt'])
+          && sig.keys().hasAll(['uid', 'name', 'position', 'initials', 'type',
+                                'signedAt'])
+          && sig.uid == request.auth.uid
+          && sig.name is string && sig.name == staffName(request.auth.uid)
+          && sig.position is string && sig.position.size() >= 1
+          && sig.position.size() <= 100
+          && sig.initials is string && sig.initials.size() >= 1
+          && sig.initials.size() <= 6
+          // Only typed signatures exist yet; `drawn` is added with them.
+          && sig.type == 'typed'
+          // A server timestamp cannot be written inside an array, so the app
+          // sends its own clock. Accept it only close to the server's time:
+          // up to a day behind (a slow phone), a few minutes ahead.
+          && sig.signedAt is timestamp
+          && sig.signedAt <= request.time + duration.value(10, 'm')
+          && sig.signedAt >= request.time - duration.value(1, 'd');
+      }
+      /// The caller's own stamp: [key] is `type` (a preparer's typed
+      /// signature) or `mark` (a boss's verification), with its value.
+      function stampOk(s, key, value) {
+        return s is map
+          && s.keys().hasOnly(['uid', 'name', 'position', 'initials', key, 'at'])
+          && s.keys().hasAll(['uid', 'name', 'position', 'initials', key, 'at'])
+          && s.uid == request.auth.uid
+          && s.name is string && s.name == staffName(request.auth.uid)
+          && s.position is string && s.position.size() >= 1
+          && s.position.size() <= 100
+          && s.initials is string && s.initials.size() >= 1
+          && s.initials.size() <= 6
+          && s[key] == value
+          && s.at == request.time;
+      }
+      function preparedOk() {
+        return stampOk(sdNew().preparedBy, 'type', 'typed');
+      }
+      /// Prepared by someone else than the signer: the Registrar's signature
+      /// then carries the Registrar's verification mark. A document with no
+      /// preparer (kept before stamps) or prepared by the signer gets none.
+      function verificationOk() {
+        let prepared = sdOld().get('preparedBy', null);
+        let needsMark = prepared != null && prepared.uid != request.auth.uid;
+        return needsMark
+          ? ('verifiedBy' in sdChanged())
+              && stampOk(sdNew().verifiedBy, 'mark', 'verified')
+          : !('verifiedBy' in sdChanged());
+      }
+
+      /// One signature added to the end; the earlier ones untouched, and none
+      /// by the caller already.
+      function addsMySignature() {
+        let before = sdOld().signatures;
+        let after = sdNew().signatures;
+        // At most two signatures, so "the earlier ones untouched" is just
+        // the first one still being the same. No list slicing: an empty
+        // slice made the rule fail on the very first signature.
+        return before is list
+          && after is list
+          && after.size() == before.size() + 1
+          && after.size() <= 2
+          && (before.size() == 0 || after[0] == before[0])
+          && sigOk(after[before.size()])
+          && (before.size() == 0 || before[0].uid != request.auth.uid);
+      }
+      function notReleased() {
+        return sdOld().status != 'released';
+      }
+      /// The chosen signer has not signed yet (only the caller's own
+      /// signature, or none, is on the document).
+      function signerNotSigned() {
+        return sdOld().signatures.size() == 0
+          || (sdOld().signatures.size() == 1
+              && sdOld().signatures[0].uid == request.auth.uid);
+      }
+      function isFullySigned() {
+        let s = sdOld().signatures;
+        return (sdOld().signerUid == null
+                && s.size() == 1 && s[0].uid == request.auth.uid)
+          || (sdOld().signerUid != null && s.size() == 2
+              && ((s[0].uid == request.auth.uid && s[1].uid == sdOld().signerUid)
+                  || (s[0].uid == sdOld().signerUid
+                      && s[1].uid == request.auth.uid)));
+      }
+
+      function isNewDocument() {
+        let d = sdNew();
+        return d.keys().hasOnly(['kind', 'studentNumber', 'studentName',
+                                 'title', 'content', 'status', 'createdBy',
+                                 'createdByName', 'signerUid', 'signerName',
+                                 'signatures', 'returnReason', 'createdAt',
+                                 'updatedAt', 'releasedAt', 'preparedBy'])
+          && d.keys().hasAll(['kind', 'studentNumber', 'studentName', 'title',
+                              'content', 'status', 'createdBy', 'signerUid',
+                              'signatures', 'createdAt', 'updatedAt',
+                              'preparedBy'])
+          && d.kind in ['result_slip', 'transcript']
+          && d.studentNumber is string && d.studentNumber.size() <= 40
+          && d.studentName is string && d.studentName.size() <= 200
+          && d.title is string && d.title.size() <= 200
+          && d.content is string && d.content.size() <= 200000
+          && d.status == 'draft'
+          && d.createdBy == request.auth.uid
+          && preparedOk()
+          && d.signerUid == null
+          && d.signatures == []
+          && (!('returnReason' in d) || d.returnReason == null)
+          && (!('releasedAt' in d) || d.releasedAt == null)
+          && d.createdAt == request.time
+          && d.updatedAt == request.time;
+      }
+
+      /// New wording. Clears every signature, and sends it to the chosen
+      /// signer again if there is one.
+      function isEdit() {
+        let d = sdNew();
+        return notReleased()
+          && sdChanged().hasOnly(['title', 'content', 'status', 'signatures',
+                                  'preparedBy', 'verifiedBy', 'returnReason',
+                                  'updatedAt'])
+          && d.title is string && d.title.size() <= 200
+          && d.content is string && d.content.size() <= 200000
+          && d.signatures == []
+          && preparedOk()
+          && d.verifiedBy == null
+          && d.returnReason == null
+          && d.status == (sdOld().signerUid == null ? 'draft'
+                                                    : 'awaiting_signature')
+          && d.updatedAt == request.time;
+      }
+
+      /// The Registrar signs. Only the Registrar's own account.
+      function isRegistrarSign() {
+        return notReleased()
+          && sdOld().status in ['draft', 'awaiting_signature']
+          && sdChanged().hasOnly(['signatures', 'verifiedBy', 'updatedAt'])
+          && addsMySignature()
+          && verificationOk()
+          && sdNew().updatedAt == request.time;
+      }
+
+      /// Add or change the second signer, or take them off, until they sign.
+      function isSignerChange() {
+        let d = sdNew();
+        return notReleased()
+          && signerNotSigned()
+          && sdChanged().hasOnly(['signerUid', 'signerName', 'status',
+                                  'returnReason', 'updatedAt'])
+          && d.returnReason == null
+          && d.updatedAt == request.time
+          && ((d.signerUid is string && isPrincipalLevelUid(d.signerUid)
+               && d.signerName == staffName(d.signerUid)
+               && d.status == 'awaiting_signature')
+              || (d.signerUid == null && d.signerName == null
+                  && d.status == 'draft'));
+      }
+
+      function isRelease() {
+        return notReleased()
+          && sdOld().status in ['draft', 'awaiting_signature']
+          && isFullySigned()
+          && sdChanged().hasOnly(['status', 'releasedAt', 'updatedAt'])
+          && sdNew().status == 'released'
+          && sdNew().releasedAt == request.time
+          && sdNew().updatedAt == request.time;
+      }
+
+      function isChosenSigner() {
+        return isPrincipalLevel() && sdOld().signerUid == request.auth.uid;
+      }
+
+      function isSignerSign() {
+        return isChosenSigner()
+          && sdOld().status == 'awaiting_signature'
+          && sdChanged().hasOnly(['signatures', 'updatedAt'])
+          && addsMySignature()
+          && sdNew().updatedAt == request.time;
+      }
+
+      function isSignerReturn() {
+        let d = sdNew();
+        return isChosenSigner()
+          && sdOld().status == 'awaiting_signature'
+          && sdChanged().hasOnly(['status', 'returnReason', 'updatedAt'])
+          && d.status == 'returned'
+          && d.returnReason is string && d.returnReason.size() >= 1
+          && d.returnReason.size() <= 300
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if isRegistrarDuty()
+        || (isPrincipalLevel()
+            && (resource.data.signerUid == request.auth.uid
+                || resource.data.status == 'released'));
+
+      allow create: if isRegistrarDuty() && isNewDocument();
+
+      allow update: if (isRegistrarDuty() && isEdit())
+        || (isRegistrar()
+            && (isRegistrarSign() || isSignerChange() || isRelease()))
+        || isSignerSign()
+        || isSignerReturn();
+
+      allow delete: if isRegistrar() && notReleased();
+    }
+
+    // --- deputy_terminations: proposed by the Leading Director; each Director
+    // adds only their own approval; executed only when all have. Like the
+    // Principal's, but no replacement is named: the school can run without a
+    // Deputy. ---
+
+    match /deputy_terminations/{proposalId} {
+      function changesOnly(keys) {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(keys);
+      }
+      function newProposal() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['deputyUid', 'reason', 'note', 'approvals',
+                 'state', 'createdBy', 'createdAt'])
+          && d.keys().hasOnly(['deputyUid', 'reason', 'note', 'approvals',
+               'state', 'createdBy', 'createdAt'])
+          && get(staffPath(d.deputyUid)).data.role == 'deputyPrincipal'
+          && get(staffPath(d.deputyUid)).data.status in ['active', 'suspended']
+          && d.reason in
+               ['dismissed', 'leftAndAbsent', 'resigned', 'contractEnded', 'other']
+          && d.note is string && d.note.size() <= 500
+          && d.approvals == [request.auth.uid]
+          && d.state == 'open'
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time;
+      }
+      function approves() {
+        return isDirector()
+          && changesOnly(['approvals'])
+          && !(request.auth.uid in resource.data.approvals)
+          && request.resource.data.approvals
+               == resource.data.approvals.concat([request.auth.uid]);
+      }
+      function cancels() {
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'cancelled'
+          && request.resource.data.closedAt == request.time;
+      }
+      /// The Deputy's record is terminated in the same batch.
+      function executes() {
+        let d = request.resource.data;
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && d.state == 'executed'
+          && d.closedAt == request.time
+          && resource.data.approvals.hasAll(
+               get(/databases/$(database)/documents/director_roster/current)
+                 .data.uids)
+          && getAfter(staffPath(resource.data.deputyUid)).data.status
+               == 'terminated';
+      }
+
+      allow read: if isDirector();
+      allow create: if isLeadingDirector() && newProposal();
+      allow update: if resource.data.state == 'open'
+        && (approves() || cancels() || executes());
+      allow delete: if false;
+    }
+
+    // --- profiles/{uid}: staff and tutor photos. Each writes only their own,
+    // and only the owner can remove their own photo. Directors' photos stay
+    // in director_profiles. ---
+
+    match /profiles/{uid} {
+      function profileOk() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['phone', 'updatedAt'])
+          && d.keys().hasOnly(['phone', 'photo', 'updatedAt'])
+          && d.phone is string && d.phone.size() <= 60
+          && (!('photo' in d) || (d.photo is bytes && d.photo.size() <= 204800))
+          && d.updatedAt == request.time;
+      }
+
+      // The Registrar reads tutors' photos only.
+      allow get: if request.auth != null
+        && (request.auth.uid == uid
+            || isDirector()
+            || isPrincipalLevel()
+            || (isRegistrar()
+                && exists(/databases/$(database)/documents/tutors/$(uid))));
+      allow list: if false;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && (isActiveStaffRecord() || isActiveTutor())
+        && profileOk();
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && (isActiveStaffRecord() || isActiveTutor())
+        && profileOk();
+      allow delete: if false;
+    }
+
+    // --- student_profiles/{studentKey}: the student's own daily photo. Set
+    // only by the linked student account, live at once. Nobody else
+    // can change or remove it. The official photo is in student_bio. ---
+
+    match /student_profiles/{key} {
+      function ownPhotoOk() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['photo', 'updatedAt'])
+          && (!('photo' in d) || (d.photo is bytes && d.photo.size() <= 204800))
+          && d.updatedAt == request.time;
+      }
+
+      allow get: if viewsStudentKey(key) || isRegistrarDuty() || isPrincipalLevel();
+      allow list: if false;
+      allow create: if studentLinked(key) && ownPhotoOk();
+      allow update: if studentLinked(key) && ownPhotoOk();
+      allow delete: if false;
+    }
+
+    // --- student_questions: a student's question about one file, with one
+    // answer. Only the Worker creates them (it fills the names, subject and
+    // topic and holds the daily limit). Nothing is deleted: a removed one is
+    // marked and hidden. ---
+
+    match /student_questions/{questionId} {
+      /// An active tutor of the subject who covers the topic ('' = no topic).
+      function answeringTutor() {
+        return isActiveTutor()
+          && isAssignedToSubject(request.auth.uid, resource.data.subjectId)
+          && coversTopic(request.auth.uid, resource.data.subjectId,
+                         resource.data.topic);
+      }
+
+      /// An open question, or the tutor's own answer being edited.
+      function answers() {
+        let d = request.resource.data;
+        return answeringTutor()
+          && resource.data.removed == false
+          && (resource.data.status == 'open'
+              || resource.data.tutorId == request.auth.uid)
+          && d.diff(resource.data).affectedKeys().hasOnly(
+               ['answer', 'tutorId', 'tutorName', 'answeredAt', 'status'])
+          && d.status == 'answered'
+          && d.tutorId == request.auth.uid
+          && d.tutorName == get(
+               /databases/$(database)/documents/tutors/$(request.auth.uid)).data.name
+          && d.answeredAt == request.time
+          && d.answer is string
+          && d.answer.size() >= 1
+          && d.answer.size() <= 2000;
+      }
+
+      function takesDown() {
+        let d = request.resource.data;
+        return (isRegistrar() || isPrincipalLevel())
+          && d.diff(resource.data).affectedKeys()
+               .hasOnly(['removed', 'removedBy', 'removedAt'])
+          && d.removed == true
+          && d.removedBy == request.auth.uid
+          && d.removedAt == request.time;
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel()
+        || (resource.data.removed == false
+            && (viewsStudentKey(resource.data.studentKey) || answeringTutor()));
+      allow update: if answers() || takesDown();
+      allow create, delete: if false;
+    }
+
+    // Contact details of a student and parent, shared by the Registrar and
+    // the Bursar so both offices hold the same ones. ID: student number
+    // (/ as _) or payment code, as in student_bio. Either office may write
+    // (an assistant waits for approval while Auto-verify is off); the other
+    // office is told through office_alerts.
+    match /student_contacts/{key} {
+      function contactShapeOk() {
+        return request.resource.data.keys().hasOnly(
+             ['phone', 'email', 'guardianPhone', 'guardianName', 'updatedBy', 'updatedAt'])
+          && request.resource.data.get('phone', '') is string
+          && request.resource.data.get('phone', '').size() <= 30
+          && request.resource.data.get('guardianPhone', '') is string
+          && request.resource.data.get('guardianPhone', '').size() <= 30
+          && request.resource.data.get('guardianName', '') is string
+          && request.resource.data.get('guardianName', '').size() <= 80
+          && request.resource.data.get('email', '') is string
+          && request.resource.data.get('email', '').size() <= 120
+          && isFeeStamp();
+      }
+
+      allow read: if isRegistrarDuty() || isBursarDuty() || isPrincipalLevel();
+      allow create, update: if (isRegistrarWriter() || isBursarWriter())
+        && contactShapeOk();
+      allow delete: if false;
+    }
+
+    // One office telling the other that it changed shared student data.
+    match /office_alerts/{alertId} {
+      function alertForMe() {
+        return (resource.data.toOffice == 'registrar' && isRegistrarDuty())
+          || (resource.data.toOffice == 'bursar' && isBursarDuty());
+      }
+      function alertShapeOk() {
+        return request.resource.data.keys().hasOnly(
+             ['fromOffice', 'toOffice', 'key', 'summary', 'by', 'byName',
+              'at', 'seen'])
+          && request.resource.data.key is string
+          && request.resource.data.summary is string
+          && request.resource.data.summary.size() <= 300
+          && request.resource.data.byName is string
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.seen == false
+          && ((request.resource.data.fromOffice == 'registrar'
+               && request.resource.data.toOffice == 'bursar'
+               && isRegistrarWriter())
+              || (request.resource.data.fromOffice == 'bursar'
+                  && request.resource.data.toOffice == 'registrar'
+                  && isBursarWriter()));
+      }
+
+      allow read: if alertForMe() || isPrincipalLevel();
+      allow create: if alertShapeOk();
+      // The receiving office marks it seen, nothing else.
+      allow update: if alertForMe()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
+        && request.resource.data.seen == true;
+      allow delete: if false;
+    }
+
+    // fee_attempts (the Worker's guess counter) has no rule: apps are denied.
+
+    // --- system/setup --- Public get, no list; created once, never changed.
+    // --- system/registration --- Public get. Only the Principal or Deputy
+    // close or reopen self-registration. Closing refuses new tutor records
+    // and new staff applications (see 05_people, 02a_staff_applications).
+
+    match /system/{docId} {
+      function isRegistrationSwitch() {
+        let d = request.resource.data;
+        return docId == 'registration'
+          && isPrincipalWriter()
+          && d.keys().hasOnly(['open', 'changedBy', 'changedAt'])
+          && d.keys().hasAll(['open', 'changedBy', 'changedAt'])
+          && d.open is bool
+          && d.changedBy == request.auth.uid
+          && d.changedAt == request.time;
+      }
+
+      allow get: if docId in ['setup', 'registration'];
+      allow list: if false;
+
+      allow create: if (docId == 'setup'
+        && request.auth != null
+        && request.resource.data.createdAt == request.time
+        // The first Director, who becomes the Leading Director.
+        && request.resource.data.keys().hasAll(['directorUid', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['directorUid', 'createdAt'])
+        && request.resource.data.directorUid == request.auth.uid
+        && existsAfter(
+             /databases/$(database)/documents/staff/$(request.auth.uid))
+        && getAfter(
+             /databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role == 'director')
+        || isRegistrationSwitch();
+
+      allow update: if isRegistrationSwitch();
+
+      allow delete: if false;
+    }
+
+    // --- Default deny ---
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+  }
+}

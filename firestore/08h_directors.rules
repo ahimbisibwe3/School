@@ -1,0 +1,68 @@
+    // --- school/bio: public (welcome mark, PDF header); the Leading Director
+    // alone writes it. ---
+
+    match /school/{docId} {
+      /// A line that may be blank.
+      function text(value, max) {
+        return value is string && value.size() <= max;
+      }
+      /// One accreditation code: nothing blank can be marked verified.
+      function code(c) {
+        return c is map
+          && c.keys().hasAll(['label', 'value', 'verified'])
+          && c.keys().hasOnly(['label', 'value', 'verified'])
+          && text(c.label, 60)
+          && text(c.value, 60)
+          && c.verified is bool
+          && (!c.verified || c.value.size() > 0);
+      }
+      function bioOk() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['name', 'motto', 'address', 'phone', 'email',
+                 'yearFounded', 'codes', 'updatedAt', 'updatedBy'])
+          && d.keys().hasOnly(['name', 'motto', 'address', 'phone', 'email',
+               'yearFounded', 'codes', 'logo', 'updatedAt', 'updatedBy'])
+          && text(d.name, 150) && d.name.size() >= 2
+          && text(d.motto, 200)
+          && text(d.address, 300)
+          && text(d.phone, 60)
+          && text(d.email, 120)
+          && d.yearFounded is int
+          && d.yearFounded >= 1800 && d.yearFounded <= 2200
+          && d.codes.keys().hasAll(['moes', 'unmc', 'uhpab'])
+          && d.codes.keys().hasOnly(['moes', 'unmc', 'uhpab'])
+          && code(d.codes.moes)
+          && code(d.codes.unmc)
+          && code(d.codes.uhpab)
+          && (!('logo' in d) || (d.logo is bytes && d.logo.size() <= 204800))
+          && d.updatedBy == request.auth.uid
+          && d.updatedAt == request.time;
+      }
+
+      allow get: if docId == 'bio';
+      allow list: if false;
+      allow create, update: if docId == 'bio'
+        && isLeadingDirector() && bioOk();
+      allow delete: if false;
+    }
+
+    // --- director_profiles (ID = Auth uid): Directors read; each writes only
+    // their own. ---
+
+    match /director_profiles/{uid} {
+      function profileOk() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['phone', 'address', 'updatedAt'])
+          && d.keys().hasOnly(['phone', 'address', 'photo', 'updatedAt'])
+          && d.phone is string && d.phone.size() <= 60
+          && d.address is string && d.address.size() <= 300
+          && (!('photo' in d) || (d.photo is bytes && d.photo.size() <= 204800))
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if isDirector();
+      allow create, update: if isDirector()
+        && request.auth.uid == uid && profileOk();
+      allow delete: if false;
+    }
+

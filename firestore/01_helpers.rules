@@ -1,0 +1,104 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper functions ---
+
+    /// Any active record in `staff`, Directors included. Status is read live, so
+    /// suspension is immediate; the role claim is never trusted.
+    function isActiveStaffRecord() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.status == 'active';
+    }
+
+    /// Active day-to-day staff. Directors are NOT included: they read only
+    /// what is released to them, never the school's raw records.
+    function isStaff() {
+      return isActiveStaffRecord()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role != 'director';
+    }
+
+    /// Active staff with the given role.
+    function isStaffRole(role) {
+      return isStaff()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role == role;
+    }
+
+    /// An active Director. Many are allowed.
+    function isDirector() {
+      return isActiveStaffRecord()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role == 'director';
+    }
+
+    /// The one Leading Director.
+    function isLeadingDirector() {
+      return isDirector()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.get('leading', false) == true;
+    }
+
+    /// Coursework marks within their weights; a draft may miss some.
+    function isMark(marks, part, max) {
+      return !(part in marks)
+        || (marks[part] is number && marks[part] >= 0 && marks[part] <= max);
+    }
+    function isCourseworkMarks(marks) {
+      return marks is map
+        && marks.keys().hasOnly(
+             ['practical', 'assignments', 'tests', 'clinical', 'recordBook'])
+        && isMark(marks, 'practical', 10)
+        && isMark(marks, 'assignments', 5)
+        && isMark(marks, 'tests', 5)
+        && isMark(marks, 'clinical', 10)
+        && isMark(marks, 'recordBook', 10);
+    }
+
+    /// A short line of text, which may be blank.
+    function isLine(value) {
+      return value is string && value.size() <= 200;
+    }
+
+    function isPrincipal()      { return isStaffRole('principal'); }
+    function isDeputy()         { return isStaffRole('deputyPrincipal'); }
+    /// The Deputy has the Principal's powers, except where isPrincipal() is
+    /// used.
+    function isPrincipalLevel() { return isPrincipal() || isDeputy(); }
+    function isRegistrar()      { return isStaffRole('registrar'); }
+    function isBursar()         { return isStaffRole('bursar'); }
+
+    /// Grantable roles for a staffMember (none by default): registrarAssistant,
+    /// bursarAssistant, publisher.
+    function isRoleList(roles) {
+      return roles is list
+        && roles.size() <= 3
+        && roles.toSet().size() == roles.size()
+        && roles.hasOnly(['registrarAssistant', 'bursarAssistant', 'publisher']);
+    }
+
+    /// True for an active custom-position staff member holding `role`.
+    function hasAssignedRole(role) {
+      return isStaffRole('staffMember')
+        && role in get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.get('roles', []);
+    }
+
+    /// Registrar or assistant. Elsewhere use isRegistrar().
+    function isRegistrarDuty() { return isRegistrar() || hasAssignedRole('registrarAssistant'); }
+    /// The built-in Bursar (senior) or a Bursar assistant.
+    function isBursarDuty()    { return isBursar() || hasAssignedRole('bursarAssistant'); }
+
+    /// Who may read the school's academic records (students, results,
+    /// discipline, placements, attendance, subjects, content): the Registrar
+    /// and assistants, the Principal and Deputy. A custom staff member with no
+    /// assigned role is NOT included, and neither is a Director.
+    function isRecordsStaff() { return isRegistrarDuty() || isPrincipalLevel(); }
+    /// Who may look a student up by number: the above, and the Bursar side,
+    /// who need the student number for fees.
+    function isStudentLookupStaff() { return isRecordsStaff() || isBursarDuty(); }
+

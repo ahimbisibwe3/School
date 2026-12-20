@@ -1,0 +1,34 @@
+import 'package:go_router/go_router.dart';
+import '../app_routes.dart';
+import '../../../screens/staff/home/staff_home_screen.dart';
+import '../../../screens/registrar/bio/student_bio_screen.dart';
+import '../../../screens/admin/students/student_detail_screen.dart';
+import '../../../screens/registrar/coursework/coursework_screen.dart';
+import '../../../screens/registrar/uhpab/uhpab_screen.dart';
+import '../../../screens/registrar/uhpab/uhpab_sittings_screen.dart';
+import '../../../screens/registrar/uhpab/uhpab_publish_screen.dart';
+import '../../../screens/registrar/reentry/reentry_list_screen.dart';
+import '../../../screens/registrar/reentry/reentry_sheet_screen.dart';
+import '../../../screens/registrar/reentry/student_history_screen.dart';
+import '../../../screens/registrar/discipline/discipline_screen.dart';
+import '../../../screens/discipline/inbox_screen.dart';
+import '../../../screens/registrar/trash/trash_screen.dart';
+import '../../../screens/registrar/semester/semester_calendar_screen.dart';
+import '../../../screens/registrar/intakes/intakes_screen.dart';
+import '../../../screens/registrar/admissions/admissions_screen.dart';
+import '../../../screens/registrar/placements/placements_screen.dart';
+import '../../../screens/registrar/attendance/attendance_screen.dart';
+import '../../../screens/registrar/documents/result_document_screen.dart';
+import '../../../screens/registrar/signed/signed_document_screen.dart';
+import '../../../screens/registrar/signed/signed_documents_screen.dart';
+import '../../../data/models/student_record.dart';
+import '../../../screens/registrar/student_number/student_number_format_screen.dart';
+import '../../../screens/admin/structure/admin_structure_screen.dart';
+import '../../../screens/admin/tutors/admin_tutors_screen.dart';
+import '../../../screens/registrar/circular_dates/circular_dates_screen.dart';
+import '../../../screens/registrar/departed/departed_tutors_screen.dart';
+import '../../../screens/admin/students/admin_students_screen.dart';
+
+part 'registrar_routes_registrar_routes.dart';
+part 'registrar_routes_more.dart';
+

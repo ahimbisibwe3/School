@@ -1,0 +1,54 @@
+    /// Principal level may edit another's name and position only; never their
+    /// own or the Principal's; only the Principal edits the Deputy.
+    function isStaffDetailsEdit(staffId) {
+      return isPrincipalWriter()
+        && staffId != request.auth.uid
+        && resource.data.role != 'principal'
+        && resource.data.role != 'director'
+        && (resource.data.role != 'deputyPrincipal' || isPrincipal())
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'position', 'updatedAt', 'updatedBy'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && (
+          (resource.data.role == 'staffMember'
+            && request.resource.data.position is string
+            && request.resource.data.position.size() >= 2
+            && request.resource.data.position.size() <= 60)
+          || (resource.data.role != 'staffMember'
+            && !('position' in request.resource.data))
+        )
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// A phone number the staff record may hold.
+    function validPhone(p) {
+      return p is string && p.size() >= 5 && p.size() <= 15;
+    }
+
+    /// Anyone on the staff, whatever their role, adds or corrects their own
+    /// phone number, and nothing else. Suspended staff cannot.
+    function isOwnPhoneEdit(staffId) {
+      return request.auth.uid == staffId
+        && resource.data.status == 'active'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['phone', 'updatedAt', 'updatedBy'])
+        && validPhone(request.resource.data.phone)
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// Principal level changes a staffMember's roles only; never their own.
+    function isRolesEdit(staffId) {
+      return isPrincipalWriter()
+        && staffId != request.auth.uid
+        && resource.data.role == 'staffMember'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['roles', 'updatedAt', 'updatedBy'])
+        && isRoleList(request.resource.data.roles)
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+

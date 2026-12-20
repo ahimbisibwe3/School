@@ -1,0 +1,27 @@
+      function isSignerReturn() {
+        let d = sdNew();
+        return isChosenSigner()
+          && sdOld().status == 'awaiting_signature'
+          && sdChanged().hasOnly(['status', 'returnReason', 'updatedAt'])
+          && d.status == 'returned'
+          && d.returnReason is string && d.returnReason.size() >= 1
+          && d.returnReason.size() <= 300
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if isRegistrarDuty()
+        || (isPrincipalLevel()
+            && (resource.data.signerUid == request.auth.uid
+                || resource.data.status == 'released'));
+
+      allow create: if isRegistrarDuty() && isNewDocument();
+
+      allow update: if (isRegistrarDuty() && isEdit())
+        || (isRegistrar()
+            && (isRegistrarSign() || isSignerChange() || isRelease()))
+        || isSignerSign()
+        || isSignerReturn();
+
+      allow delete: if isRegistrar() && notReleased();
+    }
+

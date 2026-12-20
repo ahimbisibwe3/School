@@ -1,0 +1,25 @@
+    // --- Assistant verification ---
+
+    /// Senior's Auto-verify switch; missing means ON.
+    function autoVerify(senior) {
+      return !exists(/databases/$(database)/documents/settings/autoVerify)
+        || get(/databases/$(database)/documents/settings/autoVerify)
+             .data.get(senior, true) == true;
+    }
+
+    /// The Principal, or the Deputy while the Principal's Auto-verify is on.
+    /// Every Principal-level write goes through this; reads do not.
+    function isPrincipalWriter() {
+      return isPrincipal() || (isDeputy() && autoVerify('principal'));
+    }
+
+    /// Direct writes: the senior, or an assistant while Auto-verify is on.
+    function isRegistrarWriter() {
+      return isRegistrar()
+        || (hasAssignedRole('registrarAssistant') && autoVerify('registrar'));
+    }
+    function isBursarWriter() {
+      return isBursar()
+        || (hasAssignedRole('bursarAssistant') && autoVerify('bursar'));
+    }
+

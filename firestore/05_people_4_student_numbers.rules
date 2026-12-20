@@ -1,0 +1,21 @@
+    // One document per student number: the way from a number to its record and
+    // the reservation that keeps numbers unique. Created in the same batch as
+    // the student record it points at, and never changed or deleted. A number
+    // that is taken cannot be created again, so a duplicate admission fails.
+    // Read by staff and by the student whose account is tied to the number.
+    match /student_numbers/{key} {
+      allow get: if isStudentLookupStaff() || viewsStudentKey(key);
+      allow list: if isStudentLookupStaff();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['studentNumber', 'studentId'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.studentId is string
+        && key == studentNumberKey(request.resource.data.studentNumber)
+        && existsAfter(/databases/$(database)/documents/students/$(request.resource.data.studentId))
+        && getAfter(/databases/$(database)/documents/students/$(request.resource.data.studentId))
+             .data.studentNumber == request.resource.data.studentNumber;
+
+      allow update, delete: if false;
+    }
+

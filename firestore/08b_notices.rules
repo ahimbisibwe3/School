@@ -1,0 +1,50 @@
+    // --- notices (one recipient) --- Recipient reads and marks read once.
+    // Senders limited by kind; no edits or deletes. Worker-only kinds are not
+    // creatable here.
+    match /notices/{noticeId} {
+      function canSendNotice(kind) {
+        return (kind == 'discipline_outcome' && isRegistrarWriter())
+          || (kind == 'verification_result' && (isRegistrar() || isBursar() || isPrincipal()))
+          || (kind == 'post_removed' && isPrincipalWriter())
+          || (kind == 'signature_request' && isRegistrar())
+          || (kind == 'document_returned' && isPrincipalLevel());
+      }
+
+      function isNewNotice() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['toUid', 'kind', 'title', 'body', 'fromUid',
+                                 'fromName', 'createdAt', 'readAt', 'ref',
+                                 'sensitive'])
+          && d.keys().hasAll(['toUid', 'kind', 'title', 'body', 'fromUid',
+                              'fromName', 'createdAt', 'readAt'])
+          && d.toUid is string && d.toUid.size() > 0 && d.toUid.size() <= 128
+          && d.toUid != request.auth.uid
+          && d.kind is string && canSendNotice(d.kind)
+          && d.title is string && d.title.size() >= 1 && d.title.size() <= 100
+          && d.body is string && d.body.size() >= 1 && d.body.size() <= 1000
+          && d.fromUid == request.auth.uid
+          && d.fromName is string && d.fromName.size() <= 100
+          && (!('sensitive' in d) || d.sensitive is bool)
+          && d.createdAt == request.time
+          && d.readAt == null
+          && (!('ref' in d)
+              || (d.ref is map
+                  && d.ref.keys().hasOnly(['type', 'id'])
+                  && d.ref.type is string && d.ref.type.size() <= 60
+                  && d.ref.id is string && d.ref.id.size() <= 200));
+      }
+
+      allow read: if request.auth != null
+        && resource.data.toUid == request.auth.uid;
+
+      allow create: if isNewNotice();
+
+      allow update: if request.auth != null
+        && resource.data.toUid == request.auth.uid
+        && resource.data.readAt == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
+        && request.resource.data.readAt == request.time;
+
+      allow delete: if false;
+    }
+

@@ -1,0 +1,58 @@
+      /// A Director's record: own name, handover, replacing a lost leader,
+      /// or removal and return by the Leading Director.
+      function directorRecordUpdate(staffId, me) {
+        return (staffId == request.auth.uid && isOwnDirectorNameEdit(staffId))
+          || isHandoverGive(staffId, me)
+          || isHandoverReceive(staffId, me)
+          || isReplacedLeader(staffId, me)
+          || isReplacementLeader(staffId, me)
+          || isDirectorRemoval(staffId, me)
+          || isDirectorReinstatement(staffId, me);
+      }
+
+      /// Anyone else's record. Suspending: Principal level (the Deputy only
+      /// by the Principal), any Director, or the boss of an assistant.
+      /// Terminating and reinstating: the Leading Director alone; the Principal
+      /// and the Deputy go through their Directors' flows.
+      function otherRecordUpdate(staffId) {
+        return (isPrincipalWriter()
+          && staffId != request.auth.uid
+          && resource.data.role != 'principal'
+          && resource.data.role != 'director'
+          && (resource.data.role != 'deputyPrincipal' || isPrincipal())
+          && request.resource.data.updatedBy == request.auth.uid
+          && request.resource.data.updatedAt == request.time
+          && resource.data.status in ['active', 'suspended']
+          && request.resource.data.status in ['active', 'suspended']
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'updatedAt', 'updatedBy']))
+        || isDirectorStaffSuspension()
+        || isBossSuspension()
+        || isStaffTerminationByLeader()
+        || isStaffReinstatementByLeader()
+        || isStaffDetailsEdit(staffId)
+        || isRolesEdit(staffId)
+        || isPrincipalSuspension()
+        || isPrincipalTermination(staffId)
+        || isDeputyTermination(staffId);
+      }
+
+      allow update: if request.auth != null
+        && (isOwnPhoneEdit(staffId)
+            || (resource.data.role == 'director'
+                ? directorRecordUpdate(staffId, get(staffPath(request.auth.uid)).data)
+                : otherRecordUpdate(staffId)));
+
+      // Clear the Archive: terminated records only; never self or the
+      // Principal.
+      allow delete: if isPrincipalWriter()
+        && staffId != request.auth.uid
+        && resource.data.role != 'principal'
+        && resource.data.role != 'director'
+        && (resource.data.role != 'deputyPrincipal' || isPrincipal())
+        && resource.data.status == 'terminated';
+    }
+
+    // --- staff_positions: custom job titles --- Public (shown before sign-in).
+    // A position grants nothing.
+

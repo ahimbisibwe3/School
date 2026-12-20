@@ -1,0 +1,97 @@
+    // --- UHPAB sittings --- The attempts ledger: one entry per UHPAB sitting
+    // of one paper, under the person's ID, so it follows the person when a
+    // pushback or a return from leave gives a new student number. An entry
+    // is a pass, a fail or a missed paper. A pass or fail uses an attempt (it
+    // carries `attempt`, 1 or more) and a mark; a missed paper uses none and
+    // has neither. The entry's ID is `<subjectId>_<sitting>`, where `sitting`
+    // counts this paper's entries from 1. Only the Registrar writes. A mark can
+    // be corrected (pass or fail only); entries are never deleted. Publishing
+    // an entry (`published`) is the Registrar's alone. The
+    // Registrar, assistants and Principal read; students do not.
+    match /uhpab_attempts/{personId}/sittings/{entryId} {
+      function sittingKeysOk(d) {
+        return d.keys().hasOnly(['personId', 'studentNumber', 'subjectId', 'subjectName',
+                 'year', 'semester', 'sitting', 'sittingYear',
+                 'sittingSemester', 'outcome', 'mark', 'attempt',
+                 'published', 'corrected', 'updatedBy', 'updatedAt'])
+          && d.keys().hasAll(['personId', 'studentNumber', 'subjectId', 'subjectName',
+                 'year', 'semester', 'sitting', 'sittingYear',
+                 'sittingSemester', 'outcome', 'updatedBy', 'updatedAt']);
+      }
+
+      function sittingShapeOk(d) {
+        return d.personId is string && d.personId == personId
+          && d.studentNumber is string
+          && d.studentNumber.size() >= 3 && d.studentNumber.size() <= 30
+          && d.subjectId is string
+          && d.subjectId.size() >= 1 && d.subjectId.size() <= 100
+          && d.subjectName is string
+          && d.subjectName.size() >= 1 && d.subjectName.size() <= 150
+          && d.year is int && d.year >= 1 && d.year <= 9
+          && d.semester is int && d.semester >= 1 && d.semester <= 9
+          && d.sitting is int && d.sitting >= 1 && d.sitting <= 99
+          && d.sittingYear is int && d.sittingYear >= 1 && d.sittingYear <= 9
+          && d.sittingSemester is int
+          && d.sittingSemester >= 1 && d.sittingSemester <= 9
+          && entryId == d.subjectId + '_' + string(d.sitting);
+      }
+
+      // Missed: no mark, no attempt. Pass or fail: a mark out of 100 and an
+      // attempt; 50 and above is a pass, as in the app.
+      function sittingOutcomeOk(d) {
+        return (d.outcome == 'missed'
+                  && !d.keys().hasAny(['mark', 'attempt']))
+          || (d.outcome in ['pass', 'fail']
+                  && d.keys().hasAll(['mark', 'attempt'])
+                  && d.mark is number && d.mark >= 0 && d.mark <= 100
+                  && d.attempt is int && d.attempt >= 1 && d.attempt <= 9
+                  && ((d.outcome == 'pass') == (d.mark >= 50)));
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create: if isRegistrarWriter()
+        && exists(/databases/$(database)/documents/students/$(personId))
+        && sittingKeysOk(request.resource.data)
+        && sittingShapeOk(request.resource.data)
+        && sittingOutcomeOk(request.resource.data)
+        && request.resource.data.get('published', false) is bool
+        && (request.resource.data.get('published', false) == false
+            || isRegistrarWriter())
+        && !('corrected' in request.resource.data)
+        && isFeeStamp();
+
+      // A mark's correction: the paper, the sitting and the attempt stay.
+      // Once the entry is published a correction must say so (`corrected`),
+      // and the flag stays: it is flagged, never undone silently.
+      function isCorrection() {
+        let d = request.resource.data;
+        return isRegistrarWriter()
+          && d.diff(resource.data).affectedKeys()
+               .hasOnly(['outcome', 'mark', 'corrected', 'updatedBy',
+                         'updatedAt'])
+          && resource.data.outcome in ['pass', 'fail']
+          && d.outcome in ['pass', 'fail']
+          && sittingOutcomeOk(d)
+          && d.get('corrected', false)
+               == (resource.data.get('published', false) == true
+                   || resource.data.get('corrected', false) == true)
+          && isFeeStamp();
+      }
+
+      // Publishing is the Registrar's alone and final: an entry is published
+      // once and never taken back.
+      function isPublishing() {
+        return isRegistrarWriter()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['published', 'updatedBy', 'updatedAt'])
+          && request.resource.data.published == true
+          && resource.data.get('published', false) != true
+          && isFeeStamp();
+      }
+
+      allow update: if isCorrection() || isPublishing();
+
+      allow delete: if false;
+    }
+

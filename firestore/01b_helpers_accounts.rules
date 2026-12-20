@@ -1,0 +1,94 @@
+    /// True once the first Director has registered. Nobody else may register
+    /// before.
+    function setupDone() {
+      return exists(/databases/$(database)/documents/system/setup);
+    }
+
+    /// Self-registration (tutors, staff applications) is open unless the
+    /// Principal or Deputy closed it. No record means open.
+    function registrationOpen() {
+      return !exists(/databases/$(database)/documents/system/registration)
+        || get(/databases/$(database)/documents/system/registration)
+             .data.open == true;
+    }
+
+    /// First Director (the Leading Director) self-registers once, in the same
+    /// batch as the setup marker.
+    function isFirstDirectorCreate(staffId) {
+      return request.auth != null
+        && request.auth.uid == staffId
+        && !setupDone()
+        && existsAfter(/databases/$(database)/documents/system/setup)
+        && getAfter(/databases/$(database)/documents/system/setup)
+             .data.get('directorUid', '') == staffId
+        && request.resource.data.keys().hasAll(
+             ['name', 'email', 'role', 'status', 'createdAt', 'createdBy',
+              'leading'])
+        && request.resource.data.keys().hasOnly(
+             ['name', 'email', 'role', 'status', 'createdAt', 'createdBy',
+              'leading'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.matches('.+@.+[.].+')
+        && request.resource.data.role == 'director'
+        && request.resource.data.leading == true
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdBy == staffId
+        && request.resource.data.createdAt == request.time;
+    }
+
+    /// The Leading Director adds another Director (never leading) or invites
+    /// the Principal or the Deputy (never leading, like the Principal).
+    function isLeadingDirectorCreate(staffId) {
+      let d = request.resource.data;
+      return isLeadingDirector()
+        && d.keys().hasAll(
+             ['name', 'email', 'role', 'status', 'createdAt', 'createdBy'])
+        && d.keys().hasOnly(
+             ['name', 'email', 'role', 'status', 'createdAt', 'createdBy',
+              'leading', 'phone'])
+        && (!('phone' in d) || validPhone(d.phone))
+        && d.name is string
+        && d.name.size() >= 2
+        && d.name.size() <= 100
+        && d.email is string
+        && d.email.matches('.+@.+[.].+')
+        && ((d.role == 'director'
+              && d.get('leading', null) == false
+              // Joins the roster in the same batch, so approvals count them.
+              && staffId in getAfter(
+                   /databases/$(database)/documents/director_roster/current)
+                     .data.uids)
+            || (d.role in ['principal', 'deputyPrincipal'] && !('leading' in d)))
+        && d.status == 'active'
+        && d.createdBy == request.auth.uid
+        && d.createdAt == request.time;
+    }
+
+    /// A Director corrects their own name, nothing else.
+    function isOwnDirectorNameEdit(staffId) {
+      return isDirector()
+        && staffId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'updatedAt', 'updatedBy'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// The Leading Director alone suspends or reinstates the Principal.
+    function isPrincipalSuspension() {
+      return isLeadingDirector()
+        && resource.data.role == 'principal'
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status in ['active', 'suspended']
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+

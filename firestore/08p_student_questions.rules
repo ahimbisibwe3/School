@@ -1,0 +1,50 @@
+    // --- student_questions: a student's question about one file, with one
+    // answer. Only the Worker creates them (it fills the names, subject and
+    // topic and holds the daily limit). Nothing is deleted: a removed one is
+    // marked and hidden. ---
+
+    match /student_questions/{questionId} {
+      /// An active tutor of the subject who covers the topic ('' = no topic).
+      function answeringTutor() {
+        return isActiveTutor()
+          && isAssignedToSubject(request.auth.uid, resource.data.subjectId)
+          && coversTopic(request.auth.uid, resource.data.subjectId,
+                         resource.data.topic);
+      }
+
+      /// An open question, or the tutor's own answer being edited.
+      function answers() {
+        let d = request.resource.data;
+        return answeringTutor()
+          && resource.data.removed == false
+          && (resource.data.status == 'open'
+              || resource.data.tutorId == request.auth.uid)
+          && d.diff(resource.data).affectedKeys().hasOnly(
+               ['answer', 'tutorId', 'tutorName', 'answeredAt', 'status'])
+          && d.status == 'answered'
+          && d.tutorId == request.auth.uid
+          && d.tutorName == get(
+               /databases/$(database)/documents/tutors/$(request.auth.uid)).data.name
+          && d.answeredAt == request.time
+          && d.answer is string
+          && d.answer.size() >= 1
+          && d.answer.size() <= 2000;
+      }
+
+      function takesDown() {
+        let d = request.resource.data;
+        return (isRegistrar() || isPrincipalLevel())
+          && d.diff(resource.data).affectedKeys()
+               .hasOnly(['removed', 'removedBy', 'removedAt'])
+          && d.removed == true
+          && d.removedBy == request.auth.uid
+          && d.removedAt == request.time;
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel()
+        || (resource.data.removed == false
+            && (viewsStudentKey(resource.data.studentKey) || answeringTutor()));
+      allow update: if answers() || takesDown();
+      allow create, delete: if false;
+    }
+

@@ -1,0 +1,75 @@
+      /// Prepared by someone else than the signer: the Registrar's signature
+      /// then carries the Registrar's verification mark. A document with no
+      /// preparer (kept before stamps) or prepared by the signer gets none.
+      function verificationOk() {
+        let prepared = sdOld().get('preparedBy', null);
+        let needsMark = prepared != null && prepared.uid != request.auth.uid;
+        return needsMark
+          ? ('verifiedBy' in sdChanged())
+              && stampOk(sdNew().verifiedBy, 'mark', 'verified')
+          : !('verifiedBy' in sdChanged());
+      }
+
+      /// One signature added to the end; the earlier ones untouched, and none
+      /// by the caller already.
+      function addsMySignature() {
+        let before = sdOld().signatures;
+        let after = sdNew().signatures;
+        // At most two signatures, so "the earlier ones untouched" is just
+        // the first one still being the same. No list slicing: an empty
+        // slice made the rule fail on the very first signature.
+        return before is list
+          && after is list
+          && after.size() == before.size() + 1
+          && after.size() <= 2
+          && (before.size() == 0 || after[0] == before[0])
+          && sigOk(after[before.size()])
+          && (before.size() == 0 || before[0].uid != request.auth.uid);
+      }
+      function notReleased() {
+        return sdOld().status != 'released';
+      }
+      /// The chosen signer has not signed yet (only the caller's own
+      /// signature, or none, is on the document).
+      function signerNotSigned() {
+        return sdOld().signatures.size() == 0
+          || (sdOld().signatures.size() == 1
+              && sdOld().signatures[0].uid == request.auth.uid);
+      }
+      function isFullySigned() {
+        let s = sdOld().signatures;
+        return (sdOld().signerUid == null
+                && s.size() == 1 && s[0].uid == request.auth.uid)
+          || (sdOld().signerUid != null && s.size() == 2
+              && ((s[0].uid == request.auth.uid && s[1].uid == sdOld().signerUid)
+                  || (s[0].uid == sdOld().signerUid
+                      && s[1].uid == request.auth.uid)));
+      }
+
+      function isNewDocument() {
+        let d = sdNew();
+        return d.keys().hasOnly(['kind', 'studentNumber', 'studentName',
+                                 'title', 'content', 'status', 'createdBy',
+                                 'createdByName', 'signerUid', 'signerName',
+                                 'signatures', 'returnReason', 'createdAt',
+                                 'updatedAt', 'releasedAt', 'preparedBy'])
+          && d.keys().hasAll(['kind', 'studentNumber', 'studentName', 'title',
+                              'content', 'status', 'createdBy', 'signerUid',
+                              'signatures', 'createdAt', 'updatedAt',
+                              'preparedBy'])
+          && d.kind in ['result_slip', 'transcript']
+          && d.studentNumber is string && d.studentNumber.size() <= 40
+          && d.studentName is string && d.studentName.size() <= 200
+          && d.title is string && d.title.size() <= 200
+          && d.content is string && d.content.size() <= 200000
+          && d.status == 'draft'
+          && d.createdBy == request.auth.uid
+          && preparedOk()
+          && d.signerUid == null
+          && d.signatures == []
+          && (!('returnReason' in d) || d.returnReason == null)
+          && (!('releasedAt' in d) || d.releasedAt == null)
+          && d.createdAt == request.time
+          && d.updatedAt == request.time;
+      }
+

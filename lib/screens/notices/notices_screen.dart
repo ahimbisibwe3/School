@@ -1,0 +1,80 @@
+import 'student_notice_compose_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import '../../core/errors/app_failure.dart';
+import '../../core/constants/user_role.dart';
+import '../../core/router/app_routes.dart';
+import '../../data/models/notice.dart';
+import '../../data/repositories/notice_repository.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/common/app_empty_state.dart';
+import '../../widgets/common/app_error_display.dart';
+import '../../widgets/common/app_loading_indicator.dart';
+
+part 'notices_screen_open.dart';
+
+/// The signed-in person's notices, newest first. Opening one marks it read.
+class NoticesScreen extends StatefulWidget {
+  const NoticesScreen({super.key});
+
+  @override
+  State<NoticesScreen> createState() => _NoticesScreenState();
+}
+
+class _NoticesScreenState extends State<NoticesScreen> {
+  final _repository = NoticeRepository();
+  late final _notices = _repository.watchMine();
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final role = auth.resolvedRole;
+    final canSend = auth.isUsableTutorSession ||
+        (auth.isUsableStaffSession &&
+            [
+              UserRole.principal,
+              UserRole.deputyPrincipal,
+              UserRole.registrar,
+              UserRole.bursar,
+            ].contains(role));
+    return StreamBuilder<List<Notice>>(
+      stream: _notices,
+      builder: (context, snapshot) {
+        final notices = snapshot.data ?? const <Notice>[];
+        final unread = notices.where((n) => !n.isRead).toList();
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Notices'),
+            actions: [
+              if (auth.isUsableStaffSession &&
+                  (role == UserRole.director || role == UserRole.principal))
+                IconButton(
+                  tooltip: 'Notice to students',
+                  icon: const Icon(Icons.campaign_outlined),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const StudentNoticeComposeScreen(),
+                    ),
+                  ),
+                ),
+              if (canSend)
+                IconButton(
+                  tooltip: 'New notification',
+                  icon: const Icon(Icons.edit_notifications_outlined),
+                  onPressed: () => context.push(AppRoutes.notificationCompose),
+                ),
+              if (unread.isNotEmpty)
+                TextButton(
+                  onPressed: () => _repository.markAllRead(unread),
+                  child: const Text('Mark all read'),
+                ),
+            ],
+          ),
+          body: _body(snapshot, notices),
+        );
+      },
+    );
+  }
+}

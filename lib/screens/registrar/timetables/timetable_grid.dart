@@ -1,0 +1,98 @@
+import 'package:material_ui/material_ui.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/timetable.dart';
+
+part 'timetable_grid_views.dart';
+part 'timetable_grid_cell_range.dart';
+part 'timetable_grid_header_box.dart';
+
+/// "A", "B", ... "T": spreadsheet-style column letter.
+String columnLabel(int col) => String.fromCharCode(65 + col);
+
+/// "A1" or "A1:C3".
+String rangeLabel(CellRange range) {
+  final first = '${columnLabel(range.c1)}${range.r1 + 1}';
+  if (range.isSingle) return first;
+  return '$first:${columnLabel(range.c2)}${range.r2 + 1}';
+}
+
+/// Scrollable grid; paper colours in both themes.
+class TimetableGrid extends StatelessWidget {
+  static const double rowHeaderWidth = 40;
+  static const double colHeaderHeight = 28;
+
+  final Timetable timetable;
+  final bool editable;
+  final CellRange? selection;
+  final void Function(int row, int col)? onCellTap;
+  final void Function(int row, int col)? onCellDoubleTap;
+  final void Function(int row)? onRowHeaderTap;
+  final void Function(int col)? onColHeaderTap;
+
+  const TimetableGrid({
+    super.key,
+    required this.timetable,
+    this.editable = false,
+    this.selection,
+    this.onCellTap,
+    this.onCellDoubleTap,
+    this.onRowHeaderTap,
+    this.onColHeaderTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (editable) _columnHeaders(),
+              for (var r = 0; r < timetable.rows; r++)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (editable) _rowHeader(r),
+                      for (var c = 0; c < timetable.cols; c++) _box(r, c),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _columnHeaders() {
+    return Row(
+      children: [
+        SizedBox(width: rowHeaderWidth, height: colHeaderHeight),
+        for (var c = 0; c < timetable.cols; c++)
+          _headerBox(
+            text: columnLabel(c),
+            width: timetable.colWidths[c].toDouble(),
+            height: colHeaderHeight,
+            highlighted:
+                selection != null && c >= selection!.c1 && c <= selection!.c2,
+            onTap: onColHeaderTap == null ? null : () => onColHeaderTap!(c),
+          ),
+      ],
+    );
+  }
+
+  Widget _rowHeader(int r) {
+    return _headerBox(
+      text: '${r + 1}',
+      width: rowHeaderWidth,
+      height: 44,
+      highlighted:
+          selection != null && r >= selection!.r1 && r <= selection!.r2,
+      onTap: onRowHeaderTap == null ? null : () => onRowHeaderTap!(r),
+    );
+  }
+}

@@ -1,0 +1,91 @@
+      allow update: if request.auth != null && (
+        // Approve or archive an old pending post.
+        (isPrincipalWriter()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
+          && resource.data.status in ['pending', 'published', 'archived']
+          && request.resource.data.status in ['published', 'archived']
+          && request.resource.data.reviewedBy == request.auth.uid
+          && request.resource.data.reviewedAt == request.time)
+        ||
+        // Removal without the owner's approval.
+        (isPrincipalWriter()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'removedBy', 'removedByName', 'removedAt',
+                         'removedReason'])
+          && resource.data.status != 'removed'
+          && request.resource.data.status == 'removed'
+          && request.resource.data.removedBy == request.auth.uid
+          && request.resource.data.removedByName is string
+          && request.resource.data.removedByName.size() <= 100
+          && request.resource.data.removedAt == request.time
+          && (!('removedReason' in request.resource.data)
+              || (request.resource.data.removedReason is string
+                  && request.resource.data.removedReason.size() <= 300)))
+        ||
+        // The owner deletes their post: it is hidden, not erased.
+        (isOwner() && canPost()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'deletedAt'])
+          && resource.data.status in ['pending', 'published', 'archived']
+          && request.resource.data.status == 'deleted'
+          && request.resource.data.deletedAt == request.time)
+        ||
+        // The owner withdraws (archives) their post.
+        (isOwner()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status'])
+          && resource.data.status in ['pending', 'published']
+          && request.resource.data.status == 'archived')
+        ||
+        // Owner edit: version +1, old text saved in versions/{n}; files and
+        // author fixed.
+        (isOwner() && canPost()
+          && resource.data.status in ['pending', 'published']
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['title', 'body', 'category', 'eventDate', 'mediaUrl',
+                         'editedAt', 'version'])
+          && request.resource.data.version == resource.data.get('version', 1) + 1
+          && request.resource.data.editedAt == request.time
+          // The text being replaced is saved in the same batch.
+          && existsAfter(/databases/$(database)/documents/public_posts/$(postId)/versions/$(string(resource.data.get('version', 1))))
+          && postFieldsValid(request.resource.data)
+          && (request.resource.data.category != 'gallery'
+              || 'attachments' in resource.data))
+      );
+
+      // Posts are hidden, never erased.
+      allow delete: if false;
+
+      // Old versions: owner and log readers only; immutable.
+      match /versions/{versionId} {
+        function parent() {
+          return get(/databases/$(database)/documents/public_posts/$(postId)).data;
+        }
+
+        allow read: if request.auth != null
+          && (isPrincipalLevel() || isRegistrar()
+              || parent().authorId == request.auth.uid);
+
+        allow create: if canPost()
+          && parent().authorId == request.auth.uid
+          && versionId == string(parent().get('version', 1))
+          && request.resource.data.keys().hasOnly(
+               ['title', 'body', 'category', 'eventDate', 'mediaUrl',
+                'version', 'savedAt', 'savedBy'])
+          && request.resource.data.keys().hasAll(
+               ['title', 'body', 'category', 'version', 'savedAt', 'savedBy'])
+          && request.resource.data.version == parent().get('version', 1)
+          && request.resource.data.savedBy == request.auth.uid
+          && request.resource.data.savedAt == request.time
+          // It must be the text being replaced.
+          && request.resource.data.title == parent().title
+          && request.resource.data.body == parent().body
+          && request.resource.data.category == parent().category
+          && request.resource.data.get('eventDate', null) == parent().get('eventDate', null)
+          && request.resource.data.get('mediaUrl', null) == parent().get('mediaUrl', null);
+
+        allow update, delete: if false;
+      }
+    }
+

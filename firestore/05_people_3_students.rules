@@ -1,0 +1,80 @@
+    match /students/{studentId} {
+      // Staff, or the student's own linked account (a guardian too, read-only).
+      // Only staff may list or search the collection. Holds no fee data.
+      allow get: if isStudentLookupStaff() || viewsStudentId(studentId);
+      allow list: if isStudentLookupStaff();
+
+      // Admission is the Registrar's (or an assistant's while Auto-verify is
+      // on), to an open intake, or a re-entry of a held student into any
+      // existing intake.
+      allow create: if isRegistrarWriter()
+        && request.resource.data.studentNumber is string
+        && request.resource.data.name is string
+        && isStudentStatus(request.resource.data.get('status', 'active'))
+        && request.resource.data.get('intake', null) is string
+        && (reentryOk(studentId)
+            || (intakeAdmitting(request.resource.data.intake)
+                && !('reentryOf' in request.resource.data)
+                && !('movedTo' in request.resource.data)
+                && !('movedToId' in request.resource.data)))
+        && personLinkOk(studentId)
+        && numberReservedFor(studentId)
+        && studentDetailsOk();
+
+      // Registrar only, except that the Registrar's assistants (the
+      // secretary) type the set and the UHPAB NSIN and nothing else. The
+      // Worker moves students up each semester with the service account (it
+      // bypasses these rules).
+      //
+      // A record closed by a re-entry (it has `movedTo`) is frozen. `movedTo`
+      // is set only by closing a held record for a re-entry, and `reentryOf`
+      // never changes after the record is made.
+      //
+      // The student number never changes: student_numbers points at it.
+      allow update: if resource.data.get('movedTo', null) == null
+        && request.resource.data.studentNumber == resource.data.studentNumber
+        && request.resource.data.get('reentryOf', null)
+             == resource.data.get('reentryOf', null)
+        && ((request.resource.data.get('movedTo', null) == null
+             && request.resource.data.get('movedToId', null) == null)
+            || closesForReentry(studentId))
+        && ((isRegistrar()
+          && studentStatusAllowed()
+          && personUnchanged()
+          && studentDetailsOk())
+        // An assistant's re-entry closes the held record, and only that.
+        || (isRegistrarWriter()
+          && closesForReentry(studentId)
+          && personUnchanged()
+          && studentDetailsOk())
+        // Publishing results moves an enrolled student on, to one of the
+        // statuses publishing gives, and changes only that. It comes after the
+        // re-entry and tests the changed keys first, which keeps a re-entry
+        // under the limit on expressions per request.
+        || (request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status'])
+          && resource.data.get('status', 'active')
+               in ['active', 'pushedBack', 'retake']
+          && request.resource.data.status
+               in ['pushedBack', 'courseTerminated', 'completedCourse', 'retake']
+          && isRegistrarWriter())
+        // An assistant sets a student's status, with the details that status
+        // needs, and changes nothing else. After the clauses above, so it
+        // costs nothing for them.
+        || (request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'transferLetter', 'leaveReason',
+                         'leaveSemesters'])
+          && studentStatusAllowed()
+          && isRegistrarWriter()
+          && studentDetailsOk())
+        || (isRegistrarDuty()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['setNumber', 'uhpabNsin'])
+          && studentDetailsOk()));
+
+      // Never deleted: the Registrar sets the status to 'archived' instead.
+      allow delete: if false;
+    }
+
+    // --- student numbers ---
+

@@ -1,0 +1,53 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../data/models/circular.dart';
+
+/// The boxes for the wording and payment details of a circular.
+class WordingForm {
+  final title = TextEditingController();
+  final intro = TextEditingController();
+  final closing = TextEditingController();
+  final bankName = TextEditingController();
+  final accountName = TextEditingController();
+  final accountNumber = TextEditingController();
+  bool schoolPay = true;
+  bool noCash = true;
+
+  void fill(Circular c) {
+    title.text = c.title;
+    intro.text = c.intro;
+    closing.text = c.closing;
+    bankName.text = c.payment.bankName;
+    accountName.text = c.payment.accountName;
+    accountNumber.text = c.payment.accountNumber;
+    schoolPay = c.payment.schoolPay;
+    noCash = c.payment.noCash;
+  }
+
+  Circular build(String semester) => Circular(
+    semester: semester,
+    title: title.text.trim(),
+    intro: intro.text,
+    closing: closing.text,
+    payment: CircularPayment(
+      schoolPay: schoolPay,
+      noCash: noCash,
+      bankName: bankName.text.trim(),
+      accountName: accountName.text.trim(),
+      accountNumber: accountNumber.text.trim(),
+    ),
+  );
+
+  void dispose() {
+    for (final c in [
+      title,
+      intro,
+      closing,
+      bankName,
+      accountName,
+      accountNumber,
+    ]) {
+      c.dispose();
+    }
+  }
+}

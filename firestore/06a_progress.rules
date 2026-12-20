@@ -1,0 +1,38 @@
+    // --- topic_progress (0 to 100) ---
+
+    // ID derives from subject and topic, so no duplicates.
+    match /topic_progress/{progressId} {
+      // Staff, active tutors, and students (a guardian too, read-only); no names.
+      allow read: if isRecordsStaff() || isActiveTutor() || hasStudentView();
+
+      // Assigned tutor, covered topics only; shared topics share a record.
+      allow create, update: if isActiveTutor()
+        && request.resource.data.keys().hasAll(
+             ['subjectId', 'percent', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(
+             ['subjectId', 'topic', 'percent', 'updatedBy', 'updatedAt'])
+        && request.resource.data.subjectId is string
+        && request.resource.data.percent is int
+        && request.resource.data.percent >= 0
+        && request.resource.data.percent <= 100
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && isAssignedToSubject(request.auth.uid, request.resource.data.subjectId)
+        && coversTopic(request.auth.uid, request.resource.data.subjectId,
+                       request.resource.data.get('topic', null))
+        && isProgressTarget(progressId, request.resource.data);
+
+      allow delete: if false;
+    }
+
+    /// Topic record for divided subjects, else one per subject.
+    function isProgressTarget(progressId, data) {
+      let topics = get(/databases/$(database)/documents/subjects/$(data.subjectId))
+                     .data.get('topics', []);
+      return ('topic' in data)
+        ? (data.topic is string && data.topic in topics
+            && progressId == data.subjectId + '__'
+                 + data.topic.replace('%', '%25').replace('/', '%2F'))
+        : (topics.size() == 0 && progressId == data.subjectId);
+    }
+

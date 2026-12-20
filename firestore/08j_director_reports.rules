@@ -1,0 +1,88 @@
+    // --- directorReports: what the Principal (or Deputy) releases to the
+    // Directors. Directors read only these, never the raw school records.
+    // A released report is immutable; a change is the next version. The
+    // document itself is the release log (who, when). Every release carries
+    // its preparer's typed stamp (name, role, initials); a release the
+    // Principal approves for the Deputy also carries the Principal's
+    // verification mark. ---
+
+    match /directorReports/{reportId} {
+      function sameKeys(d, keys) {
+        return d.keys().hasAll(keys) && d.keys().hasOnly(keys);
+      }
+      /// A version number as text (1 to 30), without type conversion.
+      function vnum(n) {
+        return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+                '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
+                '21', '22', '23', '24', '25', '26', '27', '28', '29', '30'][n];
+      }
+      /// Version 2 and later must follow the version before it.
+      function previousOk(d) {
+        let prevId = d.type + '_' + d.period + '_v' + vnum(d.version - 1);
+        let prev = /databases/$(database)/documents/directorReports/$(prevId);
+        return d.supersedes == prevId
+          && exists(prev)
+          && get(prev).data.type == d.type
+          && get(prev).data.period == d.period
+          && get(prev).data.version == d.version - 1;
+      }
+      function followsPrevious(d) {
+        return d.version == 1 ? d.supersedes == '' : previousOk(d);
+      }
+      /// A person's stamp as their own account says it: [key] is `type`
+      /// (a preparer's typed signature) or `mark` (the Principal's
+      /// verification), with its value.
+      function personStamp(s, key, value) {
+        return s is map
+          && s.keys().hasOnly(['uid', 'name', 'role', 'initials', key])
+          && s.keys().hasAll(['uid', 'name', 'role', 'initials', key])
+          && s.uid is string && exists(staffPath(s.uid))
+          && s.name == get(staffPath(s.uid)).data.name
+          && s.role == get(staffPath(s.uid)).data.role
+          && s.initials is string && s.initials.size() >= 1
+          && s.initials.size() <= 6
+          && s[key] == value;
+      }
+      /// The releaser prepared it, or the Principal approved the Deputy's
+      /// release and verified it: nobody verifies their own work.
+      function stampsOk(d, me) {
+        return personStamp(d.preparedBy, 'type', 'typed')
+          && (!('verifiedBy' in d)
+              ? d.preparedBy.uid == request.auth.uid
+              : personStamp(d.verifiedBy, 'mark', 'verified')
+                && d.verifiedBy.uid == request.auth.uid
+                && me.data.role == 'principal'
+                && d.preparedBy.uid != request.auth.uid
+                && get(staffPath(d.preparedBy.uid)).data.role
+                     == 'deputyPrincipal');
+      }
+      function isNewRelease() {
+        let d = request.resource.data;
+        let me = get(/databases/$(database)/documents/staff/$(request.auth.uid));
+        let required = ['type', 'period', 'version', 'supersedes', 'title',
+                 'note', 'figures', 'releasedBy', 'releasedByName',
+                 'releasedByRole', 'releasedAt', 'preparedBy'];
+        return d.keys().hasAll(required)
+          && d.keys().hasOnly(required.concat(['verifiedBy']))
+          && stampsOk(d, me)
+          && d.type in ['academic', 'financial', 'discipline', 'lifecycle', 'staff']
+          && d.period is string
+          && d.period.matches('[0-9]{4}-[A-Za-z0-9]{1,6}')
+          && d.version is int && d.version >= 1 && d.version <= 30
+          && reportId == d.type + '_' + d.period + '_v' + vnum(d.version)
+          && d.supersedes is string
+          && followsPrevious(d)
+          && d.title is string && d.title.size() >= 3 && d.title.size() <= 120
+          && d.note is string && d.note.size() <= 2000
+          && d.figures is map && d.figures.keys().size() <= 80
+          && d.releasedBy == request.auth.uid
+          && d.releasedByName == me.data.name
+          && d.releasedByRole == me.data.role
+          && d.releasedAt == request.time;
+      }
+
+      allow read: if isDirector() || isPrincipalLevel();
+      allow create: if isPrincipalWriter() && isNewRelease();
+      allow update, delete: if false;
+    }
+

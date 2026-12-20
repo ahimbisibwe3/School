@@ -1,0 +1,93 @@
+name: configsch_mobile_app
+description: "CONFIGSCH Mobile App — school management app connecting tutors and students at configsch."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- Firebase (per Section 6.1 of the project document) ---
+  firebase_core: ^4.12.0
+  firebase_auth: ^6.5.5       # Admin + Tutor login
+  google_sign_in: ^6.2.2      # Continue with Google (staff + tutors)
+  cloud_firestore: ^6.7.0     # real-time structure, assignments, content sync
+  firebase_messaging: ^16.4.2 # push notification on new tutor upload
+
+  # --- File storage (Cloudflare R2 behind the Worker in worker/) ---
+  http: ^1.2.0
+
+  # --- State management (Section 6.2 — Provider chosen over Riverpod) ---
+  provider: ^6.1.2
+
+  # --- Routing ---
+  go_router: ^14.6.1
+
+  # --- File handling / uploads ---
+  image: ^3.3.0
+  image_picker: ^1.1.2
+  google_mlkit_document_scanner: 0.3.0                # shrinks profile photos before saving
+  file_picker: ^8.1.3         # tutor file selection (image/pdf/excel/word)
+  path_provider: ^2.1.4       # local paths for offline-downloaded files
+  url_launcher: ^6.3.0         # video and audio links on public posts, the SMS app
+  qr_flutter: ^4.1.0           # QR that opens the prefilled SMS on a phone
+  open_filex: ^4.6.0          # opening downloaded files in their native viewer
+
+  # --- Local persistence (offline download tracking, Section 2.3) ---
+  shared_preferences: ^2.3.3
+  android_id: ^0.4.0           # staff device recognition (access codes)
+  sqflite: ^2.4.1              # local index of downloaded files for offline viewing
+
+  # --- UI / utility ---
+  cupertino_icons: ^1.0.8
+  intl: ^0.19.0
+  cached_network_image: ^3.4.1
+  percent_indicator: ^4.2.3    # upload progress UI, flagged as required in Section 4.1
+  connectivity_plus: ^6.1.0    # detect weak/no connection before large uploads
+
+  material_ui: ^0.0.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.11.0
+  # Fakes for the folder lookup in the offline tests.
+  path_provider_platform_interface: ^2.1.2
+  plugin_platform_interface: ^2.1.8
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+
+  # Font files (Roboto-Regular/Medium/Bold.ttf) need to be added manually
+  # under assets/fonts/ — see core/theme/app_typography.dart's
+  # kAppFontFamily doc comment. Three weights, not two: AppTypography
+  # uses FontWeight.normal, w600, AND bold across its styles — without a
+  # real Medium (500) file, Flutter fakes w600 by synthetically
+  # "bolding" Regular, a visible quality difference from actual
+  # Medium-weight glyphs.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+
+flutter_icons:
+  android: true
+  ios: true
+  # Regenerating with `dart run flutter_launcher_icons` keeps the logo fitted:
+  # the legacy image is a padded rounded square, and the adaptive foreground
+  # already has the logo inside the safe zone (the full logo would be cropped
+  # by the circular mask). The uncropped logo is assets/icons/app_icon.png.
+  image_path: assets/icons/app_icon_legacy.png
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: assets/icons/app_icon_foreground.png

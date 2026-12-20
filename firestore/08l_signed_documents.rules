@@ -1,0 +1,62 @@
+    // --- signed_documents (Plan 1, phase 5) --- Result slips and transcripts
+    // that are stored so they can be signed. The Registrar's side prepares,
+    // edits, signs and releases; the chosen signer (Principal or Deputy)
+    // signs or returns. Signatures are the signer's own name, position,
+    // initials and date (type `typed` for now, `drawn` later), taken from
+    // their own account: nobody signs for someone else. The preparer's typed
+    // stamp is on every document; the Registrar's verification mark is added
+    // when the Registrar signs a document someone else prepared. Auto-verify
+    // has no part in any of it. A released document never changes.
+    match /signed_documents/{docId} {
+      function sdOld() { return resource.data; }
+      function sdNew() { return request.resource.data; }
+      function sdChanged() {
+        return sdNew().diff(sdOld()).affectedKeys();
+      }
+      function staffName(uid) {
+        return get(staffPath(uid)).data.name;
+      }
+      function isPrincipalLevelUid(uid) {
+        return exists(staffPath(uid))
+          && get(staffPath(uid)).data.status == 'active'
+          && get(staffPath(uid)).data.role in ['principal', 'deputyPrincipal'];
+      }
+      function sigOk(sig) {
+        return sig is map
+          && sig.keys().hasOnly(['uid', 'name', 'position', 'initials', 'type',
+                                 'signedAt'])
+          && sig.keys().hasAll(['uid', 'name', 'position', 'initials', 'type',
+                                'signedAt'])
+          && sig.uid == request.auth.uid
+          && sig.name is string && sig.name == staffName(request.auth.uid)
+          && sig.position is string && sig.position.size() >= 1
+          && sig.position.size() <= 100
+          && sig.initials is string && sig.initials.size() >= 1
+          && sig.initials.size() <= 6
+          // Only typed signatures exist yet; `drawn` is added with them.
+          && sig.type == 'typed'
+          // A server timestamp cannot be written inside an array, so the app
+          // sends its own clock. Accept it only close to the server's time:
+          // up to a day behind (a slow phone), a few minutes ahead.
+          && sig.signedAt is timestamp
+          && sig.signedAt <= request.time + duration.value(10, 'm')
+          && sig.signedAt >= request.time - duration.value(1, 'd');
+      }
+      /// The caller's own stamp: [key] is `type` (a preparer's typed
+      /// signature) or `mark` (a boss's verification), with its value.
+      function stampOk(s, key, value) {
+        return s is map
+          && s.keys().hasOnly(['uid', 'name', 'position', 'initials', key, 'at'])
+          && s.keys().hasAll(['uid', 'name', 'position', 'initials', key, 'at'])
+          && s.uid == request.auth.uid
+          && s.name is string && s.name == staffName(request.auth.uid)
+          && s.position is string && s.position.size() >= 1
+          && s.position.size() <= 100
+          && s.initials is string && s.initials.size() >= 1
+          && s.initials.size() <= 6
+          && s[key] == value
+          && s.at == request.time;
+      }
+      function preparedOk() {
+        return stampOk(sdNew().preparedBy, 'type', 'typed');
+      }

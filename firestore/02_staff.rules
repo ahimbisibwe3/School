@@ -1,0 +1,67 @@
+    // --- staff (ID = Auth uid) --- No Cloud Functions: these rules are the
+    // security boundary. Only the Principal adds the Registrar and Bursar;
+    // other staff apply and are approved. The Leading Director invites the
+    // Principal and the Deputy. The Principal suspends the Deputy, but only
+    // all the Directors together terminate the Deputy (deputy_terminations).
+    // Every boss suspends his own subordinates and any Director can suspend;
+    // terminating staff is the Leading Director's alone. Directors read every
+    // staff record. Only terminated records can be deleted. Nobody creates another
+    // Principal or changes their own status. Directors are out of the
+    // Principal's reach: only the Leading Director creates them.
+
+    match /staff/{staffId} {
+      // Read own record (even if suspended); Principal level reads all. A
+      // Every Director reads all staff records.
+      allow get: if request.auth != null
+        && (request.auth.uid == staffId
+            || isPrincipalLevel()
+            || isDirector()
+            // A Registrar or Bursar reads his own assistants.
+            || (resource.data.role == 'staffMember'
+                && ((isRegistrar()
+                     && 'registrarAssistant' in resource.data.get('roles', []))
+                    || (isBursar()
+                        && 'bursarAssistant' in resource.data.get('roles', [])))));
+      // The assistants query is `roles array-contains`, which the rules can
+      // prove from the query itself (only a staffMember holds roles).
+      allow list: if isPrincipalLevel()
+        || isDirector()
+        || (isRegistrar() && 'registrarAssistant' in resource.data.roles)
+        || (isBursar() && 'bursarAssistant' in resource.data.roles)
+        // The Registrar picks the Principal or Deputy to sign a document.
+        || (isRegistrar()
+            && resource.data.role in ['principal', 'deputyPrincipal']
+            && resource.data.status == 'active');
+
+      allow create: if isFirstDirectorCreate(staffId)
+        || isApplicationApproval(staffId)
+        || isLeadingDirectorCreate(staffId)
+        // Only the Principal adds the Registrar and Bursar. Everyone else
+        // applies for themselves (staff_applications) and is approved. The
+        // Deputy is invited by the Leading Director.
+        || (isPrincipal()
+          && request.resource.data.keys().hasAll(
+               ['name', 'email', 'role', 'status', 'createdAt', 'createdBy'])
+          && request.resource.data.keys().hasOnly(
+               ['name', 'email', 'role', 'status', 'createdAt', 'createdBy',
+                'phone'])
+          && (!('phone' in request.resource.data)
+              || validPhone(request.resource.data.phone))
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 100
+          && request.resource.data.email is string
+          && request.resource.data.email.matches('.+@.+[.].+')
+          && request.resource.data.role in ['registrar', 'bursar']
+          && request.resource.data.status == 'active'
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time);
+
+      // Updates: status change, details edit, or roles edit. Status: Principal
+      // level, never self or the Principal; Deputy only by the Principal.
+      /// Updates split by the record's role, so a Director's record is never
+      /// tried against the checks for other staff (and the reverse). Each
+      /// check names the role it needs, so this changes no outcome; it only
+      /// stops the 1000-expression limit being spent on checks that cannot
+      /// apply. The caller's record is read once and passed in as `me`.
+

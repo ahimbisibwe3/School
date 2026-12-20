@@ -1,0 +1,42 @@
+    // --- student_fees --- Private. Parents use the Worker (POST /fees). Never
+    // deleted; `paid` moves only with a matching payment.
+
+    // Payment number owner; an empty student number may be set once.
+    match /fee_numbers/{number} {
+      allow read: if isBursarDuty();
+      allow create: if isBursarWriter()
+        && number.matches('[A-Z0-9]{4,10}')
+        && request.resource.data.keys().hasOnly(['studentNumber', 'updatedBy', 'updatedAt'])
+        && isStudentNumberOrEmpty(request.resource.data.studentNumber)
+        && isFeeStamp();
+      allow update: if isBursarWriter()
+        && resource.data.studentNumber == ''
+        && request.resource.data.studentNumber != ''
+        && isStudentNumberOrEmpty(request.resource.data.studentNumber)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['studentNumber', 'updatedBy', 'updatedAt'])
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Saved class tuition; applied separately.
+    match /class_tuition/{id} {
+      allow read: if isBursarDuty() || isPrincipalLevel();
+      allow create, update: if isBursar()
+        && request.resource.data.keys().hasOnly(
+             ['programType', 'year', 'semester', 'tuition', 'updatedBy',
+              'updatedAt'])
+        && request.resource.data.programType in
+             ['certificateMidwifery', 'certificateNursing',
+              'diplomaDirectMidwifery', 'diplomaDirectNursing',
+              'diplomaExtensionMidwifery', 'diplomaExtensionNursing']
+        && request.resource.data.year in [1, 2, 3]
+        && request.resource.data.semester in [1, 2]
+        && id == request.resource.data.programType
+             + '_Y' + string(request.resource.data.year)
+             + 'S' + string(request.resource.data.semester)
+        && isTuition(request.resource.data.tuition)
+        && isFeeStamp();
+      allow delete: if false;
+    }
+

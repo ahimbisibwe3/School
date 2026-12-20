@@ -1,0 +1,72 @@
+    // The papers UHPAB registered the student for in one semester, under the
+    // student number, with the semester named by its start date in the
+    // calendar. One per semester and kept, because results come back after the
+    // next semester has begun and a registered paper with no result is missed.
+    // The Registrar ticks the papers from a pre-filled list; saving replaces
+    // that semester's registration. The Registrar writes, and so does an
+    // assistant while Auto-verify is on (otherwise the assistant proposes and
+    // the Registrar approves). The Registrar, assistants and Principal read.
+    match /uhpab_registration/{key}/semesters/{semesterKey} {
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['studentNumber',
+             'semesterKey', 'sittingYear', 'sittingSemester', 'papers',
+             'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['studentNumber',
+             'semesterKey', 'sittingYear', 'sittingSemester', 'papers',
+             'updatedBy', 'updatedAt'])
+        && request.resource.data.studentNumber is string
+        && request.resource.data.studentNumber.size() >= 3
+        && request.resource.data.studentNumber.size() <= 30
+        && request.resource.data.semesterKey == semesterKey
+        && semesterKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.sittingYear is int
+        && request.resource.data.sittingYear >= 1
+        && request.resource.data.sittingYear <= 9
+        && request.resource.data.sittingSemester is int
+        && request.resource.data.sittingSemester >= 1
+        && request.resource.data.sittingSemester <= 9
+        && request.resource.data.papers is map
+        && request.resource.data.papers.size() <= 40
+        && isFeeStamp();
+
+      allow delete: if false;
+    }
+
+    // An automatic change made when results were published, with its reason:
+    // a paper made missed, a pushback, a termination, a completed course or a
+    // retake. Written once by the Registrar and never edited or deleted. The
+    // Registrar, assistants and Principal read.
+    match /lifecycle_log/{logId} {
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['kind', 'personId',
+             'studentNumber', 'studentName', 'semesterKey', 'reason',
+             'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'personId',
+             'studentNumber', 'studentName', 'semesterKey', 'reason',
+             'createdBy', 'createdAt'])
+        && request.resource.data.kind in ['missed', 'pushback', 'termination',
+             'completed', 'retake']
+        && request.resource.data.personId is string
+        && request.resource.data.personId.size() >= 1
+        && request.resource.data.personId.size() <= 100
+        && request.resource.data.studentNumber is string
+        && request.resource.data.studentNumber.size() >= 3
+        && request.resource.data.studentNumber.size() <= 30
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() >= 1
+        && request.resource.data.studentName.size() <= 150
+        && request.resource.data.semesterKey is string
+        && request.resource.data.semesterKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 1
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+

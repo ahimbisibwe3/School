@@ -1,0 +1,35 @@
+
+    // The Bursar's class blocks; see 07_fees_4_circulars.rules.
+    function isCircularClassBody(d, key) {
+      return d.keys().hasOnly(['programType', 'year', 'semester', 'label',
+                               'lines', 'total', 'plan', 'requirements',
+                               'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['programType', 'year', 'semester', 'label',
+                            'lines', 'total', 'plan', 'requirements',
+                            'updatedBy', 'updatedAt'])
+        && d.programType in ['certificateMidwifery', 'certificateNursing',
+                             'diplomaDirectMidwifery', 'diplomaDirectNursing',
+                             'diplomaExtensionMidwifery',
+                             'diplomaExtensionNursing']
+        && d.year in [1, 2, 3] && d.semester in [1, 2]
+        && key == d.programType + '_Y' + string(d.year) + 'S' + string(d.semester)
+        && isCircularText(d.label, 40)
+        && d.lines is list && d.lines.size() >= 1 && d.lines.size() <= 30
+        && isCircularAmount(d.total)
+        && d.plan is map
+        && d.plan.keys().hasOnly(['startMinimum', 'instalments', 'clearBy'])
+        && d.plan.keys().hasAll(['startMinimum', 'instalments', 'clearBy'])
+        && isCircularAmount(d.plan.startMinimum)
+        && d.plan.instalments is list && d.plan.instalments.size() <= 6
+        && d.plan.clearBy is string && d.plan.clearBy.size() <= 200
+        && d.requirements is list && d.requirements.size() <= 40;
+    }
+
+    match /circulars/{circularId}/classes/{classKey} {
+      allow read: if isBursarDuty() || isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isBursarWriter()
+        && isCircularDraft(circularId)
+        && isCircularClassBody(request.resource.data, classKey)
+        && isFeeStamp();
+      allow delete: if isBursarWriter() && isCircularDraft(circularId);
+    }

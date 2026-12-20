@@ -1,0 +1,46 @@
+    // --- Movement history --- Where a person went between student numbers
+    // and out of the school: a pushback or a return from leave (written with
+    // the new record), a transfer out (with the UHPAB letter reference) or a
+    // termination. Kept under the person's ID. Written once by the Registrar
+    // and never edited or deleted. The Registrar, assistants and Principal
+    // read.
+    match /student_movements/{personId}/events/{eventId} {
+      function optionalNumberOk(d, field, low, high) {
+        return !(field in d.keys())
+          || (d[field] is number && d[field] >= low && d[field] <= high);
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['kind', 'personId',
+             'studentName', 'fromNumber', 'toNumber', 'fromSet', 'toSet',
+             'toYear', 'toSemester', 'reason', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['kind', 'personId',
+             'studentName', 'fromNumber', 'reason', 'createdBy', 'createdAt'])
+        && request.resource.data.kind in ['pushback', 'returnFromLeave',
+             'transferOut', 'termination']
+        && request.resource.data.personId == personId
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() >= 1
+        && request.resource.data.studentName.size() <= 150
+        && request.resource.data.fromNumber is string
+        && request.resource.data.fromNumber.size() >= 3
+        && request.resource.data.fromNumber.size() <= 30
+        && (!('toNumber' in request.resource.data.keys())
+            || (request.resource.data.toNumber is string
+                && request.resource.data.toNumber.size() >= 3
+                && request.resource.data.toNumber.size() <= 30))
+        && optionalNumberOk(request.resource.data, 'fromSet', 1, 999)
+        && optionalNumberOk(request.resource.data, 'toSet', 1, 999)
+        && optionalNumberOk(request.resource.data, 'toYear', 1, 9)
+        && optionalNumberOk(request.resource.data, 'toSemester', 1, 9)
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 1
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+

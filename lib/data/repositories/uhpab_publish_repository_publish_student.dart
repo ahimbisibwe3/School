@@ -1,0 +1,80 @@
+part of 'uhpab_publish_repository.dart';
+
+extension UhpabPublishRepositoryPublishStudent on UhpabPublishRepository {
+  /// One student in one batch: missed papers added, sittings published, marks
+  /// made visible, the status changed and every change logged.
+  Future<void> _publishStudent(
+    PublishOutcome o,
+    String semesterKey,
+    String uid,
+  ) {
+    final s = o.student;
+    final batch = _firestore.batch();
+    final stamp = {'updatedBy': uid, 'updatedAt': FieldValue.serverTimestamp()};
+    for (final m in o.missed) {
+      batch.set(_sittings(s.personId).doc(m.id), {
+        'personId': s.personId,
+        'studentNumber': s.studentNumber,
+        ...m.toMap(),
+        ...stamp,
+      });
+    }
+    for (final a in o.toPublish) {
+      batch.update(_sittings(s.personId).doc(a.id), {
+        'published': true,
+        ...stamp,
+      });
+      if (a.mark != null) _publishMark(batch, s.studentNumber, a, uid);
+    }
+    if (o.change.status != null) {
+      batch.update(_firestore.collection('students').doc(s.id), {
+        'status': o.change.status!.name,
+      });
+    }
+    for (final entry in o.logEntries(semesterKey)) {
+      batch.set(_firestore.collection('lifecycle_log').doc(), {
+        ...entry.toMap(),
+        'createdBy': uid,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    }
+    return batch.commit();
+  }
+
+  /// Makes the paper's mark visible to the student, leaving other marks alone.
+  void _publishMark(
+    WriteBatch batch,
+    String studentNumber,
+    UhpabAttempt a,
+    String uid,
+  ) {
+    final unit = UhpabUnit(
+      subjectId: a.subjectId,
+      subjectName: a.subjectName,
+      year: a.year,
+      semester: a.semester,
+      mark: a.mark!,
+      published: true,
+    );
+    batch.set(
+      _results(studentNumber),
+      {
+        'studentNumber': studentNumber,
+        'units': {a.subjectId: unit.toMap()},
+        // What the student sees: only the Registrar can add to this list.
+        'publishedUnits': FieldValue.arrayUnion([a.subjectId]),
+        'updatedBy': uid,
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+      SetOptions(
+        mergeFields: [
+          'studentNumber',
+          FieldPath(['units', a.subjectId]),
+          'publishedUnits',
+          'updatedBy',
+          'updatedAt',
+        ],
+      ),
+    );
+  }
+}

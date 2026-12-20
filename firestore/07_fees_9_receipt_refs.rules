@@ -1,0 +1,11 @@
+    // Marks a receipt or slip number as used. Created once with its payment,
+    // never changed, so a number cannot be recorded twice.
+    match /fee_receipt_refs/{key} {
+      allow read: if isBursarDuty() || isPrincipalLevel();
+      allow create: if isBursarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['feeId', 'paymentId', 'recordedBy', 'createdAt'])
+        && request.resource.data.recordedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }

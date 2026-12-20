@@ -1,0 +1,72 @@
+
+    // --- A signed-in student, or a guardian looking in ---
+    //
+    // A student signs in with a username, admission number, email or Google.
+    // student_links/{uid} (written only by the Worker, at activation) ties
+    // that account to one student number. There is no separate PIN: a Registrar
+    // reset or block deletes the link, so a link means a live account.
+    //
+    // A guardian signs in with the student's admission number, full names and
+    // password. The Worker gives that session two claims, `guardianOf` (the
+    // student key) and `guardianOfId` (the students record id). It can only
+    // READ what the student can read, never write, and it stops working the
+    // moment the student's account is reset or blocked (the owner record goes).
+
+    /// The Worker records an account as staff or student at sign-up. Only a
+    /// staff account may apply or register as a tutor.
+    function isStaffKind() {
+      return exists(/databases/$(database)/documents/account_kinds/$(request.auth.uid))
+        && get(/databases/$(database)/documents/account_kinds/$(request.auth.uid))
+             .data.kind == 'staff';
+    }
+
+    function studentLinkPath() {
+      return /databases/$(database)/documents/student_links/$(request.auth.uid);
+    }
+
+    /// Any linked student account (not a guardian).
+    function hasStudentSession() {
+      return request.auth != null && exists(studentLinkPath());
+    }
+
+    /// The account tied to this student (key = StudentNumber.bioKey, the id of
+    /// student_numbers and of the per-student records). Use for WRITES.
+    function studentLinked(studentKey) {
+      return hasStudentSession()
+        && get(studentLinkPath()).data.studentKey == studentKey;
+    }
+
+    /// The same, by the id of the `students` record.
+    function studentLinkedToId(studentId) {
+      return hasStudentSession()
+        && get(studentLinkPath()).data.studentId == studentId;
+    }
+
+    /// The student key a guardian session is for, or '' when this is not one.
+    function guardianKey() {
+      return request.auth != null && request.auth.token.get('guardianOf', '') is string
+        ? request.auth.token.get('guardianOf', '') : '';
+    }
+
+    /// A guardian session whose student still has a live account.
+    function guardianLive() {
+      return guardianKey() != ''
+        && exists(/databases/$(database)/documents/student_link_owners/$(guardianKey()));
+    }
+
+    /// Read-only: the student's own account, or that student's guardian.
+    function viewsStudentKey(studentKey) {
+      return studentLinked(studentKey)
+        || (guardianLive() && guardianKey() == studentKey);
+    }
+
+    function viewsStudentId(studentId) {
+      return studentLinkedToId(studentId)
+        || (guardianLive() && request.auth.token.get('guardianOfId', '') == studentId);
+    }
+
+    /// Read-only: any student account or any live guardian session.
+    function hasStudentView() {
+      return hasStudentSession() || guardianLive();
+    }
+

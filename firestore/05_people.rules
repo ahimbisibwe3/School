@@ -1,0 +1,91 @@
+    // --- admins: retired, locked ---
+
+    match /admins/{adminId} {
+      allow read, write: if false;
+    }
+
+    // --- tutors ---
+
+    match /tutors/{tutorId} {
+      // A tutor reads their own profile; the Registrar side, Principal level and
+      // Directors read them all. Custom staff do not.
+      allow read: if request.auth != null
+        && (request.auth.uid == tutorId || isRecordsStaff() || isDirector());
+
+      // Self-registration only: own uid, status 'pending'. Only the Principal
+      // or Deputy approves or rejects, before the tutor can do anything. The
+      // phone is for them to call and confirm who it is.
+      allow create: if request.auth != null
+        && setupDone()
+        && registrationOpen()
+        && request.auth.uid == tutorId
+        && isStaffKind()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && (!('phone' in request.resource.data)
+            || (request.resource.data.phone is string
+                && request.resource.data.phone.size() <= 15));
+
+      // Updates: resign; approve a pending tutor (Principal level only);
+      // suspend/reactivate (Registrar, Principal level or any Director);
+      // terminate or reinstate (the Leading Director only).
+      allow update: if request.auth != null
+        && (
+          (isPrincipalWriter()
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'active'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status']))
+          ||
+          (request.auth.uid == tutorId
+            && resource.data.status == 'active'
+            && request.resource.data.status == 'terminated'
+            && request.resource.data.terminationReason == 'resigned'
+            && isTerminationStamp()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'terminatedAt', 'terminatedBy',
+                           'terminationReason', 'terminationNote']))
+          || ((isRegistrarWriter() || isPrincipalWriter() || isDirector())
+            && resource.data.status in ['active', 'suspended']
+            && request.resource.data.status in ['active', 'suspended']
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status']))
+          || (isLeadingDirector()
+            && resource.data.status in ['active', 'suspended']
+            && request.resource.data.status == 'terminated'
+            && isTerminationStamp()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'terminatedAt', 'terminatedBy',
+                           'terminationReason', 'terminationNote']))
+          || (isLeadingDirector()
+            && resource.data.status == 'terminated'
+            && isReinstatement()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'terminatedAt', 'terminatedBy',
+                           'terminationReason', 'terminationNote',
+                           'reinstatedAt', 'reinstatedBy',
+                           'auditReviewedAt', 'auditReviewedBy',
+                           'auditNote']))
+          // The Registrar (or an assistant) signs off the audit of a departed
+          // tutor's work.
+          || (isRegistrarWriter()
+            && resource.data.status == 'terminated'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['auditReviewedAt', 'auditReviewedBy', 'auditNote'])
+            && request.resource.data.auditReviewedAt == request.time
+            && request.resource.data.auditReviewedBy == request.auth.uid
+            && (!('auditNote' in request.resource.data)
+                || (request.resource.data.auditNote is string
+                    && request.resource.data.auditNote.size() <= 500)))
+        );
+
+      // Delete a terminated tutor (Principal level; files stay), or reject a
+      // pending registration (Principal level).
+      allow delete: if isPrincipalWriter()
+        && resource.data.status in ['terminated', 'pending'];
+    }
+
+    // --- tutor_assignments --- IDs must be `{tutorId}_{subjectId}` (never auto
+    // IDs) so isAssignedToSubject() works.
+

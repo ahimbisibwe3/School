@@ -1,0 +1,109 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/constants/user_role.dart';
+import '../../core/errors/app_failure.dart';
+import '../../data/models/staff_account.dart';
+import '../../data/models/termination.dart';
+import '../../data/repositories/leadership_repository.dart';
+import '../../data/repositories/staff_repository.dart';
+import '../../data/services/access_cleanup.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/common/app_error_display.dart';
+import '../../widgets/common/app_loading_indicator.dart';
+import '../../widgets/device/issue_access_code.dart';
+import '../../widgets/staff/director_drawer.dart';
+import '../../widgets/staff/staff_drawer.dart';
+import '../../widgets/staff/terminate_dialog.dart';
+import 'confirm_dialog.dart';
+import 'invite_dialog.dart';
+import 'leader_replacement_card.dart';
+import 'tell_directors.dart';
+
+part 'director_people_screen_invite.dart';
+part 'director_people_screen_menu.dart';
+part 'director_people_screen_rows.dart';
+
+/// The Directors, or (with [principal]) the Principal. The Leading Director
+/// invites, removes and reinstates Directors and hands over; the others can
+/// replace a lost leader.
+class DirectorPeopleScreen extends StatefulWidget {
+  final bool principal;
+
+  const DirectorPeopleScreen({super.key, required this.principal});
+
+  @override
+  State<DirectorPeopleScreen> createState() => _DirectorPeopleScreenState();
+}
+
+class _DirectorPeopleScreenState extends State<DirectorPeopleScreen> {
+  final _repository = StaffRepository();
+  final _leadership = LeadershipRepository();
+  late final Stream<List<StaffAccount>> _people =
+      _repository.watchDirectorsAndPrincipal();
+
+  @override
+  Widget build(BuildContext context) {
+    final me = context.watch<AuthProvider>().staffAccount;
+    final canInvite = me?.isLeadingDirector ?? false;
+    return StreamBuilder<List<StaffAccount>>(
+      stream: _people,
+      builder: (context, snapshot) {
+        final people = [
+          for (final s in snapshot.data ?? const <StaffAccount>[])
+            if (s.status != StaffStatus.terminated) s,
+        ]..sort((a, b) {
+            int rank(StaffAccount s) => s.isLeadingDirector
+                ? 0
+                : s.role == UserRole.director
+                    ? 1
+                    : 2;
+            final byRank = rank(a).compareTo(rank(b));
+            return byRank != 0 ? byRank : a.name.compareTo(b.name);
+          });
+        final removed = [
+          for (final s in snapshot.data ?? const <StaffAccount>[])
+            if (s.role == UserRole.director &&
+                s.status == StaffStatus.terminated)
+              s,
+        ];
+        final hasPrincipal = people.any((s) => s.role == UserRole.principal);
+        final hasDeputy =
+            people.any((s) => s.role == UserRole.deputyPrincipal);
+        // The Principal page lists the Principal and the Deputy.
+        final shown = [
+          for (final s in people)
+            if ((s.role != UserRole.director) == widget.principal) s,
+        ];
+        return Scaffold(
+          appBar: AppBar(
+            leading: const DrawerMenuButton(),
+            title: Text(widget.principal ? 'Principal and Deputy' : 'Directors'),
+          ),
+          drawer: directorDrawer(
+            context,
+            current: widget.principal ? 'principal-info' : 'directors',
+          ),
+          floatingActionButton: canInvite && snapshot.hasData
+              ? FloatingActionButton.extended(
+                  onPressed: () => _invite(hasPrincipal, hasDeputy),
+                  icon: const Icon(Icons.person_add),
+                  label: const Text('Invite'),
+                )
+              : null,
+          body: snapshot.hasError
+              ? const AppErrorDisplay(
+                  failure: UnknownFailure('Could not load the list.'),
+                )
+              : !snapshot.hasData
+                  ? const AppLoadingIndicator()
+                  : ListView(
+                      children: _peopleRows(me, canInvite, people, shown, removed),
+                    ),
+        );
+      },
+    );
+  }
+}

@@ -1,0 +1,70 @@
+    // A student's own circular, once it has been given to him: `YYYY-MM_CODE`.
+    // Created when the Bursar issues it, either as a frozen copy of the built
+    // circular (`kind: 'built'`, with `snapshot`) or as an uploaded picture or
+    // file typed elsewhere, such as Word (`kind: 'file'`, with `file`).
+    // From then on the student has his circular. It is never deleted and never
+    // rewritten in silence: a correction replaces the content, and appends one
+    // entry (when, who, why, what it said before) to `corrections`, which can
+    // only grow by one entry at a time. Rules cannot read inside the snapshot;
+    // the app validates it, and only the Bursar and assistants can write.
+    function isIssuedBody(d, id) {
+      let parts = id.split('_');
+      return d.keys().hasOnly(['semester', 'paymentNumber', 'kind', 'classKey',
+                               'snapshot', 'file', 'issuedAt', 'corrections',
+                               'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['semester', 'paymentNumber', 'kind', 'classKey',
+                            'issuedAt', 'corrections', 'updatedBy', 'updatedAt'])
+        && d.semester == parts[0] && d.paymentNumber == parts[1]
+        && d.classKey is string && d.classKey.size() <= 80
+        && d.corrections is list && d.corrections.size() <= 10
+        && ((d.kind == 'built' && d.keys().hasAll(['snapshot'])
+              && !d.keys().hasAny(['file']) && d.snapshot is map)
+            || (d.kind == 'file' && d.keys().hasAll(['file'])
+              && !d.keys().hasAny(['snapshot']) && d.file is map
+              && d.file.keys().hasOnly(['name', 'key', 'contentType', 'size'])
+              && d.file.key == 'circulars/' + parts[0] + '/' + parts[1] + '/'
+                               + d.file.name
+              && d.file.size is int && d.file.size > 0
+              && d.file.size <= 99614720));
+    }
+
+    // The old log entries stay, in order. Checked one by one (a log holds at
+    // most 10); a list slice made the emulator fail with an index error.
+    function correctionsKept(n, o) {
+      return (o.size() <= 0 || n[0] == o[0]) &&
+      (o.size() <= 1 || n[1] == o[1]) &&
+      (o.size() <= 2 || n[2] == o[2]) &&
+      (o.size() <= 3 || n[3] == o[3]) &&
+      (o.size() <= 4 || n[4] == o[4]) &&
+      (o.size() <= 5 || n[5] == o[5]) &&
+      (o.size() <= 6 || n[6] == o[6]) &&
+      (o.size() <= 7 || n[7] == o[7]) &&
+      (o.size() <= 8 || n[8] == o[8]) &&
+      (o.size() <= 9 || n[9] == o[9]);
+    }
+
+    function isIssuedPath(id) {
+      return id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}');
+    }
+
+    match /circular_issued/{id} {
+      allow read: if isBursarDuty();
+      // Only a published circular can be given to a student.
+      allow create: if isBursarWriter() && isIssuedPath(id)
+        && exists(/databases/$(database)/documents/circulars/$(id.split('_')[0]))
+        && !isCircularDraft(id.split('_')[0])
+        && isIssuedBody(request.resource.data, id)
+        && request.resource.data.corrections.size() == 0
+        && request.resource.data.issuedAt == request.time
+        && isFeeStamp();
+      // A correction: same student, same date issued, one more log entry.
+      allow update: if isBursarWriter() && isIssuedPath(id)
+        && isIssuedBody(request.resource.data, id)
+        && request.resource.data.issuedAt == resource.data.issuedAt
+        && request.resource.data.corrections.size()
+             == resource.data.corrections.size() + 1
+        && correctionsKept(request.resource.data.corrections,
+                           resource.data.corrections)
+        && isFeeStamp();
+      allow delete: if false;
+    }

@@ -1,0 +1,39 @@
+    // The record that results were published: the Registrar's confirmation
+    // that the marks were verified, with what it changed. Written once by the
+    // Registrar and never edited or deleted. The Registrar, assistants and
+    // Principal read.
+    match /uhpab_publishes/{publishId} {
+      function countOk(n) {
+        return n is int && n >= 0 && n <= 100000;
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['semesterKey', 'verified',
+             'headline', 'students', 'pushbacks', 'terminations', 'completed',
+             'retakeStudents', 'retakePapers', 'missedPapers', 'publishedBy',
+             'publishedAt'])
+        && request.resource.data.keys().hasAll(['semesterKey', 'verified',
+             'headline', 'students', 'pushbacks', 'terminations', 'completed',
+             'retakeStudents', 'retakePapers', 'missedPapers', 'publishedBy',
+             'publishedAt'])
+        && request.resource.data.semesterKey is string
+        && request.resource.data.semesterKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.verified == true
+        && request.resource.data.headline is string
+        && request.resource.data.headline.size() >= 1
+        && request.resource.data.headline.size() <= 300
+        && countOk(request.resource.data.students)
+        && countOk(request.resource.data.pushbacks)
+        && countOk(request.resource.data.terminations)
+        && countOk(request.resource.data.completed)
+        && countOk(request.resource.data.retakeStudents)
+        && countOk(request.resource.data.retakePapers)
+        && countOk(request.resource.data.missedPapers)
+        && request.resource.data.publishedBy == request.auth.uid
+        && request.resource.data.publishedAt == request.time;
+
+      allow update, delete: if false;
+    }
+

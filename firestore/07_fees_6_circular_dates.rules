@@ -1,0 +1,32 @@
+
+    // The Registrar's reporting dates; see 07_fees_4_circulars.rules.
+    match /circulars/{circularId}/dates/{classKey} {
+      allow read: if isBursarDuty() || isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isRegistrarWriter()
+        && exists(/databases/$(database)/documents/circulars/$(circularId))
+        && isCircularClassKey(classKey)
+        && request.resource.data.keys().hasOnly(['reportingDate', 'reportingTime',
+                                                 'note', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['reportingDate', 'reportingTime',
+                                                'updatedBy', 'updatedAt'])
+        && isCircularDay(request.resource.data.reportingDate)
+        && request.resource.data.reportingTime is string
+        && request.resource.data.reportingTime.matches('([01][0-9]|2[0-3]):[0-5][0-9]')
+        && request.resource.data.get('note', '') is string
+        && request.resource.data.get('note', '').size() <= 300
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Which requirements a student has brought, one record per student per
+    // semester: `YYYY-MM_PAYMENTCODE`.
+    match /circular_receipts/{id} {
+      allow read: if isBursarDuty();
+      allow create, update: if isBursarWriter()
+        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && request.resource.data.keys().hasOnly(['items', 'updatedBy', 'updatedAt'])
+        && request.resource.data.items is map
+        && request.resource.data.items.size() <= 40
+        && isFeeStamp();
+      allow delete: if false;
+    }

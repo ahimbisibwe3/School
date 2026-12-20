@@ -1,0 +1,41 @@
+    // --- director_roster/current: every Director, so unanimity can be checked.
+    // It changes one real Director at a time (added, or removed with their
+    // record terminated). ---
+
+    match /director_roster/{docId} {
+      function addsOneDirector() {
+        let added = request.resource.data.uids.removeAll(resource.data.uids);
+        return request.resource.data.uids.size() == resource.data.uids.size() + 1
+          && request.resource.data.uids.hasAll(resource.data.uids)
+          && added.size() == 1
+          && getAfter(/databases/$(database)/documents/staff/$(added[0]))
+               .data.role == 'director'
+          && getAfter(/databases/$(database)/documents/staff/$(added[0]))
+               .data.status != 'terminated';
+      }
+
+      /// One Director leaves: terminated in the same batch, never the leader.
+      function removesOneDirector() {
+        let gone = resource.data.uids.removeAll(request.resource.data.uids);
+        return request.resource.data.uids.size() == resource.data.uids.size() - 1
+          && resource.data.uids.hasAll(request.resource.data.uids)
+          && gone.size() == 1
+          && gone[0] != request.auth.uid
+          && getAfter(staffPath(gone[0])).data.role == 'director'
+          && getAfter(staffPath(gone[0])).data.status == 'terminated';
+      }
+
+      allow read: if isDirector();
+      allow create: if docId == 'current' && isLeadingDirector()
+        && request.resource.data.keys().hasOnly(['uids'])
+        && request.resource.data.uids == [request.auth.uid];
+      allow update: if docId == 'current' && isLeadingDirector()
+        && request.resource.data.keys().hasOnly(['uids'])
+        && (addsOneDirector() || removesOneDirector());
+      allow delete: if false;
+    }
+
+    // --- principal_terminations: proposed by the Leading Director with the
+    // replacement named; each Director adds only their own approval; executed
+    // only when all have. ---
+

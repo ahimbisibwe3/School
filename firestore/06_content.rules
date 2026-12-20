@@ -1,0 +1,29 @@
+    // --- subjects ---
+
+    match /subjects/{subjectId} {
+      // Staff, active tutors, and students (a guardian too, read-only).
+      allow read: if isRecordsStaff() || isActiveTutor() || hasStudentView();
+
+      // Create: admin only (Section 2.1 — only Admin builds structure).
+      allow create: if isRegistrarWriter()
+        && request.resource.data.name is string
+        && request.resource.data.programType is string
+        && request.resource.data.year is int
+        && request.resource.data.semester is int
+        && (!('topics' in request.resource.data)
+            || (request.resource.data.topics is list
+                && request.resource.data.topics.size() <= 50));
+
+      // Registrar only; `topics` optional.
+      allow update: if isRegistrarWriter()
+        && (!('topics' in request.resource.data)
+            || (request.resource.data.topics is list
+                && request.resource.data.topics.size() <= 50));
+
+      // Does not cascade to files or assignments. The delete moves the
+      // subject to Trash (the Registrar or an assistant, see 08d).
+      allow delete: if isRegistrarWriter();
+    }
+
+    // --- content_items: uploaded files ---
+

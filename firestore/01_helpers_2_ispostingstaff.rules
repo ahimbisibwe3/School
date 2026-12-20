@@ -1,0 +1,68 @@
+    /// May publish to the Public Space directly.
+    function isPostingStaff() {
+      return (isStaff()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role in ['principal', 'deputyPrincipal', 'registrar', 'bursar'])
+        || hasAssignedRole('publisher');
+    }
+
+    /// Owners: Principal level: staff, tutors, Public
+    /// Space removal. Registrar: academics and students. Bursar: fees.
+
+    /// Student statuses. Students are never deleted; 'terminated' is the old
+    /// 'courseTerminated'.
+    function isStudentStatus(status) {
+      return status in ['active', 'suspended', 'courseTerminated',
+                        'pushedBack', 'retake', 'graduated', 'archived',
+                        'onLeave', 'completedCourse', 'transferredOut'];
+    }
+
+    /// A transfer out records the UHPAB letter reference; leave records why and
+    /// for how many semesters (a dead semester).
+    function studentDetailsOk() {
+      let d = request.resource.data;
+      let status = d.get('status', 'active');
+      return (status != 'transferredOut'
+              || (d.get('transferLetter', null) is string
+                  && d.transferLetter.size() >= 2
+                  && d.transferLetter.size() <= 100))
+        && (status != 'onLeave'
+            || (d.get('leaveReason', null) is string
+                && d.leaveReason.size() >= 2
+                && d.leaveReason.size() <= 300
+                && d.get('leaveSemesters', null) is int
+                && d.leaveSemesters >= 1
+                && d.leaveSemesters <= 8))
+        // Intake label, set (x.5 after a pushback) and the UHPAB NSIN typed
+        // later; each is optional here.
+        && d.get('intake', 'AA') is string
+        && d.get('intake', 'AA').size() <= 20
+        && d.get('setNumber', 1) is number
+        && d.get('setNumber', 1) >= 1
+        && d.get('setNumber', 1) <= 999
+        && d.get('uhpabNsin', 'AAA') is string
+        && d.get('movedTo', 'AAA') is string
+        && d.get('movedTo', 'AAA').size() <= 30
+        && d.get('movedToId', 'AAA') is string
+        && d.get('reentryOf', 'AAA') is string
+        && d.get('uhpabNsin', 'AAA').size() >= 3
+        && d.get('uhpabNsin', 'AAA').size() <= 30;
+    }
+
+    /// A student record belongs to a person. A new person's ID is the ID of
+    /// their first record; a returning person (pushed back, back from leave)
+    /// gets a new record that keeps it, and it must be the first record's ID.
+    function personLinkOk(studentId) {
+      let pid = request.resource.data.get('personId', null);
+      return pid is string
+        && (pid == studentId
+            || (exists(/databases/$(database)/documents/students/$(pid))
+                && get(/databases/$(database)/documents/students/$(pid))
+                     .data.get('personId', pid) == pid));
+    }
+
+    function personUnchanged() {
+      return request.resource.data.get('personId', null)
+               == resource.data.get('personId', null);
+    }
+

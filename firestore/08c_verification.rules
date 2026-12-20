@@ -1,0 +1,77 @@
+    // --- Auto-verify and pending actions ---
+
+    // {principal, registrar, bursar}: each senior sets their own.
+    match /settings/autoVerify {
+      function ownSwitch(senior) {
+        return request.resource.data.get(senior, true) is bool
+          && (resource == null
+                ? request.resource.data.keys().hasOnly(
+                    [senior, 'updatedBy', 'updatedAt'])
+                : request.resource.data.diff(resource.data).affectedKeys()
+                    .hasOnly([senior, 'updatedBy', 'updatedAt']));
+      }
+
+      allow get: if isRegistrarDuty() || isBursarDuty() || isPrincipalLevel();
+      allow create, update: if isFeeStamp()
+        && ((isRegistrar() && ownSwitch('registrar'))
+            || (isBursar() && ownSwitch('bursar'))
+            || (isPrincipal() && ownSwitch('principal')));
+      allow delete: if false;
+    }
+
+    // Assistant proposes; the senior decides once.
+    match /pending_actions/{actionId} {
+      function isDecider(senior) {
+        return (senior == 'registrar' && isRegistrar())
+          || (senior == 'bursar' && isBursar())
+          || (senior == 'principal' && isPrincipal());
+      }
+      function isAssistantOf(senior) {
+        return (senior == 'registrar' && hasAssignedRole('registrarAssistant'))
+          || (senior == 'bursar' && hasAssignedRole('bursarAssistant'))
+          || (senior == 'principal' && isDeputy());
+      }
+      function isNewAction() {
+        let d = request.resource.data;
+        let keys = ['senior', 'type', 'target', 'summary', 'payload',
+                    'requestedBy', 'requestedByName', 'status', 'reason',
+                    'createdAt', 'decidedBy', 'decidedAt'];
+        return d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+          && d.senior in ['principal', 'registrar', 'bursar']
+          && isAssistantOf(d.senior)
+          && d.type is string && d.type.size() >= 1 && d.type.size() <= 60
+          && d.target is string && d.target.size() >= 1 && d.target.size() <= 300
+          && d.summary is string && d.summary.size() >= 1 && d.summary.size() <= 300
+          && d.payload is map
+          && d.requestedBy == request.auth.uid
+          && d.requestedByName
+               == get(/databases/$(database)/documents/staff/$(request.auth.uid))
+                    .data.name
+          && d.status == 'pending'
+          && d.reason == ''
+          && d.createdAt == request.time
+          && d.decidedBy == null
+          && d.decidedAt == null;
+      }
+      function isDecision() {
+        let d = request.resource.data;
+        return isDecider(resource.data.senior)
+          && resource.data.status == 'pending'
+          && d.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'reason', 'decidedBy', 'decidedAt'])
+          && d.status in ['approved', 'rejected']
+          && d.reason is string && d.reason.size() <= 500
+          && (d.status == 'approved' || d.reason.size() >= 1)
+          && d.decidedBy == request.auth.uid
+          && d.decidedAt == request.time;
+      }
+
+      allow read: if isDecider(resource.data.senior)
+        || (request.auth != null && resource.data.requestedBy == request.auth.uid
+            && (isAssistantOf('principal') || isAssistantOf('registrar')
+                || isAssistantOf('bursar')));
+      allow create: if isNewAction();
+      allow update: if isDecision();
+      allow delete: if false;
+    }
+

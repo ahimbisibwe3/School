@@ -1,0 +1,32 @@
+    // --- profiles/{uid}: staff and tutor photos. Each writes only their own,
+    // and only the owner can remove their own photo. Directors' photos stay
+    // in director_profiles. ---
+
+    match /profiles/{uid} {
+      function profileOk() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['phone', 'updatedAt'])
+          && d.keys().hasOnly(['phone', 'photo', 'updatedAt'])
+          && d.phone is string && d.phone.size() <= 60
+          && (!('photo' in d) || (d.photo is bytes && d.photo.size() <= 204800))
+          && d.updatedAt == request.time;
+      }
+
+      // The Registrar reads tutors' photos only.
+      allow get: if request.auth != null
+        && (request.auth.uid == uid
+            || isDirector()
+            || isPrincipalLevel()
+            || (isRegistrar()
+                && exists(/databases/$(database)/documents/tutors/$(uid))));
+      allow list: if false;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && (isActiveStaffRecord() || isActiveTutor())
+        && profileOk();
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && (isActiveStaffRecord() || isActiveTutor())
+        && profileOk();
+      allow delete: if false;
+    }
+

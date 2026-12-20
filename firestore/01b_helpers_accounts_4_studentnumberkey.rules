@@ -1,0 +1,30 @@
+    /// Doc id of a student number in student_numbers. Same key as the app's
+    /// StudentNumber.bioKey, so a number with a slash cannot break the path.
+    function studentNumberKey(number) {
+      return number.matches('.*/.*') ? number.replace('/', '_') : 'N_' + number;
+    }
+
+    /// The batch that makes a student record also reserves its number: the
+    /// reservation points back at this record and carries the same number.
+    function numberReservedFor(studentId) {
+      let n = request.resource.data.studentNumber;
+      return existsAfter(/databases/$(database)/documents/student_numbers/$(studentNumberKey(n)))
+        && getAfter(/databases/$(database)/documents/student_numbers/$(studentNumberKey(n)))
+             .data.studentId == studentId
+        && getAfter(/databases/$(database)/documents/student_numbers/$(studentNumberKey(n)))
+             .data.studentNumber == n;
+    }
+
+    function isFeeStamp() {
+      return request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function paymentPath(feeId, paymentId) {
+      return /databases/$(database)/documents/student_fees/$(feeId)/payments/$(paymentId);
+    }
+
+    function tuitionChangePath(feeId, changeId) {
+      return /databases/$(database)/documents/student_fees/$(feeId)/tuition_changes/$(changeId);
+    }
+

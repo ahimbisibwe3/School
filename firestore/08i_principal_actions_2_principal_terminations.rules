@@ -1,0 +1,70 @@
+    match /principal_terminations/{proposalId} {
+      function changesOnly(keys) {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(keys);
+      }
+      function newProposal() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['principalUid', 'replacementName',
+                 'replacementEmail', 'reason', 'note', 'approvals', 'state',
+                 'createdBy', 'createdAt'])
+          && d.keys().hasOnly(['principalUid', 'replacementName',
+               'replacementEmail', 'reason', 'note', 'approvals', 'state',
+               'createdBy', 'createdAt'])
+          && get(/databases/$(database)/documents/staff/$(d.principalUid))
+               .data.role == 'principal'
+          && get(/databases/$(database)/documents/staff/$(d.principalUid))
+               .data.status in ['active', 'suspended']
+          && d.replacementName is string
+          && d.replacementName.size() >= 2
+          && d.replacementName.size() <= 100
+          && d.replacementEmail is string
+          && d.replacementEmail.matches('.+@.+[.].+')
+          && d.reason in
+               ['dismissed', 'leftAndAbsent', 'resigned', 'contractEnded', 'other']
+          && d.note is string && d.note.size() <= 500
+          && d.approvals == [request.auth.uid]
+          && d.state == 'open'
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time;
+      }
+      function approves() {
+        return isDirector()
+          && changesOnly(['approvals'])
+          && !(request.auth.uid in resource.data.approvals)
+          && request.resource.data.approvals
+               == resource.data.approvals.concat([request.auth.uid]);
+      }
+      function cancels() {
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'cancelled'
+          && request.resource.data.closedAt == request.time;
+      }
+      /// The old Principal is terminated and the named replacement created in
+      /// the same batch.
+      function executes() {
+        let d = request.resource.data;
+        let old = /databases/$(database)/documents/staff/$(d.principalUid);
+        let next = /databases/$(database)/documents/staff/$(d.newPrincipalUid);
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt', 'newPrincipalUid'])
+          && d.state == 'executed'
+          && d.closedAt == request.time
+          && resource.data.approvals.hasAll(
+               get(/databases/$(database)/documents/director_roster/current)
+                 .data.uids)
+          && getAfter(old).data.status == 'terminated'
+          && !exists(next)
+          && getAfter(next).data.role == 'principal'
+          && getAfter(next).data.status == 'active'
+          && getAfter(next).data.email == d.replacementEmail;
+      }
+
+      allow read: if isDirector();
+      allow create: if isLeadingDirector() && newProposal();
+      allow update: if resource.data.state == 'open'
+        && (approves() || cancels() || executes());
+      allow delete: if false;
+    }
+

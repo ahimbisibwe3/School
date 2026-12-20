@@ -1,0 +1,67 @@
+      /// New wording. Clears every signature, and sends it to the chosen
+      /// signer again if there is one.
+      function isEdit() {
+        let d = sdNew();
+        return notReleased()
+          && sdChanged().hasOnly(['title', 'content', 'status', 'signatures',
+                                  'preparedBy', 'verifiedBy', 'returnReason',
+                                  'updatedAt'])
+          && d.title is string && d.title.size() <= 200
+          && d.content is string && d.content.size() <= 200000
+          && d.signatures == []
+          && preparedOk()
+          && d.verifiedBy == null
+          && d.returnReason == null
+          && d.status == (sdOld().signerUid == null ? 'draft'
+                                                    : 'awaiting_signature')
+          && d.updatedAt == request.time;
+      }
+
+      /// The Registrar signs. Only the Registrar's own account.
+      function isRegistrarSign() {
+        return notReleased()
+          && sdOld().status in ['draft', 'awaiting_signature']
+          && sdChanged().hasOnly(['signatures', 'verifiedBy', 'updatedAt'])
+          && addsMySignature()
+          && verificationOk()
+          && sdNew().updatedAt == request.time;
+      }
+
+      /// Add or change the second signer, or take them off, until they sign.
+      function isSignerChange() {
+        let d = sdNew();
+        return notReleased()
+          && signerNotSigned()
+          && sdChanged().hasOnly(['signerUid', 'signerName', 'status',
+                                  'returnReason', 'updatedAt'])
+          && d.returnReason == null
+          && d.updatedAt == request.time
+          && ((d.signerUid is string && isPrincipalLevelUid(d.signerUid)
+               && d.signerName == staffName(d.signerUid)
+               && d.status == 'awaiting_signature')
+              || (d.signerUid == null && d.signerName == null
+                  && d.status == 'draft'));
+      }
+
+      function isRelease() {
+        return notReleased()
+          && sdOld().status in ['draft', 'awaiting_signature']
+          && isFullySigned()
+          && sdChanged().hasOnly(['status', 'releasedAt', 'updatedAt'])
+          && sdNew().status == 'released'
+          && sdNew().releasedAt == request.time
+          && sdNew().updatedAt == request.time;
+      }
+
+      function isChosenSigner() {
+        return isPrincipalLevel() && sdOld().signerUid == request.auth.uid;
+      }
+
+      function isSignerSign() {
+        return isChosenSigner()
+          && sdOld().status == 'awaiting_signature'
+          && sdChanged().hasOnly(['signatures', 'updatedAt'])
+          && addsMySignature()
+          && sdNew().updatedAt == request.time;
+      }
+

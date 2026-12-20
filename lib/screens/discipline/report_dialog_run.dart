@@ -1,0 +1,45 @@
+// ignore_for_file: invalid_use_of_protected_member
+part of 'report_dialog.dart';
+
+extension _ReportDialogStateRun on _ReportDialogState {
+  Future<void> _run(Future<void> Function() task) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await task();
+    } on AppFailure catch (e) {
+      _error = e;
+    } catch (_) {
+      _error = const UnknownFailure('Something went wrong. Try again.');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _find() => _run(() async {
+        final problem = StudentNumber.basicError(_number.text);
+        if (problem != null) throw UnknownFailure(problem);
+        _student = await StudentRepository().findByStudentNumber(_number.text);
+        if (_student == null) {
+          throw const UnknownFailure('No student has this number.');
+        }
+      });
+
+  Future<void> _send() async {
+    final student = _student;
+    if (student == null || !_form.currentState!.validate()) return;
+    await _run(() async {
+      await widget.repository.submit(
+        studentNumber: student.studentNumber,
+        studentName: student.name,
+        date: _date.text,
+        offence: _offence.text.trim(),
+        action: _action.text.trim(),
+        name: widget.name,
+        role: widget.role,
+      );
+      if (mounted) Navigator.pop(context, true);
+    });
+  }
+}

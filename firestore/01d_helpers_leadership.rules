@@ -1,0 +1,85 @@
+    // --- Leadership of the Directors: handover, replacement of a lost
+    // Leading Director, and removal or return of a Director. Each change touches
+    // several records, so every side checks the others with getAfter. ---
+
+    function staffPath(uid) {
+      return /databases/$(database)/documents/staff/$(uid);
+    }
+
+    /// The caller's own staff record is read once per update (see 02_staff)
+    /// and passed in as `me`, so each check below costs a few comparisons
+    /// instead of three more reads. Rules allow 1000 expressions per request.
+    function isActiveDirectorRec(me) {
+      return me.role == 'director' && me.status == 'active';
+    }
+    function isLeaderRec(me) {
+      return isActiveDirectorRec(me) && me.get('leading', false) == true;
+    }
+
+    function leadershipStamp() {
+      return request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    /// Handover, giving side: the Leading Director stops leading and names the
+    /// active Director who takes over (that record must say leading after).
+    function isHandoverGive(staffId, me) {
+      let to = request.resource.data.get('handedTo', '');
+      return isLeaderRec(me)
+        && staffId == request.auth.uid
+        && resource.data.get('leading', false) == true
+        && request.resource.data.leading == false
+        && to is string
+        && to != staffId
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['leading', 'handedTo', 'updatedAt', 'updatedBy'])
+        && leadershipStamp()
+        && getAfter(staffPath(to)).data.role == 'director'
+        && getAfter(staffPath(to)).data.status == 'active'
+        && getAfter(staffPath(to)).data.get('leading', false) == true;
+    }
+
+    /// Handover, receiving side: written by the Leading Director in the same
+    /// batch; the giver must name this Director and have stopped leading.
+    function isHandoverReceive(staffId, me) {
+      return isLeaderRec(me)
+        && staffId != request.auth.uid
+        && resource.data.role == 'director'
+        && resource.data.status == 'active'
+        && resource.data.get('leading', false) == false
+        && request.resource.data.leading == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['leading', 'updatedAt', 'updatedBy'])
+        && leadershipStamp()
+        && getAfter(staffPath(request.auth.uid)).data.get('leading', false) == false
+        && getAfter(staffPath(request.auth.uid)).data.get('handedTo', '') == staffId;
+    }
+
+    /// Every Director except the old leader has approved the proposal.
+    function replacementApproved(path, leaderUid) {
+      return get(path).data.approvals.hasAll(
+        get(/databases/$(database)/documents/director_roster/current)
+          .data.uids.removeAll([leaderUid]));
+    }
+
+    /// Lost-account replacement, old leader's record: another Director writes
+    /// it in the batch that executes a fully approved proposal.
+    function isReplacedLeader(staffId, me) {
+      let pid = request.resource.data.get('replacementProposal', '-');
+      let path = /databases/$(database)/documents/leader_replacements/$(pid);
+      return isActiveDirectorRec(me)
+        && staffId != request.auth.uid
+        && resource.data.role == 'director'
+        && resource.data.get('leading', false) == true
+        && request.resource.data.leading == false
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['leading', 'replacementProposal', 'updatedAt', 'updatedBy'])
+        && leadershipStamp()
+        && get(path).data.state == 'open'
+        && get(path).data.leaderUid == staffId
+        && replacementApproved(path, staffId)
+        && getAfter(path).data.state == 'executed'
+        && getAfter(staffPath(get(path).data.candidateUid)).data
+             .get('leading', false) == true;
+    }
+

@@ -1,0 +1,44 @@
+    // A reminder sent in the middle of a semester: `YYYY-MM_CODE_N`. It holds
+    // what one student still owed on the day it was sent, so it is created
+    // once and never changed or deleted; the next reminder is a new document.
+    // Only a published circular has reminders. Students read theirs through the
+    // Worker, never from here.
+    function isReminderItems(v) {
+      return v is list && v.size() <= 40;
+    }
+
+    function isReminderBody(d, id) {
+      let parts = id.split('_');
+      return d.keys().hasOnly(['semester', 'paymentNumber', 'seq', 'classKey',
+                               'tuitionOwed', 'tuitionBehind',
+                               'requirementsMissing', 'requirementsBehind',
+                               'note', 'sentAt', 'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['semester', 'paymentNumber', 'seq', 'classKey',
+                            'tuitionOwed', 'tuitionBehind',
+                            'requirementsMissing', 'requirementsBehind',
+                            'note', 'sentAt', 'updatedBy', 'updatedAt'])
+        && d.semester == parts[0] && d.paymentNumber == parts[1]
+        && d.seq is int && d.seq >= 1 && d.seq <= 30
+        && string(d.seq) == parts[2]
+        && d.classKey is string && d.classKey.size() > 0 && d.classKey.size() <= 80
+        && d.tuitionOwed is int && d.tuitionOwed >= 0 && d.tuitionOwed <= 1000000000
+        && d.tuitionBehind is int && d.tuitionBehind >= 0
+        && d.tuitionBehind <= 1000000000
+        && isReminderItems(d.requirementsMissing)
+        && isReminderItems(d.requirementsBehind)
+        && d.note is string && d.note.size() <= 300
+        && (d.tuitionOwed > 0 || d.tuitionBehind > 0
+            || d.requirementsMissing.size() > 0 || d.requirementsBehind.size() > 0);
+    }
+
+    match /circular_reminders/{id} {
+      allow read: if isBursarDuty();
+      allow create: if isBursarWriter()
+        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}_[0-9]{1,2}')
+        && exists(/databases/$(database)/documents/circulars/$(id.split('_')[0]))
+        && !isCircularDraft(id.split('_')[0])
+        && isReminderBody(request.resource.data, id)
+        && request.resource.data.sentAt == request.time
+        && isFeeStamp();
+      allow update, delete: if false;
+    }

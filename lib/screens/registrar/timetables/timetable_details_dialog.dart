@@ -1,0 +1,82 @@
+import 'package:material_ui/material_ui.dart';
+import '../../../core/constants/academic_structure.dart';
+import '../../../data/models/timetable.dart';
+
+part 'timetable_details_dialog_submit.dart';
+part 'timetable_details_dialog_text_fields.dart';
+part 'timetable_details_dialog_choices.dart';
+
+/// Title and audience details.
+class DetailsDialog extends StatefulWidget {
+  final Timetable timetable;
+
+  const DetailsDialog({super.key, required this.timetable});
+
+  @override
+  State<DetailsDialog> createState() => _DetailsDialogState();
+}
+
+class _DetailsDialogState extends State<DetailsDialog> {
+  late final TextEditingController _title;
+  late final TextEditingController _subtitle;
+  late final TextEditingController _year;
+  late TimetableType _type;
+  late TimetableAudience _audience;
+  late String _programType;
+  late int _yearNo;
+  late int _semester;
+  String? _titleError;
+
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.timetable;
+    _title = TextEditingController(text: t.title);
+    _subtitle = TextEditingController(text: t.subtitle);
+    _year = TextEditingController(text: t.academicYear);
+    _type = t.type;
+    _audience = t.audience;
+    _programType = t.programType;
+    _yearNo = t.year;
+    _semester = t.semester;
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _subtitle.dispose();
+    _year.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Timetable details'),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ..._textFields(),
+              ..._choices(),
+              const SizedBox(height: 12),
+              const Text(
+                'Choose a program to pick subjects by year and semester.',
+                style: TextStyle(fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        TextButton(onPressed: _submit, child: const Text('Done')),
+      ],
+    );
+  }
+}

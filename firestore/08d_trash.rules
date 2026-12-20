@@ -1,0 +1,82 @@
+    // --- trash --- Everything the Registrar deletes, except students, waits
+    // here until restored or the semester clean. Registrar only to read,
+    // restore or empty; an assistant may move things in (while Auto-verify is
+    // on). The Worker
+    // empties it with the service account (which bypasses rules).
+    //
+    // A trash item is created in the same batch that removes the original, so
+    // the original must be gone afterwards. Ids of trashed reports are fixed
+    // (`discipline_report_<id>`) so a report delete can require its item.
+    match /trash/{trashId} {
+      function trashCollection(kind) {
+        return kind == 'discipline_report' ? 'discipline_reports'
+          : kind == 'subject' ? 'subjects'
+          : kind == 'tutor_assignment' ? 'tutor_assignments'
+          : kind == 'timetable' ? 'timetables'
+          : '';
+      }
+
+      function isNewTrashItem() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['kind', 'label', 'originalPath', 'snapshot',
+                                 'deletedBy', 'deletedAt'])
+          && d.keys().hasAll(['kind', 'label', 'originalPath', 'snapshot',
+                              'deletedBy', 'deletedAt'])
+          && d.kind is string && trashCollection(d.kind) != ''
+          && d.label is string && d.label.size() >= 1 && d.label.size() <= 200
+          && d.originalPath is string
+          && d.originalPath.matches('[A-Za-z_]+/[A-Za-z0-9_-]{1,128}')
+          && d.originalPath.split('/')[0] == trashCollection(d.kind)
+          && d.snapshot is map
+          && d.deletedBy == request.auth.uid
+          && d.deletedAt == request.time
+          // The original must be gone once the batch lands.
+          && !existsAfter(/databases/$(database)/documents/$(trashCollection(d.kind))/$(d.originalPath.split('/')[1]))
+          // A report's item has a fixed id.
+          && (d.kind != 'discipline_report'
+              || trashId == 'discipline_report_' + d.originalPath.split('/')[1]);
+      }
+
+      allow read: if isRegistrar();
+      allow create: if isRegistrarWriter() && isNewTrashItem();
+      // Restore (the original is recreated in the same batch) or Empty.
+      allow update: if false;
+      allow delete: if isRegistrar();
+    }
+
+    // --- settings/semester --- The Registrar sets the semester calendar: this
+    // semester's start and end (`endsOn` is also when Trash is emptied) and the
+    // next semester's. The Worker keeps `reminderFor` and `cleanedFor` (Trash),
+    // `studentsRolledFor` (the rollover), and moves the next dates into the
+    // current ones when the next semester starts; a new date starts a fresh
+    // reminder and clean. Each date is YYYY-MM-DD, or null once the Worker has
+    // cleared it.
+    match /settings/semester {
+      function isDayOrNull(v) {
+        return v == null
+          || (v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'));
+      }
+
+      function isSemesterEdit() {
+        let d = request.resource.data;
+        return isDayOrNull(d.get('startsOn', null))
+          && isDayOrNull(d.get('endsOn', null))
+          && isDayOrNull(d.get('nextStartsOn', null))
+          && isDayOrNull(d.get('nextEndsOn', null))
+          && d.updatedBy == request.auth.uid
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if isRegistrarDuty();
+      allow create: if isRegistrarWriter() && isSemesterEdit()
+        && request.resource.data.keys().hasAny(['startsOn', 'endsOn',
+                                                'nextStartsOn', 'nextEndsOn'])
+        && request.resource.data.keys().hasOnly(['startsOn', 'endsOn',
+             'nextStartsOn', 'nextEndsOn', 'updatedBy', 'updatedAt']);
+      allow update: if isRegistrarWriter() && isSemesterEdit()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['startsOn', 'endsOn', 'nextStartsOn', 'nextEndsOn',
+                       'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+

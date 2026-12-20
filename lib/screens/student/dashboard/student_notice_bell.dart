@@ -1,0 +1,104 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../data/models/student_record.dart';
+import '../../../data/services/student_account_api.dart';
+import '../../../data/services/student_topics.dart';
+
+/// The student's notice bell, with a count of unseen notices.
+class StudentNoticeBell extends StatefulWidget {
+  final StudentRecord student;
+  const StudentNoticeBell({super.key, required this.student});
+
+  @override
+  State<StudentNoticeBell> createState() => _StudentNoticeBellState();
+}
+
+class _StudentNoticeBellState extends State<StudentNoticeBell>
+    with WidgetsBindingObserver {
+  final _api = StudentAccountApi();
+  List<Map<String, dynamic>> _notices = const [];
+  Set<String> _seen = {};
+
+  String get _seenKey => 'seen_notices_${widget.student.studentNumber}';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final p = widget.student.programType.name;
+    final y = widget.student.year;
+    unawaited(StudentTopics.follow(['all', 'p_$p', 'y_$y', 'p_${p}_y_$y']));
+    unawaited(_load());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _api.close();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final found = await _api.studentNotices();
+      if (!mounted) return;
+      setState(() {
+        _notices = found;
+        _seen = (prefs.getStringList(_seenKey) ?? const <String>[]).toSet();
+      });
+    } catch (_) {
+      // Offline: keep what is shown.
+    }
+  }
+
+  Future<void> _open() async {
+    await _load();
+    if (!mounted) return;
+    final ids = [for (final n in _notices) '${n['id']}'];
+    setState(() => _seen = ids.toSet());
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_seenKey, ids);
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('Notices')),
+          body: _notices.isEmpty
+              ? const Center(child: Text('No notices'))
+              : ListView(
+                  children: [
+                    for (final n in _notices)
+                      ListTile(
+                        title: Text('${n['title']}'),
+                        subtitle: Text('${n['body']}\n${n['fromName']}'),
+                      ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = _notices.where((n) => !_seen.contains('${n['id']}')).length;
+    return IconButton(
+      tooltip: 'Notices',
+      onPressed: _open,
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text('$unread'),
+        child: const Icon(Icons.notifications_outlined),
+      ),
+    );
+  }
+}

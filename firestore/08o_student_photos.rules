@@ -1,0 +1,19 @@
+    // --- student_profiles/{studentKey}: the student's own daily photo. Set
+    // only by the linked student account, live at once. Nobody else
+    // can change or remove it. The official photo is in student_bio. ---
+
+    match /student_profiles/{key} {
+      function ownPhotoOk() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['photo', 'updatedAt'])
+          && (!('photo' in d) || (d.photo is bytes && d.photo.size() <= 204800))
+          && d.updatedAt == request.time;
+      }
+
+      allow get: if viewsStudentKey(key) || isRegistrarDuty() || isPrincipalLevel();
+      allow list: if false;
+      allow create: if studentLinked(key) && ownPhotoOk();
+      allow update: if studentLinked(key) && ownPhotoOk();
+      allow delete: if false;
+    }
+

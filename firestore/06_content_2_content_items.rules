@@ -1,0 +1,113 @@
+    match /content_items/{itemId} {
+      // File metadata: staff, active tutors, and students with a live PIN
+      // session. The file itself is behind the Worker.
+      allow read: if isRecordsStaff() || isActiveTutor() || hasStudentView();
+
+      // Registrar, or an active tutor assigned to the subject. This is the real
+      // security check.
+      allow create: if request.auth != null
+        && (
+          isRegistrar()
+          || (
+            isActiveTutor()
+            && request.resource.data.uploadedByTutorId == request.auth.uid
+            && isAssignedToSubject(
+                 request.auth.uid,
+                 request.resource.data.subjectId
+               )
+            // A tutor given specific topics uploads only into those.
+            && coversTopic(
+                 request.auth.uid,
+                 request.resource.data.subjectId,
+                 request.resource.data.get('topic', null)
+               )
+          )
+        )
+        // A file's topic, if any, is one the subject lists.
+        && (!('topic' in request.resource.data)
+            || (request.resource.data.topic is string
+                && request.resource.data.topic in
+                     get(/databases/$(database)/documents/subjects/$(request.resource.data.subjectId))
+                       .data.get('topics', [])))
+        && request.resource.data.subjectId is string
+        // The uploading tutor's own label for the file.
+        && request.resource.data.category is string
+        && request.resource.data.category.size() >= 2
+        && request.resource.data.category.size() <= 60
+        && request.resource.data.fileName is string
+        && request.resource.data.fileUrl is string
+        && request.resource.data.storagePath is string
+        // The stored file sits in this record's own subject folder.
+        && request.resource.data.storagePath.matches('subjects/[^/]+/content/[^/]+')
+        && request.resource.data.storagePath.split('/')[1]
+             == request.resource.data.subjectId
+        && request.resource.data.isArchived == false;
+
+      // Tutor: archive, describe or relabel own file, or hold it when leaving.
+      // Registrar: edit any; hand a held file to an assigned active tutor.
+      // Principal level: hold only.
+      allow update: if request.auth != null
+        && (
+          (isRegistrar()
+            && request.resource.data.uploadedByTutorId
+                 == resource.data.uploadedByTutorId
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['storagePath', 'subjectId']))
+          || (isRegistrarWriter()
+            && resource.data.get('heldBySchool', false) == true
+            && request.resource.data.heldBySchool == false
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['uploadedByTutorId', 'heldBySchool',
+                           'handedOverAt', 'handedOverBy'])
+            && request.resource.data.handedOverAt == request.time
+            && request.resource.data.handedOverBy == request.auth.uid
+            && isAssignedToSubject(
+                 request.resource.data.uploadedByTutorId,
+                 resource.data.subjectId
+               )
+            // The replacement must cover the file's topic.
+            && coversTopic(
+                 request.resource.data.uploadedByTutorId,
+                 resource.data.subjectId,
+                 resource.data.get('topic', null)
+               )
+            && exists(/databases/$(database)/documents/tutors/$(request.resource.data.uploadedByTutorId))
+            && get(/databases/$(database)/documents/tutors/$(request.resource.data.uploadedByTutorId))
+                 .data.status == 'active')
+          || (isPrincipalWriter() && isHold(resource.data.uploadedByTutorId))
+          || (
+            isActiveTutor()
+            && resource.data.uploadedByTutorId == request.auth.uid
+            && resource.data.get('heldBySchool', false) == false
+            && (
+              (isAssignedToSubject(request.auth.uid, resource.data.subjectId)
+                && request.resource.data.diff(resource.data).affectedKeys()
+                     .hasOnly(['isArchived', 'description', 'category'])
+                // A relabel keeps the 2 to 60 character text rule.
+                && (!request.resource.data.diff(resource.data).affectedKeys()
+                      .hasAny(['category'])
+                    || (request.resource.data.category is string
+                        && request.resource.data.category.size() >= 2
+                        && request.resource.data.category.size() <= 60)))
+              || isHold(request.auth.uid)
+            )
+          )
+        );
+
+      // Never delete a held file unless Registrar. The app deletes the stored
+      // file first.
+      allow delete: if request.auth != null
+        && (
+          isRegistrar()
+          || (
+            isActiveTutor()
+            && resource.data.uploadedByTutorId == request.auth.uid
+            && resource.data.get('heldBySchool', false) == false
+            && isAssignedToSubject(
+                 request.auth.uid,
+                 resource.data.subjectId
+               )
+          )
+        );
+    }
+

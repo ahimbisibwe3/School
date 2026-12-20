@@ -1,0 +1,129 @@
+name: Windows
+
+# Builds the Windows app: a portable zip and a setup installer.
+# Run it from the Actions tab (workflow_dispatch), or push to main / windows-*.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "windows-*"]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter --version
+
+      # The windows/ runner folder is generated here when it is not committed.
+      # `flutter create` only adds the Windows files; anything it touches that
+      # is not Windows is put back straight afterwards.
+      - name: Generate the Windows runner
+        shell: pwsh
+        run: |
+          if (-not (Test-Path windows)) {
+            flutter create --platforms=windows --project-name configsch_mobile_app --org org.configsch .
+            git checkout -- lib test pubspec.yaml android
+            git clean -fdq test
+          }
+
+      - name: Apply the CONFIGSCH icon and window details
+        shell: pwsh
+        run: |
+          Copy-Item packaging/windows/app_icon.ico windows/runner/resources/app_icon.ico -Force
+
+          $main = 'windows/runner/main.cpp'
+          (Get-Content $main -Raw) -replace 'window\.Create\(L"[^"]*"', 'window.Create(L"CONFIGSCH"' | Set-Content $main -NoNewline
+
+          $rc = 'windows/runner/Runner.rc'
+          $text = Get-Content $rc -Raw
+          $text = $text -replace '("CompanyName",\s*)"[^"]*"', '$1"configsch"'
+          $text = $text -replace '("FileDescription",\s*)"[^"]*"', '$1"CONFIGSCH"'
+          $text = $text -replace '("ProductName",\s*)"[^"]*"', '$1"CONFIGSCH"'
+          Set-Content $rc $text -NoNewline
+
+          # The firebase_auth plugin compiles with warnings treated as errors
+          # and trips on one warning under the runner's Visual Studio. Keep
+          # the warning, but do not fail the build over it.
+          $cmake = 'windows/CMakeLists.txt'
+          if (-not (Select-String -Path $cmake -Pattern 'CONFIGSCH: firebase plugin warnings' -Quiet)) {
+            Get-Content packaging/windows/firebase_warnings.cmake | Add-Content $cmake
+          }
+
+      - run: flutter pub get
+
+      # Informational, like the Android job's analyze step.
+      - name: Test
+        shell: pwsh
+        run: flutter test --reporter failures-only 2>&1 | Tee-Object test.log
+        continue-on-error: true
+
+      - name: Surface test failures
+        if: always()
+        shell: pwsh
+        run: |
+          if ((Test-Path test.log) -and (Select-String -Path test.log -Pattern 'Some tests failed' -Quiet)) {
+            $tail = (Get-Content test.log -Tail 70 | ForEach-Object { $_ -replace '%', '%25' }) -join '%0A'
+            Write-Host "::warning title=WINDOWS-TEST-FAILURES::$tail"
+          }
+
+      - name: Build Windows release
+        shell: bash
+        env:
+          # Repository variable: the storage Worker's address.
+          STORAGE_URL: ${{ vars.STORAGE_URL }}
+          # The Firebase C++ SDK declares an old CMake minimum that CMake 4
+          # rejects; this tells CMake to accept it.
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+        run: |
+          set -o pipefail
+          flutter build windows --release --dart-define="STORAGE_URL=$STORAGE_URL" -v 2>&1 | tee build.log
+
+      - name: Surface build errors
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path build.log) {
+            $tail = (Get-Content build.log -Tail 60 | ForEach-Object { $_ -replace '%', '%25' }) -join '%0A'
+            Write-Host "::error title=WINDOWS-BUILD-LOG::$tail"
+          }
+
+      # Many PCs lack the Visual C++ runtime; shipping these three DLLs next to
+      # the app means it starts on a clean Windows install.
+      - name: Bundle the Visual C++ runtime
+        shell: pwsh
+        run: |
+          $release = 'build/windows/x64/runner/Release'
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item "$env:WINDIR\System32\$dll" $release -Force
+          }
+
+      - name: Package the zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path 'build/windows/x64/runner/Release/*' -DestinationPath 'dist/CONFIGSCH-windows-x64.zip' -Force
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          $version = ((Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value) -split '\+' | Select-Object -First 1
+          & $iscc "/DAppVersion=$version" packaging/windows/configsch.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: configsch-windows
+          path: |
+            dist/CONFIGSCH-windows-x64.zip
+            dist/CONFIGSCH-Setup-*.exe

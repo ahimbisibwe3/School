@@ -1,0 +1,255 @@
+'use strict';
+
+const assert = require('assert');
+const { assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
+const {
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  deleteDoc,
+  collection,
+  serverTimestamp,
+  writeBatch,
+  query,
+  where,
+  deleteField,
+  arrayUnion,
+  arrayRemove,
+} = require('firebase/firestore');
+const {
+  env,
+  subject,
+  as,
+  anon,
+  student,
+} = require('./_helpers');
+
+describe('coursework and published results', () => {
+  const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
+  const marks = { practical: 8, assignments: 4, tests: 4.5, clinical: 7, recordBook: 6 };
+  const draft = (uid, extra = {}) => ({
+    studentNumber: 'ABC/1', subjectId: 's1', subjectName: 'CN 111 Anatomy', programType: 'certificateNursing',
+    year: 1, semester: 1, marks, published: false, pendingChanges: false, ...stamp(uid), ...extra,
+  });
+  const result = (uid, subjects) => ({ studentNumber: 'ABC/1', subjects, ...stamp(uid) });
+  // What the app does: replace one course unit and keep the others.
+  const setUnit = (db, id, value) =>
+    setDoc(doc(db, 'student_results/ABC_1'), result('registrar1', { [id]: value }), {
+      mergeFields: ['studentNumber', `subjects.${id}`, 'updatedBy', 'updatedAt'],
+    });
+
+  it('the registrar saves drafts, complete or not', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), 'coursework/s1_ABC_1'), draft('registrar1')));
+    await assertSucceeds(setDoc(doc(as('registrar1'), 'coursework/s1_ABC_1'), draft('registrar1', { marks: { tests: 3 } })));
+    await assertSucceeds(getDocs(query(collection(as('registrar1'), 'coursework'), where('subjectId', '==', 's1'))));
+    await assertSucceeds(getDoc(doc(as('principal1'), 'coursework/s1_ABC_1')));
+    await assertSucceeds(getDoc(doc(as('deputy1'), 'coursework/s1_ABC_1')));
+  });
+
+  it('marks outside their weight are rejected', async () => {
+    for (const bad of [{ tests: 6 }, { practical: 11 }, { clinical: -1 }, { recordBook: '5' }, { exam: 3 }]) {
+      await assertFails(setDoc(doc(as('registrar1'), 'coursework/s1_ABC_1'), draft('registrar1', { marks: bad })));
+    }
+  });
+
+  it('only the registrar writes coursework and results', async () => {
+    for (const uid of ['principal1', 'deputy1', 'bursar1', 'tutor1', 'registrar2']) {
+      await assertFails(setDoc(doc(as(uid), 'coursework/s1_ABC_1'), draft(uid)));
+      await assertFails(setDoc(doc(as(uid), 'student_results/ABC_1'), result(uid, {})));
+    }
+    await assertFails(setDoc(doc(anon(), 'student_results/ABC_1'), result('x', {})));
+  });
+
+  it('drafts are hidden from students, tutors and the bursar', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), 'coursework/s1_ABC_1'), draft('registrar1')));
+    await assertFails(getDoc(doc(anon(), 'coursework/s1_ABC_1')));
+    await assertFails(getDoc(doc(as('tutor1'), 'coursework/s1_ABC_1')));
+    await assertFails(getDoc(doc(as('bursar1'), 'coursework/s1_ABC_1')));
+    await assertFails(getDocs(query(collection(anon(), 'coursework'), where('studentNumber', '==', 'ABC/1'))));
+  });
+
+  it('staff open results by key but nobody lists them', async () => {
+    await assertSucceeds(getDoc(doc(as('registrar1'), 'student_results/NOTHING_YET')));
+    await assertSucceeds(setUnit(as('registrar1'), 's1', { marks }));
+    await assertSucceeds(getDoc(doc(as('registrar1'), 'student_results/ABC_1')));
+    await assertFails(getDoc(doc(anon(), 'student_results/ABC_1')));
+    await assertFails(getDocs(collection(anon(), 'student_results')));
+    await assertFails(getDocs(collection(as('registrar1'), 'student_results')));
+  });
+
+  it('publishing and recalling one unit leaves the others', async () => {
+    const db = as('registrar1');
+    await assertSucceeds(setUnit(db, 's1', { marks }));
+    await assertSucceeds(setUnit(db, 's2', { marks }));
+    await assertSucceeds(setUnit(db, 's1', deleteField()));
+    const saved = (await getDoc(doc(as('registrar1'), 'student_results/ABC_1'))).data();
+    assert.deepStrictEqual(Object.keys(saved.subjects), ['s2']);
+  });
+
+  it('nothing can be deleted', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), 'coursework/s1_ABC_1'), draft('registrar1')));
+    await assertSucceeds(setUnit(as('registrar1'), 's1', { marks }));
+    await assertFails(deleteDoc(doc(as('registrar1'), 'coursework/s1_ABC_1')));
+    await assertFails(deleteDoc(doc(as('registrar1'), 'student_results/ABC_1')));
+  });
+});
+
+describe('UHPAB results and the Bursar\'s permission', () => {
+  const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
+  const results = (uid) => ({ studentNumber: 'ABC/1', units: {}, documents: {}, ...stamp(uid) });
+  const clearance = (uid, allowed = true) => ({ studentNumber: 'ABC/1', allowed, ...stamp(uid) });
+
+  it('the registrar writes results; principal level reads them', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), 'uhpab_results/ABC_1'), results('registrar1')));
+    await assertSucceeds(getDoc(doc(as('principal1'), 'uhpab_results/ABC_1')));
+    await assertSucceeds(getDoc(doc(as('deputy1'), 'uhpab_results/ABC_1')));
+    for (const uid of ['principal1', 'bursar1', 'tutor1', 'registrar2']) {
+      await assertFails(setDoc(doc(as(uid), 'uhpab_results/ABC_1'), results(uid)));
+    }
+  });
+
+  it('an assistant publishes a mark only while Auto-verify is on', async () => {
+    const withList = (uid, list) => ({ ...results(uid), units: { anatomy: { mark: 60 } }, publishedUnits: list });
+    const publish = (uid, subject) => setDoc(doc(as(uid), 'uhpab_results/ABC_1'),
+      { ...stamp(uid), publishedUnits: arrayUnion(subject) }, { merge: true });
+    await assertSucceeds(setDoc(doc(as('regasst1'), 'uhpab_results/ABC_1'), withList('regasst1', [])));
+    await assertSucceeds(publish('regasst1', 'anatomy'));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'settings/autoVerify'), { registrar: false });
+    });
+    await assertFails(publish('regasst1', 'chem'));
+    await assertSucceeds(publish('registrar1', 'chem'));
+  });
+
+  it('anyone who may write results can take a subject off publishedUnits, as a new draft does', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), 'uhpab_results/ABC_1'),
+      { ...results('registrar1'), units: { anatomy: { mark: 60 } }, publishedUnits: ['anatomy', 'chem'] }));
+    await assertSucceeds(setDoc(doc(as('regasst1'), 'uhpab_results/ABC_1'),
+      { ...stamp('regasst1'), publishedUnits: arrayRemove('anatomy') }, { merge: true }));
+    const saved = (await getDoc(doc(as('registrar1'), 'uhpab_results/ABC_1'))).data();
+    assert.deepStrictEqual(saved.publishedUnits, ['chem']);
+    // Not a list of subjects: refused.
+    await assertFails(setDoc(doc(as('registrar1'), 'uhpab_results/ABC_1'),
+      { ...stamp('registrar1'), publishedUnits: 'anatomy' }, { merge: true }));
+  });
+
+  it('students, tutors and the bursar cannot read results, or get round the Worker', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), 'uhpab_results/ABC_1'), results('registrar1')));
+    for (const db of [anon(), as('tutor1'), as('bursar1')]) {
+      await assertFails(getDoc(doc(db, 'uhpab_results/ABC_1')));
+    }
+  });
+
+  it('only the bursar allows viewing', async () => {
+    await assertSucceeds(setDoc(doc(as('bursar1'), 'result_clearance/ABC_1'), clearance('bursar1')));
+    await assertSucceeds(setDoc(doc(as('bursar1'), 'result_clearance/ABC_1'), clearance('bursar1', false)));
+    // A Bursar assistant too, while the senior's Auto-verify is on.
+    await assertSucceeds(setDoc(doc(as('bursarasst1'), 'result_clearance/ABC_1'), clearance('bursarasst1')));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'settings/autoVerify'), { bursar: false });
+    });
+    await assertFails(setDoc(doc(as('bursarasst1'), 'result_clearance/ABC_1'), clearance('bursarasst1', false)));
+    await assertFails(setDoc(doc(as('regasst1'), 'result_clearance/ABC_1'), clearance('regasst1')));
+    await assertFails(setDoc(doc(as('askari1'), 'result_clearance/ABC_1'), clearance('askari1')));
+    await assertSucceeds(getDocs(collection(as('bursar1'), 'result_clearance')));
+    await assertSucceeds(getDoc(doc(as('registrar1'), 'result_clearance/ABC_1')));
+    for (const uid of ['registrar1', 'principal1', 'deputy1', 'tutor1']) {
+      await assertFails(setDoc(doc(as(uid), 'result_clearance/ABC_1'), clearance(uid)));
+    }
+    await assertFails(setDoc(doc(anon(), 'result_clearance/ABC_1'), clearance('x')));
+    await assertFails(getDoc(doc(anon(), 'result_clearance/ABC_1')));
+    await assertFails(deleteDoc(doc(as('bursar1'), 'result_clearance/ABC_1')));
+  });
+});
+
+describe('disciplinary cases', () => {
+  const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
+  const fields = { date: '2026-11-28', offence: 'Late', action: '', status: 'open' };
+  const record = (uid, extra = {}) => ({ studentNumber: 'ABC/1', ...fields, visible: false, ...stamp(uid), ...extra });
+  // What the app does: one batch that saves the case and shows or hides it.
+  const save = (uid, visible, id = 'c1') => {
+    const db = as(uid);
+    const batch = writeBatch(db);
+    batch.set(doc(db, `discipline_cases/${id}`), record(uid, { visible }));
+    batch.set(
+      doc(db, 'student_discipline/ABC_1'),
+      { studentNumber: 'ABC/1', cases: { [id]: visible ? fields : deleteField() }, ...stamp(uid) },
+      { mergeFields: ['studentNumber', `cases.${id}`, 'updatedBy', 'updatedAt'] },
+    );
+    return batch.commit();
+  };
+  const shown = async () =>
+    Object.keys((await getDoc(doc(as('registrar1'), 'student_discipline/ABC_1'))).data().cases || {});
+
+  it('the registrar records cases; the principal and deputy only read them', async () => {
+    await assertSucceeds(save('registrar1', false));
+    for (const uid of ['principal1', 'deputy1']) {
+      await assertFails(save(uid, false, uid));
+      await assertSucceeds(getDocs(query(collection(as(uid), 'discipline_cases'), where('studentNumber', '==', 'ABC/1'))));
+    }
+  });
+
+  it('nobody else records or reads them', async () => {
+    await assertSucceeds(save('registrar1', false));
+    for (const uid of ['bursar1', 'tutor1', 'registrar2', 'deputy2', 'askari1']) {
+      await assertFails(save(uid, true, 'c2'));
+      await assertFails(getDoc(doc(as(uid), 'discipline_cases/c1')));
+    }
+    await assertFails(getDoc(doc(anon(), 'discipline_cases/c1')));
+    await assertFails(setDoc(doc(anon(), 'student_discipline/ABC_1'), { studentNumber: 'ABC/1', cases: {}, ...stamp('x') }));
+  });
+
+  it('a student sees a case only while it is visible', async () => {
+    await assertSucceeds(save('registrar1', true, 'c1'));
+    await assertSucceeds(save('registrar1', false, 'c2'));
+    assert.deepStrictEqual(await shown(), ['c1']);
+    await assertSucceeds(save('registrar1', false, 'c1'));
+    assert.deepStrictEqual(await shown(), []);
+    await assertFails(getDocs(collection(anon(), 'student_discipline')));
+  });
+
+  it('rejects bad fields, moving a case and deleting', async () => {
+    await assertSucceeds(save('registrar1', false));
+    const write = (extra) => setDoc(doc(as('registrar1'), 'discipline_cases/c1'), record('registrar1', extra));
+    for (const bad of [{ offence: '' }, { offence: 'x'.repeat(501) }, { status: 'gone' },
+      { date: 'yesterday' }, { studentNumber: 'OTHER/2' }, { extra: 1 }]) {
+      await assertFails(write(bad));
+    }
+    await assertFails(deleteDoc(doc(as('principal1'), 'discipline_cases/c1')));
+    await assertFails(deleteDoc(doc(as('principal1'), 'student_discipline/ABC_1')));
+  });
+});
+
+describe('clinical placements', () => {
+  const record = (uid, placements) => ({ studentNumber: 'ABC/1', placements, updatedBy: uid, updatedAt: serverTimestamp() });
+  const set = (uid, id, value) =>
+    setDoc(doc(as(uid), 'student_placements/ABC_1'), record(uid, { [id]: value }), {
+      mergeFields: ['studentNumber', `placements.${id}`, 'updatedBy', 'updatedAt'],
+    });
+  const place = { hospital: 'Mulago', activities: 'Rounds', experience: 'Triage', startDate: '2026-12-01', endDate: '2026-12-14' };
+
+  it('the registrar adds and removes one placement at a time', async () => {
+    await assertSucceeds(set('registrar1', 'p1', place));
+    await assertSucceeds(set('registrar1', 'p2', place));
+    await assertSucceeds(set('registrar1', 'p1', deleteField()));
+    const saved = (await getDoc(doc(as('registrar1'), 'student_placements/ABC_1'))).data();
+    assert.deepStrictEqual(Object.keys(saved.placements), ['p2']);
+  });
+
+  it('only the registrar writes', async () => {
+    for (const uid of ['principal1', 'deputy1', 'bursar1', 'tutor1', 'registrar2']) {
+      await assertFails(set(uid, 'p1', place));
+    }
+    await assertFails(setDoc(doc(anon(), 'student_placements/ABC_1'), record('x', {})));
+  });
+
+  it('opened by key by staff, never listed or deleted', async () => {
+    await assertSucceeds(set('registrar1', 'p1', place));
+    await assertFails(getDoc(doc(anon(), 'student_placements/ABC_1')));
+    await assertSucceeds(getDoc(doc(as('registrar1'), 'student_placements/ABC_1')));
+    await assertSucceeds(getDoc(doc(as('principal1'), 'student_placements/ABC_1')));
+    await assertFails(getDocs(collection(anon(), 'student_placements')));
+    await assertFails(deleteDoc(doc(as('registrar1'), 'student_placements/ABC_1')));
+  });
+});

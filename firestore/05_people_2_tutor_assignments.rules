@@ -1,0 +1,46 @@
+    match /tutor_assignments/{assignmentId} {
+      // A tutor reads their own assignments (by id for one document, by the
+      // tutorId field for a query); active staff read them all.
+      allow read: if request.auth != null
+        && (assignmentId.matches(request.auth.uid + '_.*')
+            || resource.data.tutorId == request.auth.uid
+            || isRecordsStaff() || isDirector());
+
+      // Registrar or an assistant; ID must match the fields.
+      allow create: if isRegistrarWriter()
+        && request.resource.data.tutorId is string
+        && request.resource.data.subjectId is string
+        && assignmentId == request.resource.data.tutorId + '_' + request.resource.data.subjectId
+        // Optional topics, each listed on the subject; none = whole subject.
+        && (!('topics' in request.resource.data)
+            || topicsInSubject(request.resource.data.subjectId,
+                               request.resource.data.topics));
+
+      // Registrar or an assistant.
+      allow update: if isRegistrarWriter()
+        && (!('topics' in request.resource.data)
+            || topicsInSubject(resource.data.subjectId,
+                               request.resource.data.topics));
+
+      // Registrar or an assistant; Principal level only for a tutor being or
+      // already terminated.
+      // A reinstated tutor starts fresh: the Leading Director's reinstatement
+      // clears the old assignments in the same batch.
+      allow delete: if isRegistrarWriter()
+        || (isLeadingDirector()
+          && get(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'terminated'
+          && getAfter(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'active')
+        || (isPrincipalWriter()
+          && getAfter(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'terminated')
+        || (isPrincipalWriter()
+          && get(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'terminated'
+          && getAfter(/databases/$(database)/documents/tutors/$(resource.data.tutorId))
+               .data.status == 'active');
+    }
+
+    // --- students ---
+

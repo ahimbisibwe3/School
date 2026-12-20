@@ -1,0 +1,72 @@
+    // --- public_posts --- Public reads published posts only. Active staff and
+    // tutors post live. Nothing is truly deleted: owners edit (versions kept)
+    // or hide; Principal level removes; Registrar and Principal level read all
+    // as the log.
+
+    match /public_posts/{postId} {
+      function postFieldsValid(d) {
+        return d.title is string && d.title.size() >= 3 && d.title.size() <= 120
+          && d.body is string && d.body.size() >= 1 && d.body.size() <= 5000
+          && d.category in ['announcement', 'event', 'sports', 'graduation',
+                            'performance', 'gallery', 'info']
+          && (!('eventDate' in d) || d.eventDate is timestamp)
+          && (d.category != 'event' || 'eventDate' in d)
+          // A video or audio link.
+          && (!('mediaUrl' in d)
+              || (d.mediaUrl is string
+                  && d.mediaUrl.matches('https://.+')
+                  && d.mediaUrl.size() <= 500));
+      }
+
+      /// Signed in as someone who may post: an active staff member or tutor.
+      function canPost() {
+        return request.auth != null && (isStaff() || isActiveTutor());
+      }
+
+      function isOwner() {
+        return request.auth != null && resource.data.authorId == request.auth.uid;
+      }
+
+      // Public queries must filter status == 'published'.
+      allow read: if resource.data.status == 'published'
+        || isPrincipalLevel()
+        || isRegistrar()
+        || isOwner();
+
+      allow create: if canPost()
+        && request.resource.data.keys().hasAll(
+             ['title', 'body', 'category', 'authorId', 'authorName',
+              'authorRole', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(
+             ['title', 'body', 'category', 'authorId', 'authorName',
+              'authorRole', 'status', 'createdAt', 'eventDate', 'mediaUrl',
+              'attachments'])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        // The Deputy's post goes live only while the Principal's Auto-verify
+        // is on; otherwise it is saved pending until the Principal approves.
+        && request.resource.data.status
+             == ((isDeputy() && !autoVerify('principal')) ? 'pending' : 'published')
+        && postFieldsValid(request.resource.data)
+        // Names of the files uploaded for this post.
+        && (!('attachments' in request.resource.data)
+            || (request.resource.data.attachments is list
+                && request.resource.data.attachments.size() >= 1
+                && request.resource.data.attachments.size() <= 10))
+        && (request.resource.data.category != 'gallery'
+            || 'attachments' in request.resource.data)
+        && (
+          // Staff, under their real role and name.
+          (isStaff()
+            && request.resource.data.authorRole ==
+                 get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role
+            && request.resource.data.authorName ==
+                 get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.name)
+          ||
+          // Tutors, under their real name.
+          (isActiveTutor()
+            && request.resource.data.authorRole == 'tutor'
+            && request.resource.data.authorName ==
+                 get(/databases/$(database)/documents/tutors/$(request.auth.uid)).data.name)
+        );
+

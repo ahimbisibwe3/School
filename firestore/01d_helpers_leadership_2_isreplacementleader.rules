@@ -1,0 +1,58 @@
+    /// Lost-account replacement, the new leader's record.
+    function isReplacementLeader(staffId, me) {
+      let pid = request.resource.data.get('replacementProposal', '-');
+      let path = /databases/$(database)/documents/leader_replacements/$(pid);
+      return isActiveDirectorRec(me)
+        && resource.data.role == 'director'
+        && resource.data.status == 'active'
+        && resource.data.get('leading', false) == false
+        && request.resource.data.leading == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['leading', 'replacementProposal', 'updatedAt', 'updatedBy'])
+        && leadershipStamp()
+        && get(path).data.state == 'open'
+        && get(path).data.candidateUid == staffId
+        && get(staffPath(get(path).data.leaderUid)).data.get('leading', false) == true
+        && getAfter(path).data.state == 'executed'
+        && getAfter(staffPath(get(path).data.leaderUid)).data
+             .get('leading', false) == false;
+    }
+
+    /// The Leading Director removes another active Director. The record is
+    /// terminated and the Director leaves the roster in the same batch. The
+    /// leader cannot remove themselves: they hand over first.
+    function isDirectorRemoval(staffId, me) {
+      return isLeaderRec(me)
+        && staffId != request.auth.uid
+        && resource.data.role == 'director'
+        && resource.data.status == 'active'
+        && resource.data.get('leading', false) == false
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote'])
+        && leadershipStamp()
+        && !(staffId in getAfter(
+             /databases/$(database)/documents/director_roster/current)
+             .data.uids);
+    }
+
+    /// The Leading Director brings a removed Director back: active, not
+    /// leading, and on the roster again in the same batch.
+    function isDirectorReinstatement(staffId, me) {
+      return isLeaderRec(me)
+        && resource.data.role == 'director'
+        && resource.data.status == 'terminated'
+        && isReinstatement()
+        && request.resource.data.get('leading', false) == false
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'reinstatedAt', 'reinstatedBy', 'updatedAt',
+                       'updatedBy', 'terminatedAt', 'terminatedBy',
+                       'terminationReason', 'terminationNote'])
+        && leadershipStamp()
+        && staffId in getAfter(
+             /databases/$(database)/documents/director_roster/current)
+             .data.uids;
+    }
+

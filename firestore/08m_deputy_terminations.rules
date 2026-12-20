@@ -1,0 +1,60 @@
+    // --- deputy_terminations: proposed by the Leading Director; each Director
+    // adds only their own approval; executed only when all have. Like the
+    // Principal's, but no replacement is named: the school can run without a
+    // Deputy. ---
+
+    match /deputy_terminations/{proposalId} {
+      function changesOnly(keys) {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(keys);
+      }
+      function newProposal() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['deputyUid', 'reason', 'note', 'approvals',
+                 'state', 'createdBy', 'createdAt'])
+          && d.keys().hasOnly(['deputyUid', 'reason', 'note', 'approvals',
+               'state', 'createdBy', 'createdAt'])
+          && get(staffPath(d.deputyUid)).data.role == 'deputyPrincipal'
+          && get(staffPath(d.deputyUid)).data.status in ['active', 'suspended']
+          && d.reason in
+               ['dismissed', 'leftAndAbsent', 'resigned', 'contractEnded', 'other']
+          && d.note is string && d.note.size() <= 500
+          && d.approvals == [request.auth.uid]
+          && d.state == 'open'
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time;
+      }
+      function approves() {
+        return isDirector()
+          && changesOnly(['approvals'])
+          && !(request.auth.uid in resource.data.approvals)
+          && request.resource.data.approvals
+               == resource.data.approvals.concat([request.auth.uid]);
+      }
+      function cancels() {
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'cancelled'
+          && request.resource.data.closedAt == request.time;
+      }
+      /// The Deputy's record is terminated in the same batch.
+      function executes() {
+        let d = request.resource.data;
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && d.state == 'executed'
+          && d.closedAt == request.time
+          && resource.data.approvals.hasAll(
+               get(/databases/$(database)/documents/director_roster/current)
+                 .data.uids)
+          && getAfter(staffPath(resource.data.deputyUid)).data.status
+               == 'terminated';
+      }
+
+      allow read: if isDirector();
+      allow create: if isLeadingDirector() && newProposal();
+      allow update: if resource.data.state == 'open'
+        && (approves() || cancels() || executes());
+      allow delete: if false;
+    }
+

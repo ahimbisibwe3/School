@@ -1,0 +1,94 @@
+    /// Only the Leading Director brings a terminated staff member back.
+    function isStaffReinstatementByLeader() {
+      return resource.data.role in ['registrar', 'bursar', 'staffMember']
+        && resource.data.status == 'terminated'
+        && isReinstatement()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy',
+                       'terminatedAt', 'terminatedBy',
+                       'terminationReason', 'terminationNote',
+                       'reinstatedAt', 'reinstatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && isLeadingDirector();
+    }
+
+    /// Active tutor; the document ID is the Auth uid.
+    function isActiveTutor() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/tutors/$(request.auth.uid))
+        && get(/databases/$(database)/documents/tutors/$(request.auth.uid))
+             .data.status == 'active';
+    }
+
+    /// Assignment IDs are `{tutorId}_{subjectId}`. The ID must be concatenated
+    /// inside one `$()`, or rules fail to compile.
+    function isAssignedToSubject(tutorId, subjectId) {
+      return exists(
+        /databases/$(database)/documents/tutor_assignments/$(tutorId + '_' + subjectId)
+      );
+    }
+
+    /// Topics the tutor covers; empty means all. Call only for an assigned
+    /// tutor.
+    function assignmentTopics(tutorId, subjectId) {
+      return get(
+        /databases/$(database)/documents/tutor_assignments/$(tutorId + '_' + subjectId)
+      ).data.get('topics', []);
+    }
+
+    /// Whole-subject tutors may use any topic or none; others must name one of
+    /// theirs.
+    function coversTopic(tutorId, subjectId, topic) {
+      return assignmentTopics(tutorId, subjectId).size() == 0
+        || (topic != null && topic in assignmentTopics(tutorId, subjectId));
+    }
+
+    /// A list of topics that all belong to the subject's own `topics` list.
+    function topicsInSubject(subjectId, topics) {
+      return topics is list && topics.size() <= 30
+        && topics.hasOnly(
+             get(/databases/$(database)/documents/subjects/$(subjectId))
+               .data.get('topics', []));
+    }
+
+    /// Termination stamp: reason, time and who did it (kept in the Archive).
+    function isTerminationStamp() {
+      return request.resource.data.terminatedAt == request.time
+        && request.resource.data.terminatedBy == request.auth.uid
+        && request.resource.data.terminationReason in
+             ['dismissed', 'leftAndAbsent', 'resigned', 'contractEnded', 'other']
+        && (!('terminationNote' in request.resource.data)
+            || (request.resource.data.terminationNote is string
+                && request.resource.data.terminationNote.size() <= 500));
+    }
+
+    /// Reinstatement: a fresh start, nothing returns.
+    function isReinstatement() {
+      return request.resource.data.status == 'active'
+        && request.resource.data.reinstatedAt == request.time
+        && request.resource.data.reinstatedBy == request.auth.uid;
+    }
+
+    /// A leaving tutor's file becomes held by the school.
+    function isHold(tutorId) {
+      return request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['heldBySchool', 'formerTutorId',
+                         'formerTutorName', 'heldAt'])
+        && request.resource.data.heldBySchool == true
+        && resource.data.get('heldBySchool', false) == false
+        && request.resource.data.formerTutorId == tutorId
+        && request.resource.data.formerTutorName is string
+        && request.resource.data.heldAt == request.time;
+    }
+
+    function isTuition(amount) {
+      return amount is int && amount > 0 && amount <= 1000000000;
+    }
+
+    function isStudentNumberOrEmpty(studentNumber) {
+      return studentNumber is string
+        && (studentNumber == ''
+            || studentNumber.matches('[A-Z0-9][A-Z0-9/.\\-]{2,29}'));
+    }
+
