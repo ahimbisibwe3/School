@@ -1,0 +1,58 @@
+name: Reset Firebase data
+
+# MANUAL ONLY. Wipes data in the Firebase project so you can start fresh.
+# Run it from the Actions tab. You must type the project id to confirm.
+# Does not touch Storage or the R2 bucket.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type the project id (school-256) to confirm"
+        required: true
+        type: string
+      wipe_firestore:
+        description: "Delete all Firestore collections"
+        type: boolean
+        default: true
+      wipe_auth:
+        description: "Delete all Authentication users"
+        type: boolean
+        default: true
+
+jobs:
+  reset:
+    if: github.event.inputs.confirm == 'school-256'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROJECT: school-256
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Write service account credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is empty or missing"; exit 1; }
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$GOOGLE_APPLICATION_CREDENTIALS" >> "$GITHUB_ENV"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          python3 -c "import json,os;d=json.load(open(os.environ['GOOGLE_APPLICATION_CREDENTIALS']));print('credentials for project', d.get('project_id'));assert d.get('project_id')=='$PROJECT','Service account is for a different project'"
+
+      - name: Delete all Firestore data
+        if: github.event.inputs.wipe_firestore == 'true'
+        run: npx -y firebase-tools firestore:delete --all-collections --force --project "$PROJECT" --non-interactive
+
+      - name: Delete all Authentication users
+        if: github.event.inputs.wipe_auth == 'true'
+        run: |
+          npm install -g firebase-admin
+          node tool/wipe_auth_users.js "$PROJECT"
+
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
