@@ -15,7 +15,13 @@ let realEnv;
 
 // Set by the `before` hook below; test files hold this object from the start.
 const env = {
-  authenticatedContext: (...a) => realEnv.authenticatedContext(...a),
+  // Real sign-in tokens always carry `auth_time`; tests get a fresh one unless
+  // they pass their own.
+  authenticatedContext: (uid, claims = {}) =>
+    realEnv.authenticatedContext(uid, {
+      auth_time: Math.floor(Date.now() / 1000),
+      ...claims,
+    }),
   unauthenticatedContext: (...a) => realEnv.unauthenticatedContext(...a),
   withSecurityRulesDisabled: (...a) => realEnv.withSecurityRulesDisabled(...a),
   clearFirestore: () => realEnv.clearFirestore(),
