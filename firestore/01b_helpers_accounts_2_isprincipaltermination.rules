@@ -46,21 +46,23 @@
     function isUnanimousStaffTermination(staffId) {
       let proposalId = request.resource.data.get('terminationProposal', '-');
       let path = /databases/$(database)/documents/staff_terminations/$(proposalId);
-      return isLeadingDirector()
-        && resource.data.role in ['registrar', 'bursar']
-        && resource.data.status in ['active', 'suspended']
+      // Cheap checks first, so every other kind of update stops early and
+      // the 1000-expression limit is kept for the reads at the end.
+      return resource.data.role in ['registrar', 'bursar']
         && request.resource.data.status == 'terminated'
-        && isTerminationStamp()
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
                        'terminatedBy', 'terminationReason', 'terminationNote',
                        'terminationProposal'])
-        && request.resource.data.updatedBy == request.auth.uid
-        && request.resource.data.updatedAt == request.time
+        && resource.data.status in ['active', 'suspended']
+        && isTerminationStamp()
         && get(path).data.state == 'open'
         && get(path).data.staffUid == staffId
         && get(path).data.role == resource.data.role
         && get(path).data.reason == request.resource.data.terminationReason
+        && isLeadingDirector()
         && getAfter(path).data.state == 'executed';
     }
 

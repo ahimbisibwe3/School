@@ -15,7 +15,8 @@
       /// Terminating and reinstating: the Leading Director alone; the Principal
       /// and the Deputy go through their Directors' flows.
       function otherRecordUpdate(staffId) {
-        return (isPrincipalWriter()
+        return isUnanimousStaffTermination(staffId)
+        || (isPrincipalWriter()
           && staffId != request.auth.uid
           && resource.data.role != 'principal'
           && resource.data.role != 'director'
@@ -36,8 +37,7 @@
         || isRolesEdit(staffId)
         || isPrincipalSuspension()
         || isPrincipalTermination(staffId)
-        || isDeputyTermination(staffId)
-        || isUnanimousStaffTermination(staffId);
+        || isDeputyTermination(staffId);
       }
 
       // Suspending or terminating someone needs a sign-in from the last five

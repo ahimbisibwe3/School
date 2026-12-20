@@ -448,21 +448,23 @@ service cloud.firestore {
     function isUnanimousStaffTermination(staffId) {
       let proposalId = request.resource.data.get('terminationProposal', '-');
       let path = /databases/$(database)/documents/staff_terminations/$(proposalId);
-      return isLeadingDirector()
-        && resource.data.role in ['registrar', 'bursar']
-        && resource.data.status in ['active', 'suspended']
+      // Cheap checks first, so every other kind of update stops early and
+      // the 1000-expression limit is kept for the reads at the end.
+      return resource.data.role in ['registrar', 'bursar']
         && request.resource.data.status == 'terminated'
-        && isTerminationStamp()
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
                        'terminatedBy', 'terminationReason', 'terminationNote',
                        'terminationProposal'])
-        && request.resource.data.updatedBy == request.auth.uid
-        && request.resource.data.updatedAt == request.time
+        && resource.data.status in ['active', 'suspended']
+        && isTerminationStamp()
         && get(path).data.state == 'open'
         && get(path).data.staffUid == staffId
         && get(path).data.role == resource.data.role
         && get(path).data.reason == request.resource.data.terminationReason
+        && isLeadingDirector()
         && getAfter(path).data.state == 'executed';
     }
 
@@ -971,7 +973,8 @@ service cloud.firestore {
       /// Terminating and reinstating: the Leading Director alone; the Principal
       /// and the Deputy go through their Directors' flows.
       function otherRecordUpdate(staffId) {
-        return (isPrincipalWriter()
+        return isUnanimousStaffTermination(staffId)
+        || (isPrincipalWriter()
           && staffId != request.auth.uid
           && resource.data.role != 'principal'
           && resource.data.role != 'director'
@@ -992,8 +995,7 @@ service cloud.firestore {
         || isRolesEdit(staffId)
         || isPrincipalSuspension()
         || isPrincipalTermination(staffId)
-        || isDeputyTermination(staffId)
-        || isUnanimousStaffTermination(staffId);
+        || isDeputyTermination(staffId);
       }
 
       // Suspending or terminating someone needs a sign-in from the last five
