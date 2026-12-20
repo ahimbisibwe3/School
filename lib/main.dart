@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'app.dart';
 import 'data/services/local_data_cleaner.dart';
 import 'firebase_options.dart';
+import 'widgets/profile/pick_photo.dart';
 
 /// Entry point; Firebase init failure is non-fatal so the app still opens.
 Future<void> main() async {
@@ -25,6 +26,10 @@ Future<void> main() async {
     debugPrint('Firebase.initializeApp() failed — app will run without '
         'Firebase services: $e');
   }
+
+  // A camera photo taken just before Android closed the app is kept for the
+  // next photo choice instead of vanishing.
+  await recoverLostPhoto();
 
   runApp(const SchoolApp());
 }

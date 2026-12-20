@@ -11,5 +11,5 @@ import 'photo_crop_screen.dart';
 part 'pick_photo_pick_photo.dart';
 part 'pick_photo_read.dart';
 
-enum _Source { gallery, camera, scan }
+enum _Source { gallery, camera, scan, recovered }
 

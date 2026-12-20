@@ -6,10 +6,11 @@ part of 'pick_photo.dart';
 Future<Uint8List?> pickPhoto(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
-  void failed() => messenger.showSnackBar(const SnackBar(
-        content: Text('That picture could not be used. Choose another.'),
+  void failed([String? why]) => messenger.showSnackBar(SnackBar(
+        content: Text(why ?? 'That picture could not be used. Choose another.'),
       ));
 
+  final saved = recoveredPhoto;
   var source = _Source.gallery;
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     final chosen = await showModalBottomSheet<_Source>(
@@ -18,7 +19,9 @@ Future<Uint8List?> pickPhoto(BuildContext context) async {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final (value, icon, label) in const [
+            for (final (value, icon, label) in [
+              if (saved != null)
+                (_Source.recovered, Icons.restore, 'Use the photo you just took'),
               (_Source.gallery, Icons.photo_library, 'Choose from device'),
               (_Source.camera, Icons.photo_camera, 'Take a photo'),
               (_Source.scan, Icons.document_scanner, 'Scan a passport photo'),
@@ -39,6 +42,9 @@ Future<Uint8List?> pickPhoto(BuildContext context) async {
   Uint8List? data;
   try {
     data = await _read(source);
+  } on _TooBig {
+    failed('That picture is over 5 MB. Choose a smaller one.');
+    return null;
   } catch (_) {
     failed();
     return null;
