@@ -14,9 +14,8 @@ void main() {
     expect(invite.handleCodeInApp, isFalse);
   });
 
-  test('the app points at the school auth domain', () {
-    expect(kAuthLinkBase, 'https://auth.editpro.site');
-    expect(authActionSettings(invite: true)!.url,
-        'https://auth.editpro.site/done?kind=invite');
+  test('the app uses the default Firebase email', () {
+    expect(kAuthLinkBase, isEmpty);
+    expect(authActionSettings(invite: true), isNull);
   });
 }

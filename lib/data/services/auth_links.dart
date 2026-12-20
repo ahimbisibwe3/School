@@ -1,11 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// The page that finishes password emails: the custom handler in `hosting/`,
-/// served from the school's own domain, for example
-/// `https://auth.editpro.site`. Leave empty to fall back to Firebase's email;
-/// do not set it until docs/AUTH_EMAIL_SETUP.md steps 2 and 3 are done.
-/// The domain must also be under Authentication > Settings > Authorized domains.
-const String kAuthLinkBase = 'https://auth.editpro.site';
+/// The page that finishes password emails. Empty means Firebase's default
+/// email and handler on the project's own domains. To use a custom handler
+/// from `hosting/`, set it to your domain, for example
+/// `https://auth.example.org`, finish docs/AUTH_EMAIL_SETUP.md steps 2 and 3,
+/// and add the domain under Authentication > Settings > Authorized domains.
+const String kAuthLinkBase = '';
 
 /// Settings for a password email. [invite] is a new account choosing its first
 /// password; otherwise it is a reset. The handler page reads `kind` from the
