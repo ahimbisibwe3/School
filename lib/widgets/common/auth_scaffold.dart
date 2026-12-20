@@ -26,7 +26,7 @@ class AuthScaffold extends StatelessWidget {
 
   /// Secondary text on a card in this look (a list row's subtitle). Pale
   /// enough to read on [AppColors.primaryLight] (contrast above 4.5).
-  static const Color cardSubtitle = Color(0xFFE3EEF2);
+  static const Color cardSubtitle = Color(0xFFF2F7F9);
 
   /// The welcome look for everything inside: white on the brand colour. Also used
   /// by screens that are not built on [AuthScaffold].

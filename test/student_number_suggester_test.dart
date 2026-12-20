@@ -71,9 +71,9 @@ void main() {
         StudentNumberSuggester.prefixFor(
           intake: 'july26',
           track: ProgramType.certificateMidwifery,
-          lead: 'configsch',
+          lead: 'xyz',
         ),
-        'CONFIGSCH-JULY26-CM-',
+        'XYZ-JULY26-CM-',
       );
     });
 
