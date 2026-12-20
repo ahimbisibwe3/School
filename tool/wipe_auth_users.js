@@ -3,7 +3,9 @@
 // Reads credentials from GOOGLE_APPLICATION_CREDENTIALS.
 const { execSync } = require('child_process');
 const root = execSync('npm root -g').toString().trim();
-const admin = require(require('path').join(root, 'firebase-admin'));
+const load = (name) => require(require.resolve(name, { paths: [root] }));
+const { initializeApp, applicationDefault } = load('firebase-admin/app');
+const { getAuth } = load('firebase-admin/auth');
 
 const projectId = process.argv[2];
 if (!projectId) {
@@ -11,14 +13,15 @@ if (!projectId) {
   process.exit(1);
 }
 
-admin.initializeApp({ projectId });
+initializeApp({ credential: applicationDefault(), projectId });
 
 (async () => {
+  const auth = getAuth();
   let total = 0;
   for (;;) {
-    const page = await admin.auth().listUsers(1000);
+    const page = await auth.listUsers(1000);
     if (page.users.length === 0) break;
-    const res = await admin.auth().deleteUsers(page.users.map((u) => u.uid));
+    const res = await auth.deleteUsers(page.users.map((u) => u.uid));
     total += res.successCount;
     if (res.failureCount > 0) {
       console.error('Failed to delete', res.failureCount, 'users:', res.errors[0]);
