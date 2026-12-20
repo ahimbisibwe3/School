@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../widgets/common/confirm_identity.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/errors/app_failure.dart';
@@ -72,6 +73,10 @@ class _DeputyTerminationCardState extends State<DeputyTerminationCard> {
                       ? null
                       : () async {
                           if (!await _confirm('Approve this termination?')) {
+                            return;
+                          }
+                          if (!context.mounted ||
+                              !await confirmIdentity(context)) {
                             return;
                           }
                           await _run(() async {

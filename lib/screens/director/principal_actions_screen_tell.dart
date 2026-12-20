@@ -51,6 +51,7 @@ extension _PrincipalActionsScreenStateTell on _PrincipalActionsScreenState {
     final suspend = principal.isActive;
     final verb = suspend ? 'Suspend' : 'Reinstate';
     if (!await _confirm('$verb ${principal.name}?')) return;
+    if (!mounted || !await confirmIdentity(context)) return;
     await _run(() async {
       await _staff.setStatus(
         staffId: principal.id,
@@ -75,7 +76,8 @@ extension _PrincipalActionsScreenStateTell on _PrincipalActionsScreenState {
             'once every Director has approved.',
       ),
     );
-    if (termination == null) return;
+    if (termination == null || !mounted) return;
+    if (!await confirmIdentity(context)) return;
     await _run(() async {
       final id = await _actions.propose(
         principalUid: principal.id,

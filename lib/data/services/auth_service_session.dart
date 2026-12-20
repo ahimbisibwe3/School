@@ -2,9 +2,9 @@ part of 'auth_service.dart';
 
 extension AuthServiceSession on AuthService {
   /// Emails the signed-in person a link to confirm their address.
-  Future<void> sendEmailVerification() async {
+  Future<void> sendEmailVerification([ActionCodeSettings? settings]) async {
     try {
-      await _auth.currentUser?.sendEmailVerification();
+      await _auth.currentUser?.sendEmailVerification(settings);
     } on FirebaseAuthException catch (e) {
       if (e.code == 'too-many-requests') {
         throw const AuthFailure(

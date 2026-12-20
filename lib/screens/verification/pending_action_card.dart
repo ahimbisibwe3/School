@@ -1,5 +1,6 @@
 import '../../data/services/approval_announcer.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/confirm_identity.dart';
 import 'package:provider/provider.dart';
 import '../../core/errors/app_failure.dart';
 import '../../data/models/notice.dart';

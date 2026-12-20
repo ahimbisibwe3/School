@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/confirm_identity.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/user_role.dart';
@@ -9,7 +8,7 @@ import '../../data/models/staff_account.dart';
 import '../../data/models/termination.dart';
 import '../../data/repositories/leadership_repository.dart';
 import '../../data/repositories/staff_repository.dart';
-import '../../data/services/access_cleanup.dart';
+import '../../data/repositories/staff_termination_repository.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/common/app_error_display.dart';
 import '../../widgets/common/app_loading_indicator.dart';
@@ -20,6 +19,7 @@ import '../../widgets/staff/terminate_dialog.dart';
 import 'confirm_dialog.dart';
 import 'invite_dialog.dart';
 import 'leader_replacement_card.dart';
+import 'staff_terminations_card.dart';
 import 'tell_directors.dart';
 
 part 'director_people_screen_invite.dart';
@@ -41,6 +41,7 @@ class DirectorPeopleScreen extends StatefulWidget {
 class _DirectorPeopleScreenState extends State<DirectorPeopleScreen> {
   final _repository = StaffRepository();
   final _leadership = LeadershipRepository();
+  final _terminations = StaffTerminationRepository();
   late final Stream<List<StaffAccount>> _people =
       _repository.watchDirectorsAndPrincipal();
 

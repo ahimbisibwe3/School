@@ -43,6 +43,26 @@ extension StaffManagement on StaffRepository {
     } catch (e) {
       throw _mapWriteError(e);
     }
+    if (status == StaffStatus.suspended) {
+      unawaited(_tellDirectorsOfSuspension(uid, staffId));
+    }
+  }
+
+  /// When the Principal or the Deputy suspends someone, every Director gets a
+  /// notice. Best effort: the suspension itself is already saved. The Worker
+  /// reads the record, so it only tells them of a real suspension.
+  Future<void> _tellDirectorsOfSuspension(String callerUid, String staffId) async {
+    final api = NotificationApi();
+    try {
+      final me = await _staff.doc(callerUid).get();
+      final role = me.data()?['role'];
+      if (role != 'principal' && role != 'deputyPrincipal') return;
+      await api.directorEvent(event: 'staff_suspended', proposalId: staffId);
+    } catch (_) {
+      // The suspension still shows on the Directors' screens.
+    } finally {
+      api.close();
+    }
   }
 
   /// Edit name and position only (see rules).
@@ -65,6 +85,11 @@ extension StaffManagement on StaffRepository {
     final title = position?.trim();
     if (title != null && (title.length < 2 || title.length > 60)) {
       throw const StaffManagementFailure('Choose a position.');
+    }
+    if (title != null && StaffApplication.isSeniorTitle(title)) {
+      throw const StaffManagementFailure(
+        'That position cannot be given here.',
+      );
     }
     await const VerificationGate().holdLazy(
       PendingType.staffDetails,

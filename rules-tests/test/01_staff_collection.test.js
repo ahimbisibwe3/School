@@ -178,15 +178,18 @@ describe('deputy principal and custom positions (staff)', () => {
     await assertFails(updateDoc(doc(db, 'staff/deputy2'), statusChange('deputy1', 'active')));
   });
 
-  it('only the principal can suspend or reactivate the deputy', async () => {
-    await assertSucceeds(updateDoc(doc(as('principal1'), 'staff/deputy1'), statusChange('principal1', 'suspended')));
-    await assertSucceeds(updateDoc(doc(as('principal1'), 'staff/deputy2'), statusChange('principal1', 'active')));
+  it('only the Leading Director can suspend or reactivate the deputy, never the principal', async () => {
+    await assertFails(updateDoc(doc(as('principal1'), 'staff/deputy1'), statusChange('principal1', 'suspended')));
+    await assertFails(updateDoc(doc(as('principal1'), 'staff/deputy2'), statusChange('principal1', 'active')));
+    await assertFails(updateDoc(doc(as('director2'), 'staff/deputy1'), statusChange('director2', 'suspended')));
+    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/deputy1'), statusChange('director1', 'suspended')));
+    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/deputy2'), statusChange('director1', 'active')));
     await assertFails(updateDoc(doc(as('registrar1'), 'staff/deputy1'), statusChange('registrar1', 'suspended')));
     await assertFails(updateDoc(doc(as('askari1'), 'staff/deputy1'), statusChange('askari1', 'suspended')));
   });
 
-  it('a terminated deputy loses all staff powers at once', async () => {
-    await assertSucceeds(updateDoc(doc(as('principal1'), 'staff/deputy1'), statusChange('principal1', 'suspended')));
+  it('a suspended deputy loses all staff powers at once', async () => {
+    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/deputy1'), statusChange('director1', 'suspended')));
     await assertFails(getDocs(collection(as('deputy1'), 'staff')));
     await assertFails(setDoc(doc(as('deputy1'), 'staff/late1'), newStaff('deputy1', 'registrar')));
     await assertFails(setDoc(doc(as('deputy1'), 'subjects/late2'), subject));

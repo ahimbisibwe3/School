@@ -13,8 +13,10 @@ const {
   writeBatch,
   query,
   where,
+  serverTimestamp,
 } = require('firebase/firestore');
 const {
+  env,
   subject,
   statusChange,
   staffTerminate,
@@ -27,10 +29,36 @@ const {
 } = require('./_helpers');
 
 describe('terminating staff', () => {
-  it('only the Leading Director terminates registrar, bursar and custom staff, with a reason', async () => {
-    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/bursar1'), staffTerminate('director1', 'dismissed', { terminationNote: 'Gross misconduct' })));
-    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/askari1'), staffTerminate('director1', 'resigned')));
-    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/registrar2'), staffTerminate('director1', 'leftAndAbsent')));
+  it('only the Leading Director terminates custom staff, with a reason', async () => {
+    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/askari1'), staffTerminate('director1', 'resigned', { terminationNote: 'Gross misconduct' })));
+  });
+
+  it('the Registrar and the Bursar cannot be terminated by one person, even the Leading Director', async () => {
+    await assertFails(updateDoc(doc(as('director1'), 'staff/bursar1'), staffTerminate('director1', 'dismissed')));
+    await assertFails(updateDoc(doc(as('director1'), 'staff/registrar2'), staffTerminate('director1', 'leftAndAbsent')));
+  });
+
+  // Executes a proposal with the given approvals, as the Leading Director.
+  const terminateByProposal = async (uid, role, approvals) => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'director_roster/current'), { uids: ['director1', 'director2'] });
+      await setDoc(doc(db, 'staff_terminations/t1'), {
+        staffUid: uid, role, reason: 'dismissed', note: '', approvals,
+        state: 'open', createdBy: 'director1', createdAt: new Date(),
+      });
+    });
+    const db = as('director1');
+    const batch = writeBatch(db);
+    batch.update(doc(db, `staff/${uid}`), staffTerminate('director1', 'dismissed', { terminationProposal: 't1' }));
+    batch.update(doc(db, 'staff_terminations/t1'), { state: 'executed', closedAt: serverTimestamp() });
+    return batch.commit();
+  };
+
+  it('the Registrar or the Bursar is terminated only once every Director has approved', async () => {
+    await assertFails(terminateByProposal('bursar1', 'bursar', ['director1']));
+    await assertSucceeds(terminateByProposal('bursar1', 'bursar', ['director1', 'director2']));
+    await assertSucceeds(terminateByProposal('registrar2', 'registrar', ['director1', 'director2']));
   });
 
   it('the Principal, the Deputy and other Directors cannot terminate staff', async () => {
@@ -42,12 +70,12 @@ describe('terminating staff', () => {
 
   it('a termination needs a valid reason, a true stamp and nothing extra', async () => {
     const db = as('director1');
-    await assertFails(updateDoc(doc(db, 'staff/bursar1'), statusChange('director1', 'terminated')));
-    await assertFails(updateDoc(doc(db, 'staff/bursar1'), staffTerminate('director1', 'because')));
-    await assertFails(updateDoc(doc(db, 'staff/bursar1'), { ...staffTerminate('director1'), terminatedBy: 'deputy1' }));
-    await assertFails(updateDoc(doc(db, 'staff/bursar1'), { ...staffTerminate('director1'), terminatedAt: new Date(Date.now() - 60000) }));
-    await assertFails(updateDoc(doc(db, 'staff/bursar1'), staffTerminate('director1', 'other', { terminationNote: 'x'.repeat(501) })));
-    await assertFails(updateDoc(doc(db, 'staff/bursar1'), staffTerminate('director1', 'other', { role: 'registrar' })));
+    await assertFails(updateDoc(doc(db, 'staff/askari1'), statusChange('director1', 'terminated')));
+    await assertFails(updateDoc(doc(db, 'staff/askari1'), staffTerminate('director1', 'because')));
+    await assertFails(updateDoc(doc(db, 'staff/askari1'), { ...staffTerminate('director1'), terminatedBy: 'deputy1' }));
+    await assertFails(updateDoc(doc(db, 'staff/askari1'), { ...staffTerminate('director1'), terminatedAt: new Date(Date.now() - 60000) }));
+    await assertFails(updateDoc(doc(db, 'staff/askari1'), staffTerminate('director1', 'other', { terminationNote: 'x'.repeat(501) })));
+    await assertFails(updateDoc(doc(db, 'staff/askari1'), staffTerminate('director1', 'other', { role: 'registrar' })));
   });
 
   it('nobody terminates the deputy on their own, the principal included; nobody terminates the principal or themselves', async () => {
@@ -69,22 +97,36 @@ describe('terminating staff', () => {
   });
 
   it('a terminated registrar loses every power at once, but can read their own record', async () => {
-    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/registrar1'), staffTerminate('director1')));
+    await assertSucceeds(terminateByProposal('registrar1', 'registrar', ['director1', 'director2']));
     await assertFails(setDoc(doc(as('registrar1'), 'subjects/late1'), subject));
     await assertSucceeds(getDoc(doc(as('registrar1'), 'staff/registrar1')));
   });
 });
 
 describe('who suspends whom', () => {
-  it('any Director suspends and reactivates the Deputy, Registrar, Bursar and other staff', async () => {
-    for (const by of ['director1', 'director2']) {
-      const db = as(by);
-      await assertSucceeds(updateDoc(doc(db, 'staff/deputy1'), statusChange(by, 'suspended')));
-      await assertSucceeds(updateDoc(doc(db, 'staff/registrar1'), statusChange(by, 'suspended')));
-      await assertSucceeds(updateDoc(doc(db, 'staff/bursar1'), statusChange(by, 'suspended')));
-      await assertSucceeds(updateDoc(doc(db, 'staff/askari1'), statusChange(by, 'suspended')));
-      await assertSucceeds(updateDoc(doc(db, 'staff/registrar2'), statusChange(by, 'active')));
-    }
+  it('suspending needs a sign-in from the last five minutes', async () => {
+    const by = 'director1';
+    const stale = env.authenticatedContext(by, { auth_time: Math.floor(Date.now() / 1000) - 3600 }).firestore();
+    const fresh = env.authenticatedContext(by, { auth_time: Math.floor(Date.now() / 1000) - 10 }).firestore();
+    await assertFails(updateDoc(doc(stale, 'staff/askari1'), statusChange(by, 'suspended')));
+    await assertSucceeds(updateDoc(doc(fresh, 'staff/askari1'), statusChange(by, 'suspended')));
+  });
+
+  it('the Leading Director suspends and reactivates the Deputy, Registrar, Bursar and other staff', async () => {
+    const by = 'director1';
+    const db = as(by);
+    await assertSucceeds(updateDoc(doc(db, 'staff/deputy1'), statusChange(by, 'suspended')));
+    await assertSucceeds(updateDoc(doc(db, 'staff/registrar1'), statusChange(by, 'suspended')));
+    await assertSucceeds(updateDoc(doc(db, 'staff/bursar1'), statusChange(by, 'suspended')));
+    await assertSucceeds(updateDoc(doc(db, 'staff/askari1'), statusChange(by, 'suspended')));
+    await assertSucceeds(updateDoc(doc(db, 'staff/registrar2'), statusChange(by, 'active')));
+  });
+
+  it('a Director who is not leading cannot suspend anyone', async () => {
+    const db = as('director2');
+    await assertFails(updateDoc(doc(db, 'staff/deputy1'), statusChange('director2', 'suspended')));
+    await assertFails(updateDoc(doc(db, 'staff/registrar1'), statusChange('director2', 'suspended')));
+    await assertFails(updateDoc(doc(db, 'staff/askari1'), statusChange('director2', 'suspended')));
   });
 
   it('a suspended Director cannot suspend anyone', async () => {
@@ -97,9 +139,9 @@ describe('who suspends whom', () => {
     await assertFails(updateDoc(doc(as('director2'), 'staff/director1'), statusChange('director2', 'suspended')));
   });
 
-  it('the Principal suspends the Deputy, Registrar, Bursar and other staff', async () => {
+  it('the Principal suspends the Registrar, Bursar and other staff, but not the Deputy', async () => {
     const db = as('principal1');
-    await assertSucceeds(updateDoc(doc(db, 'staff/deputy1'), statusChange('principal1', 'suspended')));
+    await assertFails(updateDoc(doc(db, 'staff/deputy1'), statusChange('principal1', 'suspended')));
     await assertSucceeds(updateDoc(doc(db, 'staff/registrar1'), statusChange('principal1', 'suspended')));
     await assertSucceeds(updateDoc(doc(db, 'staff/askari1'), statusChange('principal1', 'suspended')));
   });

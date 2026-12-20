@@ -57,6 +57,7 @@ extension _PrincipalStaffActions on _PrincipalStaffScreenState {
       ),
     );
     if (confirmed != true) return;
+    if (!mounted || !await confirmIdentity(context)) return;
 
     setState(() => _busyId = staff.id);
     try {

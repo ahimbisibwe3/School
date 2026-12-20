@@ -40,7 +40,8 @@
 // Firebase adds mode, oobCode, apiKey and continueUrl to this page's address;
 // our app adds ?kind=invite (new account) or ?kind=reset to the continue link.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, verifyPasswordResetCode, confirmPasswordReset, applyActionCode }
+import { getAuth, verifyPasswordResetCode, confirmPasswordReset, applyActionCode, checkActionCode,
+  signInWithEmailAndPassword, signOut }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
 const q = new URLSearchParams(location.search);
@@ -88,8 +89,43 @@ async function resetPassword(auth) {
 }
 
 async function verifyEmail(auth) {
+  if (kind === 'director') return verifyDirector(auth);
   try { await applyActionCode(auth, code); finish('Email verified', 'You can close this page and return to the CONFIGSCH app.'); }
   catch (_) { finish('Email not verified', 'This link has expired or was already used.'); }
+}
+
+// The first Director confirms the address by typing the password chosen at
+// registration. A wrong password never confirms the email.
+async function verifyDirector(auth) {
+  $('title').textContent = 'Confirm your email';
+  let email;
+  try { email = (await checkActionCode(auth, code)).data.email; }
+  catch (_) { return finish('Email not confirmed', 'This link has expired or was already used. Ask for a new one in the app.'); }
+  $('lead').textContent = `Enter the password you chose when you created the account for ${email}.`;
+  $('pw').removeAttribute('minlength'); $('pw').autocomplete = 'current-password';
+  document.querySelector('label[for=pw]').textContent = 'Your password';
+  document.querySelector('label[for=pw2]').hidden = true; $('pw2').hidden = true; $('pw2').required = false;
+  $('go').textContent = 'Confirm email';
+  $('form').hidden = false;
+  $('show').onchange = (e) => { $('pw').type = e.target.checked ? 'text' : 'password'; };
+  $('form').onsubmit = async (e) => {
+    e.preventDefault();
+    $('go').disabled = true; say('Checking...');
+    try {
+      await signInWithEmailAndPassword(auth, email, $('pw').value);
+      await applyActionCode(auth, code);
+      await signOut(auth);
+      finish('Email confirmed', 'Return to the CONFIGSCH app and tap "I\'ve confirmed my email".');
+      say('Done.', 'ok');
+    } catch (err) {
+      $('go').disabled = false;
+      say(err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential'
+        ? 'That is not the password you chose at registration. Try again.'
+        : err.code === 'auth/too-many-requests' ? 'Too many attempts. Wait a few minutes.'
+        : err.code === 'auth/expired-action-code' || err.code === 'auth/invalid-action-code'
+          ? 'This link has expired or was already used.' : 'Could not confirm. Try again.', 'bad');
+    }
+  };
 }
 </script>
 </body>

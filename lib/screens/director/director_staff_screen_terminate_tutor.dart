@@ -12,6 +12,7 @@ extension _DirectorStaffScreenStateTerminateTutor on _DirectorStaffScreenState {
       ),
     );
     if (ending == null || !mounted) return;
+    if (!await confirmIdentity(context)) return;
     await _run(t.id, () async {
       await _exits.terminateTutor(
         t,

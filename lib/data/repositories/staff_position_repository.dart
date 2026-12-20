@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/app_failure.dart';
 import '../models/staff_position.dart';
+import '../models/staff_application.dart';
+import '../../core/constants/position_suggestions.dart';
 import '../services/connectivity_guard.dart';
 
 part 'staff_position_repository_firestore.dart';
@@ -38,6 +40,9 @@ class StaffPositionRepository {
     }
 
     final lower = title.toLowerCase();
+    if (StaffApplication.isSeniorTitle(title) || isTutorTitle(title)) {
+      throw StaffManagementFailure('"$title" cannot be added to the list.');
+    }
     if (StaffPosition.defaults.any((p) => p.title.toLowerCase() == lower)) {
       throw StaffManagementFailure('"$title" is already in the list.');
     }

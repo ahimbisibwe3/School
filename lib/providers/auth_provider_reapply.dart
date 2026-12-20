@@ -39,6 +39,7 @@ extension AuthProviderReapply on AuthProvider {
     _viaGoogle = false;
     try {
       await _authService.signInWithEmail(email: email, password: password);
+      await _holdUnconfirmedFirstDirector();
     } on AppFailure catch (e) {
       // The sign-in never happened, so nothing will consume these.
       _selectedDoor = null;
@@ -87,5 +88,37 @@ extension AuthProviderReapply on AuthProvider {
     try {
       await _authService.sendEmailVerification();
     } catch (_) {}
+  }
+
+  /// A Director who registered himself with email and password must confirm
+  /// the emailed link first (setup may have been interrupted). Sends a fresh
+  /// link and signs him out until it is used.
+  Future<void> _holdUnconfirmedFirstDirector() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.emailVerified) return;
+    if (!user.providerData.any((p) => p.providerId == 'password')) return;
+    bool selfMade = false;
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('staff')
+          .doc(user.uid)
+          .get();
+      final data = doc.data();
+      selfMade = data != null &&
+          data['role'] == 'director' &&
+          data['leading'] == true &&
+          data['createdBy'] == user.uid;
+    } catch (_) {
+      return;
+    }
+    if (!selfMade) return;
+    try {
+      await _authService.sendEmailVerification(verifyActionSettings());
+    } catch (_) {}
+    await _authService.signOut();
+    throw const AuthFailure(
+      'Confirm your email first. We sent the link again; open it and enter '
+      'your password, then sign in.',
+    );
   }
 }

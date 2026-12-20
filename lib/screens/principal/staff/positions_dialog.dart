@@ -42,8 +42,8 @@ class _PositionsDialogState extends State<PositionsDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
-              'Shown on the Staff screen before sign-in. Core positions '
-              'are always listed.',
+              'Offered to new staff under Create account. Senior titles '
+              'and Tutor are not listed here.',
               style: TextStyle(fontSize: 12, color: AppColors.textMid),
             ),
             const SizedBox(height: 12),

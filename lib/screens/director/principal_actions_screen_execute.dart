@@ -7,6 +7,7 @@ extension _PrincipalActionsScreenStateExecute on _PrincipalActionsScreenState {
         'This cannot be undone.')) {
       return;
     }
+    if (!mounted || !await confirmIdentity(context)) return;
     await _run(() async {
       final emailed = await _actions.execute(proposal);
       unawaited(AccessCleanup.cancel(proposal.principalUid));
@@ -38,6 +39,7 @@ extension _PrincipalActionsScreenStateExecute on _PrincipalActionsScreenState {
                 ? null
                 : () async {
                     if (!await _confirm('Approve this termination?')) return;
+                    if (!context.mounted || !await confirmIdentity(context)) return;
                     await _run(() async {
                       await _actions.approve(p.id);
                       await _tell('termination_approved', p.id);

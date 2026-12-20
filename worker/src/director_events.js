@@ -10,11 +10,14 @@ import { GROUPS, bearerToken, jsonBody } from './director_events_staff.js';
 export async function directorEvent(request, env, tools) {
   const uid = await tools.verifyIdToken(bearerToken(request), env.FIREBASE_PROJECT_ID);
   const staff = await tools.read(env, `staff/${uid}`);
-  if (!staff || staff.status !== 'active' || staff.role !== 'director') {
+  const isDirector = staff?.role === 'director';
+  const isPrincipalLevel = staff?.role === 'principal' || staff?.role === 'deputyPrincipal';
+  if (!staff || staff.status !== 'active' || !(isDirector || isPrincipalLevel)) {
     throw new HttpError(403, 'Only an active Director can send this.');
   }
   const caller = {
     uid,
+    role: staff.role,
     name: staff.name || 'A Director',
     leading: staff.leading === true,
     handedTo: staff.handedTo,
@@ -26,6 +29,10 @@ export async function directorEvent(request, env, tools) {
   const proposalId = body?.proposalId;
   if (!event || typeof proposalId !== 'string' || !PROPOSAL_ID_PATTERN.test(proposalId)) {
     throw new HttpError(400, 'Unknown event.');
+  }
+  // The Principal and the Deputy may send only the events made for them.
+  if (!isDirector && event.by !== 'principalLevel') {
+    throw new HttpError(403, 'Only an active Director can send this.');
   }
   const record = await tools.read(env, `${group.collection}/${proposalId}`);
   if (!record || !event.holds(record, caller, proposalId)) {
@@ -52,7 +59,7 @@ export async function directorEvent(request, env, tools) {
       toUid: director.id,
       kind: 'director_event',
       title: event.title,
-      body: event.body(caller.name),
+      body: event.body(caller.name, record),
       sensitive: true,
       fromUid: uid,
       fromName: caller.name,
@@ -79,7 +86,7 @@ export async function directorEvent(request, env, tools) {
         const result = await tools.sendPush(env, device.token, {
           id: noticeId,
           title: event.title,
-          body: event.body(caller.name),
+          body: event.body(caller.name, record),
           sensitive: true,
           fromName: caller.name,
         });

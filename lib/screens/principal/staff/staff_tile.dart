@@ -75,10 +75,12 @@ class StaffTile extends StatelessWidget {
                         value: 'roles',
                         child: Text('Roles'),
                       ),
-                    PopupMenuItem(
-                      value: 'toggle',
-                      child: Text(toggleLabel),
-                    ),
+                    // Only the Directors suspend the Deputy.
+                    if (staff.role != UserRole.deputyPrincipal)
+                      PopupMenuItem(
+                        value: 'toggle',
+                        child: Text(toggleLabel),
+                      ),
                     const PopupMenuItem(
                       value: 'invite',
                       child: Text('Resend invite'),

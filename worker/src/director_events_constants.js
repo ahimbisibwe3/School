@@ -35,6 +35,38 @@ export const TERMINATION_EVENTS = {
   },
 };
 
+// The Registrar, the Bursar or a Director leaves only when every Director
+// agrees (staff_terminations). The notice does not name the person.
+export const STAFF_TERMINATION_EVENTS = {
+  staffterm_proposed: {
+    title: 'Termination proposed',
+    body: (who) => `${who} proposed terminating a staff member or Director. ` +
+      'Open the Directors screen to review it and approve.',
+    holds: (proposal, caller) =>
+      proposal.state === 'open' && proposal.createdBy === caller.uid,
+  },
+  staffterm_approved: {
+    title: 'Termination approved',
+    body: (who) => `${who} approved a termination.`,
+    holds: (proposal, caller) =>
+      proposal.state === 'open' &&
+      Array.isArray(proposal.approvals) &&
+      proposal.approvals.includes(caller.uid),
+  },
+  staffterm_cancelled: {
+    title: 'Termination cancelled',
+    body: (who) => `${who} cancelled a proposed termination.`,
+    holds: (proposal, caller) =>
+      proposal.state === 'cancelled' && caller.leading === true,
+  },
+  staffterm_executed: {
+    title: 'Termination completed',
+    body: (who) => `${who} completed a termination every Director approved.`,
+    holds: (proposal, caller) =>
+      proposal.state === 'executed' && caller.leading === true,
+  },
+};
+
 export const REPLACEMENT_EVENTS = {
   replacement_proposed: {
     title: 'New Leading Director proposed',

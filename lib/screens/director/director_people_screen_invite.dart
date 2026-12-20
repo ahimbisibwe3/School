@@ -59,17 +59,22 @@ extension _DirectorPeopleScreenStateInvite on _DirectorPeopleScreenState {
       context: context,
       builder: (_) => TerminateDialog(
         name: director.name,
-        consequence: 'They will lose all Director access.',
+        consequence: 'They lose all Director access once every other '
+            'Director has approved.',
       ),
     );
     if (termination == null || !mounted) return;
+    if (!await confirmIdentity(context)) return;
     await _change(
       () async {
-        await _leadership.removeDirector(director.id, termination);
-        unawaited(AccessCleanup.cancel(director.id));
-        await tellDirectors('director_removed', director.id);
+        final id = await _terminations.propose(
+          staffUid: director.id,
+          role: 'director',
+          termination: termination,
+        );
+        await tellDirectors('staffterm_proposed', id);
       },
-      '${director.name} was removed.',
+      'Sent to the other Directors for approval.',
     );
   }
 

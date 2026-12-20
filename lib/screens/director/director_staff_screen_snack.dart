@@ -27,6 +27,7 @@ extension _DirectorStaffScreenStateSnack on _DirectorStaffScreenState {
     )) {
       return;
     }
+    if (!mounted || !await confirmIdentity(context)) return;
     await _run(s.id, () async {
       await _staffRepository.setStatus(
         staffId: s.id,
@@ -48,6 +49,20 @@ extension _DirectorStaffScreenStateSnack on _DirectorStaffScreenState {
       ),
     );
     if (ending == null || !mounted) return;
+    if (!await confirmIdentity(context)) return;
+    // The Registrar and the Bursar go only when every Director approves.
+    if (s.role == UserRole.registrar || s.role == UserRole.bursar) {
+      await _run(s.id, () async {
+        final id = await _terminations.propose(
+          staffUid: s.id,
+          role: s.role == UserRole.registrar ? 'registrar' : 'bursar',
+          termination: ending,
+        );
+        await tellDirectors('staffterm_proposed', id);
+        return 'Sent to the Directors for approval.';
+      });
+      return;
+    }
     await _run(s.id, () async {
       await _exits.terminateStaff(s.id, ending.reason, ending.note);
       unawaited(AccessCleanup.cancel(s.id));

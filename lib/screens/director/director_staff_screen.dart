@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../widgets/common/confirm_identity.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +11,7 @@ import '../../data/models/termination.dart';
 import '../../data/models/tutor_account.dart';
 import '../../data/repositories/account_exit_repository.dart';
 import '../../data/repositories/staff_repository.dart';
+import '../../data/repositories/staff_termination_repository.dart';
 import '../../data/repositories/tutor_repository.dart';
 import '../../data/services/access_cleanup.dart';
 import '../../providers/auth_provider.dart';
@@ -18,6 +20,8 @@ import '../../widgets/staff/director_drawer.dart';
 import '../../widgets/staff/staff_drawer.dart';
 import '../../widgets/staff/terminate_dialog.dart';
 import 'confirm_dialog.dart';
+import 'staff_terminations_card.dart';
+import 'tell_directors.dart';
 import '../../widgets/profile/profile_avatar.dart';
 
 part 'director_staff_screen_snack.dart';
@@ -26,7 +30,8 @@ part 'director_staff_screen_staff_list.dart';
 part 'director_staff_screen_tutor_list.dart';
 
 /// Every staff member and tutor, for the Directors. Any Director suspends or
-/// reactivates; only the Leading Director terminates or reinstates. The
+/// reactivates; only the Leading Director terminates other staff or reinstates.
+/// The Registrar and the Bursar leave only when every Director approves. The
 /// Principal and the Deputy are handled on "Principal and approvals" and
 /// "Principal and Deputy", and the Directors on "Directors".
 class DirectorStaffScreen extends StatefulWidget {
@@ -40,6 +45,7 @@ class _DirectorStaffScreenState extends State<DirectorStaffScreen> {
   final _staffRepository = StaffRepository();
   final _tutorRepository = TutorRepository();
   final _exits = AccountExitRepository();
+  final _terminations = StaffTerminationRepository();
   late final _staff = _staffRepository.watchAllStaff();
   late final _tutors = _tutorRepository.watchAllTutors();
   String? _busyId;

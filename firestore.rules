@@ -261,7 +261,10 @@ service cloud.firestore {
           (resource.data.role == 'staffMember'
             && request.resource.data.position is string
             && request.resource.data.position.size() >= 2
-            && request.resource.data.position.size() <= 60)
+            && request.resource.data.position.size() <= 60
+            && !(request.resource.data.position.lower().trim() in
+                 ['director', 'principal', 'deputy principal', 'registrar',
+                  'bursar']))
           || (resource.data.role != 'staffMember'
             && !('position' in request.resource.data))
         )
@@ -300,6 +303,11 @@ service cloud.firestore {
 
     /// True once the first Director has registered. Nobody else may register
     /// before.
+    /// Signed in (or signed in again) within the last five minutes.
+    function recentSignIn() {
+      return request.auth.token.auth_time > request.time.toMillis() / 1000 - 300;
+    }
+
     function setupDone() {
       return exists(/databases/$(database)/documents/system/setup);
     }
@@ -435,9 +443,32 @@ service cloud.firestore {
         && getAfter(path).data.state == 'executed';
     }
 
-    /// Any Director suspends or reactivates the Deputy, Registrar, Bursar and
-    /// other staff. The Principal is suspended by the Leading Director alone
-    /// (isPrincipalSuspension) and Directors by the Leading Director.
+    /// Registrar and Bursar: only in the batch that executes a proposal every
+    /// Director approved (staff_terminations checks the approvals).
+    function isUnanimousStaffTermination(staffId) {
+      let proposalId = request.resource.data.get('terminationProposal', '-');
+      let path = /databases/$(database)/documents/staff_terminations/$(proposalId);
+      return isLeadingDirector()
+        && resource.data.role in ['registrar', 'bursar']
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote',
+                       'terminationProposal'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && get(path).data.state == 'open'
+        && get(path).data.staffUid == staffId
+        && get(path).data.role == resource.data.role
+        && get(path).data.reason == request.resource.data.terminationReason
+        && getAfter(path).data.state == 'executed';
+    }
+
+    /// The Leading Director alone suspends or reactivates the Deputy, Registrar,
+    /// Bursar and other staff, and (isPrincipalSuspension) the Principal. The
+    /// Principal and the Deputy also suspend staff other than the Deputy.
     function isDirectorStaffSuspension() {
       return resource.data.role in
                ['deputyPrincipal', 'registrar', 'bursar', 'staffMember']
@@ -447,7 +478,7 @@ service cloud.firestore {
              .hasOnly(['status', 'updatedAt', 'updatedBy'])
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt == request.time
-        && isDirector();
+        && isLeadingDirector();
     }
 
     /// A Registrar suspends or reactivates his own assistants; a Bursar his.
@@ -465,10 +496,11 @@ service cloud.firestore {
                 && 'bursarAssistant' in resource.data.get('roles', [])));
     }
 
-    /// Only the Leading Director terminates the Registrar, Bursar and other
-    /// staff. (The Principal and Deputy have their own Directors' flows.)
+    /// Only the Leading Director terminates other (custom-position) staff. The
+    /// Principal, Deputy, Registrar, Bursar and Directors are terminated only
+    /// with every Director's approval (their own flows).
     function isStaffTerminationByLeader() {
-      return resource.data.role in ['registrar', 'bursar', 'staffMember']
+      return resource.data.role == 'staffMember'
         && resource.data.status in ['active', 'suspended']
         && request.resource.data.status == 'terminated'
         && isTerminationStamp()
@@ -734,11 +766,20 @@ service cloud.firestore {
              .get('leading', false) == false;
     }
 
-    /// The Leading Director removes another active Director. The record is
-    /// terminated and the Director leaves the roster in the same batch. The
-    /// leader cannot remove themselves: they hand over first.
+    /// The Leading Director removes another active Director, but only in the
+    /// batch that executes a proposal every other Director approved
+    /// (staff_terminations checks the approvals). The record is terminated and
+    /// the Director leaves the roster in the same batch. The leader cannot
+    /// remove themselves: they hand over first.
     function isDirectorRemoval(staffId, me) {
+      let proposalId = request.resource.data.get('terminationProposal', '-');
+      let path = /databases/$(database)/documents/staff_terminations/$(proposalId);
       return isLeaderRec(me)
+        && get(path).data.state == 'open'
+        && get(path).data.staffUid == staffId
+        && get(path).data.role == 'director'
+        && get(path).data.reason == request.resource.data.terminationReason
+        && getAfter(path).data.state == 'executed'
         && staffId != request.auth.uid
         && resource.data.role == 'director'
         && resource.data.status == 'active'
@@ -747,7 +788,8 @@ service cloud.firestore {
         && isTerminationStamp()
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
-                       'terminatedBy', 'terminationReason', 'terminationNote'])
+                       'terminatedBy', 'terminationReason', 'terminationNote',
+                       'terminationProposal'])
         && leadershipStamp()
         && !(staffId in getAfter(
              /databases/$(database)/documents/director_roster/current)
@@ -904,7 +946,8 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time);
 
       // Updates: status change, details edit, or roles edit. Status: Principal
-      // level, never self or the Principal; Deputy only by the Principal.
+      // level, never self, the Principal or the Deputy (the Directors suspend
+      // those); the Directors are told by the Worker when staff are suspended.
       /// Updates split by the record's role, so a Director's record is never
       /// tried against the checks for other staff (and the reverse). Each
       /// check names the role it needs, so this changes no outcome; it only
@@ -932,7 +975,9 @@ service cloud.firestore {
           && staffId != request.auth.uid
           && resource.data.role != 'principal'
           && resource.data.role != 'director'
-          && (resource.data.role != 'deputyPrincipal' || isPrincipal())
+          // The Deputy is suspended only by the Directors (see
+          // isDirectorStaffSuspension), never by the Principal.
+          && resource.data.role != 'deputyPrincipal'
           && request.resource.data.updatedBy == request.auth.uid
           && request.resource.data.updatedAt == request.time
           && resource.data.status in ['active', 'suspended']
@@ -947,10 +992,20 @@ service cloud.firestore {
         || isRolesEdit(staffId)
         || isPrincipalSuspension()
         || isPrincipalTermination(staffId)
-        || isDeputyTermination(staffId);
+        || isDeputyTermination(staffId)
+        || isUnanimousStaffTermination(staffId);
+      }
+
+      // Suspending or terminating someone needs a sign-in from the last five
+      // minutes (the app asks for the password or Google again first). An
+      // assistant's own boss is exempt: that flow has no such prompt.
+      function stopsAccess() {
+        return request.resource.data.status in ['suspended', 'terminated']
+          && resource.data.status != request.resource.data.status;
       }
 
       allow update: if request.auth != null
+        && (!stopsAccess() || recentSignIn() || isBossSuspension())
         && (isOwnPhoneEdit(staffId)
             || (resource.data.role == 'director'
                 ? directorRecordUpdate(staffId, get(staffPath(request.auth.uid)).data)
@@ -978,6 +1033,10 @@ service cloud.firestore {
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 2
         && request.resource.data.title.size() <= 60
+        // Senior titles are never listed, and Tutor has its own sign-up.
+        && !(request.resource.data.title.lower().trim() in
+             ['director', 'principal', 'deputy principal', 'registrar',
+              'bursar', 'tutor'])
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time;
 
@@ -3714,6 +3773,75 @@ service cloud.firestore {
                get(/databases/$(database)/documents/director_roster/current)
                  .data.uids)
           && getAfter(staffPath(resource.data.deputyUid)).data.status
+               == 'terminated';
+      }
+
+      allow read: if isDirector();
+      allow create: if isLeadingDirector() && newProposal();
+      allow update: if resource.data.state == 'open'
+        && (approves() || cancels() || executes());
+      allow delete: if false;
+    }
+
+    // --- staff_terminations: the Registrar, the Bursar or a Director leaves
+    // only when every Director agrees. Proposed by the Leading Director; each
+    // Director adds only their own approval; executed by the Leading Director
+    // only when all have approved, in the batch that terminates the record. For
+    // a Director the person leaving is not asked: the others decide. ---
+
+    match /staff_terminations/{proposalId} {
+      function changesOnly(keys) {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(keys);
+      }
+      function newProposal() {
+        let d = request.resource.data;
+        let target = get(staffPath(d.staffUid)).data;
+        return d.keys().hasAll(['staffUid', 'role', 'reason', 'note',
+                 'approvals', 'state', 'createdBy', 'createdAt'])
+          && d.keys().hasOnly(['staffUid', 'role', 'reason', 'note',
+               'approvals', 'state', 'createdBy', 'createdAt'])
+          && d.role in ['registrar', 'bursar', 'director']
+          && target.role == d.role
+          && (d.role == 'director'
+              ? (target.status == 'active'
+                 && d.staffUid != request.auth.uid
+                 && target.get('leading', false) == false)
+              : target.status in ['active', 'suspended'])
+          && d.reason in
+               ['dismissed', 'leftAndAbsent', 'resigned', 'contractEnded', 'other']
+          && d.note is string && d.note.size() <= 500
+          && d.approvals == [request.auth.uid]
+          && d.state == 'open'
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time;
+      }
+      function approves() {
+        return isDirector()
+          && request.auth.uid != resource.data.staffUid
+          && changesOnly(['approvals'])
+          && !(request.auth.uid in resource.data.approvals)
+          && request.resource.data.approvals
+               == resource.data.approvals.concat([request.auth.uid]);
+      }
+      function cancels() {
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'cancelled'
+          && request.resource.data.closedAt == request.time;
+      }
+      /// The record is terminated in the same batch. Every Director on the
+      /// roster, apart from the one leaving, has approved.
+      function executes() {
+        let d = request.resource.data;
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && d.state == 'executed'
+          && d.closedAt == request.time
+          && resource.data.approvals.hasAll(
+               get(/databases/$(database)/documents/director_roster/current)
+                 .data.uids.removeAll([resource.data.staffUid]))
+          && getAfter(staffPath(resource.data.staffUid)).data.status
                == 'terminated';
       }
 

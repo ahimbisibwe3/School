@@ -66,6 +66,24 @@ class SetupProvider extends ChangeNotifier {
   Future<void> registerDirector(AuthCredential google) =>
       _repository.registerDirector(google);
 
+  /// Email and password instead of Google. Also sends the confirmation link.
+  Future<void> registerDirectorWithEmail({
+    required String name,
+    required String email,
+    required String password,
+  }) =>
+      _repository.registerDirectorWithEmail(
+        name: name,
+        email: email,
+        password: password,
+      );
+
+  Future<void> resendDirectorVerification() =>
+      _repository.resendDirectorVerification();
+
+  Future<bool> isDirectorEmailConfirmed() =>
+      _repository.isDirectorEmailConfirmed();
+
   Future<void> markReady() async {
     try {
       final prefs = await SharedPreferences.getInstance();

@@ -19,6 +19,12 @@ extension _PendingActionCardStateAction on _PendingActionCardState {
     final name = context.read<AuthProvider>().staffAccount?.name ?? '';
     // Approving removes this card from the list while it is still working.
     final sent = action;
+    // Suspending staff needs a fresh sign-in, as when done directly.
+    if (status == PendingStatus.approved &&
+        sent.type == PendingType.staffStatus &&
+        !await confirmIdentity(context)) {
+      return;
+    }
     setState(() => _busy = true);
     try {
       // Applied first: if that fails the request stays waiting.

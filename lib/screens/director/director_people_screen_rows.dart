@@ -11,6 +11,13 @@ extension _DirectorPeopleRows on _DirectorPeopleScreenState {
     List<StaffAccount> removed,
   ) {
     return [
+      if (!widget.principal && me != null && me.role == UserRole.director)
+        StaffTerminationsCard(
+          people: people,
+          me: me,
+          leading: canInvite,
+          forDirectors: true,
+        ),
       if (shown.isEmpty)
         Padding(
           padding: const EdgeInsets.all(24),

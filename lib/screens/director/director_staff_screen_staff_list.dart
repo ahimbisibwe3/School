@@ -20,6 +20,12 @@ extension _DirectorStaffScreenStateStaffList on _DirectorStaffScreenState {
     }
     return ListView(
       children: [
+        StaffTerminationsCard(
+          people: all,
+          me: context.watch<AuthProvider>().staffAccount,
+          leading: leading,
+          forDirectors: false,
+        ),
         for (final s in current)
           ListTile(
             leading: ProfileAvatar(uid: s.id, name: s.name),
@@ -32,10 +38,12 @@ extension _DirectorStaffScreenStateStaffList on _DirectorStaffScreenState {
             trailing: _trailing(
               s.id,
               [
-                PopupMenuItem(
-                  value: 'toggle',
-                  child: Text(s.isActive ? 'Suspend' : 'Reactivate'),
-                ),
+                // Only the Leading Director suspends.
+                if (leading)
+                  PopupMenuItem(
+                    value: 'toggle',
+                    child: Text(s.isActive ? 'Suspend' : 'Reactivate'),
+                  ),
                 // The Deputy goes through all the Directors, not one.
                 if (leading && s.role != UserRole.deputyPrincipal)
                   const PopupMenuItem(

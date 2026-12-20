@@ -164,15 +164,38 @@ describe('leadership of the Directors', () => {
   });
 
   describe('removing a Director', () => {
-    const remove = (uid = 'director2', by = 'director1', rosterUids = ['director1', 'director3']) => {
+    // A Director leaves only through a proposal every other Director approved.
+    const remove = async (
+      uid = 'director2',
+      by = 'director1',
+      rosterUids = ['director1', 'director3'],
+      approvals = ['director1', 'director3'],
+    ) => {
+      await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'staff_terminations/t1'), {
+        staffUid: uid, role: 'director', reason: 'resigned', note: '', approvals,
+        state: 'open', createdBy: 'director1', createdAt: new Date(),
+      }));
       const db = as(by);
       const batch = writeBatch(db);
       batch.update(doc(db, `staff/${uid}`), stamp(by, {
         status: 'terminated', terminatedAt: serverTimestamp(), terminatedBy: by, terminationReason: 'resigned',
+        terminationProposal: 't1',
       }));
+      batch.update(doc(db, 'staff_terminations/t1'), { state: 'executed', closedAt: serverTimestamp() });
       batch.update(doc(db, rosterPath), { uids: rosterUids });
       return batch.commit();
     };
+
+    it('a Director cannot be removed until every other Director has approved', async () => {
+      await seed();
+      await assertFails(remove('director2', 'director1', ['director1', 'director3'], ['director1']));
+      await assertFails(remove('director2', 'director1', ['director1', 'director3'], ['director3']));
+    });
+
+    it('the Director being removed is not needed for the approval', async () => {
+      await seed();
+      await assertSucceeds(remove('director2', 'director1', ['director1', 'director3'], ['director1', 'director3']));
+    });
 
     it('the Leading Director removes a Director and they leave the roster', async () => {
       await seed();

@@ -42,7 +42,8 @@ extension _DeputyTerminationCardStateRun on _DeputyTerminationCardState {
         consequence: 'They lose all access once every Director has approved.',
       ),
     );
-    if (termination == null) return;
+    if (termination == null || !mounted) return;
+    if (!await confirmIdentity(context)) return;
     await _run(() async {
       await _actions.propose(deputyUid: deputy.id, termination: termination);
       return 'Sent to the Directors for approval.';
