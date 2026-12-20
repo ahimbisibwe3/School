@@ -1,12 +1,12 @@
 ; Inno Setup script for the CONFIGSCH Windows app.
 ; Built by .github/workflows/build-windows.yml after `flutter build windows`.
-; Run by hand:  ISCC /DAppVersion=0.1.0 packaging\windows\configsch.iss
+; Run by hand:  ISCC /DAppVersion=0.1.0 packaging\windows\school.iss
 
 #ifndef AppVersion
   #define AppVersion "0.1.0"
 #endif
 #define AppName "CONFIGSCH"
-#define AppExe "configsch_mobile_app.exe"
+#define AppExe "school_app.exe"
 #define BuildDir "..\..\build\windows\x64\runner\Release"
 
 [Setup]

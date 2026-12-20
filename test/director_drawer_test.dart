@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:configsch_mobile_app/core/router/app_routes.dart';
-import 'package:configsch_mobile_app/data/models/director_report.dart';
-import 'package:configsch_mobile_app/screens/director/director_updates.dart';
-import 'package:configsch_mobile_app/widgets/staff/director_drawer.dart';
-import 'package:configsch_mobile_app/widgets/staff/staff_drawer.dart';
+import 'package:school_app/core/router/app_routes.dart';
+import 'package:school_app/data/models/director_report.dart';
+import 'package:school_app/screens/director/director_updates.dart';
+import 'package:school_app/widgets/staff/director_drawer.dart';
+import 'package:school_app/widgets/staff/staff_drawer.dart';
 
 DirectorReport _r(String period, int version, int day) => DirectorReport(
       id: DirectorReport.idFor(DirectorReportType.academic, period, version),

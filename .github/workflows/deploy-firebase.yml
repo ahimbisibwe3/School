@@ -21,6 +21,12 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
+      - name: Configure the school wording
+        working-directory: .
+        env:
+          SCHOOL: ${{ vars.DEPLOY_SCHOOL || 'default' }}
+        run: node tool/configure_school.js "$SCHOOL"
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -39,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          npx -y firebase-tools deploy --only firestore:rules,firestore:indexes --project configsch-app --non-interactive 2>&1 | tee deploy-firestore.log
+          npx -y firebase-tools deploy --only firestore:rules,firestore:indexes --project school-256 --non-interactive 2>&1 | tee deploy-firestore.log
 
       - name: Surface Firestore deploy errors
         if: failure()
@@ -52,7 +58,7 @@ jobs:
       # above must still deploy if the service account lacks the Hosting role.
       - name: Deploy account email page (Hosting)
         continue-on-error: true
-        run: npx -y firebase-tools deploy --only hosting --project configsch-app --non-interactive
+        run: npx -y firebase-tools deploy --only hosting --project school-256 --non-interactive
 
       - name: Remove credentials
         if: always()

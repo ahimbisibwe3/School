@@ -3,16 +3,16 @@
     "platforms": {
       "android": {
         "default": {
-          "projectId": "configsch-app",
-          "appId": "configsch-app-id",
+          "projectId": "school-256",
+          "appId": "1:180370332104:android:000b5683f1c954d4a3c8fd",
           "fileOutput": "android/app/google-services.json"
         }
       },
       "dart": {
         "lib/firebase_options.dart": {
-          "projectId": "configsch-app",
+          "projectId": "school-256",
           "configurations": {
-            "android": "configsch-app-id"
+            "android": "1:180370332104:android:000b5683f1c954d4a3c8fd"
           }
         }
       }

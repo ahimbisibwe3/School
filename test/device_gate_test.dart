@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/widgets/device/device_access_flow.dart';
+import 'package:school_app/widgets/device/device_access_flow.dart';
 
 void main() {
   DeviceGate gate({required bool known, required bool? open}) =>

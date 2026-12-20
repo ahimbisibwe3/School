@@ -1,8 +1,8 @@
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/data/models/circular_class.dart';
-import 'package:configsch_mobile_app/data/models/circular_plan.dart';
-import 'package:configsch_mobile_app/data/models/circular_requirement.dart';
-import 'package:configsch_mobile_app/data/models/fee_line.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/circular_class.dart';
+import 'package:school_app/data/models/circular_plan.dart';
+import 'package:school_app/data/models/circular_requirement.dart';
+import 'package:school_app/data/models/fee_line.dart';
 
 /// The January 2027 circular, as test data. One semester's figures only.
 FeeLine _l(String name, int amount) => FeeLine(name: name, amount: amount);

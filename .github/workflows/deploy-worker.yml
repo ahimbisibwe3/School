@@ -18,6 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Configure the school wording
+        working-directory: .
+        env:
+          SCHOOL: ${{ vars.DEPLOY_SCHOOL || 'default' }}
+        run: node tool/configure_school.js "$SCHOOL"
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -83,3 +89,15 @@ jobs:
           ACCESS_CODE_KEY: ${{ secrets.ACCESS_CODE_KEY }}
         run: |
           printf '%s' "$ACCESS_CODE_KEY" | npx wrangler secret put ACCESS_CODE_KEY
+
+      # Seals the admission form links (worker/src/form_seal.js). Set it once
+      # and never change it: links already issued stop working.
+      - name: Give the Worker the student form key
+        env:
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          STUDENT_PIN_KEY: ${{ secrets.STUDENT_PIN_KEY }}
+        run: |
+          test -n "$STUDENT_PIN_KEY" || { echo "::error::Secret STUDENT_PIN_KEY is empty or missing"; exit 1; }
+          printf '%s' "$STUDENT_PIN_KEY" | npx wrangler secret put STUDENT_PIN_KEY

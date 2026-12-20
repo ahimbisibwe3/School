@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/data/models/intake.dart';
-import 'package:configsch_mobile_app/data/models/reentry.dart';
-import 'package:configsch_mobile_app/data/models/student_record.dart';
-import 'package:configsch_mobile_app/data/models/student_status.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/intake.dart';
+import 'package:school_app/data/models/reentry.dart';
+import 'package:school_app/data/models/student_record.dart';
+import 'package:school_app/data/models/student_status.dart';
 
 void main() {
   StudentRecord student({

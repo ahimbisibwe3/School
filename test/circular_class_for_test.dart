@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/data/models/circular_class_for.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/circular_class_for.dart';
 
 void main() {
   test('a student moves up to the next semester, own class as the fallback', () {

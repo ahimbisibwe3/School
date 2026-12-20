@@ -41,7 +41,7 @@ export async function resolveLogin(request, env, tools) {
   const byName = USERNAME.test(name) ? await tools.read(env, `student_usernames/${name}`) : null;
   const key = byName?.studentKey ?? studentKey(cleanNumber(raw));
   const email = await accountEmail(env, tools, key);
-  const fake = `${(await hmac(env, 'unknown-login', name)).slice(0, 20)}@students.configsch.invalid`;
+  const fake = `${(await hmac(env, 'unknown-login', name)).slice(0, 20)}@students.school.invalid`;
   return json({ email: email ?? fake });
 }
 

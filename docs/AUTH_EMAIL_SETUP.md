@@ -10,7 +10,7 @@ The domain is `editpro.site`; the page and links use the subdomain `auth.editpro
   It cannot be changed. The fix is our own page (`hosting/index.html`) on your
   domain, with "Set your password" for new accounts, a retype box and a
   show-passwords tick.
-- Mail goes out from `noreply@configsch-app.firebaseapp.com`, a shared address with no
+- Mail goes out from `noreply@school-256.firebaseapp.com`, a shared address with no
   sender name on the reset template, so inboxes treat it as junk.
 
 ## Steps (in this order)
@@ -36,7 +36,7 @@ The domain is `editpro.site`; the page and links use the subdomain `auth.editpro
    lists, in Namecheap Advanced DNS, with the host written without the trailing
    `.editpro.site`. Wait for "Verification complete" (up to 24 hours), press Apply
    Custom Domain, and repeat for each template. Then set From to the address and
-   Sender name to `CONFIGSCH` on every template. Also add a `_dmarc` TXT record:
+   Sender name to `School` on every template. Also add a `_dmarc` TXT record:
    `v=DMARC1; p=none`. A domain that has never sent mail can still land in junk
    for the first days: mark the first emails "not junk".
    (Alternative: Templates > SMTP settings with your own mail provider.)

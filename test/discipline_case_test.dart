@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/discipline_case.dart';
+import 'package:school_app/data/models/discipline_case.dart';
 
 void main() {
   DisciplineCase item(String id, String date) =>

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/widgets/staff/staff_drawer.dart';
+import 'package:school_app/widgets/staff/staff_drawer.dart';
 
 void main() {
   late List<String> taps;

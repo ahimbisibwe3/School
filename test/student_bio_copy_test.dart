@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/repositories/student_bio_repository.dart';
+import 'package:school_app/data/repositories/student_bio_repository.dart';
 
 void main() {
   group('the bio data a re-entry copies', () {

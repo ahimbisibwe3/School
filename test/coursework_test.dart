@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/coursework.dart';
+import 'package:school_app/data/models/coursework.dart';
 
 void main() {
   const full = <String, double>{

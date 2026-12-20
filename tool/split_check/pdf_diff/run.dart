@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:configsch_mobile_app/core/utils/result_pdf.dart';
-import 'package:configsch_mobile_app/data/models/result_document.dart';
+import 'package:school_app/core/utils/result_pdf.dart';
+import 'package:school_app/data/models/result_document.dart';
 
 Uint8List jpeg(int w, int h, int fill) => Uint8List.fromList([
   0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x11, 0x08, h >> 8, h & 255, w >> 8, w & 255, 0x03,

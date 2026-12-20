@@ -1,5 +1,5 @@
-name: configsch_mobile_app
-description: "CONFIGSCH Mobile App — school management app connecting tutors and students at configsch."
+name: school_app
+description: "School management app connecting tutors and students. Configure each school in schools/<school>/school.json."
 publish_to: "none"
 version: 0.1.0+1
 

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/router/app_routes.dart';
-import 'package:configsch_mobile_app/core/router/route_access.dart';
+import 'package:school_app/core/router/app_routes.dart';
+import 'package:school_app/core/router/route_access.dart';
 
 void main() {
   test('a Registrar assistant may open admission applications', () {

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/circular.dart';
-import 'package:configsch_mobile_app/data/models/circular_class.dart';
-import 'package:configsch_mobile_app/data/models/circular_plan.dart';
-import 'package:configsch_mobile_app/data/models/circular_publish_check.dart';
-import 'package:configsch_mobile_app/data/models/circular_requirement.dart';
-import 'package:configsch_mobile_app/data/models/fee_line.dart';
+import 'package:school_app/data/models/circular.dart';
+import 'package:school_app/data/models/circular_class.dart';
+import 'package:school_app/data/models/circular_plan.dart';
+import 'package:school_app/data/models/circular_publish_check.dart';
+import 'package:school_app/data/models/circular_requirement.dart';
+import 'package:school_app/data/models/fee_line.dart';
 
 import 'circular_fixtures.dart';
 

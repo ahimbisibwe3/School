@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:configsch_mobile_app/core/errors/app_failure.dart';
-import 'package:configsch_mobile_app/data/models/fee_view.dart';
-import 'package:configsch_mobile_app/data/services/circular_lookup_service.dart';
+import 'package:school_app/core/errors/app_failure.dart';
+import 'package:school_app/data/models/fee_view.dart';
+import 'package:school_app/data/services/circular_lookup_service.dart';
 
 import 'circular_view_test.dart' show workerJson;
 

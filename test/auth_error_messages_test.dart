@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/errors/app_failure.dart';
-import 'package:configsch_mobile_app/data/services/auth_service.dart';
+import 'package:school_app/core/errors/app_failure.dart';
+import 'package:school_app/data/services/auth_service.dart';
 
 void main() {
   group('googleSignInFailure', () {

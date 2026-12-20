@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/utils/money.dart';
-import 'package:configsch_mobile_app/data/models/student_fee.dart';
+import 'package:school_app/core/utils/money.dart';
+import 'package:school_app/data/models/student_fee.dart';
 
 StudentFee fee(int tuition, int paid) => StudentFee.fromMap('id', {
       'paymentNumber': 'PN12345',

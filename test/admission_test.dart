@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/utils/result_pdf.dart';
-import 'package:configsch_mobile_app/data/models/admission_copy.dart';
-import 'package:configsch_mobile_app/screens/public/admission/admission_draft_store.dart';
-import 'package:configsch_mobile_app/screens/public/admission/admission_form_data.dart';
+import 'package:school_app/core/utils/result_pdf.dart';
+import 'package:school_app/data/models/admission_copy.dart';
+import 'package:school_app/screens/public/admission/admission_draft_store.dart';
+import 'package:school_app/screens/public/admission/admission_form_data.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:configsch_mobile_app/data/models/admission.dart';
-import 'package:configsch_mobile_app/data/models/admission_report.dart';
+import 'package:school_app/data/models/admission.dart';
+import 'package:school_app/data/models/admission_report.dart';
 
 void main() {
   test('phone numbers and transaction IDs are checked', () {

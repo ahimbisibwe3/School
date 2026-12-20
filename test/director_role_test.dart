@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/user_role.dart';
-import 'package:configsch_mobile_app/core/router/app_routes.dart';
-import 'package:configsch_mobile_app/core/router/route_access.dart';
-import 'package:configsch_mobile_app/data/models/staff_account.dart';
+import 'package:school_app/core/constants/user_role.dart';
+import 'package:school_app/core/router/app_routes.dart';
+import 'package:school_app/core/router/route_access.dart';
+import 'package:school_app/data/models/staff_account.dart';
 
 StaffAccount _director({bool leading = false}) => StaffAccount(
       id: 'd1',
       name: 'Mary Owner',
-      email: 'mary@configsch.test',
+      email: 'mary@school.test',
       role: UserRole.director,
       status: StaffStatus.active,
       leading: leading,

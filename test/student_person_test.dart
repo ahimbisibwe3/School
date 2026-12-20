@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/data/models/student_record.dart';
-import 'package:configsch_mobile_app/data/models/student_status.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/student_record.dart';
+import 'package:school_app/data/models/student_status.dart';
 
 void main() {
   StudentRecord record({String id = 'rec2', String? personId}) => StudentRecord(

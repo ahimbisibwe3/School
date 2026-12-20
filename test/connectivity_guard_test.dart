@@ -1,7 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/errors/app_failure.dart';
-import 'package:configsch_mobile_app/data/services/connectivity_guard.dart';
+import 'package:school_app/core/errors/app_failure.dart';
+import 'package:school_app/data/services/connectivity_guard.dart';
 
 void main() {
   final original = ConnectivityGuard.check;

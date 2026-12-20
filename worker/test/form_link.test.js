@@ -89,7 +89,7 @@ test('a new code replaces the old link; activation and block leave none behind',
 
 test('the page is served with a strict policy and only https store links', async () => {
   const res = formPage({
-    PLAY_STORE_URL: 'https://play.google.com/store/apps/details?id=com.school.app',
+    PLAY_STORE_URL: 'https://play.google.com/store/apps/details?id=com.schools.app',
     PALM_STORE_URL: 'javascript:alert(1)', APK_URL: 'https://example.com/a"><script>',
   });
   const html = await res.text();

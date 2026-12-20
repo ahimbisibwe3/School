@@ -11,6 +11,10 @@ on:
         description: "Build one debug APK instead of the signed release APKs"
         type: boolean
         default: false
+      school:
+        description: "School to build: a folder name in schools/"
+        type: string
+        default: "default"
   push:
     branches: [main, "phase-*"]
 
@@ -50,7 +54,7 @@ jobs:
         run: |
           set -o pipefail
           (cd rules-tests && npm install --no-audit --no-fund)
-          npx -y firebase-tools emulators:exec --only firestore --project demo-configsch "npm --prefix rules-tests test" 2>&1 | tee rules.log
+          npx -y firebase-tools emulators:exec --only firestore --project demo-school "npm --prefix rules-tests test" 2>&1 | tee rules.log
 
       - name: Surface rules errors
         if: failure()
@@ -65,6 +69,15 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - name: Configure the school
+        shell: bash
+        env:
+          SCHOOL: ${{ inputs.school || 'default' }}
+        run: |
+          node tool/configure_school.js "$SCHOOL"
+          pip install --quiet pillow
+          python3 tool/make_icons_from_badge.py "$SCHOOL"
 
       - uses: actions/setup-java@v4
         with:
@@ -146,13 +159,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.debug_apk }}
         with:
-          name: configsch-debug-apk
+          name: ${{ inputs.school || 'default' }}-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
 
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.debug_apk }}
         with:
-          name: configsch-apks
+          name: ${{ inputs.school || 'default' }}-apks
           path: build/app/outputs/flutter-apk/*-release.apk
 
       - name: Remove Android signing files

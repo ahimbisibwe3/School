@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/staff_roles.dart';
-import 'package:configsch_mobile_app/core/constants/user_role.dart';
-import 'package:configsch_mobile_app/core/router/app_routes.dart';
-import 'package:configsch_mobile_app/core/utils/staff_access.dart';
+import 'package:school_app/core/constants/staff_roles.dart';
+import 'package:school_app/core/constants/user_role.dart';
+import 'package:school_app/core/router/app_routes.dart';
+import 'package:school_app/core/utils/staff_access.dart';
 
 void main() {
   test('only the Principal can add the Deputy, Registrar and Bursar', () {

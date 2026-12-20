@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/data/models/circular_receipt.dart';
-import 'package:configsch_mobile_app/data/models/student_fee.dart';
-import 'package:configsch_mobile_app/screens/bursar/circular/receipt_rows.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/circular_receipt.dart';
+import 'package:school_app/data/models/student_fee.dart';
+import 'package:school_app/screens/bursar/circular/receipt_rows.dart';
 
 import 'circular_fixtures.dart';
 

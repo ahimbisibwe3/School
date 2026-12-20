@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/content_item.dart';
+import 'package:school_app/data/models/content_item.dart';
 
 ContentItem _file({String owner = 'tutor1', bool held = false}) => ContentItem(
       id: 'c1',

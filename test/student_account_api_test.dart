@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:configsch_mobile_app/data/services/student_account_api.dart';
+import 'package:school_app/data/services/student_account_api.dart';
 
 // The app side of the Worker's /student endpoints: what is sent, and how each
 // refusal is told apart.

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:configsch_mobile_app/data/models/school_bio.dart';
-import 'package:configsch_mobile_app/widgets/common/accreditation_mark.dart';
+import 'package:school_app/data/models/school_bio.dart';
+import 'package:school_app/widgets/common/accreditation_mark.dart';
 
 void main() {
   test('the PDF line lists verified codes only', () {

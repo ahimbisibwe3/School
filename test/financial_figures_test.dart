@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/data/models/financial_figures.dart';
-import 'package:configsch_mobile_app/data/models/student_fee.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/financial_figures.dart';
+import 'package:school_app/data/models/student_fee.dart';
 
 StudentFee _fee(String number, int semester, int tuition, int paid) =>
     StudentFee(

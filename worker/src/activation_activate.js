@@ -16,7 +16,7 @@ import { cleanEmail } from './student_email.js';
 
 export const MIN_PASSWORD = 8;
 
-export const hiddenEmail = (key) => `${key.toLowerCase()}@students.configsch.invalid`;
+export const hiddenEmail = (key) => `${key.toLowerCase()}@students.school.invalid`;
 
 export async function activate(request, env, tools) {
   const body = await jsonBody(request);

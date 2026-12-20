@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/data/models/content_item.dart';
-import 'package:configsch_mobile_app/data/models/subject.dart';
-import 'package:configsch_mobile_app/data/models/tutor_assignment.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/content_item.dart';
+import 'package:school_app/data/models/subject.dart';
+import 'package:school_app/data/models/tutor_assignment.dart';
 
 void main() {
   final now = DateTime(2026, 12, 1);

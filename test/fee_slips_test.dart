@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/core/utils/fee_slip_pdf.dart';
-import 'package:configsch_mobile_app/core/utils/fee_slips.dart';
-import 'package:configsch_mobile_app/data/models/fee_view.dart';
-import 'package:configsch_mobile_app/data/models/student_fee.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/core/utils/fee_slip_pdf.dart';
+import 'package:school_app/core/utils/fee_slips.dart';
+import 'package:school_app/data/models/fee_view.dart';
+import 'package:school_app/data/models/student_fee.dart';
 
 const _fee = StudentFee(
   id: 'PN12345_Y1S1',

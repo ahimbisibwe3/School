@@ -8,9 +8,9 @@ import { KEY, NUMBER, env, failsWith, post, world } from './_student_account_hel
 function setup() {
   const w = world();
   w.store.set(`student_link_owners/${KEY}`, { uid: 'u-1' });
-  w.store.set('student_links/u-1', { studentId: 's1', studentKey: KEY, loginEmail: 'adm@students.configsch.invalid' });
+  w.store.set('student_links/u-1', { studentId: 's1', studentKey: KEY, loginEmail: 'adm@students.school.invalid' });
   w.tools.verifyPassword = async (_e, email, password) =>
-    email === 'adm@students.configsch.invalid' && password === 'right-pass';
+    email === 'adm@students.school.invalid' && password === 'right-pass';
   w.tools.customToken = async (_e, uid, claims) => JSON.stringify({ uid, claims });
   return w;
 }

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/services/auth_links.dart';
+import 'package:school_app/data/services/auth_links.dart';
 
 void main() {
   test('with no domain given the standard Firebase email is used', () {

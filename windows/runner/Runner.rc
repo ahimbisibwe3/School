@@ -92,9 +92,9 @@ BEGIN
             VALUE "CompanyName", "configsch" "\0"
             VALUE "FileDescription", "CONFIGSCH" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "configsch_mobile_app" "\0"
+            VALUE "InternalName", "school_app" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 configsch. All rights reserved." "\0"
-            VALUE "OriginalFilename", "configsch_mobile_app.exe" "\0"
+            VALUE "OriginalFilename", "school_app.exe" "\0"
             VALUE "ProductName", "CONFIGSCH" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END

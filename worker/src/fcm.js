@@ -30,7 +30,7 @@ export async function sendPush(env, to, notice) {
           // The channel is created by MainActivity.kt; keep the id in step.
           android: {
             priority: 'HIGH',
-            notification: { channel_id: 'configsch_alerts' },
+            notification: { channel_id: 'school_alerts' },
           },
         },
       }),

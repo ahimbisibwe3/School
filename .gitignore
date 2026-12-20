@@ -53,3 +53,9 @@ app.*.map.json
 
 # Windows packaging output
 /dist/
+
+# Secrets: never commit these (they belong in GitHub Actions secrets)
+*-firebase-adminsdk-*.json
+service-account*.json
+/android/upload-keystore.jks
+/android/key.properties

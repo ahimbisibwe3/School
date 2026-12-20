@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/utils/safe_file_name.dart';
+import 'package:school_app/core/utils/safe_file_name.dart';
 
 void main() {
   group('safeFileName', () {

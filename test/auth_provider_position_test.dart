@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart' show User;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/user_role.dart';
-import 'package:configsch_mobile_app/core/errors/app_failure.dart';
-import 'package:configsch_mobile_app/data/models/staff_account.dart';
-import 'package:configsch_mobile_app/data/models/staff_application.dart';
-import 'package:configsch_mobile_app/data/models/tutor_account.dart';
-import 'package:configsch_mobile_app/data/repositories/staff_application_repository.dart';
-import 'package:configsch_mobile_app/data/repositories/staff_repository.dart';
-import 'package:configsch_mobile_app/data/repositories/tutor_repository.dart';
-import 'package:configsch_mobile_app/data/services/account_lock.dart';
-import 'package:configsch_mobile_app/data/services/auth_service.dart';
-import 'package:configsch_mobile_app/providers/auth_provider.dart';
+import 'package:school_app/core/constants/user_role.dart';
+import 'package:school_app/core/errors/app_failure.dart';
+import 'package:school_app/data/models/staff_account.dart';
+import 'package:school_app/data/models/staff_application.dart';
+import 'package:school_app/data/models/tutor_account.dart';
+import 'package:school_app/data/repositories/staff_application_repository.dart';
+import 'package:school_app/data/repositories/staff_repository.dart';
+import 'package:school_app/data/repositories/tutor_repository.dart';
+import 'package:school_app/data/services/account_lock.dart';
+import 'package:school_app/data/services/auth_service.dart';
+import 'package:school_app/providers/auth_provider.dart';
 
 // Fakes that behave like Firebase for the one thing under test: signing in
 // emits an auth-state event, and signing out emits null.
@@ -37,7 +37,7 @@ class _FakeUser implements User {
   @override
   final String uid;
   @override
-  String? get email => '$uid@configsch.test';
+  String? get email => '$uid@school.test';
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -183,7 +183,7 @@ class _FakeApplicationRepository implements StaffApplicationRepository {
 StaffAccount _staff(String id, UserRole role) => StaffAccount(
       id: id,
       name: 'Test $id',
-      email: '$id@configsch.test',
+      email: '$id@school.test',
       role: role,
       status: StaffStatus.active,
     );
@@ -191,7 +191,7 @@ StaffAccount _staff(String id, UserRole role) => StaffAccount(
 final _tutor = TutorAccount(
   id: 'tutor1',
   name: 'Test Tutor',
-  email: 'tutor1@configsch.test',
+  email: 'tutor1@school.test',
   status: AccountStatus.active,
   registeredAt: DateTime(2026),
 );
@@ -199,9 +199,9 @@ final _tutor = TutorAccount(
 AuthProvider _provider() => AuthProvider(
       accountLock: _FakeLock(),
       authService: _FakeAuthService({
-        'bursar@configsch.test': 'bursar1',
-        'registrar@configsch.test': 'registrar1',
-        'tutor@configsch.test': 'tutor1',
+        'bursar@school.test': 'bursar1',
+        'registrar@school.test': 'registrar1',
+        'tutor@school.test': 'tutor1',
       }),
       staffRepository: _FakeStaffRepository({
         'bursar1': _staff('bursar1', UserRole.bursar),
@@ -240,7 +240,7 @@ void main() {
       () async {
     final auth = _provider();
     await auth.signIn(
-      email: 'bursar@configsch.test',
+      email: 'bursar@school.test',
       password: 'x',
       door: LoginDoor.staff,
     );
@@ -255,7 +255,7 @@ void main() {
       () async {
     final auth = _provider();
     await auth.signIn(
-      email: 'registrar@configsch.test',
+      email: 'registrar@school.test',
       password: 'x',
       door: LoginDoor.staff,
     );
@@ -268,7 +268,7 @@ void main() {
   test('Tutor signing in at the staff login is accepted', () async {
     final auth = _provider();
     await auth.signIn(
-      email: 'tutor@configsch.test',
+      email: 'tutor@school.test',
       password: 'x',
       door: LoginDoor.staff,
     );
@@ -284,7 +284,7 @@ void main() {
     // one entry now, so a role is never named.
     final auth = _provider();
     await auth.signIn(
-      email: 'bursar@configsch.test',
+      email: 'bursar@school.test',
       password: 'x',
       door: LoginDoor.staff,
     );
@@ -298,7 +298,7 @@ void main() {
       () async {
     final auth = _provider();
     await auth.signIn(
-      email: 'bursar@configsch.test',
+      email: 'bursar@school.test',
       password: 'x',
       door: LoginDoor.student,
     );
@@ -314,7 +314,7 @@ void main() {
     final auth = _provider();
     await expectLater(
       auth.signIn(
-        email: 'nobody@configsch.test',
+        email: 'nobody@school.test',
         password: 'x',
         door: LoginDoor.staff,
       ),
@@ -323,7 +323,7 @@ void main() {
 
     // A sign-in with no door (like a restored session or a new tutor
     // registration) must not be judged by the failed attempt before it.
-    await auth.signIn(email: 'tutor@configsch.test', password: 'x');
+    await auth.signIn(email: 'tutor@school.test', password: 'x');
     await _settle();
 
     expect(auth.resolvedRole, UserRole.tutor);
@@ -416,7 +416,7 @@ void main() {
       await _settle();
 
       expect(applications.created['stranger']?.position, 'Librarian');
-      expect(applications.created['stranger']?.email, 'stranger@configsch.test');
+      expect(applications.created['stranger']?.email, 'stranger@school.test');
       expect(auth.needsRegistration, isFalse);
       expect(auth.isApplicant, isTrue);
     });
@@ -464,7 +464,7 @@ void main() {
     test('an email sign-in with no record is still signed out', () async {
       final auth = AuthProvider(
         accountLock: _FakeLock(),
-        authService: _FakeAuthService({'ghost@configsch.test': 'ghost1'}),
+        authService: _FakeAuthService({'ghost@school.test': 'ghost1'}),
         staffRepository: _FakeStaffRepository({}),
         tutorRepository: _FakeTutorRepository({}),
         applicationRepository: _FakeApplicationRepository(),
@@ -472,7 +472,7 @@ void main() {
         hasStudentLink: (_) async => false,
       );
       await auth.signIn(
-        email: 'ghost@configsch.test',
+        email: 'ghost@school.test',
         password: 'x',
         door: LoginDoor.staff,
       );
@@ -506,7 +506,7 @@ void main() {
     final pending = TutorAccount(
       id: 'tutor1',
       name: 'Test Tutor',
-      email: 'tutor1@configsch.test',
+      email: 'tutor1@school.test',
       status: AccountStatus.pending,
       registeredAt: DateTime(2026),
     );
@@ -515,7 +515,7 @@ void main() {
       final tutors = _FakeTutorRepository({'tutor1': pending});
       final auth = AuthProvider(
         accountLock: _FakeLock(),
-        authService: _FakeAuthService({'tutor@configsch.test': 'tutor1'}),
+        authService: _FakeAuthService({'tutor@school.test': 'tutor1'}),
         staffRepository: _FakeStaffRepository({}),
         tutorRepository: tutors,
         applicationRepository: _FakeApplicationRepository(),
@@ -525,7 +525,7 @@ void main() {
 
     test('a pending tutor signs in but has no usable session', () async {
       final (auth, _) = pendingProvider();
-      await auth.signIn(email: 'tutor@configsch.test', password: 'x');
+      await auth.signIn(email: 'tutor@school.test', password: 'x');
       await _settle();
 
       expect(auth.resolvedRole, UserRole.tutor);
@@ -536,7 +536,7 @@ void main() {
     test('a pending tutor is held on the waiting screen, not an applicant',
         () async {
       final (auth, tutors) = pendingProvider();
-      await auth.signIn(email: 'tutor@configsch.test', password: 'x');
+      await auth.signIn(email: 'tutor@school.test', password: 'x');
       await _settle();
 
       // The router sends both to the same waiting screen.
@@ -546,7 +546,7 @@ void main() {
       tutors.updates.add(TutorAccount(
         id: 'tutor1',
         name: 'Test Tutor',
-        email: 'tutor1@configsch.test',
+        email: 'tutor1@school.test',
         status: AccountStatus.active,
         registeredAt: DateTime(2026),
       ));
@@ -560,12 +560,12 @@ void main() {
     test('an active, suspended or staff session is never a pending tutor',
         () async {
       final auth = _provider();
-      await auth.signIn(email: 'tutor@configsch.test', password: 'x');
+      await auth.signIn(email: 'tutor@school.test', password: 'x');
       await _settle();
       expect(auth.isPendingTutor, isFalse);
 
       final staff = _provider();
-      await staff.signIn(email: 'bursar@configsch.test', password: 'x');
+      await staff.signIn(email: 'bursar@school.test', password: 'x');
       await _settle();
       expect(staff.isPendingTutor, isFalse);
     });
@@ -573,13 +573,13 @@ void main() {
     test('approval lets a waiting tutor in without signing in again',
         () async {
       final (auth, tutors) = pendingProvider();
-      await auth.signIn(email: 'tutor@configsch.test', password: 'x');
+      await auth.signIn(email: 'tutor@school.test', password: 'x');
       await _settle();
 
       tutors.updates.add(TutorAccount(
         id: 'tutor1',
         name: 'Test Tutor',
-        email: 'tutor1@configsch.test',
+        email: 'tutor1@school.test',
         status: AccountStatus.active,
         registeredAt: DateTime(2026),
       ));
@@ -590,7 +590,7 @@ void main() {
 
     test('a rejected registration ends the session with a message', () async {
       final (auth, tutors) = pendingProvider();
-      await auth.signIn(email: 'tutor@configsch.test', password: 'x');
+      await auth.signIn(email: 'tutor@school.test', password: 'x');
       await _settle();
 
       tutors.updates.add(null);
@@ -612,9 +612,9 @@ void main() {
       applicationRepository: _FakeApplicationRepository(),
     );
 
-    await auth.sendPasswordReset('  tutor@configsch.test ');
+    await auth.sendPasswordReset('  tutor@school.test ');
 
-    expect(service.resetEmails, ['tutor@configsch.test']);
+    expect(service.resetEmails, ['tutor@school.test']);
   });
 
   test('a fresh sign-in records the account type, and a refusal signs out',

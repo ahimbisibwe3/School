@@ -3,7 +3,7 @@ class StorageConfig {
   StorageConfig._();
 
   /// Change this if the Worker is renamed or moved.
-  static const String _deployed = 'https://configsch-files.configsch-account.workers.dev';
+  static const String _deployed = 'https://school-files.your-subdomain.workers.dev';
 
   static const String _fromBuild = String.fromEnvironment('STORAGE_URL');
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/circular_issue.dart';
+import 'package:school_app/data/models/circular_issue.dart';
 
 IssuedFile file(String name, {int size = 1000}) => IssuedFile(
       name: name,

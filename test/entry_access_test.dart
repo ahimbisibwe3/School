@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:configsch_mobile_app/data/services/entry_access.dart';
-import 'package:configsch_mobile_app/screens/shared/role_select_screen.dart';
+import 'package:school_app/data/services/entry_access.dart';
+import 'package:school_app/screens/shared/role_select_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

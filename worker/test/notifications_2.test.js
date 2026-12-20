@@ -39,7 +39,7 @@ describe('FCM sensitivity redaction', () => {
       assert.deepEqual(sentMessage.data, { noticeId: 'notice-123' });
       assert.equal(JSON.stringify(sentMessage).includes('420000'), false);
       assert.equal(sentMessage.android.priority, 'HIGH');
-      assert.equal(sentMessage.android.notification.channel_id, 'configsch_alerts');
+      assert.equal(sentMessage.android.notification.channel_id, 'school_alerts');
     } finally {
       globalThis.fetch = originalFetch;
     }

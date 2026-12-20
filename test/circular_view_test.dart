@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/circular_view.dart';
+import 'package:school_app/data/models/circular_view.dart';
 
 Map<String, dynamic> workerJson({Object? dates, Object? balance}) => {
       'circular': {

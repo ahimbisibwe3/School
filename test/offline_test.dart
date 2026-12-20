@@ -8,15 +8,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-import 'package:configsch_mobile_app/core/constants/user_role.dart';
-import 'package:configsch_mobile_app/data/models/staff_account.dart';
-import 'package:configsch_mobile_app/data/models/tutor_account.dart';
-import 'package:configsch_mobile_app/data/repositories/staff_repository.dart';
-import 'package:configsch_mobile_app/data/repositories/tutor_repository.dart';
-import 'package:configsch_mobile_app/data/services/auth_service.dart';
-import 'package:configsch_mobile_app/data/services/local_data_cleaner.dart';
-import 'package:configsch_mobile_app/providers/auth_provider.dart';
-import 'package:configsch_mobile_app/widgets/common/offline_banner.dart';
+import 'package:school_app/core/constants/user_role.dart';
+import 'package:school_app/data/models/staff_account.dart';
+import 'package:school_app/data/models/tutor_account.dart';
+import 'package:school_app/data/repositories/staff_repository.dart';
+import 'package:school_app/data/repositories/tutor_repository.dart';
+import 'package:school_app/data/services/auth_service.dart';
+import 'package:school_app/data/services/local_data_cleaner.dart';
+import 'package:school_app/providers/auth_provider.dart';
+import 'package:school_app/widgets/common/offline_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeUser implements User {
@@ -68,7 +68,7 @@ class _FakeStaffRepository implements StaffRepository {
     return StaffAccount(
       id: uid,
       name: 'Bursar',
-      email: 'bursar@configsch.test',
+      email: 'bursar@school.test',
       role: UserRole.bursar,
       status: StaffStatus.active,
     );
@@ -133,7 +133,7 @@ void main() {
         tutorRepository: _FakeTutorRepository(),
       );
       await provider.signIn(
-        email: 'bursar@configsch.test',
+        email: 'bursar@school.test',
         password: 'x',
         door: LoginDoor.staff,
       );
@@ -166,7 +166,7 @@ void main() {
     late Directory temp;
 
     setUp(() async {
-      root = await Directory.systemTemp.createTemp('configsch_offline_');
+      root = await Directory.systemTemp.createTemp('school_offline_');
       documents = await Directory('${root.path}/documents').create();
       temp = await Directory('${root.path}/temp').create();
       PathProviderPlatform.instance = _FakePaths(documents.path, temp.path);

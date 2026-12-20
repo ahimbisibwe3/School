@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/core/utils/result_pdf.dart';
-import 'package:configsch_mobile_app/data/models/coursework.dart';
-import 'package:configsch_mobile_app/data/models/result_document.dart';
-import 'package:configsch_mobile_app/data/models/student_record.dart';
-import 'package:configsch_mobile_app/data/models/student_status.dart';
-import 'package:configsch_mobile_app/data/models/uhpab.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/core/utils/result_pdf.dart';
+import 'package:school_app/data/models/coursework.dart';
+import 'package:school_app/data/models/result_document.dart';
+import 'package:school_app/data/models/student_record.dart';
+import 'package:school_app/data/models/student_status.dart';
+import 'package:school_app/data/models/uhpab.dart';
 
 void main() {
   final student = StudentRecord(
@@ -112,7 +112,7 @@ void main() {
     final pdf = latin1.decode(resultPdf(build(), logo: logo));
     expect(pdf, contains('/Width 360 /Height 360'));
     expect(pdf, contains('/Logo Do'));
-    expect(pdf, contains('We serve for better health'));
+    expect(pdf, contains('@@SCHOOL_MOTTO@@'));
     // The image is carried byte for byte.
     expect(pdf, contains(latin1.decode(logo)));
   });

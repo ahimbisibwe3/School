@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/data/models/student_record.dart';
-import 'package:configsch_mobile_app/data/models/student_status.dart';
-import 'package:configsch_mobile_app/data/repositories/student_link_repository.dart';
-import 'package:configsch_mobile_app/data/repositories/student_repository.dart';
-import 'package:configsch_mobile_app/data/services/student_account_api.dart';
-import 'package:configsch_mobile_app/providers/student_provider.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/student_record.dart';
+import 'package:school_app/data/models/student_status.dart';
+import 'package:school_app/data/repositories/student_link_repository.dart';
+import 'package:school_app/data/repositories/student_repository.dart';
+import 'package:school_app/data/services/student_account_api.dart';
+import 'package:school_app/providers/student_provider.dart';
 
 // The student's steps: sign in, link with the activation code. There is no
 // PIN. Every server call is faked.

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/theme/app_theme.dart';
-import 'package:configsch_mobile_app/widgets/common/auth_scaffold.dart';
+import 'package:school_app/core/theme/app_theme.dart';
+import 'package:school_app/widgets/common/auth_scaffold.dart';
 
 /// WCAG contrast ratio between two colours (1 to 21).
 double _contrast(Color a, Color b) {

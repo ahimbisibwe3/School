@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/deputy_termination.dart';
-import 'package:configsch_mobile_app/data/models/termination.dart';
+import 'package:school_app/data/models/deputy_termination.dart';
+import 'package:school_app/data/models/termination.dart';
 
 void main() {
   const proposal = DeputyTermination(

@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/core/constants/track_rules.dart';
-import 'package:configsch_mobile_app/data/models/lifecycle_log.dart';
-import 'package:configsch_mobile_app/data/models/publish_rules.dart';
-import 'package:configsch_mobile_app/data/models/student_status.dart';
-import 'package:configsch_mobile_app/data/models/uhpab.dart';
-import 'package:configsch_mobile_app/data/models/uhpab_attempt.dart';
-import 'package:configsch_mobile_app/data/models/uhpab_registration.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/core/constants/track_rules.dart';
+import 'package:school_app/data/models/lifecycle_log.dart';
+import 'package:school_app/data/models/publish_rules.dart';
+import 'package:school_app/data/models/student_status.dart';
+import 'package:school_app/data/models/uhpab.dart';
+import 'package:school_app/data/models/uhpab_attempt.dart';
+import 'package:school_app/data/models/uhpab_registration.dart';
 
 const _key = '2026-07-06';
 

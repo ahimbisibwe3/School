@@ -1,5 +1,5 @@
 {
-  "name": "configsch-files-worker",
+  "name": "school-files-worker",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/widgets/staff/phone_prompt.dart';
+import 'package:school_app/widgets/staff/phone_prompt.dart';
 
 Widget _host({required bool needed, required Future<void> Function(String) onSave}) =>
     MaterialApp(

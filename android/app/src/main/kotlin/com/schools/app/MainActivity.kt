@@ -1,4 +1,4 @@
-package com.school.app
+package com.schools.app
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -17,7 +17,7 @@ class MainActivity : FlutterActivity() {
     private fun createAlertChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
-            "configsch_alerts",
+            "school_alerts",
             "CONFIGSCH alerts",
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {

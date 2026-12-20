@@ -26,5 +26,5 @@ Future<void> main() async {
         'Firebase services: $e');
   }
 
-  runApp(const ConfigschApp());
+  runApp(const SchoolApp());
 }

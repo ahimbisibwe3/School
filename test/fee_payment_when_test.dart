@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/student_fee.dart';
+import 'package:school_app/data/models/student_fee.dart';
 
 void main() {
   test('the date paid wins over the time it was recorded', () {

@@ -103,7 +103,7 @@ test('login resolves an admission number and a username, never revealing unknown
   assert.equal((await resolve('mary.banda')).email, email);
   assert.equal((await resolve('real@mail.com')).email, 'real@mail.com');
   const unknown = (await resolve('nobody.here')).email;
-  assert.match(unknown, /@students\.configsch\.invalid$/);
+  assert.match(unknown, /@students\.school\.invalid$/);
   assert.equal((await resolve('nobody.here')).email, unknown, 'stable, so it cannot be told apart by repeating');
 });
 

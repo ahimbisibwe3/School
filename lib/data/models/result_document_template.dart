@@ -23,13 +23,12 @@ class DocumentTemplate {
   /// The limit on each field. The rules check the same.
   static const int maxLength = 200;
 
-  /// From www.configsch.ac.ug and the school badge.
+  /// Filled from the school's configuration (schools/<school>/school.json).
   static const DocumentTemplate defaults = DocumentTemplate({
     'schoolName': 'configsch',
-    // As on the school badge.
-    'motto': 'We serve for better health',
-    'address': 'configsch',
-    'contact': 'www.configsch.ac.ug',
+    'motto': '@@SCHOOL_MOTTO@@',
+    'address': '@@SCHOOL_ADDRESS@@',
+    'contact': '@@SCHOOL_WEBSITE@@',
     // Filled from the school's verified codes, never typed.
     'accreditation': '',
     'slipTitle': 'Semester Result Slip',

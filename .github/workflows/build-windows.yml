@@ -4,6 +4,11 @@ name: Windows
 # Run it from the Actions tab (workflow_dispatch), or push to main / windows-*.
 on:
   workflow_dispatch:
+    inputs:
+      school:
+        description: "School to build: a folder name in schools/"
+        type: string
+        default: "default"
   push:
     branches: [main, "windows-*"]
 
@@ -28,31 +33,31 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path windows)) {
-            flutter create --platforms=windows --project-name configsch_mobile_app --org org.configsch .
+            flutter create --platforms=windows --project-name school_app --org com.schools .
             git checkout -- lib test pubspec.yaml android
             git clean -fdq test
           }
 
-      - name: Apply the CONFIGSCH icon and window details
+      - name: Configure the school
+        shell: bash
+        env:
+          SCHOOL: ${{ inputs.school || 'default' }}
+        run: |
+          node tool/configure_school.js "$SCHOOL"
+          pip install --quiet pillow
+          python3 tool/make_icons_from_badge.py "$SCHOOL"
+
+      - name: Apply the Windows icon and the CMake warning fix
         shell: pwsh
         run: |
           Copy-Item packaging/windows/app_icon.ico windows/runner/resources/app_icon.ico -Force
 
-          $main = 'windows/runner/main.cpp'
-          (Get-Content $main -Raw) -replace 'window\.Create\(L"[^"]*"', 'window.Create(L"CONFIGSCH"' | Set-Content $main -NoNewline
-
-          $rc = 'windows/runner/Runner.rc'
-          $text = Get-Content $rc -Raw
-          $text = $text -replace '("CompanyName",\s*)"[^"]*"', '$1"configsch"'
-          $text = $text -replace '("FileDescription",\s*)"[^"]*"', '$1"CONFIGSCH"'
-          $text = $text -replace '("ProductName",\s*)"[^"]*"', '$1"CONFIGSCH"'
-          Set-Content $rc $text -NoNewline
 
           # The firebase_auth plugin compiles with warnings treated as errors
           # and trips on one warning under the runner's Visual Studio. Keep
           # the warning, but do not fail the build over it.
           $cmake = 'windows/CMakeLists.txt'
-          if (-not (Select-String -Path $cmake -Pattern 'CONFIGSCH: firebase plugin warnings' -Quiet)) {
+          if (-not (Select-String -Path $cmake -Pattern 'School app: firebase plugin warnings' -Quiet)) {
             Get-Content packaging/windows/firebase_warnings.cmake | Add-Content $cmake
           }
 
@@ -108,7 +113,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path 'build/windows/x64/runner/Release/*' -DestinationPath 'dist/CONFIGSCH-windows-x64.zip' -Force
+          Compress-Archive -Path 'build/windows/x64/runner/Release/*' -DestinationPath 'dist/Windows-x64.zip' -Force
 
       - name: Build the installer
         shell: pwsh
@@ -118,12 +123,12 @@ jobs:
             choco install innosetup -y --no-progress
           }
           $version = ((Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value) -split '\+' | Select-Object -First 1
-          & $iscc "/DAppVersion=$version" packaging/windows/configsch.iss
+          & $iscc "/DAppVersion=$version" packaging/windows/school.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: configsch-windows
+          name: ${{ inputs.school || 'default' }}-windows
           path: |
-            dist/CONFIGSCH-windows-x64.zip
-            dist/CONFIGSCH-Setup-*.exe
+            dist/Windows-x64.zip
+            dist/*-Setup-*.exe

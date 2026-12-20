@@ -1,6 +1,6 @@
 'use strict';
 
-// Run with: firebase emulators:exec --only firestore --project demo-configsch \
+// Run with: firebase emulators:exec --only firestore --project demo-school \
 //   "npm --prefix rules-tests test"
 // (CI does this in the `rules` job.)
 
@@ -43,7 +43,7 @@ const subject = {
 
 before(async () => {
   env = await initializeTestEnvironment({
-    projectId: 'demo-configsch',
+    projectId: 'demo-school',
     firestore: {
       rules: fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8'),
     },
@@ -4021,7 +4021,7 @@ describe('school bio and Director profiles', () => {
   const code = (value, verified = false) => ({ label: 'Code', value, verified });
   const bio = (by, extra = {}) => ({
     name: 'configsch',
-    motto: 'We serve for better health',
+    motto: 'A school motto',
     address: 'configsch',
     phone: '0700000000',
     email: 'school@example.com',

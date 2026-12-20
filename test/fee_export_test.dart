@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/core/utils/fee_export.dart';
-import 'package:configsch_mobile_app/data/models/student_fee.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/core/utils/fee_export.dart';
+import 'package:school_app/data/models/student_fee.dart';
 
 StudentFee fee({int semester = 1, int paid = 1000, String name = 'Mary'}) =>
     StudentFee(

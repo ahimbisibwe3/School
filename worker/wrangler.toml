@@ -1,4 +1,4 @@
-name = "configsch-files"
+name = "school-files"
 main = "src/index.js"
 compatibility_date = "2026-08-01"
 workers_dev = true
@@ -6,14 +6,14 @@ workers_dev = true
 # The private R2 bucket. Leave its Public Development URL disabled.
 [[r2_buckets]]
 binding = "BUCKET"
-bucket_name = "configsch-files-bucket"
+bucket_name = "schools"
 
 [vars]
-FIREBASE_PROJECT_ID = "configsch-app"
+FIREBASE_PROJECT_ID = "school-256"
 # The project's public Web API key (Firebase console > Project settings >
 # General). A client key, not a secret. The guardian sign-in uses it to check
 # the student's password.
-FIREBASE_API_KEY = "configsch-api-key"
+FIREBASE_API_KEY = "AIzaSyBhW3HEFwuVCvgcsCQNSvoz7IOAnHpvj_g"
 # Website origins allowed to call the Worker from a browser, comma separated,
 # e.g. "https://example.com,https://www.example.com". The Android app does not
 # need this.

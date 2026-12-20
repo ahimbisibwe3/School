@@ -31,7 +31,7 @@ const subject = {
 
 before(async () => {
   realEnv = await initializeTestEnvironment({
-    projectId: 'demo-configsch',
+    projectId: 'demo-school',
     firestore: {
       rules: fs.readFileSync(path.join(__dirname, '..', '..', 'firestore.rules'), 'utf8'),
     },

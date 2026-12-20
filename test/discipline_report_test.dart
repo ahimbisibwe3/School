@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/user_role.dart';
-import 'package:configsch_mobile_app/core/utils/staff_access.dart';
-import 'package:configsch_mobile_app/data/models/discipline_case.dart';
-import 'package:configsch_mobile_app/data/models/discipline_report.dart';
+import 'package:school_app/core/constants/user_role.dart';
+import 'package:school_app/core/utils/staff_access.dart';
+import 'package:school_app/data/models/discipline_case.dart';
+import 'package:school_app/data/models/discipline_report.dart';
 
 void main() {
   test('only the Registrar side edits cases', () {

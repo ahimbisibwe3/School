@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/core/utils/student_listing.dart';
-import 'package:configsch_mobile_app/core/utils/student_search.dart';
-import 'package:configsch_mobile_app/data/models/student_contact.dart';
-import 'package:configsch_mobile_app/data/models/student_entry.dart';
-import 'package:configsch_mobile_app/data/models/student_fee.dart';
-import 'package:configsch_mobile_app/data/models/student_record.dart';
-import 'package:configsch_mobile_app/data/models/student_status.dart';
-import 'package:configsch_mobile_app/data/repositories/fee_repository.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/core/utils/student_listing.dart';
+import 'package:school_app/core/utils/student_search.dart';
+import 'package:school_app/data/models/student_contact.dart';
+import 'package:school_app/data/models/student_entry.dart';
+import 'package:school_app/data/models/student_fee.dart';
+import 'package:school_app/data/models/student_record.dart';
+import 'package:school_app/data/models/student_status.dart';
+import 'package:school_app/data/repositories/fee_repository.dart';
 
 StudentRecord student(
   String number,

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/carried_balance.dart';
-import 'package:configsch_mobile_app/data/models/circular_receipt.dart';
-import 'package:configsch_mobile_app/data/models/circular_reminder.dart';
-import 'package:configsch_mobile_app/data/models/circular_requirement.dart';
+import 'package:school_app/data/models/carried_balance.dart';
+import 'package:school_app/data/models/circular_receipt.dart';
+import 'package:school_app/data/models/circular_reminder.dart';
+import 'package:school_app/data/models/circular_requirement.dart';
 
 const gloves = CircularRequirement(id: 'r1', name: 'Gloves', quantity: '2 boxes');
 const brooms = CircularRequirement(id: 'r2', name: 'Brooms', quantity: '2');

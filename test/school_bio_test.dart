@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/school_bio.dart';
-import 'package:configsch_mobile_app/data/repositories/setup_repository.dart';
+import 'package:school_app/data/models/school_bio.dart';
+import 'package:school_app/data/repositories/setup_repository.dart';
 
 void main() {
   test('all three codes are written, and a blank one is never verified', () {

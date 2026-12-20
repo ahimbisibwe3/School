@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/coursework.dart';
-import 'package:configsch_mobile_app/data/models/pending_action.dart';
-import 'package:configsch_mobile_app/data/models/uhpab_attempt.dart';
-import 'package:configsch_mobile_app/data/models/uhpab_registration.dart';
+import 'package:school_app/data/models/coursework.dart';
+import 'package:school_app/data/models/pending_action.dart';
+import 'package:school_app/data/models/uhpab_attempt.dart';
+import 'package:school_app/data/models/uhpab_registration.dart';
 
 void main() {
   bool needs(

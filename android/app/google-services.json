@@ -1,42 +1,34 @@
 {
   "project_info": {
-    "project_number": "configsch-sender-id",
-    "project_id": "configsch-app",
-    "storage_bucket": "configsch-app.firebasestorage.app"
+    "project_number": "180370332104",
+    "project_id": "school-256",
+    "storage_bucket": "school-256.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "configsch-app-id",
+        "mobilesdk_app_id": "1:180370332104:android:000b5683f1c954d4a3c8fd",
         "android_client_info": {
-          "package_name": "com.school.app"
+          "package_name": "com.schools.app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "configsch-client-id.apps.googleusercontent.com",
+          "client_id": "180370332104-k6jdf6js76nved0rn6rfke3erq8pan8u.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "configsch-api-key"
+          "current_key": "AIzaSyBhW3HEFwuVCvgcsCQNSvoz7IOAnHpvj_g"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "configsch-client-id.apps.googleusercontent.com",
+              "client_id": "180370332104-k6jdf6js76nved0rn6rfke3erq8pan8u.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "configsch-client-id.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.school.app",
-                "app_store_id": "2026"
-              }
             }
           ]
         }

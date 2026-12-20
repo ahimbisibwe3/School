@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/uhpab.dart';
-import 'package:configsch_mobile_app/data/models/uhpab_attempt.dart';
-import 'package:configsch_mobile_app/data/models/uhpab_registration.dart';
+import 'package:school_app/data/models/uhpab.dart';
+import 'package:school_app/data/models/uhpab_attempt.dart';
+import 'package:school_app/data/models/uhpab_registration.dart';
 
 UhpabUnit _unit(String id, double mark, {int y = 1, int s = 1}) => UhpabUnit(
       subjectId: id,

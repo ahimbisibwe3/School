@@ -16,7 +16,7 @@ import subprocess, sys, os, re, glob, collections, tempfile, shutil
 DART = os.environ.get('DART', 'dart')
 ORIG = sys.argv[1] if len(sys.argv) > 1 else '7560256'
 ROOT = os.getcwd()
-PKG = '{"configVersion":2,"packages":[{"name":"configsch_mobile_app","rootUri":"../","packageUri":"lib/","languageVersion":"3.10"}]}'
+PKG = '{"configVersion":2,"packages":[{"name":"school_app","rootUri":"../","packageUri":"lib/","languageVersion":"3.10"}]}'
 
 def analyze(root, target):
     os.makedirs(os.path.join(root, '.dart_tool'), exist_ok=True)

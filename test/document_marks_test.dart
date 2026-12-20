@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/utils/initials.dart';
-import 'package:configsch_mobile_app/core/utils/result_pdf.dart';
-import 'package:configsch_mobile_app/data/models/result_document.dart';
-import 'package:configsch_mobile_app/data/models/signed_document.dart';
+import 'package:school_app/core/utils/initials.dart';
+import 'package:school_app/core/utils/result_pdf.dart';
+import 'package:school_app/data/models/result_document.dart';
+import 'package:school_app/data/models/signed_document.dart';
 
 void main() {
   group('initialsOf', () {

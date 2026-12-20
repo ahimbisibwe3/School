@@ -1,15 +1,15 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/core/utils/result_pdf.dart';
-import 'package:configsch_mobile_app/data/models/carried_balance.dart';
-import 'package:configsch_mobile_app/data/models/circular.dart';
-import 'package:configsch_mobile_app/data/models/circular_class.dart';
-import 'package:configsch_mobile_app/data/models/circular_dates.dart';
-import 'package:configsch_mobile_app/data/models/circular_plan.dart';
-import 'package:configsch_mobile_app/data/models/circular_requirement.dart';
-import 'package:configsch_mobile_app/data/models/fee_line.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/core/utils/result_pdf.dart';
+import 'package:school_app/data/models/carried_balance.dart';
+import 'package:school_app/data/models/circular.dart';
+import 'package:school_app/data/models/circular_class.dart';
+import 'package:school_app/data/models/circular_dates.dart';
+import 'package:school_app/data/models/circular_plan.dart';
+import 'package:school_app/data/models/circular_requirement.dart';
+import 'package:school_app/data/models/fee_line.dart';
 
 /// The 2026 circular's DNE/DME (1:2) class, from docs/CIRCULAR_BUILD_PLAN.md.
 CircularClass dne(int year, int semester) => CircularClass(

@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/user_role.dart';
-import 'package:configsch_mobile_app/data/models/staff_account.dart';
+import 'package:school_app/core/constants/user_role.dart';
+import 'package:school_app/data/models/staff_account.dart';
 
 StaffAccount _staff(String id, UserRole role, {bool leading = false}) =>
     StaffAccount(
       id: id,
       name: id,
-      email: '$id@configsch.test',
+      email: '$id@school.test',
       role: role,
       status: StaffStatus.active,
       leading: leading,

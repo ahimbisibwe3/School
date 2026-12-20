@@ -21,7 +21,7 @@ import { hmac, json, signedIn, studentKey, cleanNumber } from './student_account
 import { requireLinkAdmin } from './student_unlink.js';
 import { setEmail } from './auth_admin.js';
 
-export const HIDDEN_DOMAIN = '@students.configsch.invalid';
+export const HIDDEN_DOMAIN = '@students.school.invalid';
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 

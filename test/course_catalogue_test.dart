@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/core/constants/course_catalogue.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/core/constants/course_catalogue.dart';
 
 void main() {
   const track = ProgramType.certificateNursing;

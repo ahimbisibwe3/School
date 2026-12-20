@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/data/models/notice.dart';
-import 'package:configsch_mobile_app/data/models/student_question.dart';
+import 'package:school_app/data/models/notice.dart';
+import 'package:school_app/data/models/student_question.dart';
 
 void main() {
   test('a question is open until it has an answer', () {

@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:configsch_mobile_app/core/utils/photo_shrink.dart';
-import 'package:configsch_mobile_app/widgets/profile/profile_avatar.dart';
+import 'package:school_app/core/utils/photo_shrink.dart';
+import 'package:school_app/widgets/profile/profile_avatar.dart';
 
 void main() {
   test('a large picture becomes a small square', () {

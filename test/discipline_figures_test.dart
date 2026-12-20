@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/academic_structure.dart';
-import 'package:configsch_mobile_app/data/models/discipline_case.dart';
-import 'package:configsch_mobile_app/data/models/discipline_figures.dart';
-import 'package:configsch_mobile_app/data/models/discipline_report.dart';
-import 'package:configsch_mobile_app/data/models/student_record.dart';
-import 'package:configsch_mobile_app/data/models/student_status.dart';
+import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/discipline_case.dart';
+import 'package:school_app/data/models/discipline_figures.dart';
+import 'package:school_app/data/models/discipline_report.dart';
+import 'package:school_app/data/models/student_record.dart';
+import 'package:school_app/data/models/student_status.dart';
 
 StudentRecord _s(String number, StudentStatus status) => StudentRecord(
       id: number,

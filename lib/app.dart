@@ -14,8 +14,8 @@ import 'widgets/common/offline_banner.dart';
 import 'widgets/staff/phone_prompt.dart';
 
 /// App root: providers and router, kept apart from main() for testing.
-class ConfigschApp extends StatelessWidget {
-  const ConfigschApp({super.key});
+class SchoolApp extends StatelessWidget {
+  const SchoolApp({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/position_suggestions.dart';
+import 'package:school_app/core/constants/position_suggestions.dart';
 
 void main() {
   const all = ['Accountant', 'Cook', 'Lab Technician', 'Librarian', 'Matron'];

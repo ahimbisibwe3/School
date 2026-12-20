@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:configsch_mobile_app/core/constants/position_suggestions.dart';
-import 'package:configsch_mobile_app/data/models/staff_application.dart';
-import 'package:configsch_mobile_app/data/models/staff_position.dart';
+import 'package:school_app/core/constants/position_suggestions.dart';
+import 'package:school_app/data/models/staff_application.dart';
+import 'package:school_app/data/models/staff_position.dart';
 
 void main() {
   test('suggestions are valid, unique and never a built-in position', () {

@@ -40,7 +40,7 @@ test('no email on record, or one another account already uses, falls back to the
   for (const opts of [{ contactEmail: '' }, { refuse: ['mary@mail.com'] }]) {
     const { w } = setup(opts);
     const res = await activateIt(w);
-    assert.match(res.email, /@students\.configsch\.invalid$/);
+    assert.match(res.email, /@students\.school\.invalid$/);
     assert.equal(w.store.get('student_links/u-1').registrarEmail, undefined);
   }
 });
@@ -73,7 +73,7 @@ test('an extra email cannot be the Registrar email, another student\u2019s recor
   const add = (email) => addEmail(post({ email }), env, w.tools);
   await failsWith(add('mary@mail.com'), 400);
   await failsWith(add('not an email'), 400);
-  await failsWith(add('x@students.configsch.invalid'), 400);
+  await failsWith(add('x@students.school.invalid'), 400);
   w.store.set('student_contacts/OTHER_STUDENT', { email: 'classmate@mail.com' });
   const base = w.tools.query;
   w.tools.query = async (e, p, q) => {
