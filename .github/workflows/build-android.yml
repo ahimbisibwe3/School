@@ -7,10 +7,13 @@ on:
         description: "Run only the rules tests and script checks"
         type: boolean
         default: false
-      debug_apk:
-        description: "Build one debug APK instead of the signed release APKs"
-        type: boolean
-        default: false
+      build_type:
+        description: "What to build"
+        type: choice
+        options:
+          - "release-split-per-abi"
+          - "debug"
+        default: "release-split-per-abi"
       school:
         description: "School to build: a folder name in schools/"
         type: string
@@ -94,7 +97,7 @@ jobs:
       - run: flutter pub get
 
       - name: Configure Android release signing
-        if: ${{ !inputs.debug_apk }}
+        if: ${{ inputs.build_type != 'debug' }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -128,7 +131,7 @@ jobs:
         run: flutter test
 
       - name: Build release APKs (one per ABI)
-        if: ${{ !inputs.debug_apk }}
+        if: ${{ inputs.build_type != 'debug' }}
         shell: bash
         env:
           # Repository variable: the storage Worker's address.
@@ -138,7 +141,7 @@ jobs:
           flutter build apk --release --split-per-abi --dart-define="STORAGE_URL=$STORAGE_URL" -v 2>&1 | tee build.log
 
       - name: Build debug APK (all ABIs in one)
-        if: ${{ inputs.debug_apk }}
+        if: ${{ inputs.build_type == 'debug' }}
         shell: bash
         env:
           STORAGE_URL: ${{ vars.STORAGE_URL }}
@@ -157,13 +160,13 @@ jobs:
           bash .github/scripts/annotate-failure.sh BUILD-LOG ci.log
 
       - uses: actions/upload-artifact@v4
-        if: ${{ inputs.debug_apk }}
+        if: ${{ inputs.build_type == 'debug' }}
         with:
           name: ${{ inputs.school || 'default' }}-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
 
       - uses: actions/upload-artifact@v4
-        if: ${{ !inputs.debug_apk }}
+        if: ${{ inputs.build_type != 'debug' }}
         with:
           name: ${{ inputs.school || 'default' }}-apks
           path: build/app/outputs/flutter-apk/*-release.apk
