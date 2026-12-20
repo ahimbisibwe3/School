@@ -107,6 +107,14 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
       appBar: AppBar(
         leading: const DrawerMenuButton(),
         title: const Text('Students'),
+        actions: [
+          if (canRegisterStudents)
+            IconButton(
+              icon: const Icon(Icons.person_add),
+              tooltip: 'Register student',
+              onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+            ),
+        ],
       ),
       drawer: studentsDrawer(
         context,

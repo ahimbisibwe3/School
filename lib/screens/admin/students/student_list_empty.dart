@@ -25,7 +25,10 @@ extension _StudentListEmpty on _AdminStudentsScreenState {
           ? 'No students registered yet'
           : 'No student matches',
       message: all.isEmpty
-          ? 'Tap the add-person icon at the top to register one.'
+          ? (StaffAccess.of(context).canRegisterStudents
+              ? 'Tap the add-person icon at the top to register one.'
+              : 'Only the Registrar or a Registrar assistant can register '
+                  'students.')
           : 'Check the name or student number.',
     );
   }
