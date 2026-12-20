@@ -15,7 +15,10 @@
           (resource.data.role == 'staffMember'
             && request.resource.data.position is string
             && request.resource.data.position.size() >= 2
-            && request.resource.data.position.size() <= 60)
+            && request.resource.data.position.size() <= 60
+            && !(request.resource.data.position.lower().trim() in
+                 ['director', 'principal', 'deputy principal', 'registrar',
+                  'bursar']))
           || (resource.data.role != 'staffMember'
             && !('position' in request.resource.data))
         )

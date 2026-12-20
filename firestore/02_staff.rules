@@ -58,7 +58,8 @@
           && request.resource.data.createdAt == request.time);
 
       // Updates: status change, details edit, or roles edit. Status: Principal
-      // level, never self or the Principal; Deputy only by the Principal.
+      // level, never self, the Principal or the Deputy (the Directors suspend
+      // those); the Directors are told by the Worker when staff are suspended.
       /// Updates split by the record's role, so a Director's record is never
       /// tried against the checks for other staff (and the reverse). Each
       /// check names the role it needs, so this changes no outcome; it only

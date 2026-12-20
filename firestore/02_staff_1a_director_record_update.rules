@@ -19,7 +19,9 @@
           && staffId != request.auth.uid
           && resource.data.role != 'principal'
           && resource.data.role != 'director'
-          && (resource.data.role != 'deputyPrincipal' || isPrincipal())
+          // The Deputy is suspended only by the Directors (see
+          // isDirectorStaffSuspension), never by the Principal.
+          && resource.data.role != 'deputyPrincipal'
           && request.resource.data.updatedBy == request.auth.uid
           && request.resource.data.updatedAt == request.time
           && resource.data.status in ['active', 'suspended']
@@ -34,10 +36,20 @@
         || isRolesEdit(staffId)
         || isPrincipalSuspension()
         || isPrincipalTermination(staffId)
-        || isDeputyTermination(staffId);
+        || isDeputyTermination(staffId)
+        || isUnanimousStaffTermination(staffId);
+      }
+
+      // Suspending or terminating someone needs a sign-in from the last five
+      // minutes (the app asks for the password or Google again first). An
+      // assistant's own boss is exempt: that flow has no such prompt.
+      function stopsAccess() {
+        return request.resource.data.status in ['suspended', 'terminated']
+          && resource.data.status != request.resource.data.status;
       }
 
       allow update: if request.auth != null
+        && (!stopsAccess() || recentSignIn() || isBossSuspension())
         && (isOwnPhoneEdit(staffId)
             || (resource.data.role == 'director'
                 ? directorRecordUpdate(staffId, get(staffPath(request.auth.uid)).data)

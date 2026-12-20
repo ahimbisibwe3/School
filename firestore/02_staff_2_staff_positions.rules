@@ -7,6 +7,10 @@
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 2
         && request.resource.data.title.size() <= 60
+        // Senior titles are never listed, and Tutor has its own sign-up.
+        && !(request.resource.data.title.lower().trim() in
+             ['director', 'principal', 'deputy principal', 'registrar',
+              'bursar', 'tutor'])
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time;
 

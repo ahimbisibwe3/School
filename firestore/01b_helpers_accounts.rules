@@ -1,5 +1,10 @@
     /// True once the first Director has registered. Nobody else may register
     /// before.
+    /// Signed in (or signed in again) within the last five minutes.
+    function recentSignIn() {
+      return request.auth.token.auth_time > request.time.toMillis() / 1000 - 300;
+    }
+
     function setupDone() {
       return exists(/databases/$(database)/documents/system/setup);
     }

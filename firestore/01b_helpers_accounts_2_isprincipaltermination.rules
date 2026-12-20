@@ -41,9 +41,32 @@
         && getAfter(path).data.state == 'executed';
     }
 
-    /// Any Director suspends or reactivates the Deputy, Registrar, Bursar and
-    /// other staff. The Principal is suspended by the Leading Director alone
-    /// (isPrincipalSuspension) and Directors by the Leading Director.
+    /// Registrar and Bursar: only in the batch that executes a proposal every
+    /// Director approved (staff_terminations checks the approvals).
+    function isUnanimousStaffTermination(staffId) {
+      let proposalId = request.resource.data.get('terminationProposal', '-');
+      let path = /databases/$(database)/documents/staff_terminations/$(proposalId);
+      return isLeadingDirector()
+        && resource.data.role in ['registrar', 'bursar']
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote',
+                       'terminationProposal'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && get(path).data.state == 'open'
+        && get(path).data.staffUid == staffId
+        && get(path).data.role == resource.data.role
+        && get(path).data.reason == request.resource.data.terminationReason
+        && getAfter(path).data.state == 'executed';
+    }
+
+    /// The Leading Director alone suspends or reactivates the Deputy, Registrar,
+    /// Bursar and other staff, and (isPrincipalSuspension) the Principal. The
+    /// Principal and the Deputy also suspend staff other than the Deputy.
     function isDirectorStaffSuspension() {
       return resource.data.role in
                ['deputyPrincipal', 'registrar', 'bursar', 'staffMember']
@@ -53,7 +76,7 @@
              .hasOnly(['status', 'updatedAt', 'updatedBy'])
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt == request.time
-        && isDirector();
+        && isLeadingDirector();
     }
 
     /// A Registrar suspends or reactivates his own assistants; a Bursar his.
@@ -71,10 +94,11 @@
                 && 'bursarAssistant' in resource.data.get('roles', [])));
     }
 
-    /// Only the Leading Director terminates the Registrar, Bursar and other
-    /// staff. (The Principal and Deputy have their own Directors' flows.)
+    /// Only the Leading Director terminates other (custom-position) staff. The
+    /// Principal, Deputy, Registrar, Bursar and Directors are terminated only
+    /// with every Director's approval (their own flows).
     function isStaffTerminationByLeader() {
-      return resource.data.role in ['registrar', 'bursar', 'staffMember']
+      return resource.data.role == 'staffMember'
         && resource.data.status in ['active', 'suspended']
         && request.resource.data.status == 'terminated'
         && isTerminationStamp()

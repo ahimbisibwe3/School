@@ -58,3 +58,72 @@
       allow delete: if false;
     }
 
+    // --- staff_terminations: the Registrar, the Bursar or a Director leaves
+    // only when every Director agrees. Proposed by the Leading Director; each
+    // Director adds only their own approval; executed by the Leading Director
+    // only when all have approved, in the batch that terminates the record. For
+    // a Director the person leaving is not asked: the others decide. ---
+
+    match /staff_terminations/{proposalId} {
+      function changesOnly(keys) {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(keys);
+      }
+      function newProposal() {
+        let d = request.resource.data;
+        let target = get(staffPath(d.staffUid)).data;
+        return d.keys().hasAll(['staffUid', 'role', 'reason', 'note',
+                 'approvals', 'state', 'createdBy', 'createdAt'])
+          && d.keys().hasOnly(['staffUid', 'role', 'reason', 'note',
+               'approvals', 'state', 'createdBy', 'createdAt'])
+          && d.role in ['registrar', 'bursar', 'director']
+          && target.role == d.role
+          && (d.role == 'director'
+              ? (target.status == 'active'
+                 && d.staffUid != request.auth.uid
+                 && target.get('leading', false) == false)
+              : target.status in ['active', 'suspended'])
+          && d.reason in
+               ['dismissed', 'leftAndAbsent', 'resigned', 'contractEnded', 'other']
+          && d.note is string && d.note.size() <= 500
+          && d.approvals == [request.auth.uid]
+          && d.state == 'open'
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time;
+      }
+      function approves() {
+        return isDirector()
+          && request.auth.uid != resource.data.staffUid
+          && changesOnly(['approvals'])
+          && !(request.auth.uid in resource.data.approvals)
+          && request.resource.data.approvals
+               == resource.data.approvals.concat([request.auth.uid]);
+      }
+      function cancels() {
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'cancelled'
+          && request.resource.data.closedAt == request.time;
+      }
+      /// The record is terminated in the same batch. Every Director on the
+      /// roster, apart from the one leaving, has approved.
+      function executes() {
+        let d = request.resource.data;
+        return isLeadingDirector()
+          && changesOnly(['state', 'closedAt'])
+          && d.state == 'executed'
+          && d.closedAt == request.time
+          && resource.data.approvals.hasAll(
+               get(/databases/$(database)/documents/director_roster/current)
+                 .data.uids.removeAll([resource.data.staffUid]))
+          && getAfter(staffPath(resource.data.staffUid)).data.status
+               == 'terminated';
+      }
+
+      allow read: if isDirector();
+      allow create: if isLeadingDirector() && newProposal();
+      allow update: if resource.data.state == 'open'
+        && (approves() || cancels() || executes());
+      allow delete: if false;
+    }
+

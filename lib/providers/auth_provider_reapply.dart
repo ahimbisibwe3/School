@@ -94,11 +94,12 @@ extension AuthProviderReapply on AuthProvider {
   /// the emailed link first (setup may have been interrupted). Sends a fresh
   /// link and signs him out until it is used.
   Future<void> _holdUnconfirmedFirstDirector() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null || user.emailVerified) return;
-    if (!user.providerData.any((p) => p.providerId == 'password')) return;
     bool selfMade = false;
+    final User? user;
     try {
+      user = FirebaseAuth.instance.currentUser;
+      if (user == null || user.emailVerified) return;
+      if (!user.providerData.any((p) => p.providerId == 'password')) return;
       final doc = await FirebaseFirestore.instance
           .collection('staff')
           .doc(user.uid)

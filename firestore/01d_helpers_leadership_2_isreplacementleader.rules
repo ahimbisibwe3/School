@@ -18,11 +18,20 @@
              .get('leading', false) == false;
     }
 
-    /// The Leading Director removes another active Director. The record is
-    /// terminated and the Director leaves the roster in the same batch. The
-    /// leader cannot remove themselves: they hand over first.
+    /// The Leading Director removes another active Director, but only in the
+    /// batch that executes a proposal every other Director approved
+    /// (staff_terminations checks the approvals). The record is terminated and
+    /// the Director leaves the roster in the same batch. The leader cannot
+    /// remove themselves: they hand over first.
     function isDirectorRemoval(staffId, me) {
+      let proposalId = request.resource.data.get('terminationProposal', '-');
+      let path = /databases/$(database)/documents/staff_terminations/$(proposalId);
       return isLeaderRec(me)
+        && get(path).data.state == 'open'
+        && get(path).data.staffUid == staffId
+        && get(path).data.role == 'director'
+        && get(path).data.reason == request.resource.data.terminationReason
+        && getAfter(path).data.state == 'executed'
         && staffId != request.auth.uid
         && resource.data.role == 'director'
         && resource.data.status == 'active'
@@ -31,7 +40,8 @@
         && isTerminationStamp()
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
-                       'terminatedBy', 'terminationReason', 'terminationNote'])
+                       'terminatedBy', 'terminationReason', 'terminationNote',
+                       'terminationProposal'])
         && leadershipStamp()
         && !(staffId in getAfter(
              /databases/$(database)/documents/director_roster/current)
