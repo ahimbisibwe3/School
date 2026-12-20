@@ -39,12 +39,12 @@ class DefaultFirebaseOptions {
   );
   // Windows apps register as web apps, hence `web` in the id.
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'REPLACE_WITH_WEB_APP_API_KEY',
-    appId: 'REPLACE_WITH_WEB_APP_ID',
+    apiKey: 'AIzaSyAAx-D4TmTgmt65c5O2imKONADHqEWzIs8',
+    appId: '1:180370332104:web:6410be96d1605031a3c8fd',
     messagingSenderId: '180370332104',
     projectId: 'school-256',
     authDomain: 'school-256.firebaseapp.com',
     storageBucket: 'school-256.firebasestorage.app',
-    measurementId: 'REPLACE_WITH_MEASUREMENT_ID',
+    measurementId: 'G-TFVCY1XDP9',
   );
 }

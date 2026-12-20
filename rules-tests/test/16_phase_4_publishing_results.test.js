@@ -173,7 +173,10 @@ describe('Phase 4: publishing results', () => {
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ studentNumber: 'ab' })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ extra: 1 })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ createdBy: 'someoneelse' })));
-    await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ createdAt: new Date() })));
+    // A client clock is never the server time. A minute in the past cannot
+    // equal request.time by chance, which `new Date()` could when the emulator
+    // handled the write in the same millisecond.
+    await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ createdAt: new Date(Date.now() - 60000) })));
     const { reason, ...noReason } = logEntry();
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), noReason));
   });
@@ -203,7 +206,10 @@ describe('Phase 4: publishing results', () => {
     await assertFails(setDoc(doc(r, 'uhpab_publishes/p2'), publishRecord({ students: '12' })));
     await assertFails(setDoc(doc(r, 'uhpab_publishes/p2'), publishRecord({ headline: '' })));
     await assertFails(setDoc(doc(r, 'uhpab_publishes/p2'), publishRecord({ publishedBy: 'x' })));
-    await assertFails(setDoc(doc(r, 'uhpab_publishes/p2'), publishRecord({ publishedAt: new Date() })));
+    // A client clock is never the server time. A minute in the past cannot
+    // equal request.time by chance, which `new Date()` could when the emulator
+    // handled the write in the same millisecond.
+    await assertFails(setDoc(doc(r, 'uhpab_publishes/p2'), publishRecord({ publishedAt: new Date(Date.now() - 60000) })));
     await assertFails(setDoc(doc(r, 'uhpab_publishes/p2'), publishRecord({ extra: 1 })));
     await assertFails(updateDoc(doc(r, 'uhpab_publishes/p1'), { students: 99 }));
     await assertFails(deleteDoc(doc(r, 'uhpab_publishes/p1')));
