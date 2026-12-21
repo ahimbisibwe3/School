@@ -11,12 +11,6 @@ extension _BursarAddFeeFields on _BursarAddFeeScreenState {
         validator: (v) =>
             (v ?? '').trim().isEmpty ? null : StudentNumber.basicError(v!),
       ),
-      const SizedBox(height: 8),
-      OutlinedButton.icon(
-        onPressed: _busy ? null : _find,
-        icon: const Icon(Icons.search),
-        label: const Text('Find student'),
-      ),
       if (_lookupNote != null) Text(_lookupNote!),
       ..._profileCard(context),
       const SizedBox(height: 12),

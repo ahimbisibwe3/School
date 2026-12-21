@@ -32,9 +32,13 @@ extension _StudentBioScreenStateRun on _StudentBioScreenState {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     await _run(() async {
-      await _repository.save(widget.bioKey, {
-        for (final entry in _fields.entries) entry.key: entry.value.text,
-      });
+      await _repository.save(
+        widget.bioKey,
+        {for (final entry in _fields.entries) entry.key: entry.value.text},
+        office: StaffAccess.of(context).isRegistrarDuty
+            ? Office.registrar
+            : Office.bursar,
+      );
       _note = 'Saved.';
     });
     if (mounted && _error == null && _note == 'Saved.') {

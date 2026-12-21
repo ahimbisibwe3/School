@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/app_failure.dart';
+import '../models/office_alert.dart';
 import '../models/pending_action.dart';
 import '../services/connectivity_guard.dart';
 import '../services/verification_gate.dart';
@@ -56,12 +57,73 @@ class StudentBioRepository {
     }
   }
 
-  Future<void> save(String key, Map<String, String> values) async {
+  static const _labels = {
+    'dateOfBirth': 'Date of birth',
+    'district': 'Home district',
+    'village': 'Village',
+    'primarySchool': 'Primary school',
+    'secondarySchool': 'Secondary school',
+  };
+
+  /// The Bursar's edit: written at once, and the Registrar is told what
+  /// changed (the same way contact details are shared).
+  Future<void> _saveAsBursar(
+    String key,
+    Map<String, String> values,
+    String uid,
+  ) async {
+    try {
+      final before = await load(key);
+      final changes = [
+        for (final f in fields)
+          if (before[f] != values[f]!.trim())
+            '${_labels[f]}: ${before[f]!.isEmpty ? 'empty' : before[f]} -> '
+                '${values[f]!.trim().isEmpty ? 'empty' : values[f]!.trim()}',
+      ];
+      if (changes.isEmpty) return;
+      final summary = 'Bio data. ${changes.join('; ')}';
+      final staff = (await _firestore.collection('staff').doc(uid).get()).data();
+      final name = staff?['name'];
+      final batch = _firestore.batch()
+        ..set(
+          _doc(key),
+          {
+            for (final f in fields) f: values[f]!.trim(),
+            'updatedBy': uid,
+            'updatedAt': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        )
+        ..set(_firestore.collection('office_alerts').doc(), {
+          'fromOffice': Office.bursar.name,
+          'toOffice': Office.registrar.name,
+          'key': key,
+          'summary':
+              summary.length > 300 ? summary.substring(0, 300) : summary,
+          'by': uid,
+          'byName': name is String && name.isNotEmpty ? name : 'Staff',
+          'at': FieldValue.serverTimestamp(),
+          'seen': false,
+        });
+      await batch.commit();
+    } on FirebaseException {
+      throw const FeeFailure(
+        'Could not save. Check your connection and permissions.',
+      );
+    }
+  }
+
+  Future<void> save(
+    String key,
+    Map<String, String> values, {
+    Office office = Office.registrar,
+  }) async {
     await ConnectivityGuard.requireOnline();
     final uid = _auth.currentUser?.uid;
     if (uid == null) {
       throw const UnauthorizedActionFailure('Please sign in again.');
     }
+    if (office == Office.bursar) return _saveAsBursar(key, values, uid);
     // The Registrar's, or an assistant's (it waits for approval while the
     // Registrar's Auto-verify is off).
     await _gate.hold(

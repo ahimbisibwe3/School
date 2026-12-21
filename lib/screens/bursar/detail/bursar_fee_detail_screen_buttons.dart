@@ -21,14 +21,6 @@ extension _FeeDetailButtons on _BursarFeeDetailScreenState {
             onSelected: (choice) => switch (choice) {
               'tuition' => _editTuition(fee),
               'next' => context.push(AppRoutes.bursarAdd, extra: fee),
-              'contact' => editStudentContact(
-                  context,
-                  sharedKey: fee.studentNumber.isNotEmpty
-                      ? StudentNumber.bioKey(fee.studentNumber)
-                      : fee.paymentNumber,
-                  name: fee.name,
-                  office: Office.bursar,
-                ),
               _ => _clearanceSlip(),
             },
             itemBuilder: (_) => [
@@ -36,8 +28,6 @@ extension _FeeDetailButtons on _BursarFeeDetailScreenState {
                   value: 'tuition', child: Text('Change tuition')),
               const PopupMenuItem(
                   value: 'next', child: Text('Open next semester')),
-              const PopupMenuItem(
-                  value: 'contact', child: Text('Contact details')),
               if (fee.status == FeeStatus.cleared)
                 const PopupMenuItem(
                     value: 'slip', child: Text('Save clearance slip (PDF)')),

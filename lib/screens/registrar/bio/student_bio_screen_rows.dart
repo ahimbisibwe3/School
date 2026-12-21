@@ -6,7 +6,7 @@ extension _StudentBioRows on _StudentBioScreenState {
   List<Widget> _bioRows(BuildContext context, bool canEdit) {
     return [
       Text(widget.label, style: Theme.of(context).textTheme.titleMedium),
-      if (canEdit)
+      if (canEdit && StaffAccess.of(context).isRegistrarDuty)
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
@@ -39,7 +39,7 @@ extension _StudentBioRows on _StudentBioScreenState {
         OfficialPhoto(
           bioKey: widget.bioKey,
           name: widget.label,
-          canEdit: canEdit,
+          canEdit: canEdit && StaffAccess.of(context).isRegistrarDuty,
         ),
         const SizedBox(height: 16),
         AbsorbPointer(

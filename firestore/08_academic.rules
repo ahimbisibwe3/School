@@ -15,6 +15,13 @@
       // The Registrar, or an assistant while Auto-verify is on (otherwise
       // the change waits in the Registrar's Approvals).
       allow create, update: if isRegistrarWriter() && bioShapeOk();
+      // The Bursar edits the text fields only; the official photo stays as
+      // the Registrar left it, and the Registrar is told by an office alert.
+      allow create: if isBursarWriter() && bioShapeOk()
+        && !('officialPhoto' in request.resource.data);
+      allow update: if isBursarWriter() && bioShapeOk()
+        && request.resource.data.get('officialPhoto', null)
+           == resource.data.get('officialPhoto', null);
       allow delete: if false;
     }
 

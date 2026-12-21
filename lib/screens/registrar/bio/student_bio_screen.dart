@@ -71,8 +71,9 @@ class _StudentBioScreenState extends State<StudentBioScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // The Registrar enters personal info; the Bursar and Principal view it.
-    final canEdit = StaffAccess.of(context).canEditStudentBio;
+    // The Registrar and the Bursar edit personal info; the Principal views it.
+    final access = StaffAccess.of(context);
+    final canEdit = access.canEditStudentBio || access.isBursarDuty;
     return Scaffold(
       appBar: AppBar(title: const Text('Student bio data')),
       body: Form(
