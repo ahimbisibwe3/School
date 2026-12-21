@@ -1,28 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_app/core/utils/student_number.dart';
+import 'package:school_app/core/utils/student_number_suggester.dart';
 
 void main() {
-  const old = '@@@##/U028/@@@/###';
-
-  test('formats use # for digits, @ for letters and * for either', () {
-    expect(StudentNumber.matches(' jan21/u028/ccn/002 ', old), isTrue);
-    expect(StudentNumber.matches('JAN21/U028/CC/002', old), isFalse);
-    expect(StudentNumber.matches('A1.9', '**.#'), isTrue);
-    expect(StudentNumber.matches('A1x9', '**.#'), isFalse);
-  });
-
-  test('any one format is enough; none means any well-formed number', () {
-    expect(StudentNumber.errorFor('26-004', [old, '##-###']), isNull);
-    expect(StudentNumber.errorFor('26004', [old]), isNotNull);
-    expect(StudentNumber.errorFor('26004', []), isNull);
+  test('any well-formed number is accepted; the rest are not', () {
+    expect(StudentNumber.basicError(' jan21/u028/ccn/002 '), isNull);
+    expect(StudentNumber.basicError('ADM-JULY26-DNE-024'), isNull);
     for (final bad in ['', 'AB', 'AB CD', 'A_12', '/123']) {
-      expect(StudentNumber.errorFor(bad, []), isNotNull, reason: bad);
+      expect(StudentNumber.basicError(bad), isNotNull, reason: bad);
     }
   });
 
-  test('formats are validated', () {
-    expect(StudentNumber.formatError(old), isNull);
-    expect(StudentNumber.formatError('[0-9]+'), isNotNull);
+  test('a class keeps the prefix its students already use', () {
+    expect(StudentNumberSuggester.prefixOf('adm-july26-dne-024'),
+        'ADM-JULY26-DNE-');
+    expect(StudentNumberSuggester.classPrefix([]), isNull);
+    expect(
+      StudentNumberSuggester.classPrefix(
+          ['X-1-001', 'ADM-JULY26-DNE-001', 'ADM-JULY26-DNE-002']),
+      'ADM-JULY26-DNE-',
+    );
+    expect(
+      StudentNumberSuggester.suggest('ADM-JULY26-DNE-',
+          ['ADM-JULY26-DNE-001', 'ADM-JULY26-DNE-002']),
+      'ADM-JULY26-DNE-003',
+    );
   });
 
   test('bio ids cannot collide with payment codes', () {

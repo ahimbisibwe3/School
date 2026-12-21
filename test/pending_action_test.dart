@@ -129,7 +129,7 @@ void main() {
     });
   });
 
-  group('students: intakes, admission, re-entry and the number format', () {
+  group('students: intakes, admission, and re-entry', () {
     test('belong to the Registrar, each with its own wire name', () {
       const kinds = [
         PendingType.intakeCreate,

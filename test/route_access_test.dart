@@ -8,7 +8,7 @@ void main() {
   });
 
   group('screens a Registrar assistant may open', () {
-    test('students, intakes, re-entry, the number format and tutors', () {
+    test('students, intakes, re-entry, and tutors', () {
       for (final path in [
         AppRoutes.registrarStudents,
         AppRoutes.registrarIntakes,

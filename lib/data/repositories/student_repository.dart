@@ -12,7 +12,7 @@ import '../services/verification_gate.dart';
 part 'student_repository_admit.dart';
 part 'student_repository_updates.dart';
 
-/// Admission and lookup. Check number format before [findByStudentNumber].
+/// Admission and lookup. Check the number with StudentNumber.basicError before [findByStudentNumber].
 class StudentRepository {
   static const _gate = VerificationGate();
 
