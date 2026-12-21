@@ -50,7 +50,7 @@
     function isCircularBody(d, circularId) {
       return d.keys().hasOnly(['semester', 'title', 'scope', 'target', 'status',
                                'intro', 'closing', 'payment', 'publishedAt',
-                               'updatedBy', 'updatedAt'])
+                               'updatedBy', 'updatedAt', 'bio', 'hide'])
         && d.keys().hasAll(['semester', 'title', 'scope', 'target', 'status',
                             'intro', 'closing', 'payment', 'updatedBy',
                             'updatedAt'])
@@ -58,6 +58,10 @@
         && d.scope in ['class', 'set', 'student']
         && circularId.split('-')[2] == d.scope
         && isCircularText(d.target, 60)
+        && d.get('bio', {}) is map
+        && d.get('bio', {}).keys().hasOnly(['name', 'studentNumber', 'paymentCode',
+             'parent', 'district', 'dateOfBirth', 'phone', 'schools'])
+        && d.get('hide', []) is list && d.get('hide', []).size() <= 3
         && d.semester == circularId
         && isCircularText(d.title, 120)
         && d.status in ['draft', 'published']

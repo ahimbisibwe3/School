@@ -58,6 +58,14 @@ class CircularScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(view.intro),
               ],
+              if (view.bio.isNotEmpty)
+                CircularSection(title: 'Student details', children: [
+                  for (final (label, value) in view.bio)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Text('$label: $value'),
+                    ),
+                ]),
               if (view.balance != null) CircularBalanceSection(view.balance!),
               CircularFeeTable(view),
               CircularPlanSection(view.plan),

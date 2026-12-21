@@ -15,10 +15,14 @@ class WordingForm {
 
   CircularScope scope = CircularScope.schoolClass;
   String target = '';
+  Map<String, bool> bio = {...Circular.defaultBio};
+  List<String> hidden = [];
 
   void fill(Circular c) {
     scope = c.scope;
     target = c.target;
+    bio = {...c.bio};
+    hidden = [...c.hidden];
     title.text = c.title;
     intro.text = c.intro;
     closing.text = c.closing;
@@ -33,6 +37,8 @@ class WordingForm {
     semester: semester,
     scope: scope,
     target: target,
+    bio: bio,
+    hidden: hidden,
     title: title.text.trim(),
     intro: intro.text,
     closing: closing.text,

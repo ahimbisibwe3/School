@@ -19,6 +19,12 @@ const dates = (d) => (d ? {
   reportingDate: d.reportingDate, reportingTime: d.reportingTime, note: d.note ?? '',
 } : null);
 
+// The details the Bursar chose to show about the student: label and value
+// text only, so nothing else of the snapshot can leak.
+const bioRows = (list) => (Array.isArray(list) ? list : []).slice(0, 12)
+  .map((r) => ({ label: String(r?.label ?? '').slice(0, 40), value: String(r?.value ?? '').slice(0, 200) }))
+  .filter((r) => r.label && r.value);
+
 const behind = (b) => (b ? {
   tuitionClear: b.tuitionClear === true, tuitionBehind: b.tuitionBehind ?? 0,
   requirementsClear: b.requirementsClear === true,
@@ -82,17 +88,19 @@ export async function circular(request, env) {
   }
   const snap = issued.snapshot ?? {};
   const block = snap.class ?? {};
+  const hidden = new Set(Array.isArray(snap.hidden) ? snap.hidden : []);
   return Response.json({
     ...base,
     circular: {
       semester: head.id, title: snap.title, intro: snap.intro, closing: snap.closing,
       payment: pay(snap.payment), publishedAt: head.publishedAt ?? null,
+      bio: bioRows(snap.bio),
     },
     class: {
       classKey: issued.classKey, label: block.label, lines: block.lines, total: block.total,
-      plan: block.plan, requirements: block.requirements,
+      plan: block.plan, requirements: hidden.has('requirements') ? [] : block.requirements,
     },
-    dates: dates(snap.dates),
-    balance: behind(snap.balance),
+    dates: hidden.has('reporting') ? null : dates(snap.dates),
+    balance: hidden.has('before') ? null : behind(snap.balance),
   }, { headers });
 }

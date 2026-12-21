@@ -49,6 +49,7 @@ class CircularIssue {
     String paymentNumber, {
     CircularDates? dates,
     CarriedBalance? balance,
+    List<Map<String, String>> bio = const [],
   }) =>
       CircularIssue(
         semester: circular.semester,
@@ -63,6 +64,8 @@ class CircularIssue {
           'class': block.toMap(),
           'dates': dates?.toMap(),
           'balance': balance?.toMap(),
+          'bio': bio,
+          'hidden': circular.hidden,
         },
       );
 

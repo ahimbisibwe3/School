@@ -17,6 +17,12 @@ extension _CircularEditorBlocks on _CircularEditorScreenState {
           editable: draft && !_busy,
           onChanged: () => setState(() {}),
         ),
+        if (c.scope == CircularScope.student)
+          StudentOptions(
+            form: _form,
+            editable: draft && !_busy,
+            onChanged: () => setState(() {}),
+          ),
         if (draft)
           FilledButton(
             onPressed: _busy ? null : _saveWording,

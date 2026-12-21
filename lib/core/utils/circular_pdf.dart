@@ -12,6 +12,7 @@ Uint8List circularPdf(
   String? studentName,
   String? paymentNumber,
   CarriedBalance? balance,
+  List<(String, String)> bio = const [],
   String schoolName = 'configsch',
 }) {
   final size = logo == null ? null : jpegSize(logo);
@@ -20,7 +21,7 @@ Uint8List circularPdf(
     if (i > 0) page.newPage();
     _circularHeading(page, circular, schoolName, size);
     if (studentName != null) {
-      _circularStudent(page, studentName, paymentNumber, balance);
+      _circularStudent(page, studentName, paymentNumber, balance, bio: bio);
     }
     _circularFees(page, blocks[i]);
     _circularPlan(page, blocks[i]);

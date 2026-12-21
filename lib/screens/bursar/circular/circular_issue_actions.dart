@@ -64,7 +64,49 @@ extension _CircularIssueActions on _CircularIssueScreenState {
       fee.paymentNumber,
       dates: dates[block.classKey],
       balance: balances[fee.paymentNumber],
+      bio: await _bioRows(circular, fee),
     );
+  }
+
+  /// The details a student's own circular shows, read from the Registrar's
+  /// records (or what this phone kept of them when offline). Empty for a
+  /// class or set circular.
+  Future<List<Map<String, String>>> _bioRows(
+    Circular circular,
+    StudentFee fee,
+  ) async {
+    if (circular.scope != CircularScope.student) return const [];
+    final key = fee.studentNumber.isNotEmpty
+        ? StudentNumber.bioKey(fee.studentNumber)
+        : fee.paymentNumber;
+    var bio = <String, String>{};
+    String parent = '';
+    String phone = '';
+    try {
+      bio = await StudentBioRepository().load(key);
+      final contact = await StudentContactRepository().load(key);
+      parent = contact.guardianName;
+      phone = contact.phone;
+    } on AppFailure {
+      // Not readable now: those rows are left out.
+    }
+    final values = <String, String>{
+      'name': fee.name,
+      'studentNumber': fee.studentNumber,
+      'paymentCode': fee.paymentNumber,
+      'parent': parent,
+      'district': bio['district'] ?? '',
+      'dateOfBirth': bio['dateOfBirth'] ?? '',
+      'phone': phone,
+      'schools': [bio['primarySchool'] ?? '', bio['secondarySchool'] ?? '']
+          .where((s) => s.isNotEmpty)
+          .join('; '),
+    };
+    return [
+      for (final e in Circular.bioFields.entries)
+        if (circular.bio[e.key] == true && (values[e.key] ?? '').isNotEmpty)
+          {'label': e.value, 'value': values[e.key]!},
+    ];
   }
 
   /// Picks a picture or file and sends it. A new name each time, because the

@@ -49,11 +49,18 @@ void _circularStudent(
   _ResultLayout page,
   String name,
   String? code,
-  CarriedBalance? balance,
-) {
+  CarriedBalance? balance, {
+  List<(String, String)> bio = const [],
+}) {
   _heading(page, '1. Student details and balance from before');
-  page.text('Name: $name');
-  if (code != null) page.text('Payment code: $code');
+  if (bio.isEmpty) {
+    page.text('Name: $name');
+    if (code != null) page.text('Payment code: $code');
+  } else {
+    for (final (label, value) in bio) {
+      page.text('$label: $value');
+    }
+  }
   if (balance == null) return;
   if (balance.isClear) {
     page.text('Nothing is behind from the previous semester.');

@@ -26,6 +26,9 @@ class CircularView {
   final CircularBalanceView? balance;
   final CircularIssuedInfo issued;
 
+  /// Details about the student the Bursar chose to show, as (label, value).
+  final List<(String, String)> bio;
+
   /// Reminders sent to this student this semester, oldest first.
   final List<ReminderView> reminders;
 
@@ -45,6 +48,7 @@ class CircularView {
     this.reporting,
     this.balance,
     this.issued = const CircularIssuedInfo(),
+    this.bio = const [],
     this.reminders = const [],
   });
 
@@ -86,6 +90,11 @@ class CircularView {
       issued: json['issued'] == null
           ? const CircularIssuedInfo()
           : CircularIssuedInfo.fromJson(map('issued')),
+      bio: [
+        for (final r in circular['bio'] as List? ?? const [])
+          if (r is Map && r['label'] is String && r['value'] is String)
+            (r['label'] as String, r['value'] as String),
+      ],
       reminders: [
         for (final r in json['reminders'] as List? ?? const [])
           ReminderView.fromJson(Map<String, dynamic>.from(r as Map)),

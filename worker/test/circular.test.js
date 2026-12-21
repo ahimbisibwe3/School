@@ -149,3 +149,29 @@ describe('student circular: which one he is shown', () => {
     assert.equal((await ask(mine())).status, 404);
   });
 });
+
+describe('student circular: details and parts the Bursar chose', () => {
+  it('shows only the chosen detail rows and leaves out the hidden parts', async () => {
+    const issued = issuedBuilt();
+    issued.snapshot = {
+      ...issued.snapshot,
+      bio: [{ label: 'Name', value: 'Mary Achieng' }, { label: 'District', value: 'Gulu' }, { label: 'Empty', value: '' }],
+      hidden: ['reporting', 'before', 'requirements'],
+      secret: 'never shown',
+    };
+    reset({ [ISSUED]: issued }, [['2027-01', published()]]);
+    const { body } = await ask(mine());
+    assert.deepEqual(body.circular.bio, [
+      { label: 'Name', value: 'Mary Achieng' }, { label: 'District', value: 'Gulu' },
+    ]);
+    assert.equal(body.dates, null);
+    assert.equal(body.balance, null);
+    assert.deepEqual(body.class.requirements, []);
+    assert.equal(JSON.stringify(body).includes('never shown'), false);
+  });
+
+  it('shows no detail rows when none were chosen', async () => {
+    reset({ [ISSUED]: issuedBuilt() }, [['2027-01', published()]]);
+    assert.deepEqual((await ask(mine())).body.circular.bio, []);
+  });
+});

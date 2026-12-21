@@ -33,6 +33,37 @@ class Circular {
   /// Who it is for, and the class key, set number or payment code.
   final CircularScope scope;
   final String target;
+
+  /// A student's circular: which bio rows it shows (see [bioFields]), and
+  /// which sections are left out (see [sections]). Other circulars ignore them.
+  final Map<String, bool> bio;
+  final List<String> hidden;
+
+  static const bioFields = {
+    'name': 'Name',
+    'studentNumber': 'Student number',
+    'paymentCode': 'Payment code',
+    'parent': 'Parent or guardian',
+    'district': 'District',
+    'dateOfBirth': 'Date of birth',
+    'phone': 'Student phone',
+    'schools': 'Schools attended',
+  };
+  static const defaultBio = {
+    'name': true,
+    'studentNumber': true,
+    'paymentCode': true,
+    'parent': true,
+    'district': true,
+    'dateOfBirth': false,
+    'phone': false,
+    'schools': false,
+  };
+  static const sections = {
+    'before': 'From before',
+    'requirements': 'Requirements',
+    'reporting': 'Reporting',
+  };
   final String title;
   final CircularStatus status;
   final String intro;
@@ -45,6 +76,8 @@ class Circular {
     required this.title,
     this.scope = CircularScope.schoolClass,
     this.target = '',
+    this.bio = defaultBio,
+    this.hidden = const [],
     this.status = CircularStatus.draft,
     this.intro = '',
     this.closing = '',
@@ -79,6 +112,16 @@ class Circular {
         title: map['title'] as String? ?? '',
         scope: CircularScope.fromKey(map['scope'] as String?),
         target: map['target'] as String? ?? '',
+        bio: {
+          ...defaultBio,
+          for (final e in Map<String, dynamic>.from(map['bio'] as Map? ?? const {}).entries)
+            if (e.value is bool && bioFields.containsKey(e.key))
+              e.key: e.value as bool,
+        },
+        hidden: [
+          for (final h in map['hide'] as List? ?? const [])
+            if (sections.containsKey(h)) h as String,
+        ],
         status: map['status'] == 'published'
             ? CircularStatus.published
             : CircularStatus.draft,
@@ -97,6 +140,8 @@ class Circular {
         'title': title.trim(),
         'scope': scope.key,
         'target': target,
+        'bio': bio,
+        'hide': hidden,
         'status': 'draft',
         'intro': intro,
         'closing': closing,
@@ -129,6 +174,8 @@ class Circular {
         title: title ?? this.title,
         scope: scope ?? this.scope,
         target: target ?? this.target,
+        bio: bio,
+        hidden: hidden,
         intro: intro,
         closing: closing,
         payment: payment,
