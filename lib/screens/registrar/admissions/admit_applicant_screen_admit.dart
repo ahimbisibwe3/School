@@ -86,6 +86,21 @@ extension _AdmitApplicantScreenStateAdmit on _AdmitApplicantScreenState {
     } on AppFailure {
       _missed.add('bio data');
     }
+    // The contacts from the application, so the Bursar finds them too.
+    try {
+      await StudentContactRepository().save(
+        key,
+        StudentContact(
+          phone: widget.record.text('phone'),
+          email: widget.record.text('email'),
+          guardianName: widget.record.text('sponsorName'),
+          guardianPhone: widget.record.text('sponsorPhone'),
+        ),
+        office: Office.registrar,
+      );
+    } on AppFailure {
+      _missed.add('contact details');
+    }
     if (widget.photo == null) return;
     try {
       await bio.saveOfficialPhoto(key, widget.photo);

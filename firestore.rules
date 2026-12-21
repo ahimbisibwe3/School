@@ -2328,6 +2328,44 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
+    // The Bursar's own copy of what the Registrar holds about a student (set,
+    // intake, status, bio text and contacts), kept so the Bursar can open a
+    // student offline. No photo, and never results, coursework, discipline or
+    // placements. ID: the bio key of the student number.
+    match /bursar_student_profiles/{key} {
+      function profileShapeOk() {
+        return request.resource.data.keys().hasOnly(
+             ['setNumber', 'intake', 'status', 'dateOfBirth', 'district',
+              'village', 'primarySchool', 'secondarySchool', 'phone', 'email',
+              'guardianName', 'guardianPhone', 'updatedBy', 'updatedAt'])
+          && request.resource.data.get('setNumber', 0) is number
+          && request.resource.data.get('intake', '') is string
+          && request.resource.data.get('status', '') is string
+          && request.resource.data.get('dateOfBirth', '') is string
+          && request.resource.data.get('district', '') is string
+          && request.resource.data.get('village', '') is string
+          && request.resource.data.get('primarySchool', '') is string
+          && request.resource.data.get('secondarySchool', '') is string
+          && request.resource.data.get('phone', '') is string
+          && request.resource.data.get('email', '') is string
+          && request.resource.data.get('guardianName', '') is string
+          && request.resource.data.get('guardianPhone', '') is string
+          && request.resource.data.get('district', '').size() <= 120
+          && request.resource.data.get('village', '').size() <= 120
+          && request.resource.data.get('primarySchool', '').size() <= 200
+          && request.resource.data.get('secondarySchool', '').size() <= 200
+          && request.resource.data.get('phone', '').size() <= 30
+          && request.resource.data.get('guardianPhone', '').size() <= 30
+          && request.resource.data.get('guardianName', '').size() <= 80
+          && request.resource.data.get('email', '').size() <= 120
+          && isFeeStamp();
+      }
+
+      allow read: if isBursarDuty() || isPrincipalLevel();
+      allow create, update: if isBursarWriter() && profileShapeOk();
+      allow delete: if false;
+    }
+
     // Bio data, private. ID: student number (/ as _) or payment code.
     match /student_bio/{key} {
       function bioShapeOk() {

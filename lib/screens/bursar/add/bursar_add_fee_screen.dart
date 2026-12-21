@@ -12,6 +12,7 @@ import '../../../data/models/student_contact.dart';
 import '../../../data/models/student_fee.dart';
 import '../../../data/models/student_record.dart';
 import '../../../data/repositories/fee_repository.dart';
+import '../../../data/repositories/bursar_profile_repository.dart';
 import '../../../data/repositories/student_bio_repository.dart';
 import '../../../data/repositories/student_contact_repository.dart';
 import '../../../data/repositories/student_repository.dart';
