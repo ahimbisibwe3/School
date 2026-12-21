@@ -4,6 +4,10 @@
 # failed step can be diagnosed from the check-run annotations API.
 title="$1"; log="$2"
 {
+  # Failed Dart tests (with their reasons) come first, ahead of the long list
+  # of passes, so the 4096-character annotation keeps them.
+  echo "=== FAILED TESTS ==="
+  grep -E -A6 "%E2%9D%8C|❌|\[E\]|Some tests failed" "$log" | grep -v -E "^--$|%E2%9C%85|✅" | cut -c1-220 | head -45
   # Mocha's pass/fail summary (with the names of failing tests) goes first:
   # the annotation is truncated, and the summary is otherwise buried under
   # thousands of Firestore stream lines.
