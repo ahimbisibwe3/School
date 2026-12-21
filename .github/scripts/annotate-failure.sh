@@ -7,6 +7,8 @@ title="$1"; log="$2"
   # Mocha's pass/fail summary (with the names of failing tests) goes first:
   # the annotation is truncated, and the summary is otherwise buried under
   # thousands of Firestore stream lines.
+  echo "=== DART ERRORS ==="
+  grep -E "\.dart:[0-9]+:[0-9]+: (Error|Context):" "$log" | sed 's/^\[[^]]*\] *//' | sort -u | head -25
   echo "=== TEST SUMMARY ==="
   awk '/ passing/{f=1} f' "$log" | grep -v -E "GrpcConnection|evaluation error|^false for" | head -40
   echo "=== TAIL ==="
