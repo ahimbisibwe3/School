@@ -219,34 +219,14 @@ describe('staff_positions (the list on the Staff screen)', () => {
     await assertSucceeds(getDocs(collection(anon(), 'staff_positions')));
   });
 
-  it('the principal and the deputy can add a position', async () => {
-    await assertSucceeds(setDoc(doc(as('principal1'), 'staff_positions/a1'), newPosition('principal1')));
-    await assertSucceeds(setDoc(doc(as('deputy1'), 'staff_positions/a2'), newPosition('deputy1', 'Clinical Instructor')));
-  });
-
-  it('nobody else can add a position', async () => {
-    await assertFails(setDoc(doc(as('registrar1'), 'staff_positions/b1'), newPosition('registrar1')));
-    await assertFails(setDoc(doc(as('bursar1'), 'staff_positions/b2'), newPosition('bursar1')));
-    await assertFails(setDoc(doc(as('askari1'), 'staff_positions/b3'), newPosition('askari1')));
-    await assertFails(setDoc(doc(as('tutor1'), 'staff_positions/b4'), newPosition('tutor1')));
+  it('nobody adds, edits or removes a position, the Principal and Deputy included', async () => {
+    for (const [uid, id] of [['principal1', 'a1'], ['deputy1', 'a2'], ['director1', 'a3'], ['registrar1', 'b1'], ['bursar1', 'b2'], ['askari1', 'b3'], ['tutor1', 'b4']]) {
+      await assertFails(setDoc(doc(as(uid), `staff_positions/${id}`), newPosition(uid)));
+    }
     await assertFails(setDoc(doc(anon(), 'staff_positions/b5'), newPosition('principal1')));
-    await assertFails(setDoc(doc(as('registrar2'), 'staff_positions/b6'), newPosition('registrar2')));
-  });
-
-  it('a position must be well-formed', async () => {
-    const db = as('principal1');
-    await assertFails(setDoc(doc(db, 'staff_positions/c1'), newPosition('principal1', 'A')));
-    await assertFails(setDoc(doc(db, 'staff_positions/c2'), newPosition('principal1', 'x'.repeat(61))));
-    await assertFails(setDoc(doc(db, 'staff_positions/c3'), newPosition('someone-else')));
-    await assertFails(setDoc(doc(db, 'staff_positions/c4'), { ...newPosition('principal1'), extra: true }));
-    await assertFails(setDoc(doc(db, 'staff_positions/c5'), { ...newPosition('principal1'), createdAt: new Date(0) }));
-  });
-
-  it('positions are never edited; the principal and deputy can remove them, nobody else', async () => {
     await assertFails(updateDoc(doc(as('principal1'), 'staff_positions/pos1'), { title: 'Renamed' }));
-    await assertFails(deleteDoc(doc(as('registrar1'), 'staff_positions/pos1')));
-    await assertFails(deleteDoc(doc(as('askari1'), 'staff_positions/pos1')));
+    await assertFails(deleteDoc(doc(as('principal1'), 'staff_positions/pos1')));
+    await assertFails(deleteDoc(doc(as('deputy1'), 'staff_positions/pos1')));
     await assertFails(deleteDoc(doc(anon(), 'staff_positions/pos1')));
-    await assertSucceeds(deleteDoc(doc(as('deputy1'), 'staff_positions/pos1')));
   });
 });

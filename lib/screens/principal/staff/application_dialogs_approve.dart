@@ -12,15 +12,7 @@ extension _ApproveApplicationDialogStateApprove on _ApproveApplicationDialogStat
         application: widget.application,
         position: _title.text,
         roles: _roles.toList(),
-        addToList: _addToList,
       );
-      if (_addToList) {
-        try {
-          await StaffPositionRepository().addPosition(_title.text);
-        } catch (_) {
-          // Already listed, or not allowed: the approval stands.
-        }
-      }
       if (mounted) Navigator.of(context).pop(true);
     } on AppFailure catch (e) {
       if (mounted) {

@@ -1026,26 +1026,13 @@ service cloud.firestore {
     // --- staff_positions: custom job titles --- Public (shown before sign-in).
     // A position grants nothing.
 
+    // The list of job titles offered under Create account lives in the app.
+    // Nobody changes it here: the Principal and the Deputy have no position
+    // list to edit. Old entries are still read, and removed in the console.
     match /staff_positions/{positionId} {
       allow read: if true;
-
-      allow create: if isPrincipalWriter()
-        && request.resource.data.keys().hasAll(['title', 'createdAt', 'createdBy'])
-        && request.resource.data.keys().hasOnly(['title', 'createdAt', 'createdBy'])
-        && request.resource.data.title is string
-        && request.resource.data.title.size() >= 2
-        && request.resource.data.title.size() <= 60
-        // Senior titles are never listed, and Tutor has its own sign-up.
-        && !(request.resource.data.title.lower().trim() in
-             ['director', 'principal', 'deputy principal', 'registrar',
-              'bursar', 'tutor'])
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.createdAt == request.time;
-
-      allow update: if false;
-      allow delete: if isPrincipalWriter();
+      allow write: if false;
     }
-
 
     // --- staff_applications (ID = Auth uid) --- Staff other than the Deputy,
     // Registrar and Bursar apply for themselves. A pending applicant has no

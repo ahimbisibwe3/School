@@ -7,10 +7,7 @@ extension _EditStaffActions on _EditStaffDialogState {
     if (!_formKey.currentState!.validate()) return;
 
     final name = _nameController.text.trim();
-    final title = _hasEditablePosition ? _selectedTitle : null;
-    final unchanged = name == widget.staff.name.trim() &&
-        (!_hasEditablePosition || title == widget.staff.position?.trim());
-    if (unchanged) {
+    if (name == widget.staff.name.trim()) {
       Navigator.of(context).pop(false);
       return;
     }
@@ -23,7 +20,6 @@ extension _EditStaffActions on _EditStaffDialogState {
       await widget.repository.updateDetails(
         staffId: widget.staff.id,
         name: name,
-        position: title,
       );
       if (mounted) Navigator.of(context).pop(true);
     } on AppFailure catch (e) {

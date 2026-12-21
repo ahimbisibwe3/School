@@ -11,7 +11,6 @@ List<DrawerEntry> _staffEntries(
   _EntryBuilder entry,
   _Act act,
   VoidCallback? onAddStaff,
-  VoidCallback? onPositions,
 ) {
   return <DrawerEntry>[
     entry(Icons.badge, 'All staff', 'staff', AppRoutes.principalStaff),
@@ -26,16 +25,6 @@ List<DrawerEntry> _staffEntries(
           onAddStaff,
         ),
       ),
-    DrawerEntry(
-      icon: Icons.list_alt,
-      label: 'Positions',
-      onTap: () => act(
-        'positions',
-        AppRoutes.principalStaff,
-        'staff',
-        onPositions,
-      ),
-    ),
   ];
 }
 

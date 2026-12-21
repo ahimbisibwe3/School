@@ -11,7 +11,6 @@ import '../../../data/repositories/registration_repository.dart';
 import '../../../data/services/access_cleanup.dart';
 import '../../../widgets/device/issue_access_code.dart';
 import '../../../data/models/staff_account.dart';
-import '../../../data/repositories/staff_position_repository.dart';
 import '../../../data/repositories/staff_repository.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../widgets/common/app_error_display.dart';
@@ -21,7 +20,6 @@ import '../../../widgets/common/app_loading_indicator.dart';
 import 'staff_tile.dart';
 import 'add_staff_dialog.dart';
 import 'edit_staff_dialog.dart';
-import 'positions_dialog.dart';
 import 'roles_dialog.dart';
 
 part 'principal_staff_actions.dart';
@@ -38,20 +36,15 @@ class PrincipalStaffScreen extends StatefulWidget {
 
 class _PrincipalStaffScreenState extends State<PrincipalStaffScreen> {
   final _repository = StaffRepository();
-  final _positionRepository = StaffPositionRepository();
   String? _busyId;
 
   @override
   void initState() {
     super.initState();
-    // "Add staff" or "Positions" picked from another screen's drawer.
+    // "Add staff" picked from another screen's drawer.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (DrawerActions.take('addStaff')) {
-        _addStaff();
-      } else if (DrawerActions.take('positions')) {
-        _managePositions();
-      }
+      if (DrawerActions.take('addStaff')) _addStaff();
     });
   }
 
@@ -73,7 +66,6 @@ class _PrincipalStaffScreenState extends State<PrincipalStaffScreen> {
         context,
         current: 'staff',
         onAddStaff: _addStaff,
-        onPositions: _managePositions,
       ),
       floatingActionButton: _viewerIsPrincipal
           ? FloatingActionButton.extended(

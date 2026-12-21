@@ -27,11 +27,6 @@ extension DeputyRequestGroups on DeputyRequestExecutor {
             .setRoles(staffId: text('staffId'), roles: roles());
       case PendingType.staffClear:
         await AccountExitRepository().clearStaff(text('staffId'));
-      case PendingType.positionAdd:
-        await StaffPositionRepository().addPosition(text('title'));
-      case PendingType.positionRemove:
-        await StaffPositionRepository()
-            .removePosition(text('id'), text('title'));
       case PendingType.applicationApprove:
         await StaffApplicationRepository().approve(
           application: StaffApplication(
@@ -45,13 +40,6 @@ extension DeputyRequestGroups on DeputyRequestExecutor {
           position: text('position'),
           roles: roles(),
         );
-        if (p['addToList'] == true) {
-          try {
-            await StaffPositionRepository().addPosition(text('position'));
-          } on AppFailure {
-            // Already listed: the approval stands.
-          }
-        }
       case PendingType.applicationReject:
         await StaffApplicationRepository().reject(text('id'), text('reason'));
       default:

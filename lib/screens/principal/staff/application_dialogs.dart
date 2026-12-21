@@ -3,7 +3,6 @@ import '../../../core/constants/staff_roles.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/staff_application.dart';
 import '../../../data/repositories/staff_application_repository.dart';
-import '../../../data/repositories/staff_position_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/forms/app_text_field.dart';
 
@@ -43,7 +42,6 @@ class _ApproveApplicationDialogState extends State<ApproveApplicationDialog> {
       TextEditingController(text: widget.application.position);
   late final Set<StaffRole> _roles =
       suggestedRolesFor(widget.application.position);
-  late bool _addToList = widget.application.isOther;
   bool _busy = false;
   AppFailure? _error;
 
@@ -64,13 +62,6 @@ class _ApproveApplicationDialogState extends State<ApproveApplicationDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppTextField(controller: _title, label: 'Position'),
-            if (a.isOther)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _addToList,
-                onChanged: _busy ? null : (v) => setState(() => _addToList = v!),
-                title: const Text('Add this title to the school list'),
-              ),
             const SizedBox(height: 8),
             const Text('Roles (a title alone gives no access)',
                 style: TextStyle(fontWeight: FontWeight.w600)),

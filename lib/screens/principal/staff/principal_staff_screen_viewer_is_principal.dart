@@ -22,13 +22,6 @@ extension _PrincipalStaffScreenStateViewerIsPrincipal on _PrincipalStaffScreenSt
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _managePositions() async {
-    await showDialog<void>(
-      context: context,
-      builder: (_) => PositionsDialog(repository: _positionRepository),
-    );
-  }
-
   Future<void> _editRoles(StaffAccount staff) async {
     final saved = await showDialog<bool>(
       context: context,
@@ -43,7 +36,6 @@ extension _PrincipalStaffScreenStateViewerIsPrincipal on _PrincipalStaffScreenSt
       barrierDismissible: false,
       builder: (_) => EditStaffDialog(
         repository: _repository,
-        positionRepository: _positionRepository,
         staff: staff,
       ),
     );
