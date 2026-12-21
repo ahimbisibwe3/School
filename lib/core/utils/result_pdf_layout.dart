@@ -9,6 +9,10 @@ class _ResultLayout {
   final pages = <StringBuffer>[StringBuffer()];
   var y = _top;
 
+  /// When set, headings are numbered from here (so a part taken out leaves
+  /// no gap); null keeps the number written in the heading.
+  int? sectionNo;
+
   void newPage() {
     pages.add(StringBuffer());
     y = _top;

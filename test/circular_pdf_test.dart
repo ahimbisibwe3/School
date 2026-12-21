@@ -193,5 +193,8 @@ void main() {
     expect(out.contains('School fees'), isFalse);
     expect(out.contains('Centenary Bank'), isFalse);
     expect(out.contains('Surgical gloves'), isTrue);
+    // The parts left out leave no gap in the numbering.
+    expect(out.contains('2. Payment guidelines'), isTrue);
+    expect(out.contains('3. Student requirements'), isTrue);
   });
 }

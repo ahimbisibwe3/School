@@ -23,6 +23,7 @@ Uint8List circularPdf(
   for (var i = 0; i < blocks.length; i++) {
     if (i > 0) page.newPage();
     _circularHeading(page, circular, schoolName, size);
+    page.sectionNo = studentName != null ? 0 : null;
     if (studentName != null) {
       _circularStudent(
         page,

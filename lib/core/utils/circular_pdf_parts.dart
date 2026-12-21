@@ -4,6 +4,11 @@ void _heading(_ResultLayout page, String text) {
   // Never leave a heading alone at the foot of a page.
   page.need(70);
   page.y -= 8;
+  final n = page.sectionNo;
+  if (n != null) {
+    page.sectionNo = n + 1;
+    text = '${n + 1}. ${text.replaceFirst(RegExp(r'^\d+\. '), '')}';
+  }
   page.text(text, size: 11, bold: true);
 }
 
