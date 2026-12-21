@@ -15,6 +15,8 @@ import '../../../widgets/common/app_empty_state.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/staff/section_drawers.dart';
+import '../coursework/coursework_screen.dart';
+import '../uhpab/uhpab_sittings_screen.dart';
 
 part 'results_classes_screen.dart';
 part 'results_students_screen.dart';

@@ -30,6 +30,13 @@ extension _CourseworkLoading on _CourseworkScreenState {
       for (final entry in entries.values) {
         rows.add(CourseworkRow(entry.studentNumber, entry.studentNumber, entry));
       }
+      final only = widget.studentNumber;
+      if (only != null) {
+        for (final row in rows) {
+          if (row.studentNumber != only) row.dispose();
+        }
+        rows.removeWhere((row) => row.studentNumber != only);
+      }
       rows.sort(
         (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       );

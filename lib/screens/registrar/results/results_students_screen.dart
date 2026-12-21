@@ -26,7 +26,18 @@ class ResultsStudentsScreen extends StatefulWidget {
 }
 
 class _ResultsStudentsScreenState extends State<ResultsStudentsScreen> {
-  late final Future<_ClassMarks> _marks = _load();
+  late Future<_ClassMarks> _marks = _load();
+
+  /// Opens [page], then reloads the progress it may have changed.
+  Future<void> _open(Widget page) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
+    if (mounted) {
+      setState(() {
+        _marks = _load();
+      });
+    }
+  }
 
   Future<_ClassMarks> _load() async {
     final subjects = await StructureRepository().subjectsFor(
@@ -53,30 +64,65 @@ class _ResultsStudentsScreenState extends State<ResultsStudentsScreen> {
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     final track = kTrackDefinitions[widget.programType]?.label ??
         widget.programType.name;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Year ${widget.year} · Semester ${widget.semester}'),
-      ),
-      body: FutureBuilder<_ClassMarks>(
-        future: _marks,
-        builder: (context, snap) {
-          if (snap.hasError) {
-            return const AppErrorDisplay(
-              failure: UnknownFailure('Could not load the class.'),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('Year ${widget.year} · Semester ${widget.semester}'),
+          bottom: const TabBar(
+            tabs: [Tab(text: 'By student'), Tab(text: 'By subject')],
+          ),
+        ),
+        body: FutureBuilder<_ClassMarks>(
+          future: _marks,
+          builder: (context, snap) {
+            if (snap.hasError) {
+              return const AppErrorDisplay(
+                failure: UnknownFailure('Could not load the class.'),
+              );
+            }
+            final marks = snap.data;
+            if (marks == null) return const AppLoadingIndicator();
+            return TabBarView(
+              children: [
+                ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Text(track, style: Theme.of(context).textTheme.titleMedium),
+                    for (final student in students)
+                      _tile(context, student, marks),
+                  ],
+                ),
+                _subjectList(marks.subjects),
+              ],
             );
-          }
-          final marks = snap.data;
-          if (marks == null) return const AppLoadingIndicator();
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(track, style: Theme.of(context).textTheme.titleMedium),
-              for (final student in students)
-                _tile(context, student, marks),
-            ],
-          );
-        },
+          },
+        ),
       ),
+    );
+  }
+
+  Widget _subjectList(List<Subject> subjects) {
+    if (subjects.isEmpty) {
+      return const AppEmptyState(
+        icon: Icons.menu_book,
+        title: 'No subjects',
+        message: 'Add this class\'s subjects under Structure.',
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final subject in subjects)
+          Card(
+            child: ListTile(
+              title: Text(subject.name),
+              subtitle: const Text('Enter coursework for the whole class'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _open(CourseworkScreen(subject: subject)),
+            ),
+          ),
+      ],
     );
   }
 
@@ -106,14 +152,8 @@ class _ResultsStudentsScreenState extends State<ResultsStudentsScreen> {
               ? Icons.check_circle
               : Icons.chevron_right,
         ),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => ResultsStudentScreen(
-              student: student,
-              subjects: marks.subjects,
-              entries: entries,
-            ),
-          ),
+        onTap: () => _open(
+          ResultsStudentScreen(student: student, subjects: marks.subjects),
         ),
       ),
     );

@@ -24,7 +24,13 @@ part 'coursework_screen_dirty.dart';
 
 /// Enter, draft, publish and recall coursework.
 class CourseworkScreen extends StatefulWidget {
-  const CourseworkScreen({super.key});
+  /// Opens straight on this course unit, without the class picker.
+  final Subject? subject;
+
+  /// With [subject], lists only this student.
+  final String? studentNumber;
+
+  const CourseworkScreen({super.key, this.subject, this.studentNumber});
 
   @override
   State<CourseworkScreen> createState() => _CourseworkScreenState();
@@ -47,6 +53,17 @@ class _CourseworkScreenState extends State<CourseworkScreen> {
 
   /// Counts class list loads, so that a slow one cannot replace a newer one.
   int _load = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final subject = widget.subject;
+    if (subject == null) return;
+    _track = subject.programType;
+    _year = subject.year;
+    _semester = subject.semester;
+    _loadClass(subject);
+  }
 
   @override
   void dispose() {

@@ -15,6 +15,9 @@ extension _CourseworkForm on _CourseworkScreenState {
               'View only. The Registrar and assistants make changes here.',
             ),
           ),
+        if (widget.subject case final subject?)
+          Text(subject.name, style: Theme.of(context).textTheme.titleMedium)
+        else
         // Locked while marks are unsaved; dimmed so the list doesn't jump.
         IgnorePointer(
           ignoring: _dirty || _busy,
