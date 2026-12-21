@@ -51,6 +51,8 @@ extension _EditorScaffold on _TimetableEditorScreenState {
         switch (value) {
           case 'details':
             _editDetails();
+          case 'structure':
+            _structureDialog();
           case 'footnotes':
             _editFootnotes();
           case 'publish':
@@ -63,6 +65,10 @@ extension _EditorScaffold on _TimetableEditorScreenState {
         const PopupMenuItem(
           value: 'details',
           child: Text('Title, type and audience'),
+        ),
+        const PopupMenuItem(
+          value: 'structure',
+          child: Text('Insert or delete rows and columns'),
         ),
         const PopupMenuItem(
           value: 'footnotes',
@@ -94,6 +100,8 @@ extension _EditorScaffold on _TimetableEditorScreenState {
             onCellDoubleTap: _onCellDoubleTap,
             onRowHeaderTap: _selectRow,
             onColHeaderTap: _selectCol,
+            onRowHeaderMenu: (r, at) => _headerMenu(row: true, at: at),
+            onColHeaderMenu: (c, at) => _headerMenu(row: false, at: at),
           ),
         ),
         _structureBar(tt),

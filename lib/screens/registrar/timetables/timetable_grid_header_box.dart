@@ -7,9 +7,19 @@ extension TimetableGridHeaderBox on TimetableGrid {
     required double height,
     required bool highlighted,
     required VoidCallback? onTap,
+    bool wholeSelected = false,
+    void Function(Offset at)? onMenu,
   }) {
     return GestureDetector(
-      onTap: onTap,
+      // The first tap selects; tapping the selected one again opens its menu.
+      onTapUp: (d) {
+        onTap?.call();
+        if (wholeSelected) onMenu?.call(d.globalPosition);
+      },
+      onLongPressStart: (d) {
+        onTap?.call();
+        onMenu?.call(d.globalPosition);
+      },
       child: Container(
         width: width,
         height: height,

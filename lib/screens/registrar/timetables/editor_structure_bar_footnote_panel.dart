@@ -1,64 +1,67 @@
 part of 'timetable_editor_screen.dart';
 
 extension _EditorStructureBarFootnotePanel on _TimetableEditorScreenState {
-  Widget _footnotePanel(Timetable tt) {
+  /// The footnotes in a sheet; tap one to edit or remove it.
+  Future<void> _footnotesSheet(Timetable tt) async {
     final full = tt.footnotes.length >= Timetable.maxFootnotes;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            const Text('Footnotes',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-            const Spacer(),
-            TextButton.icon(
-              onPressed: full
-                  ? () => _snack(
-                      'A timetable can have up to ${Timetable.maxFootnotes} footnotes.')
-                  : () => _footnoteDialog(),
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add footnote'),
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-              ),
-            ),
-          ],
-        ),
-        if (tt.footnotes.isEmpty)
-          const Text('None yet. Students and staff see footnotes under the table.',
-              style: TextStyle(fontSize: 12))
-        else
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 96),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < tt.footnotes.length; i++)
-                    InkWell(
-                      onTap: () => _footnoteDialog(index: i),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${i + 1}.  ',
-                                style: const TextStyle(fontSize: 12)),
-                            Expanded(
-                              child: Text(tt.footnotes[i],
-                                  style: const TextStyle(fontSize: 12)),
-                            ),
-                            const Icon(Icons.edit_outlined, size: 14),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+    final action = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.6,
           ),
-      ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: const Text('Footnotes',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+                trailing: TextButton.icon(
+                  onPressed: () => Navigator.of(ctx).pop(-1),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Add footnote'),
+                ),
+              ),
+              if (tt.footnotes.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: Text(
+                    'None yet. Students and staff see footnotes under the table.',
+                  ),
+                )
+              else
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (var i = 0; i < tt.footnotes.length; i++)
+                        ListTile(
+                          dense: true,
+                          leading: Text('${i + 1}.'),
+                          title: Text(tt.footnotes[i]),
+                          trailing: const Icon(Icons.edit_outlined, size: 18),
+                          onTap: () => Navigator.of(ctx).pop(i),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
+    if (action == null || !mounted) return;
+    if (action == -1) {
+      if (full) {
+        _snack('A timetable can have up to ${Timetable.maxFootnotes} footnotes.');
+      } else {
+        await _footnoteDialog();
+      }
+    } else {
+      await _footnoteDialog(index: action);
+    }
   }
 }

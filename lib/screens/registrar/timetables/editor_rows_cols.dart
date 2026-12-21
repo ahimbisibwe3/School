@@ -65,4 +65,67 @@ extension _EditorRowsCols on _TimetableEditorScreenState {
     }
     _apply(next);
   }
+
+  /// The menu on a row number or column letter, as in a spreadsheet.
+  Future<void> _headerMenu({required bool row, required Offset at}) async {
+    final range = _range;
+    final many = row ? range.rowCount > 1 : range.colCount > 1;
+    final noun = row ? (many ? 'rows' : 'row') : (many ? 'columns' : 'column');
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(at.dx, at.dy, at.dx, at.dy),
+      items: [
+        PopupMenuItem(
+          value: 'before',
+          child: Text(row ? 'Insert row above' : 'Insert column left'),
+        ),
+        PopupMenuItem(
+          value: 'after',
+          child: Text(row ? 'Insert row below' : 'Insert column right'),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem(value: 'delete', child: Text('Delete $noun')),
+      ],
+    );
+    if (choice == null || !mounted) return;
+    _runStructure(row: row, action: choice);
+  }
+
+  void _runStructure({required bool row, required String action}) {
+    switch (action) {
+      case 'before':
+        row ? _insertRow(below: false) : _insertCol(right: false);
+      case 'after':
+        row ? _insertRow(below: true) : _insertCol(right: true);
+      case 'delete':
+        row ? _deleteRows() : _deleteCols();
+    }
+    _focus.requestFocus();
+  }
+
+  /// The same actions from the menu at the top, for the current selection.
+  Future<void> _structureDialog() async {
+    final picked = await showDialog<(bool, String)>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Rows and columns'),
+        children: [
+          for (final (label, row, action) in const [
+            ('Insert row above', true, 'before'),
+            ('Insert row below', true, 'after'),
+            ('Delete selected rows', true, 'delete'),
+            ('Insert column left', false, 'before'),
+            ('Insert column right', false, 'after'),
+            ('Delete selected columns', false, 'delete'),
+          ])
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(ctx).pop((row, action)),
+              child: Text(label),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _runStructure(row: picked.$1, action: picked.$2);
+  }
 }

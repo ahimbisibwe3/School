@@ -29,6 +29,11 @@ class TimetableGrid extends StatelessWidget {
   final void Function(int row)? onRowHeaderTap;
   final void Function(int col)? onColHeaderTap;
 
+  /// A second tap on a selected row (or column) number, or a long press on
+  /// it, asks for its menu at the given screen position.
+  final void Function(int row, Offset at)? onRowHeaderMenu;
+  final void Function(int col, Offset at)? onColHeaderMenu;
+
   const TimetableGrid({
     super.key,
     required this.timetable,
@@ -38,6 +43,8 @@ class TimetableGrid extends StatelessWidget {
     this.onCellDoubleTap,
     this.onRowHeaderTap,
     this.onColHeaderTap,
+    this.onRowHeaderMenu,
+    this.onColHeaderMenu,
   });
 
   @override
@@ -79,7 +86,15 @@ class TimetableGrid extends StatelessWidget {
             height: colHeaderHeight,
             highlighted:
                 selection != null && c >= selection!.c1 && c <= selection!.c2,
+            wholeSelected: selection != null &&
+                selection!.c1 == c &&
+                selection!.c2 == c &&
+                selection!.r1 == 0 &&
+                selection!.r2 == timetable.rows - 1,
             onTap: onColHeaderTap == null ? null : () => onColHeaderTap!(c),
+            onMenu: onColHeaderMenu == null
+                ? null
+                : (at) => onColHeaderMenu!(c, at),
           ),
       ],
     );
@@ -92,7 +107,14 @@ class TimetableGrid extends StatelessWidget {
       height: 44,
       highlighted:
           selection != null && r >= selection!.r1 && r <= selection!.r2,
+      wholeSelected: selection != null &&
+          selection!.r1 == r &&
+          selection!.r2 == r &&
+          selection!.c1 == 0 &&
+          selection!.c2 == timetable.cols - 1,
       onTap: onRowHeaderTap == null ? null : () => onRowHeaderTap!(r),
+      onMenu:
+          onRowHeaderMenu == null ? null : (at) => onRowHeaderMenu!(r, at),
     );
   }
 }
