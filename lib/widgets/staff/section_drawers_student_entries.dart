@@ -28,9 +28,6 @@ List<DrawerEntry> _studentEntries(
             entry(Icons.people, 'All students', 'students',
                 AppRoutes.registrarStudents),
           if (access.canManageIntakes)
-            entry(Icons.groups, 'Intakes', 'intakes',
-                AppRoutes.registrarIntakes),
-          if (access.canManageIntakes)
             entry(Icons.assignment_ind, 'Admission applications',
                 'admissions', AppRoutes.registrarAdmissions),
           if (access.isBursarDuty)

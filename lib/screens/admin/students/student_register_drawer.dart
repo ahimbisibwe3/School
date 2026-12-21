@@ -27,12 +27,12 @@ extension _StudentRegisterDrawer on _AdminStudentsScreenState {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _buildIntakeFields(),
-                const SizedBox(height: 12),
                 AppTextField(
                   controller: _nameController,
                   label: 'Full Name',
                 ),
+                const SizedBox(height: 12),
+                _buildIntakeFields(),
                 const SizedBox(height: 12),
                 AcademicStructurePicker(
                   initialTrack: _selectedTrack,

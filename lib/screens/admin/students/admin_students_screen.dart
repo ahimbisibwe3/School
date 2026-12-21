@@ -28,6 +28,7 @@ import '../../../core/utils/student_search.dart';
 import '../../../data/models/student_entry.dart';
 import '../../../data/repositories/student_directory_repository.dart';
 import '../../../widgets/staff/student_search_bar.dart';
+import '../../registrar/intakes/intake_dialogs.dart';
 import 'student_status_dialog.dart';
 
 part 'student_register_drawer.dart';
@@ -61,6 +62,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
   /// Intakes open for admission, as last shown on the form.
   List<Intake> _openIntakes = const [];
   String? _selectedIntakeId;
+  bool _pendingIntakeRefresh = false;
 
   bool _showArchived = false;
 
