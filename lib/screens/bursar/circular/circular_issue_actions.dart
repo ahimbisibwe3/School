@@ -33,24 +33,55 @@ extension _CircularIssueActions on _CircularIssueScreenState {
       return;
     }
     if (block == null) return;
-    final reason = act == IssueAct.correct || act == IssueAct.correctFile
-        ? await askCorrectionReason(context)
-        : null;
     final correcting = act == IssueAct.correct || act == IssueAct.correctFile;
-    if (correcting && (reason == null || !mounted)) return;
-    final next = act == IssueAct.upload || act == IssueAct.correctFile
-        ? await _pickAndSend(fee, block)
-        : await _built(fee, block);
+    final isFile = act == IssueAct.upload || act == IssueAct.correctFile;
+    CircularIssue? next;
+    String? reason;
+    if (isFile) {
+      if (correcting) reason = await askCorrectionReason(context);
+      if (correcting && (reason == null || !mounted)) return;
+      next = await _pickAndSend(fee, block);
+    } else {
+      next = await _edited(fee, block, issue);
+      if (next == null || !mounted) return;
+      if (correcting) reason = await askCorrectionReason(context);
+      if (correcting && (reason == null || !mounted)) return;
+    }
     if (next == null || !mounted) return;
+    final given = next;
     setState(() => _busy = true);
     await circularAction(
       context,
       () => correcting
-          ? _repository.correct(next, reason!)
-          : _repository.issue(next),
+          ? _repository.correct(given, reason!)
+          : _repository.issue(given),
       done: correcting ? 'Corrected.' : 'Given to ${fee.name}.',
     );
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// Opens the editable draft; null if the Bursar goes back.
+  Future<CircularIssue?> _edited(
+    StudentFee fee,
+    CircularClass block,
+    CircularIssue? issue,
+  ) async {
+    setState(() => _busy = true);
+    final (draft, hint) = await _draftFor(fee, block, issue);
+    if (!mounted) return null;
+    setState(() => _busy = false);
+    final edited = await editStudentDraft(
+      context,
+      studentName: fee.name,
+      semester: widget.semester,
+      paymentNumber: fee.paymentNumber,
+      draft: draft,
+      suggestion: hint,
+      correcting: issue != null,
+    );
+    return edited == null
+        ? null
+        : CircularIssue.fromDraft(widget.semester, fee.paymentNumber, edited);
   }
 
   /// A frozen copy of the circular for this student as it stands now.
@@ -76,37 +107,67 @@ extension _CircularIssueActions on _CircularIssueScreenState {
     StudentFee fee,
   ) async {
     if (circular.scope != CircularScope.student) return const [];
-    final key = fee.studentNumber.isNotEmpty
-        ? StudentNumber.bioKey(fee.studentNumber)
-        : fee.paymentNumber;
-    var bio = <String, String>{};
-    String parent = '';
-    String phone = '';
-    try {
-      bio = await StudentBioRepository().load(key);
-      final contact = await StudentContactRepository().load(key);
-      parent = contact.guardianName;
-      phone = contact.phone;
-    } on AppFailure {
-      // Not readable now: those rows are left out.
-    }
-    final values = <String, String>{
-      'name': fee.name,
-      'studentNumber': fee.studentNumber,
-      'paymentCode': fee.paymentNumber,
-      'parent': parent,
-      'district': bio['district'] ?? '',
-      'dateOfBirth': bio['dateOfBirth'] ?? '',
-      'phone': phone,
-      'schools': [bio['primarySchool'] ?? '', bio['secondarySchool'] ?? '']
-          .where((s) => s.isNotEmpty)
-          .join('; '),
-    };
+    final values = await loadStudentBioValues(fee);
     return [
       for (final e in Circular.bioFields.entries)
         if (circular.bio[e.key] == true && (values[e.key] ?? '').isNotEmpty)
           {'label': e.value, 'value': values[e.key]!},
     ];
+  }
+
+  /// The draft the Bursar edits: what the student already holds when
+  /// correcting in the same class, else a new one from the circular, his
+  /// class, his dates, and his balance from before (saved, or suggested from
+  /// the records for him to confirm).
+  Future<(StudentDraft, BalanceSuggestion?)> _draftFor(
+    StudentFee fee,
+    CircularClass block,
+    CircularIssue? issue,
+  ) async {
+    final snap = issue?.snapshot;
+    final circular = (await _repository.watchCircular(widget.semester).first)!;
+    final dates = await _repository.watchDates(widget.semester).first;
+    final saved = await _repository.watchBalances(widget.semester).first;
+    var earlier = <String, List<EarlierCircular>>{};
+    var records = <StudentFee>[];
+    try {
+      earlier = await loadEarlierCirculars(_repository, widget.semester);
+      records = await FeeRepository().recordsFor(fee.paymentNumber);
+    } on AppFailure {
+      // The suggestion simply has less to go on.
+    }
+    final hint = BalanceSuggestion.from(
+      semester: widget.semester,
+      paymentNumber: fee.paymentNumber,
+      block: block,
+      fees: records,
+      earlier: earlier[fee.paymentNumber] ?? const [],
+    );
+    if (snap != null &&
+        issue!.kind == IssueKind.built &&
+        issue.classKey == block.classKey) {
+      return (StudentDraft.fromSnapshot(snap), null);
+    }
+    final start = StudentDraft.start(
+      circular,
+      block,
+      dates: dates[block.classKey],
+      balance:
+          saved[fee.paymentNumber] ??
+          (hint.hasRecords
+              ? hint.toBalance(widget.semester, fee.paymentNumber)
+              : null),
+      bioValues: await loadStudentBioValues(fee),
+    );
+    final alone = circular.scope == CircularScope.student;
+    return (
+      alone
+          ? start
+          : start.copyWith(
+              bio: [for (final r in start.bio) r.copyWith(on: false)],
+            ),
+      saved[fee.paymentNumber] == null && hint.hasRecords ? hint : null,
+    );
   }
 
   /// Picks a picture or file and sends it. A new name each time, because the
