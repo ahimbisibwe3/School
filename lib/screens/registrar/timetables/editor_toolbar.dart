@@ -50,6 +50,7 @@ extension _EditorToolbar on _TimetableEditorScreenState {
               _updateSelection((c) => c.copyWith(italic: on));
             }, active: _allItalic),
             _tool(Icons.format_size, 'Text size', _cycleSize),
+            _tool(Icons.text_fields, 'Font', _pickFont),
             _tool(Icons.format_align_left, 'Align left',
                 () => _updateSelection((c) => c.copyWith(align: 0)),
                 active: first.align == 0),
@@ -64,6 +65,21 @@ extension _EditorToolbar on _TimetableEditorScreenState {
             _divider(),
             _tool(Icons.unfold_less, 'Narrower column', () => _resizeCols(-20)),
             _tool(Icons.unfold_more, 'Wider column', () => _resizeCols(20)),
+            _divider(),
+            _tool(Icons.zoom_out, 'Zoom out', _zoom.zoomOut),
+            ValueListenableBuilder<double>(
+              valueListenable: _zoom,
+              builder: (_, __, ___) => TextButton(
+                onPressed: _zoom.reset,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  minimumSize: const Size(48, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                child: Text(_zoom.label, style: const TextStyle(fontSize: 12)),
+              ),
+            ),
+            _tool(Icons.zoom_in, 'Zoom in', _zoom.zoomIn),
             _divider(),
             _tool(Icons.select_all, 'Select a range: tap here, then the far corner',
                 () => setState(() => _rangeMode = !_rangeMode),

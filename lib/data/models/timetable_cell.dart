@@ -12,6 +12,23 @@ class TimetableCell {
   /// 0 small, 1 normal, 2 large.
   final int size;
 
+  /// 0 the app font (Roboto), 1 serif, 2 sans, 3 typewriter.
+  final int font;
+
+  /// The family for each [font]; null is the app font.
+  static const List<String?> fontFamilies = [
+    null,
+    'PTSerif',
+    'PTSans',
+    'CourierPrime',
+  ];
+  static const List<String> fontLabels = [
+    'Roboto',
+    'PT Serif',
+    'PT Sans',
+    'Courier Prime',
+  ];
+
   const TimetableCell({
     this.text = '',
     this.bg,
@@ -20,6 +37,7 @@ class TimetableCell {
     this.italic = false,
     this.align = 0,
     this.size = 1,
+    this.font = 0,
   });
 
   bool get isEmpty =>
@@ -29,7 +47,8 @@ class TimetableCell {
       !bold &&
       !italic &&
       align == 0 &&
-      size == 1;
+      size == 1 &&
+      font == 0;
 
   TimetableCell copyWith({
     String? text,
@@ -41,6 +60,7 @@ class TimetableCell {
     bool? italic,
     int? align,
     int? size,
+    int? font,
   }) {
     return TimetableCell(
       text: text ?? this.text,
@@ -50,6 +70,7 @@ class TimetableCell {
       italic: italic ?? this.italic,
       align: align ?? this.align,
       size: size ?? this.size,
+      font: font ?? this.font,
     );
   }
 
@@ -61,6 +82,7 @@ class TimetableCell {
         if (italic) 'I': true,
         if (align != 0) 'a': align,
         if (size != 1) 's': size,
+        if (font != 0) 'n': font,
       };
 
   factory TimetableCell.fromMap(Map<String, dynamic> map) => TimetableCell(
@@ -71,5 +93,7 @@ class TimetableCell {
         italic: (map['I'] as bool?) ?? false,
         align: ((map['a'] as num?)?.toInt() ?? 0).clamp(0, 2),
         size: ((map['s'] as num?)?.toInt() ?? 1).clamp(0, 2),
+        font: ((map['n'] as num?)?.toInt() ?? 0)
+            .clamp(0, fontFamilies.length - 1),
       );
 }

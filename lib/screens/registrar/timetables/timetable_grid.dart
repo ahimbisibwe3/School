@@ -34,6 +34,13 @@ class TimetableGrid extends StatelessWidget {
   final void Function(int row, Offset at)? onRowHeaderMenu;
   final void Function(int col, Offset at)? onColHeaderMenu;
 
+  /// 1.0 is normal size; the whole grid (boxes, text, headers) is scaled.
+  final double scale;
+
+  /// Null scrolls normally; the zoom wrapper turns scrolling off while two
+  /// fingers pinch.
+  final ScrollPhysics? physics;
+
   const TimetableGrid({
     super.key,
     required this.timetable,
@@ -45,13 +52,17 @@ class TimetableGrid extends StatelessWidget {
     this.onColHeaderTap,
     this.onRowHeaderMenu,
     this.onColHeaderMenu,
+    this.scale = 1.0,
+    this.physics,
   });
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      physics: physics,
       child: SingleChildScrollView(
+        physics: physics,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -78,12 +89,13 @@ class TimetableGrid extends StatelessWidget {
   Widget _columnHeaders() {
     return Row(
       children: [
-        SizedBox(width: rowHeaderWidth, height: colHeaderHeight),
+        SizedBox(
+            width: rowHeaderWidth * scale, height: colHeaderHeight * scale),
         for (var c = 0; c < timetable.cols; c++)
           _headerBox(
             text: columnLabel(c),
-            width: timetable.colWidths[c].toDouble(),
-            height: colHeaderHeight,
+            width: timetable.colWidths[c] * scale,
+            height: colHeaderHeight * scale,
             highlighted:
                 selection != null && c >= selection!.c1 && c <= selection!.c2,
             wholeSelected: selection != null &&
@@ -103,8 +115,8 @@ class TimetableGrid extends StatelessWidget {
   Widget _rowHeader(int r) {
     return _headerBox(
       text: '${r + 1}',
-      width: rowHeaderWidth,
-      height: 44,
+      width: rowHeaderWidth * scale,
+      height: 44 * scale,
       highlighted:
           selection != null && r >= selection!.r1 && r <= selection!.r2,
       wholeSelected: selection != null &&

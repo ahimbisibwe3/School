@@ -80,6 +80,22 @@ flutter:
           weight: 500
         - asset: assets/fonts/Roboto-Bold.ttf
           weight: 700
+    # Extra faces for the timetable editor's font choice.
+    - family: PTSerif
+      fonts:
+        - asset: assets/fonts/PT_Serif-Web-Regular.ttf
+        - asset: assets/fonts/PT_Serif-Web-Bold.ttf
+          weight: 700
+    - family: PTSans
+      fonts:
+        - asset: assets/fonts/PT_Sans-Web-Regular.ttf
+        - asset: assets/fonts/PT_Sans-Web-Bold.ttf
+          weight: 700
+    - family: CourierPrime
+      fonts:
+        - asset: assets/fonts/CourierPrime-Regular.ttf
+        - asset: assets/fonts/CourierPrime-Bold.ttf
+          weight: 700
 
 flutter_icons:
   android: true

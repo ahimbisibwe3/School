@@ -92,7 +92,8 @@ extension _EditorScaffold on _TimetableEditorScreenState {
       children: [
         _toolbar(tt),
         Expanded(
-          child: TimetableGrid(
+          child: ZoomableTimetableGrid(
+            controller: _zoom,
             timetable: tt,
             editable: true,
             selection: range,

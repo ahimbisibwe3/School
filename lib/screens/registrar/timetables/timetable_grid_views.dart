@@ -21,7 +21,8 @@ extension TimetableGridViews on TimetableGrid {
         : cell.align == 2
             ? TextAlign.right
             : TextAlign.left;
-    final fontSize = cell.size == 0 ? 11.0 : (cell.size == 2 ? 17.0 : 13.5);
+    final fontSize =
+        (cell.size == 0 ? 11.0 : (cell.size == 2 ? 17.0 : 13.5)) * scale;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -29,9 +30,10 @@ extension TimetableGridViews on TimetableGrid {
       onDoubleTap:
           onCellDoubleTap == null ? null : () => onCellDoubleTap!(r, c),
       child: Container(
-        width: timetable.colWidths[c].toDouble(),
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        width: timetable.colWidths[c] * scale,
+        constraints: BoxConstraints(minHeight: 44 * scale),
+        padding:
+            EdgeInsets.symmetric(horizontal: 6 * scale, vertical: 6 * scale),
         alignment: alignment,
         decoration: BoxDecoration(
           color: bgColor,
@@ -48,6 +50,7 @@ extension TimetableGridViews on TimetableGrid {
           textAlign: textAlign,
           style: TextStyle(
             color: fgColor,
+            fontFamily: TimetableCell.fontFamilies[cell.font],
             fontSize: fontSize,
             fontWeight: cell.bold ? FontWeight.w700 : FontWeight.w400,
             fontStyle: cell.italic ? FontStyle.italic : FontStyle.normal,

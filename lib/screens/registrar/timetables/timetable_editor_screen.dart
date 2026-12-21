@@ -10,6 +10,7 @@ import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import 'cell_text_dialog.dart';
 import 'timetable_grid.dart';
+import 'zoomable_timetable_grid.dart';
 import 'timetable_details_dialog.dart';
 
 part 'editor_selection.dart';
@@ -49,6 +50,7 @@ class _TimetableEditorScreenState extends State<TimetableEditorScreen> {
 
   final _repository = TimetableRepository();
   final FocusNode _focus = FocusNode();
+  final _zoom = TimetableZoomController();
 
   Timetable? _tt;
   AppFailure? _loadError;
@@ -74,6 +76,7 @@ class _TimetableEditorScreenState extends State<TimetableEditorScreen> {
   @override
   void dispose() {
     _focus.dispose();
+    _zoom.dispose();
     super.dispose();
   }
 

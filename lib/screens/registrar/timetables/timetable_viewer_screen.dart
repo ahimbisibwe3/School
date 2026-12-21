@@ -6,7 +6,7 @@ import '../../../data/repositories/timetable_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import '../../public/public_post_widgets.dart';
-import 'timetable_grid.dart';
+import 'zoomable_timetable_grid.dart';
 import 'timetable_list_screen.dart' show trackText;
 
 part 'timetable_viewer_screen_timetable_viewer_screen_state.dart';
@@ -63,7 +63,7 @@ class _Loaded extends StatelessWidget {
               ],
             ),
           ),
-          Expanded(child: TimetableGrid(timetable: timetable)),
+          Expanded(child: ZoomableTimetableGrid(timetable: timetable)),
           if (timetable.footnotes.isNotEmpty)
             Container(
               width: double.infinity,
