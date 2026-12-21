@@ -28,6 +28,9 @@ List<DrawerEntry> _academicEntries(
     if (access.isRegistrarDuty)
       entry(Icons.fact_check, 'Publish results', 'publish-results',
           AppRoutes.registrarPublishResults),
+    if (access.canPrepareDocuments || access.isPrincipalLevel)
+      entry(Icons.draw, 'Signed documents', 'signed-documents',
+          AppRoutes.signedDocuments),
     if (access.canSeeTeachingProgress)
       entry(Icons.trending_up, 'Teaching progress', 'progress',
           AppRoutes.teachingProgress),

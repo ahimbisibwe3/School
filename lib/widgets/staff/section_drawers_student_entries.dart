@@ -87,8 +87,5 @@ List<DrawerEntry> _studentEntries(
                 ),
               ),
             ),
-          if (access.canPrepareDocuments || access.isPrincipalLevel)
-            entry(Icons.draw, 'Signed documents', 'signed-documents',
-                AppRoutes.signedDocuments),
         ];
 }
