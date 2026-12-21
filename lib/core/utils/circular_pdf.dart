@@ -13,6 +13,9 @@ Uint8List circularPdf(
   String? paymentNumber,
   CarriedBalance? balance,
   List<(String, String)> bio = const [],
+
+  /// Parts taken out of this student's circular (see `StudentDraft.sections`).
+  Set<String> removed = const {},
   String schoolName = 'configsch',
 }) {
   final size = logo == null ? null : jpegSize(logo);
@@ -21,13 +24,23 @@ Uint8List circularPdf(
     if (i > 0) page.newPage();
     _circularHeading(page, circular, schoolName, size);
     if (studentName != null) {
-      _circularStudent(page, studentName, paymentNumber, balance, bio: bio);
+      _circularStudent(
+        page,
+        studentName,
+        paymentNumber,
+        removed.contains('before') ? null : balance,
+        bio: bio,
+      );
     }
-    _circularFees(page, blocks[i]);
-    _circularPlan(page, blocks[i]);
-    _circularRequirements(page, blocks[i]);
-    _circularPayment(page, circular.payment);
-    _circularReporting(page, dates[blocks[i].classKey]);
+    if (!removed.contains('fees')) _circularFees(page, blocks[i]);
+    if (!removed.contains('plan')) _circularPlan(page, blocks[i]);
+    if (!removed.contains('requirements')) {
+      _circularRequirements(page, blocks[i]);
+    }
+    if (!removed.contains('payment')) _circularPayment(page, circular.payment);
+    if (!removed.contains('reporting')) {
+      _circularReporting(page, dates[blocks[i].classKey]);
+    }
     if (circular.closing.trim().isNotEmpty) {
       page.y -= 6;
       page.text(circular.closing);

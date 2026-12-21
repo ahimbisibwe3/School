@@ -4,6 +4,7 @@ import '../../data/models/circular.dart';
 import '../../data/models/circular_class.dart';
 import '../../data/models/circular_dates.dart';
 import '../../data/models/circular_issue.dart';
+import '../../data/models/circular_payment.dart';
 import 'result_pdf.dart';
 
 /// The circular exactly as it was given to a student (the frozen copy), as a
@@ -21,12 +22,30 @@ Uint8List circularIssuePdf(
   final dates = map(snap['dates']);
   final balance = map(snap['balance']);
   return circularPdf(
-    Circular.fromMap(issue.semester, {...snap, 'status': 'published'}),
+    Circular(
+      semester: issue.semester,
+      title: snap['title'] as String? ?? '',
+      status: CircularStatus.published,
+      intro: snap['intro'] as String? ?? '',
+      closing: snap['closing'] as String? ?? '',
+      payment: CircularPayment.fromMap(
+        map(snap['payment']) ?? const <String, dynamic>{},
+      ),
+    ),
     [block],
     dates: {if (dates != null) block.classKey: CircularDates.fromMap(dates)},
     logo: logo,
     studentName: studentName,
     paymentNumber: issue.paymentNumber,
     balance: balance == null ? null : CarriedBalance.fromMap(balance),
+    bio: [
+      for (final r in snap['bio'] as List? ?? const [])
+        if (r is Map && r['label'] is String && r['value'] is String)
+          (r['label'] as String, r['value'] as String),
+    ],
+    removed: {
+      for (final h in snap['hidden'] as List? ?? const [])
+        if (h is String) h,
+    },
   );
 }

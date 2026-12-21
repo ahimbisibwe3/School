@@ -2,14 +2,17 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/core/utils/circular_issue_pdf.dart';
 import 'package:school_app/core/utils/result_pdf.dart';
 import 'package:school_app/data/models/carried_balance.dart';
 import 'package:school_app/data/models/circular.dart';
 import 'package:school_app/data/models/circular_class.dart';
 import 'package:school_app/data/models/circular_dates.dart';
+import 'package:school_app/data/models/circular_issue.dart';
 import 'package:school_app/data/models/circular_plan.dart';
 import 'package:school_app/data/models/circular_requirement.dart';
 import 'package:school_app/data/models/fee_line.dart';
+import 'package:school_app/data/models/student_draft.dart';
 
 /// The 2026 circular's DNE/DME (1:2) class, from docs/CIRCULAR_BUILD_PLAN.md.
 CircularClass dne(int year, int semester) => CircularClass(
@@ -121,6 +124,35 @@ void main() {
     expect(text(circularPdf(circular, [dne(1, 2)])).contains('Mary'), isFalse);
   });
 
+  test('parts taken out and bio rows are honoured', () {
+    final out = text(
+      circularPdf(
+        circular,
+        [dne(1, 2)],
+        studentName: 'Mary Akello',
+        paymentNumber: 'ABCD12',
+        bio: const [('District', 'Gulu')],
+        removed: const {'fees', 'plan', 'requirements', 'payment'},
+        balance: const CarriedBalance.clear('2027-01', 'ABCD12'),
+      ),
+    );
+    expect(out.contains('District: Gulu'), isTrue);
+    expect(out.contains('School fees'), isFalse);
+    expect(out.contains('Payment guidelines'), isFalse);
+    expect(out.contains('Surgical gloves'), isFalse);
+    expect(out.contains('Centenary Bank'), isFalse);
+    final hidden = text(
+      circularPdf(
+        circular,
+        [dne(1, 2)],
+        studentName: 'Mary Akello',
+        removed: const {'before'},
+        balance: const CarriedBalance.clear('2027-01', 'ABCD12'),
+      ),
+    );
+    expect(hidden.contains('Nothing is behind'), isFalse);
+  });
+
   test('a long requirements list runs onto another page', () {
     final long = CircularClass(
       programType: ProgramType.diplomaDirectNursing,
@@ -137,5 +169,29 @@ void main() {
     final out = text(circularPdf(circular, [long]));
     expect(RegExp(r'/Count (\d+)').firstMatch(out)![1], '2');
     expect(out.contains('Item 59: 1'), isTrue);
+  });
+
+  test('an issued circular from a draft prints its rows and leaves out parts', () {
+    final draft = StudentDraft(
+      title: 'Semester one 2027',
+      block: dne(1, 2),
+      payment: circular.payment,
+      bio: const [
+        DraftBioRow(label: 'District', value: 'Gulu'),
+        DraftBioRow(label: 'Phone', value: '0700000000', on: false),
+      ],
+      removed: const {'fees', 'payment'},
+    );
+    final issue = CircularIssue.fromDraft(
+      '20270105-0900-student-MaryAkello',
+      'ABCD12',
+      draft,
+    );
+    final out = text(circularIssuePdf(issue, 'Mary Akello'));
+    expect(out.contains('District: Gulu'), isTrue);
+    expect(out.contains('0700000000'), isFalse);
+    expect(out.contains('School fees'), isFalse);
+    expect(out.contains('Centenary Bank'), isFalse);
+    expect(out.contains('Surgical gloves'), isTrue);
   });
 }

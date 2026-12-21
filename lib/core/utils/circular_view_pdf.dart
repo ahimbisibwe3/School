@@ -45,6 +45,7 @@ Uint8List circularViewPdf(CircularView view, {String? code, Uint8List? logo}) {
     logo: logo,
     studentName: view.studentName,
     bio: view.bio,
+    removed: view.removed,
     paymentNumber: code,
     balance: b == null
         ? null

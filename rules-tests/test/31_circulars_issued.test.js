@@ -40,6 +40,18 @@ describe('circulars: a student is given his own circular', () => {
     await assertSucceeds(setDoc(doc(as('bursar1'), path), built('bursar1')));
   });
 
+  it('a draft snapshot with free-form bio rows and removed parts is accepted', async () => {
+    await seed('published');
+    await assertSucceeds(setDoc(doc(as('bursar1'), path), built('bursar1', {
+      snapshot: {
+        title: 'January 2027',
+        class: { total: 1280000 },
+        bio: [{ label: 'Clan', value: 'Acholi' }, { label: 'District', value: 'Gulu' }],
+        hidden: ['fees', 'before'],
+      },
+    })));
+  });
+
   it('can be an uploaded file, but the file must sit under the student', async () => {
     await seed('published');
     const db = as('bursar1');
