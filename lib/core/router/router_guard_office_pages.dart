@@ -22,6 +22,7 @@ String? _registrarOnlyRedirect(
   // assistants.
   if ((path == AppRoutes.registrarSemesterCalendar ||
           path == AppRoutes.registrarCircularDates ||
+          path == AppRoutes.registrarResults ||
           path == AppRoutes.registrarPublishResults) &&
       role != UserRole.registrar &&
       !registrarAssistant) {

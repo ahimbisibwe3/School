@@ -21,6 +21,7 @@ bool registrarAssistantMay(String path) =>
     path.startsWith(AppRoutes.registrarTimetables) ||
     path == AppRoutes.registrarSemesterCalendar ||
     path == AppRoutes.registrarCircularDates ||
+    path == AppRoutes.registrarResults ||
     path == AppRoutes.registrarPublishResults;
 
 /// Where a signed-in staff member lands after login.

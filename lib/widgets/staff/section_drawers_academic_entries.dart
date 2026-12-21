@@ -7,6 +7,9 @@ List<DrawerEntry> _academicEntries(
 ) {
   // Everything about academics.
   return <DrawerEntry>[
+    if (access.isRegistrarDuty)
+      entry(Icons.fact_check, 'Results', 'results',
+          AppRoutes.registrarResults),
     if (access.canSeeAcademic)
       entry(Icons.account_tree, 'Structure', 'structure',
           AppRoutes.registrarStructure),
@@ -25,9 +28,6 @@ List<DrawerEntry> _academicEntries(
     if (access.isRegistrarDuty)
       entry(Icons.event_available, 'Circular dates', 'circular-dates',
           AppRoutes.registrarCircularDates),
-    if (access.isRegistrarDuty)
-      entry(Icons.fact_check, 'Publish results', 'publish-results',
-          AppRoutes.registrarPublishResults),
     if (access.canPrepareDocuments || access.isPrincipalLevel)
       entry(Icons.draw, 'Signed documents', 'signed-documents',
           AppRoutes.signedDocuments),

@@ -61,6 +61,10 @@ List<RouteBase> _registrarMainRoutes() => [
     builder: (_, __) => const IntakesScreen(),
   ),
   GoRoute(
+    path: AppRoutes.registrarResults,
+    builder: (_, __) => const ResultsScreen(),
+  ),
+  GoRoute(
     path: AppRoutes.registrarPublishResults,
     builder: (_, __) => const UhpabPublishScreen(),
   ),

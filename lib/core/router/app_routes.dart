@@ -125,6 +125,7 @@ class AppRoutes {
   static const String myReports = '/discipline/reports';
   static const String registrarUhpab = '/registrar/students/uhpab';
   static const String registrarUhpabSittings = '/registrar/students/sittings';
+  static const String registrarResults = '/registrar/results';
   static const String registrarPublishResults = '/registrar/publish-results';
   static const String registrarReentry = '/registrar/reentry';
   static const String registrarReentryStudent = '/registrar/reentry/student';

@@ -1,0 +1,62 @@
+part of 'results_screen.dart';
+
+/// The classes of one intake: each track, year and semester its enrolled
+/// students are in now, with the set that intake gave the track's series.
+class ResultsClassesScreen extends StatelessWidget {
+  final String title;
+  final Intake? intake;
+  final List<StudentRecord> students;
+
+  const ResultsClassesScreen({
+    super.key,
+    required this.title,
+    required this.intake,
+    required this.students,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final classes = <(ProgramType, int, int), int>{};
+    for (final s in students) {
+      final key = (s.programType, s.year, s.semester);
+      classes[key] = (classes[key] ?? 0) + 1;
+    }
+    final keys = classes.keys.toList()
+      ..sort((a, b) {
+        final byTrack = a.$1.index.compareTo(b.$1.index);
+        if (byTrack != 0) return byTrack;
+        final byYear = a.$2.compareTo(b.$2);
+        return byYear != 0 ? byYear : a.$3.compareTo(b.$3);
+      });
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: keys.isEmpty
+          ? const AppEmptyState(
+              icon: Icons.groups,
+              title: 'No classes',
+              message: 'No enrolled students in this intake.',
+            )
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (final key in keys)
+                  Card(
+                    child: ListTile(
+                      title: Text(kTrackDefinitions[key.$1]?.label ?? key.$1.name),
+                      subtitle: Text(_subtitle(key, classes[key]!)),
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+
+  String _subtitle((ProgramType, int, int) key, int count) {
+    final set = intake?.setFor(key.$1);
+    return [
+      'Year ${key.$2} · Semester ${key.$3}',
+      if (set != null) 'Set ${Intake.formatSet(set)}',
+      '$count ${count == 1 ? 'student' : 'students'}',
+    ].join(' · ');
+  }
+}
