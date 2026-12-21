@@ -25,6 +25,10 @@ const bioRows = (list) => (Array.isArray(list) ? list : []).slice(0, 12)
   .map((r) => ({ label: String(r?.label ?? '').slice(0, 40), value: String(r?.value ?? '').slice(0, 200) }))
   .filter((r) => r.label && r.value);
 
+// The parts of a student's circular the Bursar can take out.
+const SECTIONS = ['before', 'fees', 'plan', 'requirements', 'payment', 'reporting'];
+const NO_PLAN = { startMinimum: 0, instalments: [], clearBy: '' };
+
 const behind = (b) => (b ? {
   tuitionClear: b.tuitionClear === true, tuitionBehind: b.tuitionBehind ?? 0,
   requirementsClear: b.requirementsClear === true,
@@ -93,14 +97,16 @@ export async function circular(request, env) {
     ...base,
     circular: {
       semester: head.id, title: snap.title, intro: snap.intro, closing: snap.closing,
-      payment: pay(snap.payment), publishedAt: head.publishedAt ?? null,
+      payment: pay(hidden.has('payment') ? {} : snap.payment), publishedAt: head.publishedAt ?? null,
       bio: bioRows(snap.bio),
     },
     class: {
-      classKey: issued.classKey, label: block.label, lines: block.lines, total: block.total,
-      plan: block.plan, requirements: hidden.has('requirements') ? [] : block.requirements,
+      classKey: issued.classKey, label: block.label,
+      lines: hidden.has('fees') ? [] : block.lines, total: hidden.has('fees') ? 0 : block.total,
+      plan: hidden.has('plan') ? NO_PLAN : block.plan, requirements: hidden.has('requirements') ? [] : block.requirements,
     },
     dates: hidden.has('reporting') ? null : dates(snap.dates),
     balance: hidden.has('before') ? null : behind(snap.balance),
+    removed: SECTIONS.filter((s) => hidden.has(s)),
   }, { headers });
 }

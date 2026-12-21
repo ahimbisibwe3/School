@@ -67,11 +67,13 @@ class CircularScreen extends StatelessWidget {
                     ),
                 ]),
               if (view.balance != null) CircularBalanceSection(view.balance!),
-              CircularFeeTable(view),
-              CircularPlanSection(view.plan),
+              if (!view.removed.contains('fees')) CircularFeeTable(view),
+              if (!view.removed.contains('plan'))
+                CircularPlanSection(view.plan),
               if (view.requirements.isNotEmpty)
                 CircularRequirementsSection(view.requirements),
-              CircularPaySection(view.payment),
+              if (!view.removed.contains('payment'))
+                CircularPaySection(view.payment),
               if (view.reporting != null)
                 CircularReportingSection(view.reporting!),
               if (view.closing.isNotEmpty) ...[

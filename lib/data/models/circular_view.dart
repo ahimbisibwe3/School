@@ -29,6 +29,10 @@ class CircularView {
   /// Details about the student the Bursar chose to show, as (label, value).
   final List<(String, String)> bio;
 
+  /// The parts the Bursar took out of this student's circular, by name:
+  /// before, fees, plan, requirements, payment, reporting.
+  final Set<String> removed;
+
   /// Reminders sent to this student this semester, oldest first.
   final List<ReminderView> reminders;
 
@@ -49,6 +53,7 @@ class CircularView {
     this.balance,
     this.issued = const CircularIssuedInfo(),
     this.bio = const [],
+    this.removed = const {},
     this.reminders = const [],
   });
 
@@ -95,6 +100,10 @@ class CircularView {
           if (r is Map && r['label'] is String && r['value'] is String)
             (r['label'] as String, r['value'] as String),
       ],
+      removed: {
+        for (final r in json['removed'] as List? ?? const [])
+          if (r is String) r,
+      },
       reminders: [
         for (final r in json['reminders'] as List? ?? const [])
           ReminderView.fromJson(Map<String, dynamic>.from(r as Map)),

@@ -3,6 +3,7 @@ import 'circular.dart';
 import 'circular_class.dart';
 import 'circular_dates.dart';
 import 'circular_issue_parts.dart';
+import 'student_draft.dart';
 
 export 'circular_issue_parts.dart';
 
@@ -67,6 +68,20 @@ class CircularIssue {
           'bio': bio,
           'hidden': circular.hidden,
         },
+      );
+
+  /// A frozen copy of a student's circular as the Bursar edited it.
+  factory CircularIssue.fromDraft(
+    String semester,
+    String paymentNumber,
+    StudentDraft draft,
+  ) =>
+      CircularIssue(
+        semester: semester,
+        paymentNumber: paymentNumber,
+        kind: IssueKind.built,
+        classKey: draft.block.classKey,
+        snapshot: draft.toSnapshot(),
       );
 
   factory CircularIssue.uploaded(

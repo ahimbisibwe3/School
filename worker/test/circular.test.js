@@ -170,6 +170,25 @@ describe('student circular: details and parts the Bursar chose', () => {
     assert.equal(JSON.stringify(body).includes('never shown'), false);
   });
 
+  it('takes out the fees, plan and payment sections when asked, and says which are removed', async () => {
+    const issued = issuedBuilt();
+    issued.snapshot = { ...issued.snapshot, hidden: ['fees', 'plan', 'payment', 'reporting', 'nonsense'] };
+    reset({ [ISSUED]: issued }, [['2027-01', published()]]);
+    const { body } = await ask(mine());
+    assert.deepEqual(body.class.lines, []);
+    assert.equal(body.class.total, 0);
+    assert.equal(body.class.plan.startMinimum, 0);
+    assert.equal(body.circular.payment.accountNumber, '');
+    assert.deepEqual(body.removed, ['fees', 'plan', 'payment', 'reporting']);
+  });
+
+  it('removes nothing when nothing was hidden', async () => {
+    reset({ [ISSUED]: issuedBuilt() }, [['2027-01', published()]]);
+    const { body } = await ask(mine());
+    assert.deepEqual(body.removed, []);
+    assert.ok(body.class.lines.length > 0);
+  });
+
   it('shows no detail rows when none were chosen', async () => {
     reset({ [ISSUED]: issuedBuilt() }, [['2027-01', published()]]);
     assert.deepEqual((await ask(mine())).body.circular.bio, []);
