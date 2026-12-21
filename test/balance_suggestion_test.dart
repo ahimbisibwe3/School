@@ -6,6 +6,7 @@ import 'package:school_app/data/models/circular_issue.dart';
 import 'package:school_app/data/models/circular_plan.dart';
 import 'package:school_app/data/models/circular_receipt.dart';
 import 'package:school_app/data/models/student_fee.dart';
+import 'package:school_app/screens/bursar/circular/balance_rows.dart';
 
 const now = '20270905-0900-student-PN12345';
 const before = '20270105-0900-class-DNE-Y1';
@@ -64,6 +65,7 @@ BalanceSuggestion suggest(
     );
 
 void main() {
+  rowsTest();
   group('tuition', () {
     test('is what was left on the newest record before this class', () {
       final s = suggest([fee(1, 1, 300000), fee(1, 2, 900000)]);
@@ -133,5 +135,28 @@ void main() {
     expect(owing.tuitionClear, isFalse);
     expect(owing.tuitionBehind, 300000);
     expect(owing.requirementsClear, isFalse);
+  });
+}
+
+void rowsTest() {
+  test('balance rows carry a suggestion for each student', () {
+    final rows = balanceRows(
+      [fee(1, 1, 300000), fee(1, 1, 0, code: 'OTHER1')],
+      const {},
+      semester: now,
+      earlier: {
+        'PN12345': [
+          given(before, [
+            {'id': 'r1', 'name': 'Gloves', 'quantity': '2'},
+          ]),
+        ],
+      },
+    );
+    final mine = rows.firstWhere((r) => r.paymentNumber == 'PN12345');
+    expect(mine.suggestion!.tuitionBehind, 300000);
+    expect(mine.suggestion!.requirementsBehind.single.name, 'Gloves');
+    final other = rows.firstWhere((r) => r.paymentNumber == 'OTHER1');
+    expect(other.suggestion!.tuitionBehind, 0);
+    expect(other.suggestion!.requirementsKnown, isFalse);
   });
 }

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/models/balance_suggestion.dart';
 import '../../../data/models/carried_balance.dart';
 import '../../../data/models/circular.dart';
 import '../../../data/models/student_fee.dart';
+import '../../../data/repositories/circular_earlier.dart';
 import '../../../data/repositories/circular_repository.dart';
 import '../../../data/repositories/fee_repository.dart';
 import 'balance_dialog.dart';
@@ -28,6 +30,13 @@ class _CircularBalancesScreenState extends State<CircularBalancesScreen> {
   late final _fees = FeeRepository().watchAll();
   late final _balances = _repository.watchBalances(widget.semester);
   late final _circular = _repository.watchCircular(widget.semester);
+
+  /// Earlier circulars and receipts, for the suggestions. If they cannot be
+  /// read the suggestions simply have less to go on.
+  late final Future<Map<String, List<EarlierCircular>>> _earlier =
+      loadEarlierCirculars(_repository, widget.semester).catchError(
+        (_) => <String, List<EarlierCircular>>{},
+      );
   String _query = '';
   BalanceFilter _filter = BalanceFilter.all;
   bool _busy = false;
@@ -40,8 +49,14 @@ class _CircularBalancesScreenState extends State<CircularBalancesScreen> {
         stream: _balances,
         builder: (context, saved) => StreamBuilder<Circular?>(
           stream: _circular,
-          builder: (context, circular) {
-            final ready = fees.hasData && saved.hasData && circular.hasData;
+          builder: (context, circular) => FutureBuilder<
+              Map<String, List<EarlierCircular>>>(
+            future: _earlier,
+            builder: (context, earlier) {
+            final ready = fees.hasData &&
+                saved.hasData &&
+                circular.hasData &&
+                earlier.hasData;
             return Scaffold(
               appBar: AppBar(title: const Text('Balances from before')),
               body: fees.hasError || saved.hasError
@@ -50,11 +65,17 @@ class _CircularBalancesScreenState extends State<CircularBalancesScreen> {
                   ? const Center(child: CircularProgressIndicator())
                   : _content(
                       context,
-                      balanceRows(fees.data!, saved.data!),
+                      balanceRows(
+                        fees.data!,
+                        saved.data!,
+                        semester: widget.semester,
+                        earlier: earlier.data!,
+                      ),
                       circular.data!.isDraft,
                     ),
             );
-          },
+            },
+          ),
         ),
       ),
     );

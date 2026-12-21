@@ -1,3 +1,5 @@
+import 'circular.dart';
+
 /// An item a student still owes from before, with how many.
 class BalanceItem {
   final String name;
@@ -18,7 +20,7 @@ class BalanceItem {
 /// for the whole class; this is the only part that differs per student. It is
 /// shown beside the circular and is never added to the student's tuition.
 class CarriedBalance {
-  /// The circular it appears on, `YYYY-MM`.
+  /// The circular it appears on (its id).
   final String semester;
   final String paymentNumber;
 
@@ -80,8 +82,7 @@ class CarriedBalance {
   /// What is wrong, in plain words. A ticked box carries nothing; an unticked
   /// box must say what is left.
   List<String> get problems => [
-        if (!RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(semester))
-          'Use the month the circular is for, like 2027-09.',
+        if (!Circular.isCircularId(semester)) 'This balance has no valid circular.',
         if (!RegExp(r'^[A-Z0-9]{4,10}$').hasMatch(paymentNumber))
           'Enter the payment code (4 to 10 letters or digits).',
         if (tuitionClear && tuitionBehind != 0)

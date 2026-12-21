@@ -23,11 +23,19 @@ class BalanceSuggestion {
   final String? tuitionFrom;
   final List<BalanceItem> requirementsBehind;
 
+  /// An earlier built circular was checked, so an empty list means the
+  /// student brought everything, not that nothing is known.
+  final bool requirementsKnown;
+
   const BalanceSuggestion({
     this.tuitionBehind = 0,
     this.tuitionFrom,
     this.requirementsBehind = const [],
+    this.requirementsKnown = false,
   });
+
+  /// The records gave something to go on.
+  bool get hasRecords => tuitionFrom != null || requirementsKnown;
 
   /// The suggestion in the shape the Bursar saves, for [semester] (a circular
   /// id) and [paymentNumber].
@@ -45,15 +53,18 @@ class BalanceSuggestion {
   /// and semester (it already holds anything carried further back).
   /// Requirements: each earlier built circular's requirements the student has
   /// not brought, added up by name. Uploaded files carry no requirements.
+  /// Without a [block], every fee record of the student counts (a circular
+  /// announces the next semester, so his newest record is the one before).
   /// Circular ids start with the date, so they sort oldest first.
   factory BalanceSuggestion.from({
     required String semester,
     required String paymentNumber,
-    required CircularClass block,
+    CircularClass? block,
     required List<StudentFee> fees,
     List<EarlierCircular> earlier = const [],
   }) {
-    final cutoff = block.year * 10 + block.semester;
+    final cutoff = block == null ? 1 << 30 : block.year * 10 + block.semester;
+    var known = false;
     StudentFee? last;
     for (final f in fees) {
       final at = f.year * 10 + f.semester;
@@ -67,6 +78,7 @@ class BalanceSuggestion {
       if (e.issue.semester.compareTo(semester) >= 0) continue;
       final cls = snap['class'];
       final reqs = cls is Map ? cls['requirements'] : null;
+      if (reqs is List) known = true;
       for (final r in reqs is List ? reqs : const []) {
         if (r is! Map || e.receipt?.has('${r['id']}') == true) continue;
         final name = '${r['name'] ?? ''}'.trim();
@@ -82,6 +94,7 @@ class BalanceSuggestion {
         for (final e in behind.entries)
           BalanceItem(name: e.key, quantity: e.value),
       ],
+      requirementsKnown: known,
     );
   }
 

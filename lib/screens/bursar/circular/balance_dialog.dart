@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/money.dart';
+import '../../../data/models/balance_suggestion.dart';
 import '../../../data/models/carried_balance.dart';
 import 'balance_rows.dart';
 import 'class_draft.dart';
@@ -31,19 +32,28 @@ class _BalanceDialog extends StatefulWidget {
 
 class _BalanceDialogState extends State<_BalanceDialog> {
   late final CarriedBalance? _saved = widget.row.saved;
-  late bool _tuitionClear = _saved?.tuitionClear ?? false;
-  late bool _itemsClear = _saved?.requirementsClear ?? false;
+  late final BalanceSuggestion? _hint =
+      _saved == null ? widget.row.suggestion : null;
+  late bool _tuitionClear =
+      _saved?.tuitionClear ??
+      (_hint?.tuitionFrom != null && _hint?.tuitionBehind == 0);
+  late bool _itemsClear =
+      _saved?.requirementsClear ??
+      (_hint?.requirementsKnown == true &&
+          _hint?.requirementsBehind.isEmpty == true);
   late final _amount = TextEditingController(text: _startAmount());
   late final List<DraftPair> _items = [
-    for (final i in _saved?.requirementsBehind ?? const <BalanceItem>[])
+    for (final i in _saved?.requirementsBehind ??
+        _hint?.requirementsBehind ??
+        const <BalanceItem>[])
       DraftPair(i.name, i.quantity.toString()),
   ];
   String? _error;
 
-  /// The saved amount, else the balance on the newest record as a hint.
+  /// The saved amount, else what the records suggest.
   String _startAmount() {
     final saved = _saved?.tuitionBehind ?? 0;
-    final hint = widget.row.latestBalance;
+    final hint = _hint?.tuitionBehind ?? widget.row.latestBalance;
     return saved > 0 ? '$saved' : (hint > 0 ? '$hint' : '');
   }
 

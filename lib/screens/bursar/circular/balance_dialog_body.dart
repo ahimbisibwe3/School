@@ -9,6 +9,16 @@ extension _BalanceDialogBody on _BalanceDialogState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (_hint?.hasRecords == true)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Suggested from the records'
+                  '${_hint?.tuitionFrom == null ? '' : ' (${_hint?.tuitionFrom})'}. '
+                  'Check it and change what is wrong.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('No tuition behind'),

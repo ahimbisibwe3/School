@@ -1,3 +1,4 @@
+import '../../../data/models/balance_suggestion.dart';
 import '../../../data/models/carried_balance.dart';
 import '../../../data/models/student_fee.dart';
 
@@ -11,11 +12,15 @@ class BalanceRow {
   final int latestBalance;
   final CarriedBalance? saved;
 
+  /// What the records say is behind: offered when nothing is saved yet.
+  final BalanceSuggestion? suggestion;
+
   const BalanceRow({
     required this.paymentNumber,
     required this.name,
     required this.latestBalance,
     this.saved,
+    this.suggestion,
   });
 }
 
@@ -33,8 +38,10 @@ enum BalanceFilter {
 /// semester) gives the name and the balance hint.
 List<BalanceRow> balanceRows(
   List<StudentFee> fees,
-  Map<String, CarriedBalance> saved,
-) {
+  Map<String, CarriedBalance> saved, {
+  String semester = '',
+  Map<String, List<EarlierCircular>> earlier = const {},
+}) {
   final newest = <String, StudentFee>{};
   for (final f in fees) {
     final have = newest[f.paymentNumber];
@@ -50,6 +57,12 @@ List<BalanceRow> balanceRows(
         name: f.name,
         latestBalance: f.balance,
         saved: saved[f.paymentNumber],
+        suggestion: BalanceSuggestion.from(
+          semester: semester,
+          paymentNumber: f.paymentNumber,
+          fees: fees,
+          earlier: earlier[f.paymentNumber] ?? const [],
+        ),
       ),
   ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 }
