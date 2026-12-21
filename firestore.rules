@@ -1023,16 +1023,7 @@ service cloud.firestore {
         && resource.data.status == 'terminated';
     }
 
-    // --- staff_positions: custom job titles --- Public (shown before sign-in).
-    // A position grants nothing.
 
-    // The list of job titles offered under Create account lives in the app.
-    // Nobody changes it here: the Principal and the Deputy have no position
-    // list to edit. Old entries are still read, and removed in the console.
-    match /staff_positions/{positionId} {
-      allow read: if true;
-      allow write: if false;
-    }
 
     // --- staff_applications (ID = Auth uid) --- Staff other than the Deputy,
     // Registrar and Bursar apply for themselves. A pending applicant has no

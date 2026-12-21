@@ -7,8 +7,6 @@ extension DeputyRequestExecutorApply on DeputyRequestExecutor {
       case PendingType.staffDetails:
       case PendingType.staffRoles:
       case PendingType.staffClear:
-      case PendingType.positionAdd:
-      case PendingType.positionRemove:
       case PendingType.applicationApprove:
       case PendingType.applicationReject:
         await _applyStaff(type, p);

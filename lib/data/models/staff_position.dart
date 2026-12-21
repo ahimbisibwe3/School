@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/constants/user_role.dart';
 import 'staff_account.dart';
 
@@ -71,17 +70,5 @@ class StaffPosition {
               title.trim().toLowerCase();
     }
     return account.role == role;
-  }
-
-  factory StaffPosition.fromFirestore(
-    DocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
-    final data = doc.data()!;
-    return StaffPosition(
-      id: doc.id,
-      title: data['title'] as String,
-      role: UserRole.staffMember,
-      isCustom: true,
-    );
   }
 }

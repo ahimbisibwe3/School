@@ -122,8 +122,6 @@ enum PendingType {
   staffDetails('staff.details', Senior.principal, 'Edit staff details'),
   staffRoles('staff.roles', Senior.principal, 'Change staff roles'),
   staffClear('staff.clear', Senior.principal, 'Clear staff record'),
-  positionAdd('position.add', Senior.principal, 'Add position'),
-  positionRemove('position.remove', Senior.principal, 'Remove position'),
   applicationApprove('application.approve', Senior.principal, 'Approve application'),
   applicationReject('application.reject', Senior.principal, 'Reject application'),
   tutorStatus('tutor.status', Senior.principal, 'Tutor status'),

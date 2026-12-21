@@ -200,33 +200,3 @@ describe('deputy principal and custom positions (staff)', () => {
     await assertFails(updateDoc(doc(as('askari1'), 'staff/askari1'), statusChange('askari1', 'active')));
   });
 });
-
-describe('staff_positions (the list on the Staff screen)', () => {
-  const newPosition = (createdBy, title = 'Askari') => ({
-    title,
-    createdAt: serverTimestamp(),
-    createdBy,
-  });
-
-  beforeEach(async () => {
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'staff_positions/pos1'), { title: 'Accountant', createdBy: 'principal1', createdAt: new Date() });
-    });
-  });
-
-  it('anyone can read the list without signing in', async () => {
-    await assertSucceeds(getDoc(doc(anon(), 'staff_positions/pos1')));
-    await assertSucceeds(getDocs(collection(anon(), 'staff_positions')));
-  });
-
-  it('nobody adds, edits or removes a position, the Principal and Deputy included', async () => {
-    for (const [uid, id] of [['principal1', 'a1'], ['deputy1', 'a2'], ['director1', 'a3'], ['registrar1', 'b1'], ['bursar1', 'b2'], ['askari1', 'b3'], ['tutor1', 'b4']]) {
-      await assertFails(setDoc(doc(as(uid), `staff_positions/${id}`), newPosition(uid)));
-    }
-    await assertFails(setDoc(doc(anon(), 'staff_positions/b5'), newPosition('principal1')));
-    await assertFails(updateDoc(doc(as('principal1'), 'staff_positions/pos1'), { title: 'Renamed' }));
-    await assertFails(deleteDoc(doc(as('principal1'), 'staff_positions/pos1')));
-    await assertFails(deleteDoc(doc(as('deputy1'), 'staff_positions/pos1')));
-    await assertFails(deleteDoc(doc(anon(), 'staff_positions/pos1')));
-  });
-});

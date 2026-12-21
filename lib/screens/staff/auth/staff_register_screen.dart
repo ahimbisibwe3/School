@@ -7,7 +7,6 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/staff_application.dart';
-import '../../../data/repositories/staff_position_repository.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../widgets/common/auth_scaffold.dart';
 import '../../../widgets/forms/app_text_field.dart';
@@ -38,7 +37,7 @@ class _StaffRegisterScreenState extends State<StaffRegisterScreen> {
   final _title = TextEditingController();
   final _description = TextEditingController();
 
-  List<String> _positions = _listed(suggestedPositions, const []);
+  final List<String> _positions = _listed(suggestedPositions);
   String? _selected;
   bool _submitting = false;
   AppFailure? _error;
@@ -46,7 +45,6 @@ class _StaffRegisterScreenState extends State<StaffRegisterScreen> {
   @override
   void initState() {
     super.initState();
-    _loadPositions();
     // Continuing after Google: the name Google has is a good start.
     final auth = context.read<AuthProvider>();
     if (auth.needsRegistration) {
@@ -64,29 +62,17 @@ class _StaffRegisterScreenState extends State<StaffRegisterScreen> {
     super.dispose();
   }
 
-  /// The suggestions, the school's own positions and Tutor, without repeats,
+  /// The suggestions and Tutor, without repeats,
   /// in alphabetical order. Senior titles are never listed.
   static List<String> _listed(
     Iterable<String> suggestions,
-    Iterable<String> custom,
   ) {
     final all = <String, String>{
-      for (final t in [...suggestions, tutorPosition, ...custom])
+      for (final t in [...suggestions, tutorPosition])
         if (!StaffApplication.isSeniorTitle(t)) t.toLowerCase(): t,
     };
     return all.values.toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-  }
-
-  /// The school's own positions join the suggestions, without repeats.
-  Future<void> _loadPositions() async {
-    try {
-      final custom = await StaffPositionRepository().fetchCustomPositions();
-      final list = _listed(suggestedPositions, [for (final p in custom) p.title]);
-      if (mounted) setState(() => _positions = list);
-    } catch (_) {
-      // The suggestions are enough.
-    }
   }
 
   bool get _isOther => _selected == _other;
