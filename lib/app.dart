@@ -59,7 +59,20 @@ class SchoolApp extends StatelessWidget {
                 child: PhonePrompt(
                   child: DesktopFrame(
                     enabled: signedIn,
-                    child: child ?? const SizedBox.shrink(),
+                    // Keeps every screen clear of the phone's navigation
+                    // buttons or gesture bar. SafeArea hands its children a
+                    // zero bottom inset, so screens with their own SafeArea
+                    // are not padded twice, and it drops out while the
+                    // keyboard is open.
+                    child: ColoredBox(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      child: SafeArea(
+                        top: false,
+                        left: false,
+                        right: false,
+                        child: child ?? const SizedBox.shrink(),
+                      ),
+                    ),
                   ),
                 ),
               );
