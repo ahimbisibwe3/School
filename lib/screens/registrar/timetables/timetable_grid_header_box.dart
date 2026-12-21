@@ -30,7 +30,7 @@ extension TimetableGridHeaderBox on TimetableGrid {
         ),
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12 * scale,
             fontWeight: FontWeight.w600,
             color: Colors.black54,
