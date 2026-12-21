@@ -8,7 +8,6 @@ StaffDrawer appDrawer(
   String? current,
   bool onHome = false,
   VoidCallback? onAddStaff,
-  VoidCallback? onRegisterStudent,
 }) {
   final access = StaffAccess.of(context);
 
@@ -41,7 +40,7 @@ StaffDrawer appDrawer(
   final staffEntries =
       _staffEntries(access, entry, act, onAddStaff);
   final studentEntries =
-      _studentEntries(context, access, go, act, entry, onRegisterStudent);
+      _studentEntries(context, access, go, entry);
   final tutorEntries = _tutorEntries(access, entry);
   final academicEntries = _academicEntries(access, entry, act);
   final sections = _drawerSections(access, current, go, staffEntries,

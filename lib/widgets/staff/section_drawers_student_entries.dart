@@ -4,9 +4,7 @@ List<DrawerEntry> _studentEntries(
   BuildContext context,
   StaffAccess access,
   _GoTo go,
-  _Act act,
   _EntryBuilder entry,
-  VoidCallback? onRegisterStudent,
 ) {
   // Bursar side uses fees; others the student list.
   final bursarOnly = access.isBursarDuty && !access.isRegistrarDuty;
@@ -29,17 +27,6 @@ List<DrawerEntry> _studentEntries(
           if (!bursarOnly)
             entry(Icons.people, 'All students', 'students',
                 AppRoutes.registrarStudents),
-          if (access.canRegisterStudents)
-            DrawerEntry(
-              icon: Icons.person_add,
-              label: 'Register student',
-              onTap: () => act(
-                'registerStudent',
-                AppRoutes.registrarStudents,
-                'students',
-                onRegisterStudent,
-              ),
-            ),
           if (access.canManageIntakes)
             entry(Icons.groups, 'Intakes', 'intakes',
                 AppRoutes.registrarIntakes),

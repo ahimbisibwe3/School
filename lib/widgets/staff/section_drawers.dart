@@ -25,9 +25,9 @@ StaffDrawer academicDrawer(
 }) =>
     appDrawer(context, current: current);
 
-/// The Students screen. [onRegister] opens the registration panel there.
-StaffDrawer studentsDrawer(BuildContext context, {VoidCallback? onRegister}) =>
-    appDrawer(context, current: 'students', onRegisterStudent: onRegister);
+/// The Students screen.
+StaffDrawer studentsDrawer(BuildContext context) =>
+    appDrawer(context, current: 'students');
 
 /// The student fee records.
 StaffDrawer feesDrawer(BuildContext context, {required bool readOnly}) =>

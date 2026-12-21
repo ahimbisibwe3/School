@@ -87,18 +87,6 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    // "Register student" picked from another screen's drawer.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (DrawerActions.take('registerStudent')) {
-        _scaffoldKey.currentState?.openEndDrawer();
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final canRegisterStudents = StaffAccess.of(context).canRegisterStudents;
 
@@ -116,15 +104,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
             ),
         ],
       ),
-      drawer: studentsDrawer(
-        context,
-        // Open the end drawer after the menu closes.
-        onRegister: canRegisterStudents
-            ? () => WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => _scaffoldKey.currentState?.openEndDrawer(),
-                )
-            : null,
-      ),
+      drawer: studentsDrawer(context),
       // Swiping is left to the system's back gesture.
       endDrawerEnableOpenDragGesture: false,
       endDrawer: canRegisterStudents ? _buildRegisterDrawer() : null,
