@@ -6,9 +6,9 @@ const { as } = require('./_helpers');
 const { stamp, seed, autoVerifyOff } = require('./_circular_fixtures');
 
 describe('circulars: what a student owes from before', () => {
-  const path = 'circular_balances/2027-01_PN12345';
+  const path = 'circular_balances/20270105-1432-class-diplomaExtensionNursing-Y1S2_PN12345';
   const owes = (uid, extra = {}) => ({
-    semester: '2027-01',
+    semester: '20270105-1432-class-diplomaExtensionNursing-Y1S2',
     paymentNumber: 'PN12345',
     tuitionClear: false,
     tuitionBehind: 300000,
@@ -68,7 +68,7 @@ describe('circulars: what a student owes from before', () => {
     await assertFails(setDoc(doc(db, path), owes('bursar1', { requirementsBehind: many })));
     await assertFails(setDoc(doc(db, path), owes('bursar1', { paymentNumber: 'OTHER123' })));
     await assertFails(setDoc(doc(db, path), owes('bursar1', { semester: '2027-02' })));
-    await assertFails(setDoc(doc(db, 'circular_balances/2027-01_pn'), owes('bursar1')));
+    await assertFails(setDoc(doc(db, 'circular_balances/20270105-1432-class-diplomaExtensionNursing-Y1S2_pn'), owes('bursar1')));
     await assertFails(setDoc(doc(db, path), owes('bursar1', { sneaky: 1 })));
   });
 

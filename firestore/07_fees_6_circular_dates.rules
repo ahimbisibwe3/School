@@ -23,7 +23,7 @@
     match /circular_receipts/{id} {
       allow read: if isBursarDuty();
       allow create, update: if isBursarWriter()
-        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}')
         && request.resource.data.keys().hasOnly(['items', 'updatedBy', 'updatedAt'])
         && request.resource.data.items is map
         && request.resource.data.items.size() <= 40

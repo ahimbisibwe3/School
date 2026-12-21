@@ -1,5 +1,7 @@
 
-    // --- circulars --- One per semester, named YYYY-MM. Fees, requirements and
+    // --- circulars --- Each one is for a class, a set or one student, and is
+    // named by the date and time it was made, who it is for and the target,
+    // like 20270105-1432-set-6. Fees, requirements and
     // the payment plan change every semester and for every class, so none of
     // it is fixed in the app. Three owners, three places:
     //   circulars/{id}                    the Bursar: wording, payment details,
@@ -46,11 +48,16 @@
     }
 
     function isCircularBody(d, circularId) {
-      return d.keys().hasOnly(['semester', 'title', 'status', 'intro', 'closing',
-                               'payment', 'publishedAt', 'updatedBy', 'updatedAt'])
-        && d.keys().hasAll(['semester', 'title', 'status', 'intro', 'closing',
-                            'payment', 'updatedBy', 'updatedAt'])
-        && circularId.matches('[0-9]{4}-(0[1-9]|1[0-2])')
+      return d.keys().hasOnly(['semester', 'title', 'scope', 'target', 'status',
+                               'intro', 'closing', 'payment', 'publishedAt',
+                               'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['semester', 'title', 'scope', 'target', 'status',
+                            'intro', 'closing', 'payment', 'updatedBy',
+                            'updatedAt'])
+        && circularId.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}')
+        && d.scope in ['class', 'set', 'student']
+        && circularId.split('-')[2] == d.scope
+        && isCircularText(d.target, 60)
         && d.semester == circularId
         && isCircularText(d.title, 120)
         && d.status in ['draft', 'published']

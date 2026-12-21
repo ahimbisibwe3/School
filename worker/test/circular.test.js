@@ -114,3 +114,38 @@ describe('student circular: reminders', () => {
     assert.deepEqual((await ask(mine())).body.reminders, []);
   });
 });
+
+describe('student circular: which one he is shown', () => {
+  const CLASS_ID = '20270105-1432-class-certificateNursing-Y1S2';
+  const SET_ID = '20270105-1500-set-6';
+  const STUDENT_ID = '20270106-0900-student-PN12345';
+  const given = (id, title) => ({
+    [`circular_issued/${id}_PN12345`]: {
+      ...issuedBuilt(), semester: id, snapshot: { ...issuedBuilt().snapshot, title },
+    },
+  });
+  const heads = (...list) => list.map(([id, scope, at]) => [id, published({ scope, publishedAt: at })]);
+
+  it('shows his own circular over his class and set, then the class over the set', async () => {
+    reset(
+      { ...given(CLASS_ID, 'Class'), ...given(SET_ID, 'Set'), ...given(STUDENT_ID, 'Mine') },
+      heads([CLASS_ID, 'class', '2027-01-05T10:00:00Z'], [SET_ID, 'set', '2027-01-06T10:00:00Z'],
+        [STUDENT_ID, 'student', '2027-01-04T10:00:00Z']),
+    );
+    assert.equal((await ask(mine())).body.circular.title, 'Mine');
+    reset(
+      { ...given(CLASS_ID, 'Class'), ...given(SET_ID, 'Set') },
+      heads([CLASS_ID, 'class', '2027-01-05T10:00:00Z'], [SET_ID, 'set', '2027-01-06T10:00:00Z']),
+    );
+    assert.equal((await ask(mine())).body.circular.title, 'Class');
+  });
+
+  it('never shows a circular he was not given, or one that is still a draft', async () => {
+    reset(
+      { ...given(CLASS_ID, 'Class') },
+      [[CLASS_ID, published({ scope: 'class', status: 'draft' })],
+        [STUDENT_ID, published({ scope: 'student' })]],
+    );
+    assert.equal((await ask(mine())).status, 404);
+  });
+});

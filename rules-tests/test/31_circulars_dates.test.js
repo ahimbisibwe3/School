@@ -24,19 +24,19 @@ describe('circulars: reporting dates', () => {
   it('the Registrar cannot write fees, requirements or the circular itself', async () => {
     await seed();
     const db = as('registrar1');
-    await assertFails(setDoc(doc(db, 'circulars/2027-01/classes/diplomaExtensionNursing_Y1S2'), {
+    await assertFails(setDoc(doc(db, 'circulars/20270105-1432-class-diplomaExtensionNursing-Y1S2/classes/diplomaExtensionNursing_Y1S2'), {
       programType: 'diplomaExtensionNursing', year: 1, semester: 2, label: 'x',
       lines: [{ name: 'Tuition', amount: 1 }], total: 1,
       plan: { startMinimum: 1, instalments: [], clearBy: 'x' }, requirements: [], ...stamp('registrar1'),
     }));
-    await assertFails(setDoc(doc(db, 'circulars/2027-01'), { title: 'Mine', ...stamp('registrar1') }));
+    await assertFails(setDoc(doc(db, 'circulars/20270105-1432-class-diplomaExtensionNursing-Y1S2'), { title: 'Mine', ...stamp('registrar1') }));
   });
 
   it('needs a circular, a real class key, a real date and a real time', async () => {
     const db = as('registrar1');
     await assertFails(setDoc(doc(db, datesPath), dates('registrar1')));
     await seed();
-    await assertFails(setDoc(doc(db, 'circulars/2027-01/dates/nonsense'), dates('registrar1')));
+    await assertFails(setDoc(doc(db, 'circulars/20270105-1432-class-diplomaExtensionNursing-Y1S2/dates/nonsense'), dates('registrar1')));
     await assertFails(setDoc(doc(db, datesPath), dates('registrar1', { reportingDate: '15 Jan 2027' })));
     await assertFails(setDoc(doc(db, datesPath), dates('registrar1', { reportingTime: '5pm' })));
     await assertFails(setDoc(doc(db, datesPath), dates('registrar1', { reportingTime: '24:00' })));

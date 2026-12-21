@@ -3,7 +3,7 @@
 const { doc, setDoc, serverTimestamp } = require('firebase/firestore');
 const { env } = require('./_helpers');
 
-const ID = '2027-01';
+const ID = '20270105-1432-class-diplomaExtensionNursing-Y1S2';
 const KEY = 'diplomaExtensionNursing_Y1S2';
 const parentPath = `circulars/${ID}`;
 const classPath = `circulars/${ID}/classes/${KEY}`;
@@ -22,6 +22,8 @@ const payment = {
 const parent = (uid, extra = {}) => ({
   semester: ID,
   title: 'January 2027',
+  scope: 'class',
+  target: 'diplomaExtensionNursing_Y1S2',
   status: 'draft',
   intro: 'Dear parents, guardians and students',
   closing: 'Thank you',

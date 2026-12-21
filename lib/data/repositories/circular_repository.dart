@@ -92,8 +92,17 @@ class CircularRepository {
     String to, {
     String? title,
     Set<String>? classKeys,
+    CircularScope? scope,
+    String? target,
   }) =>
-      _copyFromSemester(from, to, title: title, classKeys: classKeys);
+      _copyFromSemester(
+        from,
+        to,
+        title: title,
+        classKeys: classKeys,
+        scope: scope,
+        target: target,
+      );
 
   /// Fills the block for [toKey] from the one for [fromKey]; edit the rest.
   Future<void> copyClass(String semester, String fromKey, String toKey) =>

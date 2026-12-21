@@ -1,53 +1,126 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/constants/academic_structure.dart';
 import '../../../data/models/circular.dart';
+import '../../../data/models/circular_class.dart';
+import '../../../data/models/student_fee.dart';
+import '../../../widgets/forms/academic_structure_picker.dart';
 
-typedef NewCircular = ({String semester, String title, String? copyFrom});
+typedef NewCircular = ({
+  String id,
+  CircularScope scope,
+  String target,
+  String title,
+  String? copyFrom,
+});
 
-/// Asks for the month the semester starts and a title; offers to start from
-/// the latest circular. Null if cancelled.
+/// Asks who the circular is for (a class, a set or one student), then the
+/// target and a title; offers to start from the latest circular. The id is
+/// made from the date and time now, the scope and the target. Null if
+/// cancelled.
 Future<NewCircular?> showNewCircularDialog(
   BuildContext context, {
   String? latest,
-  required Set<String> taken,
 }) {
-  final semester = TextEditingController();
   final title = TextEditingController();
+  final setNumber = TextEditingController();
+  final paymentCode = TextEditingController();
+  var scope = CircularScope.schoolClass;
+  ProgramType? track;
+  int? year;
+  int? semester;
   var copy = latest != null;
   String? error;
+
+  String? targetFor() {
+    switch (scope) {
+      case CircularScope.schoolClass:
+        if (track == null || year == null || semester == null) return null;
+        return CircularClass.keyFor(track!, year!, semester!);
+      case CircularScope.classSet:
+        final n = int.tryParse(setNumber.text.trim());
+        return n == null || n < 1 ? null : '$n';
+      case CircularScope.student:
+        final code = paymentCode.text.trim().toUpperCase();
+        return StudentFee.numberError(code) == null ? code : null;
+    }
+  }
+
   return showDialog<NewCircular>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
         title: const Text('New circular'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: semester,
-              decoration: const InputDecoration(
-                labelText: 'Month the semester starts',
-                hintText: '2027-09',
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Who is it for?'),
+              const SizedBox(height: 8),
+              SegmentedButton<CircularScope>(
+                showSelectedIcon: false,
+                segments: [
+                  for (final s in CircularScope.values)
+                    ButtonSegment(value: s, label: Text(s.label)),
+                ],
+                selected: {scope},
+                onSelectionChanged: (v) => setState(() {
+                  scope = v.first;
+                  error = null;
+                }),
               ),
-            ),
-            TextField(
-              controller: title,
-              decoration: const InputDecoration(labelText: 'Title'),
-            ),
-            if (latest != null)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('Start from the $latest circular'),
-                subtitle: const Text('Wording and fees; not the dates.'),
-                value: copy,
-                onChanged: (v) => setState(() => copy = v),
+              const SizedBox(height: 12),
+              if (scope == CircularScope.schoolClass)
+                AcademicStructurePicker(
+                  onChanged: (t, y, s) {
+                    track = t;
+                    year = y;
+                    semester = s;
+                  },
+                ),
+              if (scope == CircularScope.classSet)
+                TextField(
+                  controller: setNumber,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Set number'),
+                ),
+              if (scope == CircularScope.student) ...[
+                TextField(
+                  controller: paymentCode,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                    labelText: "Student's payment code",
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Text(
+                    'For a special case. It is shown to this student only.',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              TextField(
+                controller: title,
+                decoration: const InputDecoration(labelText: 'Title'),
               ),
-            if (error != null)
-              Text(
-                error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-          ],
+              if (latest != null)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Start from the latest circular'),
+                  subtitle: const Text('Wording and fees; not the dates.'),
+                  value: copy,
+                  onChanged: (v) => setState(() => copy = v),
+                ),
+              if (error != null)
+                Text(
+                  error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -56,19 +129,22 @@ Future<NewCircular?> showNewCircularDialog(
           ),
           FilledButton(
             onPressed: () {
-              final id = semester.text.trim();
-              if (!Circular.isSemesterId(id)) {
-                setState(
-                  () => error =
-                      'Use the month the semester starts, like 2027-09.',
-                );
-              } else if (taken.contains(id)) {
-                setState(() => error = 'There is already a circular for $id.');
+              final target = targetFor();
+              if (target == null) {
+                setState(() => error = switch (scope) {
+                      CircularScope.schoolClass =>
+                        'Choose the track, year and semester.',
+                      CircularScope.classSet => 'Enter the set number.',
+                      CircularScope.student =>
+                        "Enter the student's payment code.",
+                    });
               } else if (title.text.trim().isEmpty) {
                 setState(() => error = 'Give the circular a title.');
               } else {
                 Navigator.pop(context, (
-                  semester: id,
+                  id: Circular.newId(scope, target, DateTime.now()),
+                  scope: scope,
+                  target: target,
                   title: title.text.trim(),
                   copyFrom: copy ? latest : null,
                 ));

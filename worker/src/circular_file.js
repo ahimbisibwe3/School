@@ -10,9 +10,10 @@ import { verifyIdTokenClaims } from './token.js';
 import { read } from './service_account.js';
 import { identify } from './fees_identity.js';
 import { upload } from './file_store.js';
-import { newestPublished } from './circular_pick.js';
+import { pickIssued } from './circular_pick.js';
 
-const SEMESTER = /^\d{4}-(0[1-9]|1[0-2])$/;
+// A circular id: date, time, who it is for and the target (older month ids too).
+const SEMESTER = /^(\d{4}-(0[1-9]|1[0-2])|\d{8}-\d{4}-(class|set|student)-[A-Za-z0-9-]{1,48})$/;
 const CODE = /^[A-Z0-9]{4,10}$/;
 
 export function parseCircularKey(pathname) {
@@ -82,8 +83,7 @@ export async function studentCircularFile(request, env) {
   const clone = request.clone();
   const inline = (await clone.json().catch(() => ({})))?.inline === true;
   const { code } = await identify(request, env, 'You do not have access to this circular.');
-  const head = await newestPublished(env);
-  const issued = head && await read(env, `circular_issued/${head.id}_${code}`);
+  const issued = (await pickIssued(env, code))?.issued;
   if (issued?.kind !== 'file' || !issued.file?.key) {
     throw new HttpError(404, 'There is no file for your circular.');
   }

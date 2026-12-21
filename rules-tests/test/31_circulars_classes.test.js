@@ -60,7 +60,7 @@ describe('circulars: a class block', () => {
     await assertFails(setDoc(doc(db, classPath), classBlock('bursar1', { year: 2 })));
     await assertFails(setDoc(doc(db, classPath), classBlock('bursar1', { programType: 'diplomaDirectNursing' })));
     await assertFails(setDoc(doc(db, classPath), classBlock('bursar1', { semester: 3 })));
-    await assertFails(setDoc(doc(db, 'circulars/2027-01/classes/anything'), classBlock('bursar1')));
+    await assertFails(setDoc(doc(db, 'circulars/20270105-1432-class-diplomaExtensionNursing-Y1S2/classes/anything'), classBlock('bursar1')));
   });
 
   it('refuses bad amounts, empty or oversize lists and unknown fields', async () => {

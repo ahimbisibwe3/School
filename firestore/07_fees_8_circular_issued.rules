@@ -44,7 +44,7 @@
     }
 
     function isIssuedPath(id) {
-      return id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}');
+      return id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}');
     }
 
     match /circular_issued/{id} {

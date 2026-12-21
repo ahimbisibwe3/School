@@ -4,11 +4,35 @@ export 'circular_payment.dart';
 
 enum CircularStatus { draft, published }
 
+/// Who a circular is for. A class or a set is the common case; one student is
+/// for a special case.
+enum CircularScope {
+  schoolClass('class', 'Class'),
+  classSet('set', 'Set'),
+  student('student', 'Student');
+
+  final String key;
+  final String label;
+  const CircularScope(this.key, this.label);
+
+  static CircularScope fromKey(String? key) => values.firstWhere(
+        (s) => s.key == key,
+        orElse: () => CircularScope.schoolClass,
+      );
+}
+
 /// The wording of one semester's circular. Its class blocks and dates are
 /// separate documents, so each has its own owner.
 class Circular {
-  /// `YYYY-MM`, the month the semester starts. Also the document id.
+  /// The circular's id, also the document id: the date and time it was made,
+  /// who it is for, and the target, like `20270105-1432-set-6`. (Still called
+  /// `semester` because issued circulars, balances and reminders point to it
+  /// by this name.)
   final String semester;
+
+  /// Who it is for, and the class key, set number or payment code.
+  final CircularScope scope;
+  final String target;
   final String title;
   final CircularStatus status;
   final String intro;
@@ -19,6 +43,8 @@ class Circular {
   const Circular({
     required this.semester,
     required this.title,
+    this.scope = CircularScope.schoolClass,
+    this.target = '',
     this.status = CircularStatus.draft,
     this.intro = '',
     this.closing = '',
@@ -26,8 +52,18 @@ class Circular {
     this.publishedAt,
   });
 
-  static bool isSemesterId(String id) =>
-      RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(id);
+  static bool isCircularId(String id) =>
+      RegExp(r'^\d{8}-\d{4}-(class|set|student)-[A-Za-z0-9-]{1,48}$')
+          .hasMatch(id);
+
+  /// A new id from [now], the scope and the target (letters and digits only;
+  /// anything else becomes a dash).
+  static String newId(CircularScope scope, String target, DateTime now) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final safe = target.trim().replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-');
+    return '${now.year}${two(now.month)}${two(now.day)}-'
+        '${two(now.hour)}${two(now.minute)}-${scope.key}-$safe';
+  }
 
   bool get isDraft => status == CircularStatus.draft;
 
@@ -41,6 +77,8 @@ class Circular {
       Circular(
         semester: semester,
         title: map['title'] as String? ?? '',
+        scope: CircularScope.fromKey(map['scope'] as String?),
+        target: map['target'] as String? ?? '',
         status: map['status'] == 'published'
             ? CircularStatus.published
             : CircularStatus.draft,
@@ -57,6 +95,8 @@ class Circular {
   Map<String, dynamic> toMap() => {
         'semester': semester,
         'title': title.trim(),
+        'scope': scope.key,
+        'target': target,
         'status': 'draft',
         'intro': intro,
         'closing': closing,
@@ -64,8 +104,9 @@ class Circular {
       };
 
   List<String> get problems => [
-        if (!isSemesterId(semester))
-          'Use the month the semester starts, like 2027-09.',
+        if (!isCircularId(semester)) 'This circular has no valid id.',
+        if (target.isEmpty || target.length > 60)
+          'Say who the circular is for.',
         if (title.trim().isEmpty || title.trim().length > 120)
           'Give the circular a title of up to 120 letters.',
         if (intro.length > 2000 || closing.length > 2000)
@@ -77,9 +118,17 @@ class Circular {
       ];
 
   /// A new draft for [to] with the same wording and payment details.
-  Circular copyAsDraft(String to, {String? title}) => Circular(
+  Circular copyAsDraft(
+    String to, {
+    String? title,
+    CircularScope? scope,
+    String? target,
+  }) =>
+      Circular(
         semester: to,
         title: title ?? this.title,
+        scope: scope ?? this.scope,
+        target: target ?? this.target,
         intro: intro,
         closing: closing,
         payment: payment,

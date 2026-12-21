@@ -6,23 +6,25 @@ extension CircularCopy on CircularRepository {
     String to, {
     String? title,
     Set<String>? classKeys,
+    CircularScope? scope,
+    String? target,
   }) async {
     await CircularRepository._gate.hold(
       PendingType.circularCopy,
       target: to,
-      summary: 'Start the $to circular from $from',
+      summary: 'Start circular $to from $from',
       payload: () => {
         'from': from,
         'to': to,
         'title': title,
         'classKeys': classKeys?.toList(),
+        'scope': scope?.key,
+        'target': target,
       },
     );
     await _run(() async {
-        if (!Circular.isSemesterId(to) || from == to) {
-          throw const CircularFailure(
-            'Use a different month for the new semester, like 2027-09.',
-          );
+        if (!Circular.isCircularId(to) || from == to) {
+          throw const CircularFailure('This is not a new circular id.');
         }
         final source = await _circular(from).get();
         if (!source.exists) {
@@ -37,7 +39,12 @@ extension CircularCopy on CircularRepository {
         ];
         // The parent goes first: the rules let a class block in only while the
         // circular exists as a draft.
-        await saveDraft(_parse(source).copyAsDraft(to, title: title));
+        await saveDraft(_parse(source).copyAsDraft(
+          to,
+          title: title,
+          scope: scope,
+          target: target,
+        ));
         final batch = _firestore.batch();
         for (final c in blocks) {
           batch.set(

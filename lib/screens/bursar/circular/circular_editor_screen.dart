@@ -56,7 +56,7 @@ class _CircularEditorScreenState extends State<CircularEditorScreen> {
             _filled = true;
           }
           return Scaffold(
-            appBar: AppBar(title: Text('Circular ${widget.semester}')),
+            appBar: AppBar(title: Text(c?.title ?? 'Circular')),
             body: c == null
                 ? Center(
                     child: circular.connectionState == ConnectionState.waiting

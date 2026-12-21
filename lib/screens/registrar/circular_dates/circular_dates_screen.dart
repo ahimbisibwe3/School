@@ -56,7 +56,7 @@ class _CircularDatesScreenState extends State<CircularDatesScreen> {
                     for (final c in all)
                       DropdownMenuItem(
                         value: c.semester,
-                        child: Text('${c.title} (${c.semester})'),
+                        child: Text('${c.title} (${c.scope.label}: ${c.target})'),
                       ),
                   ],
                   onChanged: (v) => setState(() => _semester = v),

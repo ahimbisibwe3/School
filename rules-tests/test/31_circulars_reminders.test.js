@@ -6,9 +6,9 @@ const { as, anon } = require('./_helpers');
 const { stamp, seed, autoVerifyOff, KEY } = require('./_circular_fixtures');
 
 describe('circulars: reminders in the middle of a semester', () => {
-  const path = (n = 1) => `circular_reminders/2027-01_PN12345_${n}`;
+  const path = (n = 1) => `circular_reminders/20270105-1432-class-diplomaExtensionNursing-Y1S2_PN12345_${n}`;
   const body = (uid, extra = {}) => ({
-    semester: '2027-01', paymentNumber: 'PN12345', seq: 1, classKey: KEY,
+    semester: '20270105-1432-class-diplomaExtensionNursing-Y1S2', paymentNumber: 'PN12345', seq: 1, classKey: KEY,
     tuitionOwed: 780000, tuitionBehind: 0,
     requirementsMissing: [{ name: 'Brooms', quantity: '2' }],
     requirementsBehind: [], note: 'Please pay by Friday', sentAt: serverTimestamp(),

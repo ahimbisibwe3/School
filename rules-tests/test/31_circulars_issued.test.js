@@ -6,9 +6,9 @@ const { as } = require('./_helpers');
 const { stamp, seed, autoVerifyOff, KEY } = require('./_circular_fixtures');
 
 describe('circulars: a student is given his own circular', () => {
-  const path = 'circular_issued/2027-01_PN12345';
+  const path = 'circular_issued/20270105-1432-class-diplomaExtensionNursing-Y1S2_PN12345';
   const built = (uid, extra = {}) => ({
-    semester: '2027-01',
+    semester: '20270105-1432-class-diplomaExtensionNursing-Y1S2',
     paymentNumber: 'PN12345',
     kind: 'built',
     classKey: KEY,
@@ -23,7 +23,7 @@ describe('circulars: a student is given his own circular', () => {
     snapshot: undefined,
     file: {
       name: 'circular.pdf',
-      key: 'circulars/2027-01/PN12345/circular.pdf',
+      key: 'circulars/20270105-1432-class-diplomaExtensionNursing-Y1S2/PN12345/circular.pdf',
       contentType: 'application/pdf',
       size: 5000,
     },
@@ -44,7 +44,7 @@ describe('circulars: a student is given his own circular', () => {
     await seed('published');
     const db = as('bursar1');
     await assertSucceeds(setDoc(doc(db, path), noUndefined(uploaded('bursar1'))));
-    await assertFails(setDoc(doc(db, 'circular_issued/2027-01_PN99999'), noUndefined(
+    await assertFails(setDoc(doc(db, 'circular_issued/20270105-1432-class-diplomaExtensionNursing-Y1S2_PN99999'), noUndefined(
       uploaded('bursar1', { paymentNumber: 'PN99999' }),
     )));
   });
@@ -54,7 +54,7 @@ describe('circulars: a student is given his own circular', () => {
     await assertSucceeds(setDoc(doc(as('bursarasst1'), path), built('bursarasst1')));
     await autoVerifyOff('bursar');
     await assertFails(setDoc(
-      doc(as('bursarasst1'), 'circular_issued/2027-01_PN22222'),
+      doc(as('bursarasst1'), 'circular_issued/20270105-1432-class-diplomaExtensionNursing-Y1S2_PN22222'),
       built('bursarasst1', { paymentNumber: 'PN22222' }),
     ));
   });

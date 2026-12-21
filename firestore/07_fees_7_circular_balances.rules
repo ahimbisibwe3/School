@@ -27,11 +27,11 @@
     match /circular_balances/{id} {
       allow read: if isBursarDuty();
       allow create, update: if isBursarWriter()
-        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}')
         && isCircularDraft(id.split('_')[0])
         && isCarriedBalance(request.resource.data, id)
         && isFeeStamp();
       allow delete: if isBursarWriter()
-        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}')
         && isCircularDraft(id.split('_')[0]);
     }

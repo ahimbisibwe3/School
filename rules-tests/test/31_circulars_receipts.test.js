@@ -6,7 +6,7 @@ const { as } = require('./_helpers');
 const { stamp } = require('./_circular_fixtures');
 
 describe('circulars: requirements received', () => {
-  const path = 'circular_receipts/2027-01_PN12345';
+  const path = 'circular_receipts/20270105-1432-class-diplomaExtensionNursing-Y1S2_PN12345';
   const record = (uid, extra = {}) => ({ items: { r1: true, r2: false }, ...stamp(uid), ...extra });
 
   it('the senior Bursar records what a student brought; the Bursar side reads it', async () => {
@@ -25,7 +25,7 @@ describe('circulars: requirements received', () => {
   it('needs a real id and a map of items, with no unknown fields', async () => {
     const db = as('bursar1');
     await assertFails(setDoc(doc(db, 'circular_receipts/January_PN12345'), record('bursar1')));
-    await assertFails(setDoc(doc(db, 'circular_receipts/2027-01_pn'), record('bursar1')));
+    await assertFails(setDoc(doc(db, 'circular_receipts/20270105-1432-class-diplomaExtensionNursing-Y1S2_pn'), record('bursar1')));
     await assertFails(setDoc(doc(db, path), record('bursar1', { items: 'all' })));
     await assertFails(setDoc(doc(db, path), record('bursar1', { sneaky: 1 })));
   });

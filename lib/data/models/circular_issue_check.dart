@@ -3,7 +3,7 @@ part of 'circular_issue.dart';
 /// What is wrong with a circular before it is given to a student.
 extension CircularIssueCheck on CircularIssue {
   List<String> get problems => [
-        if (!Circular.isSemesterId(semester))
+        if (!Circular.isCircularId(semester))
           'Use the month the circular is for, like 2027-09.',
         if (!RegExp(r'^[A-Z0-9]{4,10}$').hasMatch(paymentNumber))
           'Enter the payment code (4 to 10 letters or digits).',

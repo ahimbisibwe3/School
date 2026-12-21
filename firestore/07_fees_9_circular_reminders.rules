@@ -34,7 +34,7 @@
     match /circular_reminders/{id} {
       allow read: if isBursarDuty();
       allow create: if isBursarWriter()
-        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}_[0-9]{1,2}')
+        && id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}_[0-9]{1,2}')
         && exists(/databases/$(database)/documents/circulars/$(id.split('_')[0]))
         && !isCircularDraft(id.split('_')[0])
         && isReminderBody(request.resource.data, id)

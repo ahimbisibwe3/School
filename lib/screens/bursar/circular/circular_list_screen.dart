@@ -23,7 +23,6 @@ class _CircularListScreenState extends State<CircularListScreen> {
     final choice = await showNewCircularDialog(
       context,
       latest: existing.isEmpty ? null : existing.first.semester,
-      taken: {for (final c in existing) c.semester},
     );
     if (choice == null || !mounted) return;
     final from = choice.copyFrom;
@@ -31,17 +30,24 @@ class _CircularListScreenState extends State<CircularListScreen> {
       context,
       () => from == null
           ? _repository.saveDraft(
-              Circular(semester: choice.semester, title: choice.title),
+              Circular(
+                semester: choice.id,
+                title: choice.title,
+                scope: choice.scope,
+                target: choice.target,
+              ),
             )
           : _repository.copyFromSemester(
               from,
-              choice.semester,
+              choice.id,
               title: choice.title,
+              scope: choice.scope,
+              target: choice.target,
             ),
       done: 'Draft created.',
     );
     if (saved && mounted) {
-      context.push(AppRoutes.bursarCircularEdit, extra: choice.semester);
+      context.push(AppRoutes.bursarCircularEdit, extra: choice.id);
     }
   }
 
@@ -76,7 +82,7 @@ class _CircularListScreenState extends State<CircularListScreen> {
 
   Widget _tile(BuildContext context, Circular c) => ListTile(
     title: Text(c.title),
-    subtitle: Text('Semester starting ${c.semester}'),
+    subtitle: Text('${c.scope.label}: ${c.target}'),
     trailing: Chip(label: Text(c.isDraft ? 'Draft' : 'Published')),
     onTap: () => context.push(AppRoutes.bursarCircularEdit, extra: c.semester),
   );

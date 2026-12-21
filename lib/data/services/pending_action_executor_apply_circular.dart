@@ -27,6 +27,10 @@ extension PendingActionExecutorCircular on PendingActionExecutor {
           text('to'),
           title: p['title'] as String?,
           classKeys: (p['classKeys'] as List?)?.cast<String>().toSet(),
+          scope: p['scope'] == null
+              ? null
+              : CircularScope.fromKey(p['scope'] as String?),
+          target: p['target'] as String?,
         );
       case PendingType.circularCopyClass:
         return repo.copyClass(text('semester'), text('from'), text('to'));

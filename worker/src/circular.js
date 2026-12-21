@@ -8,7 +8,7 @@
 import { HttpError } from './common.js';
 import { read, query } from './service_account.js';
 import { identify } from './fees_identity.js';
-import { newestPublished } from './circular_pick.js';
+import { pickIssued } from './circular_pick.js';
 
 const pay = (p = {}) => ({
   schoolPay: p.schoolPay === true, noCash: p.noCash === true,
@@ -63,10 +63,9 @@ async function remindersFor(env, semester, code) {
 export async function circular(request, env) {
   const { code, records } = await identify(request, env, 'You do not have access to this circular.');
   const latest = [...records].sort((a, b) => b.year - a.year || b.semester - a.semester)[0];
-  const head = await newestPublished(env);
-  if (!head) throw new HttpError(404, 'No circular has been published yet.');
-  const issued = await read(env, `circular_issued/${head.id}_${code}`);
-  if (!issued) throw new HttpError(404, 'Your circular has not been given to you yet.');
+  const picked = await pickIssued(env, code);
+  if (!picked) throw new HttpError(404, 'Your circular has not been given to you yet.');
+  const { head, issued } = picked;
   const student = {
     name: latest.name, programType: latest.programType, year: latest.year, semester: latest.semester,
   };

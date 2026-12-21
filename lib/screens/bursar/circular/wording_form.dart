@@ -13,7 +13,12 @@ class WordingForm {
   bool schoolPay = true;
   bool noCash = true;
 
+  CircularScope scope = CircularScope.schoolClass;
+  String target = '';
+
   void fill(Circular c) {
+    scope = c.scope;
+    target = c.target;
     title.text = c.title;
     intro.text = c.intro;
     closing.text = c.closing;
@@ -26,6 +31,8 @@ class WordingForm {
 
   Circular build(String semester) => Circular(
     semester: semester,
+    scope: scope,
+    target: target,
     title: title.text.trim(),
     intro: intro.text,
     closing: closing.text,

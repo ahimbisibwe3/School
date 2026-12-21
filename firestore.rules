@@ -2008,7 +2008,9 @@ service cloud.firestore {
     }
 
 
-    // --- circulars --- One per semester, named YYYY-MM. Fees, requirements and
+    // --- circulars --- Each one is for a class, a set or one student, and is
+    // named by the date and time it was made, who it is for and the target,
+    // like 20270105-1432-set-6. Fees, requirements and
     // the payment plan change every semester and for every class, so none of
     // it is fixed in the app. Three owners, three places:
     //   circulars/{id}                    the Bursar: wording, payment details,
@@ -2055,11 +2057,16 @@ service cloud.firestore {
     }
 
     function isCircularBody(d, circularId) {
-      return d.keys().hasOnly(['semester', 'title', 'status', 'intro', 'closing',
-                               'payment', 'publishedAt', 'updatedBy', 'updatedAt'])
-        && d.keys().hasAll(['semester', 'title', 'status', 'intro', 'closing',
-                            'payment', 'updatedBy', 'updatedAt'])
-        && circularId.matches('[0-9]{4}-(0[1-9]|1[0-2])')
+      return d.keys().hasOnly(['semester', 'title', 'scope', 'target', 'status',
+                               'intro', 'closing', 'payment', 'publishedAt',
+                               'updatedBy', 'updatedAt'])
+        && d.keys().hasAll(['semester', 'title', 'scope', 'target', 'status',
+                            'intro', 'closing', 'payment', 'updatedBy',
+                            'updatedAt'])
+        && circularId.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}')
+        && d.scope in ['class', 'set', 'student']
+        && circularId.split('-')[2] == d.scope
+        && isCircularText(d.target, 60)
         && d.semester == circularId
         && isCircularText(d.title, 120)
         && d.status in ['draft', 'published']
@@ -2144,7 +2151,7 @@ service cloud.firestore {
     match /circular_receipts/{id} {
       allow read: if isBursarDuty();
       allow create, update: if isBursarWriter()
-        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}')
         && request.resource.data.keys().hasOnly(['items', 'updatedBy', 'updatedAt'])
         && request.resource.data.items is map
         && request.resource.data.items.size() <= 40
@@ -2180,12 +2187,12 @@ service cloud.firestore {
     match /circular_balances/{id} {
       allow read: if isBursarDuty();
       allow create, update: if isBursarWriter()
-        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}')
         && isCircularDraft(id.split('_')[0])
         && isCarriedBalance(request.resource.data, id)
         && isFeeStamp();
       allow delete: if isBursarWriter()
-        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}')
+        && id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}')
         && isCircularDraft(id.split('_')[0]);
     }
     // A student's own circular, once it has been given to him: `YYYY-MM_CODE`.
@@ -2234,7 +2241,7 @@ service cloud.firestore {
     }
 
     function isIssuedPath(id) {
-      return id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}');
+      return id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}');
     }
 
     match /circular_issued/{id} {
@@ -2294,7 +2301,7 @@ service cloud.firestore {
     match /circular_reminders/{id} {
       allow read: if isBursarDuty();
       allow create: if isBursarWriter()
-        && id.matches('[0-9]{4}-(0[1-9]|1[0-2])_[A-Z0-9]{4,10}_[0-9]{1,2}')
+        && id.matches('[0-9]{8}-[0-9]{4}-(class|set|student)-[A-Za-z0-9-]{1,48}_[A-Z0-9]{4,10}_[0-9]{1,2}')
         && exists(/databases/$(database)/documents/circulars/$(id.split('_')[0]))
         && !isCircularDraft(id.split('_')[0])
         && isReminderBody(request.resource.data, id)

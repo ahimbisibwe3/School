@@ -84,6 +84,12 @@ async function outbound(request) {
       return MfResponse.json(store.circulars.filter(([, c]) => c.status === want)
         .map(([id, c]) => ({ document: doc(c, `circulars/${id}`) })));
     }
+    if (from === 'circular_issued') {
+      const want = q.where.fieldFilter.value.stringValue; // the payment code asked for
+      return MfResponse.json(Object.entries(store.docs)
+        .filter(([path, d]) => path.startsWith('circular_issued/') && d.paymentNumber === want)
+        .map(([path, d]) => ({ document: doc(d, path) })));
+    }
     if (from === 'circular_reminders') {
       const want = q.where.fieldFilter.value.stringValue; // the payment code asked for
       return MfResponse.json(Object.entries(store.docs)
@@ -92,6 +98,11 @@ async function outbound(request) {
     }
     const code = q.where.fieldFilter.value.stringValue;
     return MfResponse.json(code === 'PN12345' || code === RECORD.studentNumber ? [{ document: doc(RECORD, 'a/PN12345_Y1S1') }] : [{}]);
+  }
+  const head = path.slice(1).match(/^circulars\/([^/]+)$/);
+  if (head) {
+    const hit = store.circulars.find(([id]) => id === head[1]);
+    return hit ? MfResponse.json(doc(hit[1], path.slice(1))) : new MfResponse('{}', { status: 404 });
   }
   const found = store.docs[path.slice(1)];
   return found ? MfResponse.json(doc(found)) : new MfResponse('{}', { status: 404 });
