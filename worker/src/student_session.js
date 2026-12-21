@@ -44,7 +44,7 @@ export async function studentSession(env, claims, link, readDoc = read) {
 
 // A guardian session (custom token with `guardianOf`/`guardianOfId`): the same
 // student, read-only. It lasts only while the student's account is live.
-async function guardianStudent(env, claims, readDoc = read) {
+export async function guardianStudent(env, claims, readDoc = read) {
   const key = claims.guardianOf;
   const owner = typeof key === 'string' && key
     ? await readDoc(env, `student_link_owners/${key}`) : null;

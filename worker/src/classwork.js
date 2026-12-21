@@ -3,7 +3,7 @@
 import { HttpError } from './common.js';
 import { jsonBody } from './device_common.js';
 import { json, signedIn } from './student_account.js';
-import { STUDYING, studentLink, studentSession } from './student_session.js';
+import { STUDYING, guardianStudent, studentLink, studentSession } from './student_session.js';
 
 // Smaller groups are never shown to the public.
 export const MIN_PUBLIC = 10;
@@ -160,9 +160,16 @@ async function change(request, env, tools) {
 // The signed-in student's classwork: their class only, their own mark only.
 async function mine(request, env, tools) {
   const claims = await signedIn(request, env, tools);
-  const link = await studentLink(env, claims.sub, tools.read);
-  if (!link) throw new HttpError(403, 'Link your student number first.');
-  const { student, studentNumber } = await studentSession(env, claims, link, tools.read);
+  // A parent or guardian sees what their student sees, read-only.
+  let session;
+  if (claims.guardianOf) {
+    session = await guardianStudent(env, claims, tools.read);
+  } else {
+    const link = await studentLink(env, claims.sub, tools.read);
+    if (!link) throw new HttpError(403, 'Link your student number first.');
+    session = await studentSession(env, claims, link, tools.read);
+  }
+  const { student, studentNumber } = session;
   const rows = await tools.query(env, '', where('classwork', 'programType', student.programType));
   return json({
     items: rows
