@@ -18,7 +18,7 @@ StudentFee fee(String code, String name, int year, int semester, int owed) =>
     );
 
 void main() {
-  const sem = '2027-01';
+  const sem = '20270105-0900-class-DNE-Y1';
   final fees = [
     fee('AAAA11', 'Zed', 1, 1, 0),
     fee('AAAA11', 'Zed', 1, 2, 300000),
