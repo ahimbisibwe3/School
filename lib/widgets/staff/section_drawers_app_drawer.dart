@@ -7,7 +7,6 @@ StaffDrawer appDrawer(
   BuildContext context, {
   String? current,
   bool onHome = false,
-  VoidCallback? onAddStaff,
 }) {
   final access = StaffAccess.of(context);
 
@@ -37,13 +36,11 @@ StaffDrawer appDrawer(
         onTap: () => go(route, id),
       );
 
-  final staffEntries =
-      _staffEntries(access, entry, act, onAddStaff);
   final studentEntries =
       _studentEntries(context, access, go, entry);
   final tutorEntries = _tutorEntries(access, entry);
   final academicEntries = _academicEntries(access, entry, act);
-  final sections = _drawerSections(access, current, go, staffEntries,
+  final sections = _drawerSections(access, current, go,
       studentEntries, tutorEntries, academicEntries);
 
   String? open;

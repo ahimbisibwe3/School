@@ -39,16 +39,6 @@ class _PrincipalStaffScreenState extends State<PrincipalStaffScreen> {
   String? _busyId;
 
   @override
-  void initState() {
-    super.initState();
-    // "Add staff" picked from another screen's drawer.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (DrawerActions.take('addStaff')) _addStaff();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -65,7 +55,6 @@ class _PrincipalStaffScreenState extends State<PrincipalStaffScreen> {
       drawer: appDrawer(
         context,
         current: 'staff',
-        onAddStaff: _addStaff,
       ),
       floatingActionButton: _viewerIsPrincipal
           ? FloatingActionButton.extended(

@@ -4,7 +4,6 @@ List<DrawerSection> _drawerSections(
   StaffAccess access,
   String? current,
   _GoTo go,
-  List<DrawerEntry> staffEntries,
   List<DrawerEntry> studentEntries,
   List<DrawerEntry> tutorEntries,
   List<DrawerEntry> academicEntries,
@@ -33,9 +32,9 @@ List<DrawerSection> _drawerSections(
     if (access.canManageStaff)
       DrawerSection(
         icon: Icons.badge,
-        label: 'Staff',
-        entries: staffEntries,
-        selected: holds(staffEntries),
+        label: 'All staff',
+        selected: current == 'staff',
+        onTap: () => go(AppRoutes.principalStaff, 'staff'),
       ),
     if (access.canManageStaff)
       DrawerSection(
