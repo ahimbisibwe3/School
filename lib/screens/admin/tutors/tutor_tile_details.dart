@@ -36,7 +36,7 @@ extension _TutorTileDetails on TutorTile {
         else
           const Text(
             'Waiting for the Principal or Deputy Principal to approve.',
-          )
+          ),
       // Tutors are assigned under Structure, beside each subject.
       if (!tutor.isPending && access.canAssignTutors)
         TutorAssignmentList(tutorId: tutor.id, tutorProvider: tutorProvider),
