@@ -44,6 +44,23 @@ class ResultsClassesScreen extends StatelessWidget {
                     child: ListTile(
                       title: Text(kTrackDefinitions[key.$1]?.label ?? key.$1.name),
                       subtitle: Text(_subtitle(key, classes[key]!)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ResultsStudentsScreen(
+                            programType: key.$1,
+                            year: key.$2,
+                            semester: key.$3,
+                            students: [
+                              for (final s in students)
+                                if (s.programType == key.$1 &&
+                                    s.year == key.$2 &&
+                                    s.semester == key.$3)
+                                  s,
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
               ],

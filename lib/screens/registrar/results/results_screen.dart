@@ -3,9 +3,13 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../data/models/coursework.dart';
 import '../../../data/models/intake.dart';
 import '../../../data/models/student_record.dart';
+import '../../../data/models/subject.dart';
+import '../../../data/repositories/coursework_repository.dart';
 import '../../../data/repositories/intake_repository.dart';
+import '../../../data/repositories/structure_repository.dart';
 import '../../../data/repositories/student_repository.dart';
 import '../../../widgets/common/app_empty_state.dart';
 import '../../../widgets/common/app_error_display.dart';
@@ -13,6 +17,8 @@ import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/staff/section_drawers.dart';
 
 part 'results_classes_screen.dart';
+part 'results_students_screen.dart';
+part 'results_student_screen.dart';
 
 /// Results: every intake, then its classes, then its students. Fetched from
 /// the intakes and student records, so nothing is typed here.
