@@ -58,9 +58,11 @@ extension _BursarAddFeeActions on _BursarAddFeeScreenState {
             _semester = student.semester;
             _pickerVersion++;
           }
+          _student = student;
           _lookupNote = 'Admission record found.';
         }
       });
+      if (student != null) _loadProfile(_studentNumber.text);
       _fillTuition();
       if (StudentFee.numberError(_number.text) == null) await _loadBalance();
     } catch (_) {

@@ -5,10 +5,15 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/fee_totals.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/student_listing.dart';
 import '../../../core/utils/student_number.dart';
 import '../../../data/models/student_entry.dart';
+import '../../../data/models/student_contact.dart';
 import '../../../data/models/student_fee.dart';
+import '../../../data/models/student_record.dart';
 import '../../../data/repositories/fee_repository.dart';
+import '../../../data/repositories/student_bio_repository.dart';
+import '../../../data/repositories/student_contact_repository.dart';
 import '../../../data/repositories/student_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/forms/academic_structure_picker.dart';
@@ -17,6 +22,7 @@ import '../../../widgets/forms/app_text_field.dart';
 part 'bursar_add_fee_actions.dart';
 part 'bursar_add_fee_actions_save.dart';
 part 'bursar_add_fee_fields.dart';
+part 'bursar_add_fee_profile.dart';
 
 /// New tuition record; "Find student" fills by student number. Never writes `students`.
 class BursarAddFeeScreen extends StatefulWidget {
@@ -50,6 +56,12 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
   int _pickerVersion = 0; // rebuilds the picker after a lookup
   String? _lookupNote;
 
+  /// The Registrar's admission record, bio data and contacts, read-only here.
+  StudentRecord? _student;
+  Map<String, String>? _bio;
+  StudentContact? _contact;
+  String? _profileNote;
+
   /// The student's records already on file; null until looked up.
   List<StudentFee>? _records;
   bool get _known => _records?.isNotEmpty ?? false;
@@ -68,6 +80,8 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
     if (from == null && entry != null) {
       _year = entry.year;
       _semester = entry.semester;
+      _student = entry.student;
+      _contact = entry.contact;
       // Fills the rest (payment code, class, tuition, balance) from the
       // student's records, so nothing has to be typed.
       if (entry.studentNumber.isNotEmpty) {

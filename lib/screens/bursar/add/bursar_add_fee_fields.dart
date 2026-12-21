@@ -18,6 +18,7 @@ extension _BursarAddFeeFields on _BursarAddFeeScreenState {
         label: const Text('Find student'),
       ),
       if (_lookupNote != null) Text(_lookupNote!),
+      ..._profileCard(context),
       const SizedBox(height: 12),
       AppTextField(
         controller: _name,
