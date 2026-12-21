@@ -7,6 +7,7 @@ import '../../data/models/public_post.dart';
 import '../../providers/auth_provider.dart';
 import '../registrar/timetables/timetable_list_screen.dart';
 import 'public_feed.dart';
+import 'public_results_screen.dart';
 
 part 'public_home_screen_new_post.dart';
 
@@ -50,6 +51,15 @@ class _PublicHomeScreenState extends State<PublicHomeScreen> {
         appBar: AppBar(
           title: const Text('CONFIGSCH Public Space'),
           actions: [
+            IconButton(
+              icon: const Icon(Icons.bar_chart),
+              tooltip: 'UHPAB results',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PublicResultsScreen(),
+                ),
+              ),
+            ),
             if (canReadLog)
               IconButton(
                 icon: const Icon(Icons.history),

@@ -3039,6 +3039,18 @@ service cloud.firestore {
     // that the marks were verified, with what it changed. Written once by the
     // Registrar and never edited or deleted. The Registrar, assistants and
     // Principal read.
+    // Percentages only, for the public. Groups under 10 are left out by the app.
+    match /public_result_stats/{semesterKey} {
+      allow read: if true;
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(['semesterKey', 'figures',
+             'publishedAt'])
+        && request.resource.data.semesterKey == semesterKey
+        && request.resource.data.figures is list
+        && request.resource.data.figures.size() <= 500
+        && request.resource.data.publishedAt == request.time;
+    }
+
     match /uhpab_publishes/{publishId} {
       function countOk(n) {
         return n is int && n >= 0 && n <= 100000;

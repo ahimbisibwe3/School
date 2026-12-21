@@ -13,16 +13,13 @@ extension _UhpabPublishStages on _UhpabPublishScreenState {
       ListTile(
         contentPadding: EdgeInsets.zero,
         title: const Text('Semester being published'),
-        subtitle: Text(key ?? 'Not set. Pick the semester start date.'),
-        trailing: TextButton(
-          onPressed: _pickSemester,
-          child: const Text('Change'),
-        ),
+        subtitle: Text(key ?? 'Not set. Set it in the Semester calendar.'),
       ),
       FilledButton(
         onPressed: key == null ? null : _load,
         child: const Text('Review what will change'),
       ),
+      if (key != null) _figuresButton(key),
     ];
   }
 
@@ -39,6 +36,7 @@ extension _UhpabPublishStages on _UhpabPublishScreenState {
         const Text('Nothing to publish for this semester.')
       else if (plan != null)
         PublishSummaryCard(plan: plan),
+      if (plan != null) ..._readiness(plan),
       const SizedBox(height: 16),
       Row(
         children: [
@@ -57,6 +55,38 @@ extension _UhpabPublishStages on _UhpabPublishScreenState {
       ),
     ];
   }
+
+  List<Widget> _readiness(PublishPlan plan) {
+    final missing = [
+      for (final o in plan.work)
+        if (o.missed.isNotEmpty)
+          '${o.student.name}: ${o.missed.map((m) => m.subjectName).join(', ')}',
+    ];
+    return [
+      _names('No result yet, will be recorded as missed', missing),
+      _names('Enrolled but not registered this semester', _unregistered),
+    ];
+  }
+
+  Widget _names(String title, List<String> names) => ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        title: Text('$title (${names.length})'),
+        children: [
+          for (final name in names) ListTile(dense: true, title: Text(name)),
+        ],
+      );
+
+  Widget _figuresButton(String key) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: OutlinedButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PublicFiguresScreen(semesterKey: key),
+            ),
+          ),
+          child: const Text('Public figures'),
+        ),
+      );
 
   List<Widget> _publishingStage() {
     return [
@@ -81,6 +111,7 @@ extension _UhpabPublishStages on _UhpabPublishScreenState {
       const Text(
         'Every automatic change was logged with its reason.',
       ),
+      if (_semesterKey case final key?) _figuresButton(key),
     ];
   }
 }

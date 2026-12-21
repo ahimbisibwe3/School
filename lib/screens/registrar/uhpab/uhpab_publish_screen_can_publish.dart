@@ -5,20 +5,6 @@ extension _UhpabPublishScreenStateCanPublish on _UhpabPublishScreenState {
   bool get _canPublish =>
       _verified && _typed.text.trim() == kPublishWord && !_alreadyRecorded;
 
-  Future<void> _pickSemester() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: SemesterEnd.parse(_semesterKey) ?? now,
-      firstDate: DateTime(now.year - 3),
-      lastDate: DateTime(now.year + 1),
-      helpText: 'The start date of the semester being published',
-    );
-    if (picked != null && mounted) {
-      setState(() => _semesterKey = SemesterEnd.format(picked));
-    }
-  }
-
   Future<void> _load() async {
     final key = _semesterKey;
     if (key == null) return;
@@ -29,9 +15,17 @@ extension _UhpabPublishScreenStateCanPublish on _UhpabPublishScreenState {
     try {
       final recorded = await _repository.isRecorded(key);
       final plan = await _repository.buildPlan(key);
+      final registered = {for (final o in plan.outcomes) o.student.id};
+      final students = await StudentRepository().watchAllStudents().first;
+      final unregistered = [
+        for (final s in students)
+          if (s.isEnrolled && !registered.contains(s.id))
+            '${s.name} · ${s.studentNumber}',
+      ]..sort();
       if (!mounted) return;
       setState(() {
         _plan = plan;
+        _unregistered = unregistered;
         _alreadyRecorded = recorded;
         _verified = false;
         _typed.clear();

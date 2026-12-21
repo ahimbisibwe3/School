@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/publish_rules.dart';
-import '../../../data/models/semester_end.dart';
 import '../../../data/repositories/semester_calendar_repository.dart';
+import '../../../data/repositories/student_repository.dart';
 import '../../../data/repositories/uhpab_publish_repository.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/staff/section_drawers.dart';
+import 'public_figures_screen.dart';
 import 'publish_summary_card.dart';
 
 part 'uhpab_publish_screen_can_publish.dart';
@@ -37,6 +38,7 @@ class _UhpabPublishScreenState extends State<UhpabPublishScreen> {
   _Stage _stage = _Stage.pick;
   String? _semesterKey;
   PublishPlan? _plan;
+  List<String> _unregistered = const [];
   String? _error;
   bool _verified = false;
   bool _alreadyRecorded = false;
