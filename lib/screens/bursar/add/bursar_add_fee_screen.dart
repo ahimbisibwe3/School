@@ -6,6 +6,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/utils/fee_totals.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/student_number.dart';
+import '../../../data/models/student_entry.dart';
 import '../../../data/models/student_fee.dart';
 import '../../../data/repositories/fee_repository.dart';
 import '../../../data/repositories/student_repository.dart';
@@ -22,7 +23,11 @@ class BursarAddFeeScreen extends StatefulWidget {
   /// Set when adding another semester for a student already listed.
   final StudentFee? from;
 
-  const BursarAddFeeScreen({super.key, this.from});
+  /// Set when a student without a fee record is tapped in the list: the form
+  /// opens already filled with who they are.
+  final StudentEntry? entry;
+
+  const BursarAddFeeScreen({super.key, this.from, this.entry});
 
   @override
   State<BursarAddFeeScreen> createState() => _BursarAddFeeScreenState();
@@ -30,10 +35,12 @@ class BursarAddFeeScreen extends StatefulWidget {
 
 class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _studentNumber = TextEditingController(text: widget.from?.studentNumber);
-  late final _name = TextEditingController(text: widget.from?.name);
-  late final _number =
-      TextEditingController(text: widget.from?.paymentNumber);
+  late final _studentNumber = TextEditingController(
+      text: widget.from?.studentNumber ?? widget.entry?.studentNumber);
+  late final _name =
+      TextEditingController(text: widget.from?.name ?? widget.entry?.name);
+  late final _number = TextEditingController(
+      text: widget.from?.paymentNumber ?? widget.entry?.paymentNumber);
   final _tuition = TextEditingController();
   final _brought = TextEditingController();
 
@@ -56,7 +63,20 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
   void initState() {
     super.initState();
     final from = widget.from;
-    _track = from?.programType;
+    final entry = widget.entry;
+    _track = from?.programType ?? entry?.programType;
+    if (from == null && entry != null) {
+      _year = entry.year;
+      _semester = entry.semester;
+      // Fills the rest (payment code, class, tuition, balance) from the
+      // student's records, so nothing has to be typed.
+      if (entry.studentNumber.isNotEmpty) {
+        _find();
+      } else {
+        _fillTuition();
+        if (entry.paymentNumber.isNotEmpty) _loadBalance();
+      }
+    }
     if (from != null) {
       final next = _after(from);
       _year = next?.$1;

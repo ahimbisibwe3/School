@@ -41,11 +41,6 @@ class _BursarDashboardScreenState extends State<BursarDashboardScreen> {
         title: const Text('Student fees'),
       ),
       drawer: feesDrawer(context, readOnly: widget.readOnly),
-      floatingActionButton: widget.readOnly ? null : FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.bursarAdd),
-        icon: const Icon(Icons.note_add),
-        label: const Text('Open student record'),
-      ),
       body: StreamBuilder<List<StudentFee>>(
         stream: _records,
         builder: (context, snapshot) {

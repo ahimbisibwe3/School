@@ -47,7 +47,8 @@ extension _BursarStudentTile on _BursarStudentsScreenState {
         extra: fee.id,
       );
     } else if (!widget.readOnly) {
-      context.push(AppRoutes.bursarAdd);
+      // No fee record yet: open the form already filled with this student.
+      context.push(AppRoutes.bursarAdd, extra: entry);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('This student has no fee record yet.')),

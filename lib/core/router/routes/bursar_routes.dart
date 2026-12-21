@@ -5,6 +5,7 @@ import '../../../screens/bursar/results/result_access_screen.dart';
 import '../../../screens/bursar/admissions/application_payments_screen.dart';
 import '../../../screens/bursar/add/bursar_add_fee_screen.dart';
 import '../../../screens/bursar/bulk/bursar_bulk_tuition_screen.dart';
+import '../../../data/models/student_entry.dart';
 import '../../../data/models/student_fee.dart';
 import '../../../screens/bursar/circular/circular_balances_screen.dart';
 import '../../../screens/bursar/circular/circular_class_screen.dart';
@@ -66,7 +67,10 @@ List<RouteBase> bursarRoutes() => [
     path: AppRoutes.bursarAdd,
     builder: (_, state) {
       final extra = state.extra;
-      return BursarAddFeeScreen(from: extra is StudentFee ? extra : null);
+      return BursarAddFeeScreen(
+        from: extra is StudentFee ? extra : null,
+        entry: extra is StudentEntry ? extra : null,
+      );
     },
   ),
   GoRoute(
