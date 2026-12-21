@@ -4,6 +4,8 @@ import 'package:school_app/data/models/circular_receipt.dart';
 import 'package:school_app/data/models/circular_reminder.dart';
 import 'package:school_app/data/models/circular_requirement.dart';
 
+const cid = '20270105-0900-class-DNE-Y1';
+
 const gloves = CircularRequirement(id: 'r1', name: 'Gloves', quantity: '2 boxes');
 const brooms = CircularRequirement(id: 'r2', name: 'Brooms', quantity: '2');
 
@@ -15,7 +17,7 @@ CircularReminder compute({
   int seq = 1,
 }) =>
     CircularReminder.compute(
-      semester: '2027-01', paymentNumber: 'PN12345', seq: seq,
+      semester: cid, paymentNumber: 'PN12345', seq: seq,
       classKey: 'certificateNursing_Y1S2', tuition: tuition, paid: paid,
       required: const [gloves, brooms], receipt: receipt, balance: balance,
     );
@@ -30,7 +32,7 @@ void main() {
   test('requirements missing are those not yet brought', () {
     expect(compute().requirementsMissing.length, 2);
     const receipt = CircularReceipt(
-      semester: '2027-01', paymentNumber: 'PN12345', items: {'r1': true},
+      semester: cid, paymentNumber: 'PN12345', items: {'r1': true},
     );
     final r = compute(receipt: receipt);
     expect(r.requirementsMissing.single.name, 'Brooms');
@@ -38,7 +40,7 @@ void main() {
 
   test('a balance from before is carried into the reminder', () {
     const balance = CarriedBalance(
-      semester: '2027-01', paymentNumber: 'PN12345', tuitionClear: false,
+      semester: cid, paymentNumber: 'PN12345', tuitionClear: false,
       tuitionBehind: 150000, requirementsClear: false,
       requirementsBehind: [BalanceItem(name: 'Mop', quantity: 3)],
     );
@@ -49,7 +51,7 @@ void main() {
 
   test('a student who owes nothing is not sent a reminder', () {
     const receipt = CircularReceipt(
-      semester: '2027-01', paymentNumber: 'PN12345',
+      semester: cid, paymentNumber: 'PN12345',
       items: {'r1': true, 'r2': true},
     );
     final r = compute(paid: 1280000, receipt: receipt);
@@ -57,10 +59,10 @@ void main() {
     expect(r.problems.length, 1);
   });
 
-  test('a reminder with something owed is valid; id is semester_code_n', () {
+  test('a reminder with something owed is valid; id is circular id_code_n', () {
     final r = compute(seq: 3);
     expect(r.problems, isEmpty);
-    expect(r.id, '2027-01_PN12345_3');
+    expect(r.id, '${cid}_PN12345_3');
     expect(compute(seq: 31).problems.length, 1);
   });
 

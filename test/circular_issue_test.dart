@@ -1,15 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_app/data/models/circular_issue.dart';
 
+const cid = '20270105-0900-class-DNE-Y1';
+
 IssuedFile file(String name, {int size = 1000}) => IssuedFile(
       name: name,
-      key: IssuedFile.keyFor('2027-01', 'PN12345', name),
+      key: IssuedFile.keyFor(cid, 'PN12345', name),
       contentType: 'application/pdf',
       size: size,
     );
 
 CircularIssue uploaded(IssuedFile f) =>
-    CircularIssue.uploaded('2027-01', 'PN12345', 'diplomaExtensionNursing_Y1S2', f);
+    CircularIssue.uploaded(cid, 'PN12345', 'diplomaExtensionNursing_Y1S2', f);
 
 void main() {
   test('an uploaded circular is valid', () {
@@ -28,13 +30,13 @@ void main() {
     expect(uploaded(wrongKey).problems.length, 1);
   });
 
-  test('a built circular needs its snapshot; ids are semester_code', () {
+  test('a built circular needs its snapshot; ids are circular id_code', () {
     const empty = CircularIssue(
-      semester: '2027-01', paymentNumber: 'PN12345',
+      semester: cid, paymentNumber: 'PN12345',
       kind: IssueKind.built, classKey: 'k',
     );
     expect(empty.problems.length, 1);
-    expect(empty.id, '2027-01_PN12345');
+    expect(empty.id, '${cid}_PN12345');
   });
 
   test('a correction keeps the original and logs who, when and why', () {

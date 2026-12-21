@@ -82,7 +82,11 @@ void main() {
   });
 
   group('publish problems', () {
-    const draft = Circular(semester: '2027-01', title: 'January 2027');
+    const draft = Circular(
+      semester: '20270105-0900-class-DNE-Y1',
+      target: 'DNE-Y1',
+      title: 'January 2027',
+    );
 
     test('a draft with valid classes can go out', () {
       expect(circularPublishProblems(draft, [dneYear1(), dndYear3()]), isEmpty);
@@ -90,7 +94,8 @@ void main() {
 
     test('a published circular cannot be published again', () {
       const done = Circular(
-        semester: '2027-01',
+        semester: '20270105-0900-class-DNE-Y1',
+        target: 'DNE-Y1',
         title: 'January 2027',
         status: CircularStatus.published,
       );
