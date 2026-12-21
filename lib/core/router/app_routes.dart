@@ -74,7 +74,6 @@ class AppRoutes {
   static const String registrarStudentBio = '/registrar/students/bio';
   static const String registrarStudentDetail = '/registrar/students/detail';
   static const String registrarCoursework = '/registrar/coursework';
-  static const String registrarStudentNumber = '/registrar/student-number';
 
   // Bursar
   static const String bursarDashboard = '/bursar/dashboard';

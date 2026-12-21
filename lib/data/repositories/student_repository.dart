@@ -77,6 +77,24 @@ class StudentRepository {
     }
   }
 
+  /// The student numbers already in one class (an intake and a track), so the
+  /// next student follows them. Staff only.
+  Future<List<String>> numbersInClass(String intake, ProgramType track) async {
+    try {
+      final query = await _students
+          .where('intake', isEqualTo: intake)
+          .where('programType', isEqualTo: track.name)
+          .get();
+      return [
+        for (final doc in query.docs) doc.data()['studentNumber'] as String,
+      ];
+    } on FirebaseException {
+      throw const UnknownFailure(
+        'Could not look up the class. Check your connection.',
+      );
+    }
+  }
+
   /// Every student whose set is [set]. Staff only (listing is not public).
   Future<List<StudentRecord>> inSet(num set) async {
     try {

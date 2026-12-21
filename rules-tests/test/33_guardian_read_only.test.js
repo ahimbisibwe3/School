@@ -13,7 +13,7 @@ describe('Guardian sessions are read-only and end with the student account', () 
     'student_discipline/ABC_1', 'student_placements/ABC_1', 'student_attendance/ABC_1',
   ];
   const OTHER_PATHS = ['students/stu2', 'student_numbers/OTHER_2', 'student_results/OTHER_2'];
-  const SHARED_PATHS = ['subjects/s1', 'topic_progress/s1', 'settings/studentNumber'];
+  const SHARED_PATHS = ['subjects/s1', 'topic_progress/s1'];
   const get = (db, p) => getDoc(doc(db, p));
   const guardianOfAbc = () => guardian('g1', 'ABC_1', 'stu1');
 
@@ -35,7 +35,6 @@ describe('Guardian sessions are read-only and end with the student account', () 
       }
       await setDoc(doc(db, 'subjects/s1'), { name: 'Anatomy' });
       await setDoc(doc(db, 'topic_progress/s1'), { subjectId: 's1', percent: 40 });
-      await setDoc(doc(db, 'settings/studentNumber'), { formats: [{ pattern: 'N#' }] });
     });
   });
 

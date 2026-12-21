@@ -42,9 +42,6 @@ extension PendingActionExecutorIntakeStudent on PendingActionExecutor {
         );
       case PendingType.studentReenter:
         return _reenter(p);
-      case PendingType.studentNumberFormat:
-        return StudentNumberRepository()
-            .save(List<String>.from(p['formats'] as List));
       default:
         return null;
     }

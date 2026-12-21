@@ -32,7 +32,7 @@ describe('Phase 3.5, student reads need a link (there is no PIN any more)', () =
   ];
   const OTHER_PATHS = READ_PATHS.map((p) => p.replace('stu1', 'stu2').replace('ABC_1', 'OTHER_2'));
   // Open to staff, tutors and any student with a live PIN session.
-  const SHARED_PATHS = ['subjects/s1', 'content_items/existing1', 'topic_progress/s1', 'settings/studentNumber'];
+  const SHARED_PATHS = ['subjects/s1', 'content_items/existing1', 'topic_progress/s1'];
   const future = () => Math.floor(Date.now() / 1000) + 3600;
   const past = () => Math.floor(Date.now() / 1000) - 60;
 
@@ -54,7 +54,6 @@ describe('Phase 3.5, student reads need a link (there is no PIN any more)', () =
         await setDoc(doc(db, `student_attendance/${n}`), { studentNumber: n, units: {} });
       }
       await setDoc(doc(db, 'topic_progress/s1'), { subjectId: 's1', percent: 40 });
-      await setDoc(doc(db, 'settings/studentNumber'), { formats: [{ pattern: 'N#' }] });
     });
   });
 
@@ -89,7 +88,7 @@ describe('Phase 3.5, student reads need a link (there is no PIN any more)', () =
     for (const p of [...READ_PATHS, ...SHARED_PATHS]) await assertFails(get(anon(), p));
   });
 
-  it('subjects, files, progress and the number formats open to a linked student', async () => {
+  it('subjects, files and progress open to a linked student', async () => {
     for (const p of SHARED_PATHS) await assertSucceeds(get(student('lk1'), p));
     for (const p of SHARED_PATHS) await assertSucceeds(get(student('lk2'), p));
   });
@@ -102,8 +101,8 @@ describe('Phase 3.5, student reads need a link (there is no PIN any more)', () =
     }
   });
 
-  it('the Bursar side looks students up by number and reads the number format only', async () => {
-    const lookup = ['students/stu1', 'student_numbers/ABC_1', 'students/stu2', 'settings/studentNumber'];
+  it('the Bursar side looks students up by number only', async () => {
+    const lookup = ['students/stu1', 'student_numbers/ABC_1', 'students/stu2'];
     for (const uid of ['bursar1', 'bursarasst1']) {
       for (const p of lookup) await assertSucceeds(get(as(uid), p));
       for (const p of ['student_results/ABC_1', 'student_discipline/ABC_1',
@@ -120,7 +119,7 @@ describe('Phase 3.5, student reads need a link (there is no PIN any more)', () =
     }
   });
 
-  it('active tutors read subjects, files, progress and formats but no student record', async () => {
+  it('active tutors read subjects, files and progress but no student record', async () => {
     for (const p of SHARED_PATHS) await assertSucceeds(get(as('tutor1'), p));
     for (const p of READ_PATHS) await assertFails(get(as('tutor1'), p));
   });

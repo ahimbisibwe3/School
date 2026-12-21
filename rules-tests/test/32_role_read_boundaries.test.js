@@ -19,7 +19,6 @@ describe('role read boundaries: student records', () => {
       for (const path of [...RECORDS, ...LOOKUP]) {
         await setDoc(doc(db, path), { studentNumber: 'ABC/1', status: 'active' });
       }
-      await setDoc(doc(db, 'settings/studentNumber'), { formats: ['x'] });
       await setDoc(doc(db, 'topic_progress/s1'), { subjectId: 's1', percent: 10 });
     });
   });
@@ -46,13 +45,7 @@ describe('role read boundaries: student records', () => {
     }
   });
 
-  it('the student number format and topic progress', async () => {
-    for (const uid of ['registrar1', 'regasst1', 'principal1', 'bursar1', 'bursarasst1', 'tutor1']) {
-      await assertSucceeds(getDoc(doc(as(uid), 'settings/studentNumber')));
-    }
-    for (const uid of ['askari1', 'publisher1', 'director1']) {
-      await assertFails(getDoc(doc(as(uid), 'settings/studentNumber')));
-    }
+  it('topic progress', async () => {
     for (const uid of ['registrar1', 'regasst1', 'principal1', 'tutor1']) {
       await assertSucceeds(getDoc(doc(as(uid), 'topic_progress/s1')));
     }

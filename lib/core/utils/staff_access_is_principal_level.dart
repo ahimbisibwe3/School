@@ -57,12 +57,10 @@ extension StaffAccessIsPrincipalLevel on StaffAccess {
   /// his Auto-verify is off.
   bool get canEditStructure => isRegistrarDuty;
 
-  /// Admission, intakes, re-entry and the number format are the Registrar's
+  /// Admission, intakes and re-entry are the Registrar's
   /// and his assistants' (an assistant's waits for approval while the
   /// Registrar's Auto-verify is off).
   bool get canRegisterStudents => isRegistrarDuty;
-
-  bool get canSetStudentNumberFormat => isRegistrarDuty;
 
   bool get canManageIntakes => isRegistrarDuty;
 
@@ -71,9 +69,6 @@ extension StaffAccessIsPrincipalLevel on StaffAccess {
   /// Result slips and transcripts: the Registrar and his assistants prepare
   /// them; only the Registrar signs, verifies and releases.
   bool get canPrepareDocuments => isRegistrarDuty;
-
-  /// Deleting the number format stays with the Registrar (as in rules).
-  bool get canDeleteStudentNumberFormat => isRegistrar;
 
   /// Coursework and attendance: Registrar only (as in rules).
   bool get canEnterCoursework => isRegistrarDuty;

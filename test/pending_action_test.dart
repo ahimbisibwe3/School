@@ -138,7 +138,6 @@ void main() {
         PendingType.intakeSets,
         PendingType.studentAdmit,
         PendingType.studentReenter,
-        PendingType.studentNumberFormat,
       ];
       for (final kind in kinds) {
         expect(kind.senior, Senior.registrar, reason: kind.wire);

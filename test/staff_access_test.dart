@@ -29,7 +29,6 @@ void main() {
         expect(a.canSeeFees, isTrue);
         expect(a.canEditStructure, isFalse);
         expect(a.canRegisterStudents, isFalse);
-        expect(a.canSetStudentNumberFormat, isFalse);
         expect(a.canEnterCoursework, isFalse);
         expect(a.canRecordAttendance, isFalse);
         expect(a.canManageResultAccess, isFalse);
@@ -45,7 +44,6 @@ void main() {
       expect(a.canSeeFees, isFalse);
       expect(a.canEditStructure, isTrue);
       expect(a.canRegisterStudents, isTrue);
-      expect(a.canSetStudentNumberFormat, isTrue);
       expect(a.canEnterCoursework, isTrue);
       expect(a.canRecordAttendance, isTrue);
       expect(a.canManageResultAccess, isFalse);
@@ -72,12 +70,9 @@ void main() {
         roles: [StaffRole.registrarAssistant],
       );
       expect(assistant.canRegisterStudents, isTrue);
-      expect(assistant.canSetStudentNumberFormat, isTrue);
       expect(assistant.canManageIntakes, isTrue);
       expect(assistant.canReenterStudents, isTrue);
       expect(assistant.canPrepareDocuments, isTrue);
-      expect(assistant.canDeleteStudentNumberFormat, isFalse);
-      expect(StaffAccess(UserRole.registrar).canDeleteStudentNumberFormat, isTrue);
       // A Bursar assistant gets none of this.
       final bursarAssistant = StaffAccess(
         UserRole.staffMember,

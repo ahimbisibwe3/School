@@ -25,6 +25,11 @@ extension _AdmitApplicantScreenStateAdmit on _AdmitApplicantScreenState {
         setState(() => _error = UnknownFailure(problem));
         return;
       }
+      if (!await confirmNumberPrefix(context, _students,
+              intake: intake!.id, track: track!, number: number) ||
+          !mounted) {
+        return;
+      }
       if (!await _sure(number) || !mounted) return;
     }
 
@@ -35,7 +40,7 @@ extension _AdmitApplicantScreenStateAdmit on _AdmitApplicantScreenState {
     final messenger = ScaffoldMessenger.of(context);
     try {
       if (_created == null) {
-        final mismatch = await StudentNumberRepository().check(number);
+        final mismatch = StudentNumber.basicError(number);
         if (mismatch != null) throw UnknownFailure(mismatch);
         await _students.createStudentRecord(
           studentNumber: number,

@@ -29,7 +29,15 @@ extension _AdminStudentsActions on _AdminStudentsScreenState {
 
     try {
       final set = _parseSet();
-      final mismatch = await StudentNumberRepository().check(studentNumber);
+      if (!await confirmNumberPrefix(context, _repository,
+              intake: _selectedIntake!.id,
+              track: _selectedTrack!,
+              number: studentNumber) ||
+          !mounted) {
+        setState(() => _isSubmitting = false);
+        return;
+      }
+      final mismatch = StudentNumber.basicError(studentNumber);
       if (mismatch != null) throw UnknownFailure(mismatch);
       await _repository.createStudentRecord(
         studentNumber: studentNumber,

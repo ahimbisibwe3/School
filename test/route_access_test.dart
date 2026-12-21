@@ -14,7 +14,6 @@ void main() {
         AppRoutes.registrarIntakes,
         AppRoutes.registrarReentry,
         AppRoutes.registrarReentryStudent,
-        AppRoutes.registrarStudentNumber,
         AppRoutes.registrarTutors,
         AppRoutes.registrarDepartedTutors,
       ]) {

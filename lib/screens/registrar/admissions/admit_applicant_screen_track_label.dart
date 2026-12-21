@@ -47,10 +47,15 @@ extension _AdmitApplicantScreenStateTrackLabel on _AdmitApplicantScreenState {
     if (track == null || intake == null) return;
     final set = intake.setFor(track);
     _set.text = set == null ? '' : Intake.formatSet(set);
-    final prefix =
-        StudentNumberSuggester.prefixFor(intake: intake.label, track: track);
     try {
-      final existing = await _students.numbersWithPrefix(prefix);
+      // The class's own prefix first (from the students already in it); the
+      // intake and track only start a class that has no students yet.
+      final inClass = await _students.numbersInClass(intake.id, track);
+      final prefix = StudentNumberSuggester.classPrefix(inClass) ??
+          StudentNumberSuggester.prefixFor(intake: intake.label, track: track);
+      final existing = inClass.isNotEmpty
+          ? inClass
+          : await _students.numbersWithPrefix(prefix);
       if (mounted && track == _track) {
         _number.text = StudentNumberSuggester.suggest(prefix, existing);
       }

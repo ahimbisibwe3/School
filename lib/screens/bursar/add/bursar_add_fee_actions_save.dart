@@ -17,7 +17,7 @@ extension _BursarAddFeeActionsSave on _BursarAddFeeScreenState {
       // A number already on file stays valid if the format has since changed.
       final number = StudentNumber.normalize(_studentNumber.text);
       if (number.isNotEmpty && number != widget.from?.studentNumber) {
-        final mismatch = await StudentNumberRepository().check(number);
+        final mismatch = StudentNumber.basicError(number);
         if (mismatch != null) throw UnknownFailure(mismatch);
       }
       final id = await FeeRepository().create(

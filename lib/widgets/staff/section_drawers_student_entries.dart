@@ -40,9 +40,6 @@ List<DrawerEntry> _studentEntries(
                 onRegisterStudent,
               ),
             ),
-          if (access.canSetStudentNumberFormat)
-            entry(Icons.pin, 'Student number format', 'student-number',
-                AppRoutes.registrarStudentNumber),
           if (access.canManageIntakes)
             entry(Icons.groups, 'Intakes', 'intakes',
                 AppRoutes.registrarIntakes),

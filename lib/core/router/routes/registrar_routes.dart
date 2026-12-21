@@ -22,7 +22,6 @@ import '../../../screens/registrar/documents/result_document_screen.dart';
 import '../../../screens/registrar/signed/signed_document_screen.dart';
 import '../../../screens/registrar/signed/signed_documents_screen.dart';
 import '../../../data/models/student_record.dart';
-import '../../../screens/registrar/student_number/student_number_format_screen.dart';
 import '../../../screens/admin/structure/admin_structure_screen.dart';
 import '../../../screens/admin/tutors/admin_tutors_screen.dart';
 import '../../../screens/registrar/circular_dates/circular_dates_screen.dart';

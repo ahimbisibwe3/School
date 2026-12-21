@@ -34,11 +34,6 @@ enum PendingType {
   intakeSets('intake.sets', Senior.registrar, 'Intake sets'),
   studentAdmit('student.admit', Senior.registrar, 'Register student'),
   studentReenter('student.reenter', Senior.registrar, 'Re-enter student'),
-  studentNumberFormat(
-    'studentNumber.format',
-    Senior.registrar,
-    'Student number format',
-  ),
   studentStatus('student.status', Senior.registrar, 'Change student status'),
   studentBio('student.bio', Senior.registrar, 'Edit student bio data'),
   studentContactRegistrar(

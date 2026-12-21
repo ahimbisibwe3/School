@@ -61,5 +61,4 @@ List<RouteBase> _registrarMoreRoutes() => [
           : const AdminStudentsScreen();
     },
   ),
-  GoRoute(path: AppRoutes.registrarStudentNumber, builder: (_, __) => const StudentNumberFormatScreen()),
 ];

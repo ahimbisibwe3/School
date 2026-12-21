@@ -78,10 +78,16 @@ extension _StudentAdmissionFields on _AdminStudentsScreenState {
     if (intake == null || track == null) return;
     final set = intake.setFor(track);
     _setController.text = set == null ? '' : Intake.formatSet(set);
-    _prefixController.text = StudentNumberSuggester.prefixFor(
-      intake: intake.label,
-      track: track,
-    );
+    String? usual;
+    try {
+      usual = StudentNumberSuggester.classPrefix(
+        await _repository.numbersInClass(intake.id, track),
+      );
+    } on AppFailure {
+      // The intake and track prefix is enough.
+    }
+    _prefixController.text = usual ??
+        StudentNumberSuggester.prefixFor(intake: intake.label, track: track);
     await _suggestNumber();
   }
 }

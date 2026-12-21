@@ -167,7 +167,6 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
     batch.set(doc(db, `student_movements/${person}/events/m1`), movement(uid));
     return batch.commit();
   };
-  const formats = (uid) => setDoc(doc(as(uid), 'settings/studentNumber'), { formats: ['##-@@@'], ...stamp(uid) });
 
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
@@ -201,12 +200,6 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
     await assertFails(updateDoc(doc(a, 'students/n1'), { name: 'Renamed' }));
   });
 
-  it('an assistant sets the student number format but cannot delete it', async () => {
-    await assertSucceeds(formats('regasst1'));
-    await assertFails(deleteDoc(doc(as('regasst1'), 'settings/studentNumber')));
-    await assertSucceeds(deleteDoc(doc(as('registrar1'), 'settings/studentNumber')));
-  });
-
   it('an assistant may create and edit a student bio', async () => {
     await assertSucceeds(setDoc(doc(as('regasst1'), 'student_bio/PN12345'), bio('regasst1')));
     await assertSucceeds(updateDoc(doc(as('regasst1'), 'student_bio/PN12345'), { district: 'Kampala', ...stamp('regasst1') }));
@@ -221,7 +214,6 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
     await assertFails(updateDoc(doc(a, 'intakes/JULY26'), { sets: { certificate: 17 }, ...stamp('regasst1') }));
     await assertFails(admitStudent(doc(a, 'students/a1'), admit()));
     await assertFails(reenter('regasst1'));
-    await assertFails(formats('regasst1'));
     await assertFails(setDoc(doc(a, 'student_bio/PN12345'), bio('regasst1')));
     await assertFails(setDoc(doc(a, `student_movements/${person}/events/m1`), movement('regasst1')));
     // The Registrar still can.
@@ -232,7 +224,6 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
   it('nobody else gains these powers', async () => {
     for (const uid of ['principal1', 'deputy1', 'bursar1', 'bursarasst1', 'askari1']) {
       await assertFails(setDoc(doc(as(uid), 'intakes/JAN28'), newIntake()));
-      await assertFails(formats(uid));
       await assertFails(reenter(uid));
     }
   });

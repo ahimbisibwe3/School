@@ -79,15 +79,3 @@
       allow delete: if false;
     }
 
-    // Staff, tutors and students (a guardian too, read-only).
-    match /settings/studentNumber {
-      allow get: if (isRecordsStaff() || isBursarDuty()) || isActiveTutor() || hasStudentView();
-      allow create, update: if isRegistrarWriter()
-        && request.resource.data.keys().hasOnly(['formats', 'updatedBy', 'updatedAt'])
-        && request.resource.data.formats is list
-        && request.resource.data.formats.size() >= 1
-        && request.resource.data.formats.size() <= 5
-        && isFeeStamp();
-      allow delete: if isRegistrar();
-    }
-

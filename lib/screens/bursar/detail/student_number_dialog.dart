@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/student_number.dart';
 import '../../../data/repositories/fee_repository.dart';
-import '../../../data/repositories/student_number_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/forms/app_text_field.dart';
 
@@ -31,7 +30,7 @@ class _StudentNumberDialogState extends State<StudentNumberDialog> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      final mismatch = await StudentNumberRepository().check(_studentNumber.text);
+      final mismatch = StudentNumber.basicError(_studentNumber.text);
       if (mismatch != null) throw UnknownFailure(mismatch);
       await widget.repository.attachStudentNumber(widget.paymentNumber, _studentNumber.text);
       if (mounted) Navigator.of(context).pop();

@@ -2501,18 +2501,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Staff, tutors and students (a guardian too, read-only).
-    match /settings/studentNumber {
-      allow get: if (isRecordsStaff() || isBursarDuty()) || isActiveTutor() || hasStudentView();
-      allow create, update: if isRegistrarWriter()
-        && request.resource.data.keys().hasOnly(['formats', 'updatedBy', 'updatedAt'])
-        && request.resource.data.formats is list
-        && request.resource.data.formats.size() >= 1
-        && request.resource.data.formats.size() <= 5
-        && isFeeStamp();
-      allow delete: if isRegistrar();
-    }
-
     // --- discipline_reports: the Registrar's inbox ---
     // A report stays here, off the student's profile, until the Registrar
     // verifies it (which creates the case) or ignores it. Ignoring moves it to

@@ -62,4 +62,29 @@ class StudentNumberSuggester {
     }
     return '$head${(highest + 1).toString().padLeft(width, '0')}';
   }
+
+  /// A number without its running digits: `ADM-JULY26-DNE-` for
+  /// `ADM-JULY26-DNE-024`.
+  static String prefixOf(String number) =>
+      StudentNumber.normalize(number).replaceFirst(RegExp(r'[0-9]+$'), '');
+
+  /// The prefix the class already uses: the most common one among [numbers]
+  /// (the later one on a tie). Null for an empty class, so the first student
+  /// is typed or taken from the intake and track.
+  static String? classPrefix(Iterable<String> numbers) {
+    final counts = <String, int>{};
+    String? best;
+    for (final number in numbers) {
+      final prefix = prefixOf(number);
+      if (prefix.isEmpty) continue;
+      final count = (counts[prefix] ?? 0) + 1;
+      counts[prefix] = count;
+      if (best == null ||
+          count > counts[best]! ||
+          (count == counts[best]! && prefix.compareTo(best) > 0)) {
+        best = prefix;
+      }
+    }
+    return best;
+  }
 }

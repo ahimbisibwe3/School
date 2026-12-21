@@ -11,7 +11,6 @@ bool registrarAssistantMay(String path) =>
     path.startsWith(AppRoutes.signedDocuments) ||
     path.startsWith(AppRoutes.registrarCoursework) ||
     path.startsWith(AppRoutes.registrarAttendance) ||
-    path.startsWith(AppRoutes.registrarStudentNumber) ||
     path == AppRoutes.disciplineInbox ||
     path.startsWith(AppRoutes.registrarIntakes) ||
     path == AppRoutes.registrarAdmissions ||

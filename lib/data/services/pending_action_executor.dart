@@ -35,7 +35,6 @@ import '../repositories/fee_repository.dart';
 import '../repositories/intake_repository.dart';
 import '../repositories/placement_repository.dart';
 import '../repositories/student_contact_repository.dart';
-import '../repositories/student_number_repository.dart';
 import '../repositories/student_reentry_repository.dart';
 import '../repositories/student_repository.dart';
 import '../repositories/trash_repository.dart';
