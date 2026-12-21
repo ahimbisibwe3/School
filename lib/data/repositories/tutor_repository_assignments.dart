@@ -41,6 +41,14 @@ extension TutorAssignments on TutorRepository {
     return [for (final doc in found.docs) doc.data()['tutorId'] as String];
   }
 
+  /// A subject's assignments, live.
+  Stream<List<TutorAssignment>> watchForSubject(String subjectId) {
+    return _assignments
+        .where('subjectId', isEqualTo: subjectId)
+        .snapshots()
+        .map((snap) => snap.docs.map(TutorAssignment.fromFirestore).toList());
+  }
+
   /// Tutors covering [topic]; mirrors coversTopic() in rules.
   Future<List<String>> tutorIdsCovering(String subjectId, String? topic) async {
     final found =

@@ -14,6 +14,7 @@ import '../../../widgets/staff/staff_drawer.dart';
 import 'name_dialog.dart';
 import 'add_subject_dialog.dart';
 import 'subject_topics_dialog.dart';
+import 'subject_tutors.dart';
 
 part 'structure_lists.dart';
 part 'admin_structure_actions.dart';

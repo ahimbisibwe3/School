@@ -46,7 +46,11 @@ extension _StructureLists on _AdminStructureScreenState {
               ),
             if (subjects.isNotEmpty) _heading('Subjects added'),
             for (final subject in subjects)
+            ...[
               _subjectTile(context, subject, canEdit),
+              if (StaffAccess.of(context).canAssignTutors)
+                SubjectTutors(key: ValueKey(subject.id), subject: subject),
+            ],
           ],
         );
       },

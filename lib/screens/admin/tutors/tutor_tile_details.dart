@@ -37,13 +37,7 @@ extension _TutorTileDetails on TutorTile {
           const Text(
             'Waiting for the Principal or Deputy Principal to approve.',
           )
-      // Assigning tutors to subjects is academic: the Registrar's.
-      else if (access.canAssignTutors)
-        OutlinedButton.icon(
-          icon: const Icon(Icons.add_link),
-          label: const Text('Assign to Subject'),
-          onPressed: () => _showAssignDialog(context),
-        ),
+      // Tutors are assigned under Structure, beside each subject.
       if (!tutor.isPending && access.canAssignTutors)
         TutorAssignmentList(tutorId: tutor.id, tutorProvider: tutorProvider),
       if (!tutor.isPending && access.canAssignTutors && access.canSuspendTutors)
