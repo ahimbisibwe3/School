@@ -41,6 +41,21 @@ extension _BursarStudentTile on _BursarStudentsScreenState {
   }
 
   void _open(BuildContext context, StudentEntry entry, StudentFee? fee) {
+    if (widget.pickMode) {
+      // A circular reaches a student through his payment code.
+      if (entry.paymentNumber.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'This student has no payment code yet. Open his record first.',
+            ),
+          ),
+        );
+      } else {
+        Navigator.of(context).pop(entry);
+      }
+      return;
+    }
     if (fee != null) {
       context.push(
         widget.readOnly ? AppRoutes.principalFeeRecord : AppRoutes.bursarRecord,

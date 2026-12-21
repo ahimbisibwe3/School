@@ -30,10 +30,17 @@ part 'bursar_students_tile.dart';
 
 /// Opens on the list of sets; a set opens to its classes and students. One
 /// search box finds a student in any set. [readOnly] is the Principal's view.
+/// With [pickMode] it is a picker: tapping a student closes the screen and
+/// returns that [StudentEntry].
 class BursarStudentsScreen extends StatefulWidget {
   final bool readOnly;
+  final bool pickMode;
 
-  const BursarStudentsScreen({super.key, this.readOnly = false});
+  const BursarStudentsScreen({
+    super.key,
+    this.readOnly = false,
+    this.pickMode = false,
+  });
 
   @override
   State<BursarStudentsScreen> createState() => _BursarStudentsScreenState();
@@ -80,15 +87,20 @@ class _BursarStudentsScreenState extends State<BursarStudentsScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: _set == null
-              ? const DrawerMenuButton()
+              ? (widget.pickMode ? const BackButton() : const DrawerMenuButton())
               : IconButton(
                   icon: const Icon(Icons.arrow_back),
                   tooltip: 'All sets',
                   onPressed: _backToSets,
                 ),
-          title: Text(_set == null ? 'Student fees' : _set!.label),
+          title: Text(
+            _set == null
+                ? (widget.pickMode ? 'Choose a student' : 'Student fees')
+                : _set!.label,
+          ),
         ),
-        drawer: feesDrawer(context, readOnly: widget.readOnly),
+        drawer:
+            widget.pickMode ? null : feesDrawer(context, readOnly: widget.readOnly),
         body: StreamBuilder<List<StudentEntry>>(
           stream: _entries,
           builder: (context, snapshot) {

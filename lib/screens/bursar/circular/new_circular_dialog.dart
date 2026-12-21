@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../data/models/circular.dart';
 import '../../../data/models/circular_class.dart';
-import '../../../data/models/student_fee.dart';
+import '../../../data/models/student_entry.dart';
+import '../directory/bursar_students_screen.dart';
 import '../../../widgets/forms/academic_structure_picker.dart';
 
 typedef NewCircular = ({
@@ -24,7 +25,7 @@ Future<NewCircular?> showNewCircularDialog(
 }) {
   final title = TextEditingController();
   final setNumber = TextEditingController();
-  final paymentCode = TextEditingController();
+  StudentEntry? student;
   var scope = CircularScope.schoolClass;
   ProgramType? track;
   int? year;
@@ -41,8 +42,8 @@ Future<NewCircular?> showNewCircularDialog(
         final n = int.tryParse(setNumber.text.trim());
         return n == null || n < 1 ? null : '$n';
       case CircularScope.student:
-        final code = paymentCode.text.trim().toUpperCase();
-        return StudentFee.numberError(code) == null ? code : null;
+        final code = student?.paymentNumber ?? '';
+        return code.isEmpty ? null : code;
     }
   }
 
@@ -86,12 +87,18 @@ Future<NewCircular?> showNewCircularDialog(
                   decoration: const InputDecoration(labelText: 'Set number'),
                 ),
               if (scope == CircularScope.student) ...[
-                TextField(
-                  controller: paymentCode,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: "Student's payment code",
-                  ),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.person_search),
+                  label: Text(student?.name ?? 'Choose a student'),
+                  onPressed: () async {
+                    final picked = await Navigator.of(context).push<StudentEntry>(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const BursarStudentsScreen(pickMode: true),
+                      ),
+                    );
+                    if (picked != null) setState(() => student = picked);
+                  },
                 ),
                 const Padding(
                   padding: EdgeInsets.only(top: 4),
@@ -135,8 +142,7 @@ Future<NewCircular?> showNewCircularDialog(
                       CircularScope.schoolClass =>
                         'Choose the track, year and semester.',
                       CircularScope.classSet => 'Enter the set number.',
-                      CircularScope.student =>
-                        "Enter the student's payment code.",
+                      CircularScope.student => 'Choose a student.',
                     });
               } else if (title.text.trim().isEmpty) {
                 setState(() => error = 'Give the circular a title.');
