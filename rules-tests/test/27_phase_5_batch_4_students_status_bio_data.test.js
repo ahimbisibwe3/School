@@ -107,7 +107,7 @@ describe('Phase 5, batch 4: students\' status, bio data and the Discipline inbox
     await assertSucceeds(setDoc(doc(a, 'student_bio/PN4'), edit));
     await switches({ registrar: false });
     await assertFails(setDoc(doc(a, 'student_bio/PN4'), { ...edit, district: 'Mbale' }));
-    for (const uid of ['principal1', 'bursar1', 'bursarasst1']) {
+    for (const uid of ['principal1']) {
       await assertFails(setDoc(doc(as(uid), 'student_bio/PN4'), { ...edit, updatedBy: uid }));
     }
   });

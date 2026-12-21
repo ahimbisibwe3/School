@@ -276,7 +276,7 @@ describe('Phase 5, student photos', () => {
       { dateOfBirth: '2005-01-31', officialPhoto: photo(size), updatedBy: uid, updatedAt: serverTimestamp() }, { merge: true });
     await assertSucceeds(bio('registrar1', 10));
     await assertFails(bio('registrar1', 204801));
-    await assertFails(bio('bursar1', 10));
+    await assertFails(bio('bursar1', 11));
     await assertFails(setDoc(doc(student('lk1'), `student_bio/${KEY}`), { officialPhoto: photo() }));
   });
 });

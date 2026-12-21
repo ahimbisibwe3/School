@@ -82,10 +82,13 @@ void main() {
           'September');
     });
 
-    test('the semester id is a month', () {
-      expect(Circular.isSemesterId('2027-09'), isTrue);
-      expect(Circular.isSemesterId('2027-13'), isFalse);
-      expect(Circular.isSemesterId('2027-9'), isFalse);
+    test('the circular id is date, time, scope and target', () {
+      final id = Circular.newId(
+          CircularScope.fromKey('student'), 'PN 123', DateTime(2027, 9, 5, 8, 7));
+      expect(id, '20270905-0807-student-PN-123');
+      expect(Circular.isCircularId(id), isTrue);
+      expect(Circular.isCircularId('2027-09'), isFalse);
+      expect(Circular.isCircularId('20270905-0807-other-A'), isFalse);
     });
 
     test('a blank title is a problem', () {

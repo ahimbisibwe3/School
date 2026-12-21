@@ -127,7 +127,7 @@ describe('Phase A: ownership split', () => {
     await assertFails(updateDoc(doc(as('registrar1'), 'students/stu1'), { status: 'terminated' }));
   });
 
-  it('student personal info: registrar and bursar sides read, only the registrar writes', async () => {
+  it('student personal info: registrar and bursar sides read and edit the text, principal and deputy only read', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'student_bio/PN12345'), {
         dateOfBirth: '2006-03-14', district: 'Gulu', village: 'Pece',
@@ -144,7 +144,8 @@ describe('Phase A: ownership split', () => {
     const edit = (uid) => updateDoc(doc(as(uid), 'student_bio/PN12345'), { district: 'Kampala', ...stamp(uid) });
     await assertSucceeds(edit('registrar1'));
     await assertSucceeds(edit('regasst1'));
-    for (const uid of ['principal1', 'deputy1', 'bursar1']) await assertFails(edit(uid));
+    await assertSucceeds(edit('bursar1'));
+    for (const uid of ['principal1', 'deputy1']) await assertFails(edit(uid));
   });
 
   it('only the registrar manages tutors\' content among staff; the principal only views', async () => {
