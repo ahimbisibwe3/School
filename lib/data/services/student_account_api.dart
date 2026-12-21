@@ -9,6 +9,7 @@ import '../../core/errors/app_failure.dart';
 
 part 'student_account_api_types.dart';
 part 'student_account_api_staff.dart';
+part 'student_account_api_classwork.dart';
 part 'student_account_api_extra.dart';
 part 'student_account_api_activation.dart';
 

@@ -8,6 +8,7 @@ import '../../../widgets/common/app_empty_state.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/coursework/coursework_list.dart';
+import '../../classwork/classwork_list_screen.dart';
 
 /// Live, so recalls disappear.
 class StudentResultsScreen extends StatefulWidget {
@@ -30,7 +31,19 @@ class _StudentResultsScreenState extends State<StudentResultsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My coursework results')),
+      appBar: AppBar(
+        title: const Text('My coursework results'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ClassworkListScreen(),
+              ),
+            ),
+            child: const Text('Classwork'),
+          ),
+        ],
+      ),
       body: StreamBuilder<List<CourseworkEntry>>(
         stream: _results,
         builder: (context, snapshot) {

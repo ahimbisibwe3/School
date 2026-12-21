@@ -118,7 +118,16 @@ class _ResultsStudentsScreenState extends State<ResultsStudentsScreen> {
             child: ListTile(
               title: Text(subject.name),
               subtitle: const Text('Enter coursework for the whole class'),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: IconButton(
+                icon: const Icon(Icons.assignment),
+                tooltip: 'View classwork',
+                onPressed: () => _open(
+                  SubjectClassworkScreen(
+                    subjectId: subject.id,
+                    subjectName: subject.name,
+                  ),
+                ),
+              ),
               onTap: () => _open(CourseworkScreen(subject: subject)),
             ),
           ),

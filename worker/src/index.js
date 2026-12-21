@@ -20,6 +20,9 @@ import { deviceRoute } from './routes_devices.js';
 import { studentRoute } from './routes_students.js';
 import { notificationRoute } from './routes_notifications.js';
 import { fileRoute } from './routes_files.js';
+import { classworkRoute } from './classwork.js';
+import { studentTools } from './route_tools.js';
+import { sendPush } from './fcm.js';
 
 async function handle(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
@@ -41,7 +44,8 @@ async function handle(request, env) {
     return uhpabResults(request, env);
   }
   const routed = deviceRoute(request, env, pathname) ??
-    studentRoute(request, env, pathname);
+    studentRoute(request, env, pathname) ??
+    classworkRoute(request, env, pathname, { ...studentTools, sendPush });
   if (routed) return routed;
   if (pathname.startsWith('/admissions/')) {
     return admissions(request, env, pathname,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/repositories/public_result_stats_repository.dart';
 import '../../widgets/common/app_loading_indicator.dart';
 import '../../widgets/common/result_figure_card.dart';
+import '../classwork/classwork_list_screen.dart';
 
 /// UHPAB pass percentages, open without sign-in.
 class PublicResultsScreen extends StatefulWidget {
@@ -17,7 +18,19 @@ class _PublicResultsScreenState extends State<PublicResultsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('UHPAB results')),
+      appBar: AppBar(
+        title: const Text('UHPAB results'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ClassworkListScreen(public: true),
+              ),
+            ),
+            child: const Text('Classwork'),
+          ),
+        ],
+      ),
       body: StreamBuilder<List<(String, List<ResultFigure>)>>(
         stream: _published,
         builder: (context, snap) {

@@ -4,6 +4,7 @@ import '../../../core/constants/academic_structure.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../data/models/subject.dart';
 import '../../../data/models/tutor_assignment.dart';
+import '../../classwork/subject_classwork_screen.dart';
 
 /// One assigned subject. The list loads every subject together, so a row
 /// never reads on its own.
@@ -53,6 +54,18 @@ class AssignedSubjectTile extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              IconButton(
+                icon: const Icon(Icons.assignment),
+                tooltip: 'Classwork',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SubjectClassworkScreen(
+                      subjectId: subject.id,
+                      subjectName: subject.name,
+                    ),
+                  ),
+                ),
+              ),
               IconButton(
                 icon: const Icon(Icons.upload_file),
                 tooltip: 'Upload content',
