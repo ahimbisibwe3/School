@@ -29,6 +29,7 @@ import '../../../widgets/profile/student_avatar.dart';
 import '../../registrar/bio/official_photo.dart';
 import 'student_account_section.dart';
 import 'student_set_dialog.dart';
+import '../../registrar/results/results_screen.dart';
 
 part 'student_detail_views.dart';
 part 'student_detail_actions.dart';

@@ -16,9 +16,6 @@ List<DrawerEntry> _academicEntries(
     if (access.canSeeAcademic)
       entry(Icons.calendar_month, 'Timetables', 'timetables',
           AppRoutes.registrarTimetables),
-    if (access.canEnterCoursework)
-      entry(Icons.grading, 'Coursework', 'coursework',
-          AppRoutes.registrarCoursework),
     if (access.canRecordAttendance)
       entry(Icons.event_available, 'Attendance', 'attendance',
           AppRoutes.registrarAttendance),

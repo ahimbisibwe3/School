@@ -28,6 +28,12 @@ extension _StudentDetailStudyChildren on _StudentDetailScreenState {
           CourseworkList(entries: entries, showStatus: true),
       ],
     ),
+    if (StaffAccess.of(context).isRegistrarDuty)
+      OutlinedButton.icon(
+        onPressed: () => _openResults(context),
+        icon: const Icon(Icons.fact_check),
+        label: const Text('Enter results'),
+      ),
     // The Registrar and his assistants prepare documents.
     if (StaffAccess.of(context).canPrepareDocuments) ...[
       const SizedBox(height: 8),
@@ -41,6 +47,29 @@ extension _StudentDetailStudyChildren on _StudentDetailScreenState {
       ),
     ],
     ];
+  }
+
+  Future<void> _openResults(BuildContext context) async {
+    final student = _student;
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final subjects = await StructureRepository().subjectsFor(
+        student.programType,
+        year: student.year,
+        semester: student.semester,
+      );
+      await navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ResultsStudentScreen(student: student, subjects: subjects),
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not load the subjects.')),
+      );
+    }
   }
 
   List<Widget> _timetableChildren(BuildContext context) {
