@@ -4,24 +4,12 @@ List<DrawerEntry> _academicEntries(
   StaffAccess access,
   _EntryBuilder entry,
   _Act act,
-  VoidCallback? onAddSubject,
 ) {
   // Everything about academics.
   return <DrawerEntry>[
     if (access.canSeeAcademic)
       entry(Icons.account_tree, 'Structure', 'structure',
           AppRoutes.registrarStructure),
-    if (access.canEditStructure)
-      DrawerEntry(
-        icon: Icons.add_circle_outline,
-        label: 'Add subject',
-        onTap: () => act(
-          'addSubject',
-          AppRoutes.registrarStructure,
-          'structure',
-          onAddSubject,
-        ),
-      ),
     if (access.canSeeAcademic)
       entry(Icons.calendar_month, 'Timetables', 'timetables',
           AppRoutes.registrarTimetables),

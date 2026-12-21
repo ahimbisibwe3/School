@@ -22,9 +22,8 @@ StaffDrawer homeDrawer(BuildContext context) =>
 StaffDrawer academicDrawer(
   BuildContext context, {
   required String current,
-  VoidCallback? onAddSubject,
 }) =>
-    appDrawer(context, current: current, onAddSubject: onAddSubject);
+    appDrawer(context, current: current);
 
 /// The Students screen. [onRegister] opens the registration panel there.
 StaffDrawer studentsDrawer(BuildContext context, {VoidCallback? onRegister}) =>

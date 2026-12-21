@@ -47,15 +47,8 @@ class _AdminStructureScreenState extends State<AdminStructureScreen> {
   Stream<List<Subject>>? _subjects;
   ProgramType? _subjectsTrack;
 
-  @override
-  void initState() {
-    super.initState();
-    // "Add subject" picked from another screen's drawer.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (DrawerActions.take('addSubject')) _openAddSubject();
-    });
-  }
+  /// Where the Add subject button has been dragged to; null until moved.
+  Offset? _addButtonAt;
 
   @override
   Widget build(BuildContext context) {
@@ -72,9 +65,21 @@ class _AdminStructureScreenState extends State<AdminStructureScreen> {
       drawer: academicDrawer(
         context,
         current: 'structure',
-        onAddSubject: _openAddSubject,
       ),
-      body: SingleChildScrollView(
+      body: LayoutBuilder(
+        builder: (context, box) => Stack(
+          children: [
+            _structureBody(),
+            if (StaffAccess.of(context).canEditStructure)
+              _movableAddSubject(box),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _structureBody() {
+    return SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -113,9 +118,10 @@ class _AdminStructureScreenState extends State<AdminStructureScreen> {
             ),
             const Divider(height: 1),
             _buildSubjectList(),
+            // Room under the list for the Add subject button.
+            const SizedBox(height: 88),
           ],
         ),
-      ),
     );
   }
 }

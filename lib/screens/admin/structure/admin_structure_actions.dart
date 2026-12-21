@@ -22,6 +22,35 @@ extension _AdminStructureActions on _AdminStructureScreenState {
     if (added == true) _say('Subject added.');
   }
 
+  /// The Add subject button. Drag it anywhere on the screen; tap to add.
+  Widget _movableAddSubject(BoxConstraints box) {
+    const width = 160.0;
+    const height = 56.0;
+    final maxX = (box.maxWidth - width).clamp(0.0, double.infinity);
+    final maxY = (box.maxHeight - height).clamp(0.0, double.infinity);
+    final start = _addButtonAt ?? Offset(maxX - 16, maxY - 24);
+    final x = start.dx.clamp(0.0, maxX);
+    final y = start.dy.clamp(0.0, maxY);
+    return Positioned(
+      left: x,
+      top: y,
+      child: GestureDetector(
+        onPanUpdate: (drag) => setState(() {
+          _addButtonAt = Offset(
+            (x + drag.delta.dx).clamp(0.0, maxX),
+            (y + drag.delta.dy).clamp(0.0, maxY),
+          );
+        }),
+        child: FloatingActionButton.extended(
+          heroTag: null,
+          onPressed: _openAddSubject,
+          icon: const Icon(Icons.add),
+          label: const Text('Add subject'),
+        ),
+      ),
+    );
+  }
+
   Future<void> _confirmDeleteSubject(Subject subject) async {
     // Confirm first; files and assignments are not removed.
     final confirmed = await showDialog<bool>(
