@@ -17,7 +17,7 @@ extension _ApplicationStatusScreenStateDecision on _ApplicationStatusScreenState
       'admitted' => [
           const SizedBox(height: 12),
           Text('You have been admitted.', style: heading),
-          SelectableText('Your student number: ${state.admittedNumber}'),
+          SelectableText('Your admission number: ${state.admittedNumber}'),
           const SizedBox(height: 4),
           const Text(
             'To create your student account, choose Student on the first '

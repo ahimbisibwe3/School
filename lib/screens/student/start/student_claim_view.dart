@@ -55,7 +55,7 @@ class _StudentClaimViewState extends State<StudentClaimView> {
             const SizedBox(height: 24),
             AppTextField(
               controller: _number,
-              label: 'Student number',
+              label: 'Admission number',
               validator: (v) => StudentNumber.basicError(v ?? ''),
             ),
             const SizedBox(height: 16),

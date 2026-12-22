@@ -37,7 +37,7 @@ class StudentInfoCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Student number: ${_maskNumber(student.studentNumber)}',
+            'Admission number: ${_maskNumber(student.studentNumber)}',
             style: AppTypography.caption(context).copyWith(
               fontFamily: 'monospace',
               letterSpacing: 0.5,

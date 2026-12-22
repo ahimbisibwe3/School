@@ -38,7 +38,7 @@ class StaffManagementFailure extends AppFailure {
 class StudentNumberNotFoundFailure extends AppFailure {
   const StudentNumberNotFoundFailure()
       : super(
-          'No student record found for that student number. '
+          'No student record found for that admission number. '
           'Please check the number or contact Admin.',
         );
 }

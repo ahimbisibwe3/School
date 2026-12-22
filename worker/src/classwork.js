@@ -166,7 +166,7 @@ async function mine(request, env, tools) {
     session = await guardianStudent(env, claims, tools.read);
   } else {
     const link = await studentLink(env, claims.sub, tools.read);
-    if (!link) throw new HttpError(403, 'Link your student number first.');
+    if (!link) throw new HttpError(403, 'Link your admission number first.');
     session = await studentSession(env, claims, link, tools.read);
   }
   const { student, studentNumber } = session;

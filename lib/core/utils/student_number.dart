@@ -12,9 +12,9 @@ class StudentNumber {
 
   static String? basicError(String input) {
     final value = normalize(input);
-    if (value.isEmpty) return 'Please enter the student number.';
+    if (value.isEmpty) return 'Please enter the admission number.';
     if (!_wellFormed.hasMatch(value)) {
-      return 'A student number is 3 to 30 letters and digits, which may '
+      return 'An admission number is 3 to 30 letters and digits, which may '
           'include / . or - but no spaces.';
     }
     return null;

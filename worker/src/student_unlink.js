@@ -26,10 +26,10 @@ export async function unlink(request, env, tools) {
   const sub = await requireLinkAdmin(request, env, tools);
   const body = await jsonBody(request);
   const number = cleanNumber(body.studentNumber);
-  if (!number) throw new HttpError(400, 'Enter the student number.');
+  if (!number) throw new HttpError(400, 'Enter the admission number.');
   const key = studentKey(number);
   const owner = await tools.read(env, `student_link_owners/${key}`);
-  if (!owner?.uid) throw new HttpError(404, 'That student number is not linked.');
+  if (!owner?.uid) throw new HttpError(404, 'That admission number is not linked.');
   // After a re-entry the link may point at a newer number: free that too.
   const link = await tools.read(env, `student_links/${owner.uid}`);
   if (link?.studentKey && link.studentKey !== key) {

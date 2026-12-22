@@ -66,7 +66,7 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Student numbers', style: theme.titleMedium),
+        Text('Admission numbers', style: theme.titleMedium),
         for (final r in records)
           Card(
             child: ListTile(

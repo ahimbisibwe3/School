@@ -59,7 +59,7 @@ class StudentReentryRepository {
     }
     final number = StudentNumber.normalize(newNumber);
     if (number.length < 3) {
-      throw const UnknownFailure('Type the new student number.');
+      throw const UnknownFailure('Type the new admission number.');
     }
     try {
       final taken = await _numberRef(number).get();

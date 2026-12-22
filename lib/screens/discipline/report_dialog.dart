@@ -80,7 +80,7 @@ class _ReportDialogState extends State<ReportDialog> {
               controller: _number,
               focusNode: _numberFocus,
               decoration: InputDecoration(
-                labelText: 'Student number',
+                labelText: 'Admission number',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.search),
                   tooltip: 'Find student',

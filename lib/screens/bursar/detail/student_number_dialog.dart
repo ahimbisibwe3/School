@@ -53,7 +53,7 @@ class _StudentNumberDialogState extends State<StudentNumberDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Add student number'),
+      title: const Text('Add admission number'),
       content: Form(
         key: _formKey,
         child: Column(
@@ -62,7 +62,7 @@ class _StudentNumberDialogState extends State<StudentNumberDialog> {
             const Text('Check it carefully. It cannot be changed afterwards.'),
             AppTextField(
               controller: _studentNumber,
-              label: 'Student number',
+              label: 'Admission number',
               validator: (v) => StudentNumber.basicError(v ?? ''),
             ),
             if (_error != null) AppInlineError(failure: _error!),

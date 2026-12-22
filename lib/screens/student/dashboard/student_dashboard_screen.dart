@@ -44,7 +44,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
         appBar: AppBar(title: const Text('Student Dashboard')),
         body: const AppErrorDisplay(
           failure: UnknownFailure(
-            'No active student session. Please enter your student number to '
+            'No active student session. Please enter your admission number to '
             'continue.',
           ),
         ),

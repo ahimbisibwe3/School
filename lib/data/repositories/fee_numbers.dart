@@ -21,7 +21,7 @@ extension FeeNumbers on FeeRepository {
     // Already attached to this very code: nothing left to do.
     if (existing == paymentNumber) return;
     if (existing != null) {
-      throw FeeFailure('That student number already has payment code $existing.');
+      throw FeeFailure('That admission number already has payment code $existing.');
     }
     await FeeRepository._gate.hold(
       PendingType.feeAttachStudentNumber,

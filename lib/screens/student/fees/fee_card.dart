@@ -26,7 +26,7 @@ class FeeCard extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(fee.name),
-            Text(fee.studentNumber.isEmpty ? 'No student number yet' : fee.studentNumber),
+            Text(fee.studentNumber.isEmpty ? 'No admission number yet' : fee.studentNumber),
             Text('Payment code: ${fee.paymentNumber}'),
             Text(kTrackDefinitions[fee.programType]?.label ??
                 fee.programType.name),

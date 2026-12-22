@@ -15,7 +15,7 @@ extension _AdminStudentsActions on _AdminStudentsScreenState {
         _selectedSemester == null) {
       setState(() {
         _error = const UnknownFailure(
-          'Choose the intake, enter the student number and name, and select '
+          'Choose the intake, enter the admission number and name, and select '
           'track, year, and semester.',
         );
       });

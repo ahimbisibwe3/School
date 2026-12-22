@@ -110,7 +110,7 @@ export async function sendStaffNotice(request, env, tools) {
 export async function studentNoticeFile(request, env, tools, id) {
   const claims = await signedIn(request, env, tools);
   const link = await studentLink(env, claims.sub, tools.read);
-  if (!link) throw new HttpError(403, 'Link your student number first.');
+  if (!link) throw new HttpError(403, 'Link your admission number first.');
   const { student } = await studentSession(env, claims, link, tools.read);
   const notice = await tools.read(env, `student_notices/${id}`);
   const mine = studentAudiences(student, link.studentId);

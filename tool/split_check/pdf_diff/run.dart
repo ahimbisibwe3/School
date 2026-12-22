@@ -20,7 +20,7 @@ ResultDocument doc(int sections, int rows, String longText) => ResultDocument(
   title: 'Result slip',
   details: [
     ResultDetail('Name', 'Mary Namukasa $longText'),
-    ResultDetail('Student number', 'CONFIGSCH/2026/001'),
+    ResultDetail('Admission number', 'CONFIGSCH/2026/001'),
     ResultDetail('Class', 'Year 2, Semester 1'),
   ],
   sections: [

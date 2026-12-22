@@ -28,7 +28,7 @@ extension StudentAccountSectionRun on StudentAccountSection {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'New student number'),
+          decoration: const InputDecoration(labelText: 'New admission number'),
         ),
         actions: [
           TextButton(

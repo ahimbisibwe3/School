@@ -38,7 +38,7 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
 
   List<Widget> _admissionChildren(BuildContext context, String status) {
     return [
-    _row('Student number', _student.studentNumber),
+    _row('Admission number', _student.studentNumber),
     _row(
       'Programme',
       kTrackDefinitions[_student.programType]?.label ??

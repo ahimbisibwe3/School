@@ -48,7 +48,7 @@ class _ResultAccessScreenState extends State<ResultAccessScreen> {
             padding: const EdgeInsets.all(16),
             child: TextField(
               decoration: const InputDecoration(
-                labelText: 'Search name or student number',
+                labelText: 'Search name or admission number',
                 prefixIcon: Icon(Icons.search),
               ),
               onChanged: (value) => setState(() => _search = value),

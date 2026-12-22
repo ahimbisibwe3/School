@@ -36,7 +36,7 @@ export async function issueActivation(request, env, tools) {
   const admin = await requireLinkAdmin(request, env, tools);
   const body = await jsonBody(request);
   const number = cleanNumber(body.studentNumber);
-  if (!number) throw new HttpError(400, 'Enter the student number.');
+  if (!number) throw new HttpError(400, 'Enter the admission number.');
   const student = await findStudent(env, tools, number);
   if (!student || student.movedToId) throw new HttpError(404, 'No such student.');
   const key = studentKey(number);
@@ -70,7 +70,7 @@ export async function issueActivation(request, env, tools) {
 export async function blockAccount(request, env, tools) {
   const admin = await requireLinkAdmin(request, env, tools);
   const number = cleanNumber((await jsonBody(request)).studentNumber);
-  if (!number) throw new HttpError(400, 'Enter the student number.');
+  if (!number) throw new HttpError(400, 'Enter the admission number.');
   const key = studentKey(number);
   if (!(await tools.read(env, `student_link_owners/${key}`))) {
     throw new HttpError(404, 'That student has no account.');

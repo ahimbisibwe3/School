@@ -82,11 +82,11 @@ export async function relink(request, env, tools) {
   const body = await jsonBody(request);
   const from = cleanNumber(body.studentNumber);
   const to = cleanNumber(body.newStudentNumber);
-  if (!from || !to || from === to) throw new HttpError(400, 'Enter both student numbers.');
+  if (!from || !to || from === to) throw new HttpError(400, 'Enter both admission numbers.');
   const fromKey = studentKey(from);
   const owner = await tools.read(env, `student_link_owners/${fromKey}`);
   const link = owner?.uid ? await tools.read(env, `student_links/${owner.uid}`) : null;
-  if (!link) throw new HttpError(404, 'That student number is not linked.');
+  if (!link) throw new HttpError(404, 'That admission number is not linked.');
   const student = await findStudent(env, tools, to);
   if (!student || student.movedToId) throw new HttpError(404, 'No current student has the new number.');
   if (!(await moveLink(env, tools, owner.uid, student.id, student))) {

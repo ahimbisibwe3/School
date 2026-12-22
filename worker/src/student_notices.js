@@ -61,7 +61,7 @@ export async function sendStudentNotice(request, env, tools) {
 export async function studentNotices(request, env, tools) {
   const claims = await signedIn(request, env, tools);
   const link = await studentLink(env, claims.sub, tools.read);
-  if (!link) throw new HttpError(403, 'Link your student number first.');
+  if (!link) throw new HttpError(403, 'Link your admission number first.');
   const { student } = await studentSession(env, claims, link, tools.read);
   const mine = studentAudiences(student, link.studentId);
   const rows = await tools.query(env, '', {

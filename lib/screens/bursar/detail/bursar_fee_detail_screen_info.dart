@@ -30,7 +30,7 @@ extension _FeeDetailInfo on _BursarFeeDetailScreenState {
   List<Widget> _identity(BuildContext context, StudentFee fee) {
     return [
       Text(fee.name, style: Theme.of(context).textTheme.headlineSmall),
-      Text(fee.studentNumber.isEmpty ? 'No student number yet' : fee.studentNumber),
+      Text(fee.studentNumber.isEmpty ? 'No admission number yet' : fee.studentNumber),
       Text('Payment code: ${fee.paymentNumber}'),
       if (fee.studentNumber.isEmpty && !widget.readOnly)
         TextButton(
@@ -42,7 +42,7 @@ extension _FeeDetailInfo on _BursarFeeDetailScreenState {
               paymentNumber: fee.paymentNumber,
             ),
           ),
-          child: const Text('Add student number'),
+          child: const Text('Add admission number'),
         ),
       Text(kTrackDefinitions[fee.programType]?.label ??
           fee.programType.name),

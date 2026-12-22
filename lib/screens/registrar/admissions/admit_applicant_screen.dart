@@ -118,7 +118,7 @@ class _AdmitApplicantScreenState extends State<AdmitApplicantScreen> {
                       },
               ),
               const SizedBox(height: 12),
-              AppTextField(controller: _number, label: 'Student number'),
+              AppTextField(controller: _number, label: 'Admission number'),
               const SizedBox(height: 12),
               AppTextField(
                 controller: _set,

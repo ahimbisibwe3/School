@@ -14,7 +14,7 @@ extension _AdmitApplicantScreenStateAdmit on _AdmitApplicantScreenState {
       if (intake == null || !intake.isAdmitting) {
         problem = 'This intake is not open for admission.';
       } else if (track == null || number.isEmpty) {
-        problem = 'Choose the programme and enter the student number.';
+        problem = 'Choose the programme and enter the admission number.';
       } else if (setText.isNotEmpty &&
           (set == null || set < 1 || set > 999)) {
         problem = 'The set must be a number from 1 to 999.';

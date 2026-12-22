@@ -12,7 +12,7 @@ extension _StudentListEmpty on _AdminStudentsScreenState {
             leading: const Icon(Icons.badge),
             title: Text('Bio data for payment code $code'),
             subtitle: const Text(
-              'For a student with no student number yet',
+              'For a student with no admission number yet',
             ),
             onTap: () => _openBio(code, 'Payment code $code'),
           ),
@@ -29,7 +29,7 @@ extension _StudentListEmpty on _AdminStudentsScreenState {
               ? 'Tap the add-person icon at the top to register one.'
               : 'Only the Registrar or a Registrar assistant can register '
                   'students.')
-          : 'Check the name or student number.',
+          : 'Check the name or admission number.',
     );
   }
 }

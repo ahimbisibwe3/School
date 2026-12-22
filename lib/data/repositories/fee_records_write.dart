@@ -43,12 +43,12 @@ extension FeeRecordsWrite on FeeRepository {
             if (ownerNumber != normalized) {
               throw FeeFailure(
                 ownerNumber.isEmpty
-                    ? 'This payment code was opened without a student number. '
-                        'Open that student record and use Add student number '
+                    ? 'This payment code was opened without an admission number. '
+                        'Open that student record and use Add admission number '
                         'first, then add the new semester.'
                     : normalized.isEmpty
                         ? 'This payment code belongs to student '
-                            '$ownerNumber. Enter that student number.'
+                            '$ownerNumber. Enter that admission number.'
                         : 'That payment code belongs to another student.',
               );
             }

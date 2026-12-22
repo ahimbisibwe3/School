@@ -89,7 +89,7 @@ export async function removeEmail(request, env, tools) {
 export async function syncRegistrarEmail(request, env, tools) {
   const admin = await requireLinkAdmin(request, env, tools);
   const number = cleanNumber((await jsonBody(request)).studentNumber);
-  if (!number) throw new HttpError(400, 'Enter the student number.');
+  if (!number) throw new HttpError(400, 'Enter the admission number.');
   const key = studentKey(number);
   const owner = await tools.read(env, `student_link_owners/${key}`);
   const link = owner?.uid ? await tools.read(env, `student_links/${owner.uid}`) : null;

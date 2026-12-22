@@ -113,7 +113,7 @@ extension _StudentAdmissionFields on _AdminStudentsScreenState {
         const SizedBox(height: 12),
         AppTextField(
           controller: _studentNumberController,
-          label: 'Student number',
+          label: 'Admission number',
         ),
         Align(
           alignment: Alignment.centerLeft,

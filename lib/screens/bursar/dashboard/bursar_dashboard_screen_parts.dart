@@ -7,7 +7,7 @@ extension _BursarFeeParts on _BursarDashboardScreenState {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: TextField(
         decoration: const InputDecoration(
-          labelText: 'Search name, student number or payment code',
+          labelText: 'Search name, admission number or payment code',
           prefixIcon: Icon(Icons.search),
         ),
         onChanged: (value) => setState(() => _search = value),

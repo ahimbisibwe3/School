@@ -61,7 +61,7 @@ List<SlipLine> _header(SchoolBio? bio, String title) {
 
 List<SlipLine> _student(StudentFee fee) => [
       SlipLine('Name: ${fee.name}'),
-      SlipLine('Student number: '
+      SlipLine('Admission number: '
           '${fee.studentNumber.isEmpty ? 'Not yet given' : fee.studentNumber}'),
       SlipLine('Payment code: ${fee.paymentNumber}'),
       SlipLine('Programme: '

@@ -7,7 +7,7 @@ extension _ReentrySubmit on ReentryForm {
         controller: number,
         textCapitalization: TextCapitalization.characters,
         decoration: const InputDecoration(
-          labelText: 'New student number',
+          labelText: 'New admission number',
           helperText: 'Suggested from the intake; you can change it.',
         ),
       ),
