@@ -1,0 +1,67 @@
+name: Seed mock school
+
+# MANUAL ONLY. Fills the Firebase project with a complete mock school so the
+# school can be tested end to end: Directors, Principal, Deputy, Registrar,
+# Bursar, tutors, all classes with 12 students each, subjects and topics with
+# tutors, fees, public posts, and applications from the public. Run it after
+# "Reset Firebase data" (or on an empty project). To remove it all again, run
+# "Reset Firebase data". It does not touch Storage or the R2 bucket.
+# Every mock account has an email ending @mock.school.test and the password
+# below. Use a password that is not used anywhere else.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type the project id (school-256) to confirm"
+        required: true
+        type: string
+      password:
+        description: "Password for every mock account (8 or more characters)"
+        required: true
+        default: "MockSchool#2027"
+        type: string
+      issue_access_codes:
+        description: "Also give each staff member and tutor a confirmed access code (uses the ACCESS_CODE_KEY secret; the codes are printed in the log)"
+        type: boolean
+        default: true
+
+jobs:
+  seed:
+    if: github.event.inputs.confirm == 'school-256'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROJECT: school-256
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check the mock school builds whole
+        run: |
+          node --test tool/seed_mock_school.test.js
+          node tool/seed_mock_school.js --dry-run
+
+      - name: Write service account credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "::error::Secret FIREBASE_SERVICE_ACCOUNT is empty or missing"; exit 1; }
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$GOOGLE_APPLICATION_CREDENTIALS" >> "$GITHUB_ENV"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          python3 -c "import json,os;d=json.load(open(os.environ['GOOGLE_APPLICATION_CREDENTIALS']));print('credentials for project', d.get('project_id'));assert d.get('project_id')=='$PROJECT','Service account is for a different project'"
+
+      - name: Push the mock school
+        env:
+          MOCK_PASSWORD: ${{ github.event.inputs.password }}
+          ACCESS_CODE_KEY: ${{ github.event.inputs.issue_access_codes == 'true' && secrets.ACCESS_CODE_KEY || '' }}
+        run: |
+          npm install -g firebase-admin
+          node tool/seed_mock_school.js "$PROJECT" --yes
+
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
