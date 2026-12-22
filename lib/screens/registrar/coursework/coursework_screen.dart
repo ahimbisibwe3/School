@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/academic_structure.dart';
+import '../../../core/utils/last_class.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/coursework.dart';
 import '../../../data/models/student_record.dart';
@@ -58,11 +59,41 @@ class _CourseworkScreenState extends State<CourseworkScreen> {
   void initState() {
     super.initState();
     final subject = widget.subject;
-    if (subject == null) return;
+    if (subject == null) {
+      _restoreLast();
+      return;
+    }
     _track = subject.programType;
     _year = subject.year;
     _semester = subject.semester;
     _loadClass(subject);
+  }
+
+
+  int _pickerGen = 0;
+
+  /// Opens at the class and course unit last used here. The Registrar may
+  /// pick another.
+  Future<void> _restoreLast() async {
+    final last = await LastClass.read('coursework');
+    if (last == null || !mounted) return;
+    final subjects =
+        StructureRepository().watchSubjectsForTrack(last.track).first;
+    setState(() {
+      _track = last.track;
+      _year = last.year;
+      _semester = last.semester;
+      _subjects = subjects;
+      _pickerGen++;
+    });
+    final id = last.subjectId;
+    if (id == null) return;
+    try {
+      final unit = (await subjects).where((s) => s.id == id).firstOrNull;
+      if (unit != null && mounted && _subject == null) _loadClass(unit);
+    } catch (_) {
+      // The units cannot be read now; the Registrar picks one.
+    }
   }
 
   @override

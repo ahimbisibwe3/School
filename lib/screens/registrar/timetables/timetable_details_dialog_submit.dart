@@ -8,6 +8,11 @@ extension _DetailsDialogStateSubmit on _DetailsDialogState {
       setState(() => _titleError = 'Enter a title (at least 3 characters)');
       return;
     }
+    final track =
+        ProgramType.values.where((p) => p.name == _programType).firstOrNull;
+    if (track != null && _yearNo > 0 && _semester > 0) {
+      LastClass.save('timetable', LastClass(track, _yearNo, _semester));
+    }
     Navigator.of(context).pop(
       widget.timetable.copyWith(
         title: title,

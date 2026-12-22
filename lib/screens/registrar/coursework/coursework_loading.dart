@@ -4,6 +4,7 @@ part of 'coursework_screen.dart';
 
 extension _CourseworkLoading on _CourseworkScreenState {
   Future<void> _loadClass(Subject subject) async {
+    if (widget.subject == null) LastClass.saveSubject('coursework', subject);
     setState(() {
       _subject = subject;
       _clearRows();

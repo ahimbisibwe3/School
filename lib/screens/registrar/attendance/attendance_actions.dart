@@ -4,6 +4,7 @@ part of 'attendance_screen.dart';
 
 extension _AttendanceActions on _AttendanceScreenState {
   Future<void> _loadClass(Subject subject) async {
+    LastClass.saveSubject('attendance', subject);
     setState(() {
       _subject = subject;
       _clearRows();

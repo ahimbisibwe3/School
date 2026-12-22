@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/academic_structure.dart';
+import '../../../core/utils/last_class.dart';
 import '../../../data/models/circular_semester_dates.dart';
 import '../../../data/models/timetable.dart';
 import '../../../data/repositories/semester_calendar_repository.dart';
@@ -42,6 +43,19 @@ class _DetailsDialogState extends State<DetailsDialog> {
     _yearNo = t.year;
     _semester = t.semester;
     if (_year.text.trim().isEmpty) _suggestAcademicYear();
+    if (t.id.isEmpty && t.programType.isEmpty) _restoreLast();
+  }
+
+  /// A new timetable starts at the programme, year and semester of the last
+  /// one saved here. The Registrar may change them.
+  Future<void> _restoreLast() async {
+    final last = await LastClass.read('timetable');
+    if (last == null || !mounted || _programType.isNotEmpty) return;
+    setState(() {
+      _programType = last.track.name;
+      _yearNo = last.year;
+      _semester = last.semester;
+    });
   }
 
   /// A timetable with no academic year yet gets the one the Registrar's

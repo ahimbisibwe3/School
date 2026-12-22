@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/academic_structure.dart';
+import '../../../core/utils/last_class.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/attendance.dart';
 import '../../../data/models/subject.dart';
@@ -44,6 +45,39 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   /// Counts class list loads, so that a slow one cannot replace a newer one.
   int _load = 0;
+
+
+  int _pickerGen = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreLast();
+  }
+
+  /// Opens at the class and course unit last used here. The Registrar may
+  /// pick another.
+  Future<void> _restoreLast() async {
+    final last = await LastClass.read('attendance');
+    if (last == null || !mounted) return;
+    final subjects =
+        StructureRepository().watchSubjectsForTrack(last.track).first;
+    setState(() {
+      _track = last.track;
+      _year = last.year;
+      _semester = last.semester;
+      _subjects = subjects;
+      _pickerGen++;
+    });
+    final id = last.subjectId;
+    if (id == null) return;
+    try {
+      final unit = (await subjects).where((s) => s.id == id).firstOrNull;
+      if (unit != null && mounted && _subject == null) _loadClass(unit);
+    } catch (_) {
+      // The units cannot be read now; the Registrar picks one.
+    }
+  }
 
   @override
   void dispose() {

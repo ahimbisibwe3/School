@@ -27,6 +27,7 @@ extension _CourseworkForm on _CourseworkScreenState {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AcademicStructurePicker(
+                  key: ValueKey(_pickerGen),
                   initialTrack: _track,
                   initialYear: _year,
                   initialSemester: _semester,
