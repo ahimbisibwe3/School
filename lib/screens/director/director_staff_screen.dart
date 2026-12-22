@@ -32,8 +32,8 @@ part 'director_staff_screen_tutor_list.dart';
 /// Every staff member and tutor, for the Directors. Any Director suspends or
 /// reactivates; only the Leading Director terminates other staff or reinstates.
 /// The Registrar and the Bursar leave only when every Director approves. The
-/// Principal and the Deputy are handled on "Approvals" and
-/// "Principal", and the Directors on "Directors".
+/// Principal and the Deputy are handled on "Principal", and the
+/// Directors on "Directors".
 class DirectorStaffScreen extends StatefulWidget {
   const DirectorStaffScreen({super.key});
 

@@ -1,6 +1,8 @@
-part of 'principal_actions_screen.dart';
+// ignore_for_file: invalid_use_of_protected_member
 
-extension _PrincipalActionsScreenStateExecute on _PrincipalActionsScreenState {
+part of 'director_people_screen.dart';
+
+extension _DirectorPeopleScreenStatePrincipalExecute on _DirectorPeopleScreenState {
   Future<void> _execute(PrincipalTermination proposal) async {
     if (!await _confirm(
         'Terminate the Principal and appoint ${proposal.replacementName}? '

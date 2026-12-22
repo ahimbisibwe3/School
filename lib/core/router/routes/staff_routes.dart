@@ -9,7 +9,6 @@ import '../../../screens/director/director_home_screen.dart';
 import '../../../screens/director/director_people_screen.dart';
 import '../../../screens/director/director_profile_screen.dart';
 import '../../../screens/director/director_reports_screen.dart';
-import '../../../screens/director/principal_actions_screen.dart';
 import '../../../screens/director/director_staff_screen.dart';
 import '../../../screens/staff/assistants/my_assistants_screen.dart';
 import '../../../screens/director/school_bio_screen.dart';
@@ -42,7 +41,6 @@ List<RouteBase> staffRoutes() => [
   GoRoute(path: AppRoutes.directorHome, builder: (_, __) => const DirectorHomeScreen()),
   GoRoute(path: AppRoutes.directorProfile, builder: (_, __) => const DirectorProfileScreen()),
   GoRoute(path: AppRoutes.directorSchool, builder: (_, __) => const SchoolBioScreen()),
-  GoRoute(path: AppRoutes.directorPrincipal, builder: (_, __) => const PrincipalActionsScreen()),
   GoRoute(path: AppRoutes.directorStaff, builder: (_, __) => const DirectorStaffScreen()),
   GoRoute(path: AppRoutes.directorReports, builder: (_, __) => const DirectorReportsScreen()),
   GoRoute(path: AppRoutes.directorDirectors, builder: (_, __) => const DirectorPeopleScreen(principal: false)),

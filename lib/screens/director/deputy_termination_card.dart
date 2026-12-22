@@ -13,7 +13,7 @@ import '../../widgets/staff/terminate_dialog.dart';
 
 part 'deputy_termination_card_run.dart';
 
-/// The Deputy on the Directors' approvals screen. The Leading Director
+/// The Deputy on the Principal page. The Leading Director
 /// proposes a termination, every Director approves, then the Leading
 /// Director completes it. No replacement is named.
 class DeputyTerminationCard extends StatefulWidget {

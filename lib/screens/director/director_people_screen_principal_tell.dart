@@ -1,7 +1,7 @@
 // ignore_for_file: invalid_use_of_protected_member
-part of 'principal_actions_screen.dart';
+part of 'director_people_screen.dart';
 
-extension _PrincipalActionsScreenStateTell on _PrincipalActionsScreenState {
+extension _DirectorPeopleScreenStatePrincipalTell on _DirectorPeopleScreenState {
   /// Tells the other Directors what just happened. Best effort: the action
   /// itself has already been saved, so a failure here changes nothing.
   Future<void> _tell(String event, String proposalId) async {
@@ -9,7 +9,7 @@ extension _PrincipalActionsScreenStateTell on _PrincipalActionsScreenState {
     try {
       await api.directorEvent(event: event, proposalId: proposalId);
     } catch (_) {
-      // The other Directors still see the proposal on their approvals screen.
+      // The other Directors still see the proposal on the Principal page.
     } finally {
       api.close();
     }
@@ -53,7 +53,7 @@ extension _PrincipalActionsScreenStateTell on _PrincipalActionsScreenState {
     if (!await _confirm('$verb ${principal.name}?')) return;
     if (!mounted || !await confirmIdentity(context)) return;
     await _run(() async {
-      await _staff.setStatus(
+      await _repository.setStatus(
         staffId: principal.id,
         status: suspend ? StaffStatus.suspended : StaffStatus.active,
       );
