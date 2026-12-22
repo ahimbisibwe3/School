@@ -73,12 +73,12 @@ service cloud.firestore {
     function isBursar()         { return isStaffRole('bursar'); }
 
     /// Grantable roles for a staffMember (none by default): registrarAssistant,
-    /// bursarAssistant, publisher.
+    /// bursarAssistant, nurse, publisher.
     function isRoleList(roles) {
       return roles is list
         && roles.size() <= 3
         && roles.toSet().size() == roles.size()
-        && roles.hasOnly(['registrarAssistant', 'bursarAssistant', 'publisher']);
+        && roles.hasOnly(['registrarAssistant', 'bursarAssistant', 'nurse', 'publisher']);
     }
 
     /// True for an active custom-position staff member holding `role`.

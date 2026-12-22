@@ -19,6 +19,7 @@ import { notificationTools } from './route_tools.js';
 import { deviceRoute } from './routes_devices.js';
 import { studentRoute } from './routes_students.js';
 import { notificationRoute } from './routes_notifications.js';
+import { stockRoute } from './routes_stock.js';
 import { fileRoute } from './routes_files.js';
 import { classworkRoute } from './classwork.js';
 import { studentTools } from './route_tools.js';
@@ -52,6 +53,7 @@ async function handle(request, env) {
       { ...notificationTools, increment: incrementCounter, mergeDocument });
   }
   return notificationRoute(request, env, pathname) ??
+    stockRoute(request, env, pathname) ??
     fileRoute(request, env, pathname);
 }
 

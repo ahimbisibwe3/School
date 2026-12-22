@@ -13,6 +13,12 @@ enum StaffRole {
     'Day-to-day Bursar work: fee records and payments. Not the fee '
         'structure or result clearance.',
   ),
+  nurse(
+    'nurse',
+    'Nurse',
+    'Keeps the drug stock, notifies the Principal, Deputy and Bursar of '
+        'stock-outs, and posts health notices.',
+  ),
   publisher(
     'publisher',
     'Publish announcements',

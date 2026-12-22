@@ -16,6 +16,8 @@ void main() {
       () {
     expect(offeredRolesFor('Deputy Registrar'), {StaffRole.registrarAssistant});
     expect(offeredRolesFor('Assistant Bursar'), {StaffRole.bursarAssistant});
+    expect(offeredRolesFor('Nurse'), {StaffRole.nurse});
+    expect(offeredRolesFor('School Nurse'), {StaffRole.nurse});
     for (final title in ['Security guard', 'Chaplain', 'Askari', 'Accountant',
         'Librarian', 'Registrar', 'Bursar']) {
       expect(offeredRolesFor(title), isEmpty, reason: title);

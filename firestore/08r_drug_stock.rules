@@ -1,0 +1,15 @@
+    // --- drug stock --- The Nurse's list of drugs and the log of every
+    // change. Only the Worker writes them (service account), so a stock-out
+    // alert cannot be skipped. Read: the Nurse, the Principal and Deputy, the
+    // Registrar (read only) and the Bursar.
+    match /drug_stock/{itemId} {
+      allow read: if request.auth != null
+        && (hasAssignedRole('nurse') || isPrincipalLevel() || isRegistrar() || isBursar());
+      allow write: if false;
+    }
+    match /drug_stock_log/{entryId} {
+      allow read: if request.auth != null
+        && (hasAssignedRole('nurse') || isPrincipalLevel() || isRegistrar() || isBursar());
+      allow write: if false;
+    }
+

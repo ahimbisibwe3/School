@@ -14,6 +14,10 @@ part 'application_dialogs_approve.dart';
 /// title is approved with no roles and gets the notice screen.
 Set<StaffRole> offeredRolesFor(String title) {
   final t = title.toLowerCase();
+  // A nurse keeps the drug stock.
+  if (RegExp(r'\bnurse\b').hasMatch(t) && !t.contains('assistant')) {
+    return {StaffRole.nurse};
+  }
   if (!t.contains('assistant') && !t.contains('deputy')) return {};
   if (t.contains('registrar')) return {StaffRole.registrarAssistant};
   if (t.contains('bursar') || t.contains('accountant')) {

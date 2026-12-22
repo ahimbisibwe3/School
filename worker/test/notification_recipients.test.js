@@ -108,4 +108,17 @@ describe('Worker notification recipients', () => {
 
     assert.deepEqual(recipients.map((r) => r.uid), ['p-1', 'd-1', 'r-1', 'b-1']);
   });
+
+  it('lets an assistant see everyone, so a reply needs no approval', async () => {
+    const tools = toolsFor({
+      sender: { status: 'active', role: 'staffMember', roles: ['bursarAssistant'], name: 'Clerk' },
+      staff: [
+        { id: 'sender-1', status: 'active', name: 'Clerk', role: 'staffMember' },
+        { id: 'n-1', status: 'active', name: 'Nurse', role: 'staffMember', position: 'Nurse' },
+      ],
+      tutors: [{ id: 'tutor-1', status: 'active', name: 'Tutor One' }],
+    });
+    const { recipients } = await (await notificationRecipients(get(), env, tools)).json();
+    assert.deepEqual(recipients.map((r) => r.uid), ['n-1', 'tutor-1']);
+  });
 });

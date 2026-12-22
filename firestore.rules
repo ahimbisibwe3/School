@@ -73,12 +73,12 @@ service cloud.firestore {
     function isBursar()         { return isStaffRole('bursar'); }
 
     /// Grantable roles for a staffMember (none by default): registrarAssistant,
-    /// bursarAssistant, publisher.
+    /// bursarAssistant, nurse, publisher.
     function isRoleList(roles) {
       return roles is list
         && roles.size() <= 3
         && roles.toSet().size() == roles.size()
-        && roles.hasOnly(['registrarAssistant', 'bursarAssistant', 'publisher']);
+        && roles.hasOnly(['registrarAssistant', 'bursarAssistant', 'nurse', 'publisher']);
     }
 
     /// True for an active custom-position staff member holding `role`.
@@ -4084,6 +4084,21 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
         && request.resource.data.seen == true;
       allow delete: if false;
+    }
+
+    // --- drug stock --- The Nurse's list of drugs and the log of every
+    // change. Only the Worker writes them (service account), so a stock-out
+    // alert cannot be skipped. Read: the Nurse, the Principal and Deputy, the
+    // Registrar (read only) and the Bursar.
+    match /drug_stock/{itemId} {
+      allow read: if request.auth != null
+        && (hasAssignedRole('nurse') || isPrincipalLevel() || isRegistrar() || isBursar());
+      allow write: if false;
+    }
+    match /drug_stock_log/{entryId} {
+      allow read: if request.auth != null
+        && (hasAssignedRole('nurse') || isPrincipalLevel() || isRegistrar() || isBursar());
+      allow write: if false;
     }
 
     // fee_attempts (the Worker's guess counter) has no rule: apps are denied.

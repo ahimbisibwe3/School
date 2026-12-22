@@ -13,6 +13,11 @@ const ALLOWED_STAFF_ROLES = new Set([
 // and the Bursar. They cannot write to tutors or to each other.
 export const OFFICE_ROLES = ALLOWED_STAFF_ROLES;
 const OFFICE_ONLY_ROLES = new Set(['staffMember']);
+// A Registrar or Bursar assistant writes as freely as the senior: replying to
+// a colleague needs nobody's approval.
+const ASSISTANT_ROLES = ['registrarAssistant', 'bursarAssistant'];
+const isAssistant = (staff) => Array.isArray(staff.roles) &&
+  staff.roles.some((r) => ASSISTANT_ROLES.includes(r));
 
 export const TOKEN_PATTERN = /^[\x21-\x7e]{20,4096}$/;
 
@@ -46,7 +51,7 @@ export async function activeAccount(env, uid, tools) {
       type: 'staff',
       allowedToSend: ALLOWED_STAFF_ROLES.has(staff.role) ||
         OFFICE_ONLY_ROLES.has(staff.role),
-      officeOnly: OFFICE_ONLY_ROLES.has(staff.role),
+      officeOnly: OFFICE_ONLY_ROLES.has(staff.role) && !isAssistant(staff),
     };
   }
   const tutor = await tools.read(env, `tutors/${uid}`);
