@@ -5,6 +5,33 @@ class _IntakeLabelDialogState extends State<_IntakeLabelDialog> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _suggestLabel();
+  }
+
+  /// A new intake starts as the label of the next semester start on the
+  /// calendar, such as JULY26. The Registrar may retype it.
+  Future<void> _suggestLabel() async {
+    try {
+      final calendar = await SemesterCalendarRepository()
+          .watch()
+          .first
+          .timeout(const Duration(seconds: 4));
+      final start = upcomingSemesterStart(calendar, DateTime.now());
+      if (start != null && mounted && _controller.text.isEmpty) {
+        _controller.text = intakeLabelFor(start);
+        _controller.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _controller.text.length,
+        );
+      }
+    } catch (_) {
+      // No calendar yet: the label is typed.
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();

@@ -26,6 +26,25 @@ extension _AdmitApplicantScreenStateTrackLabel on _AdmitApplicantScreenState {
     }
   }
 
+  /// The programme's year 1 semester 1 course units from Academic Structure,
+  /// one on each line. The Registrar may add, remove or retype any of them.
+  Future<void> _suggestSubjects() async {
+    final track = _track;
+    if (track == null) return;
+    try {
+      final units =
+          await StructureRepository().subjectsFor(track, year: 1, semester: 1);
+      if (!mounted || track != _track) return;
+      final current = _letter.subjects.text.trim();
+      if (current.isNotEmpty && current != _suggestedSubjects.trim()) return;
+      final text = units.map((u) => u.name).join('\n');
+      _suggestedSubjects = text;
+      setState(() => _letter.subjects.text = text);
+    } catch (_) {
+      // Not readable now: the subjects are typed.
+    }
+  }
+
   /// The Registrar's saved wording, unless a failure: they type it instead.
   Future<void> _loadTemplate() async {
     try {
@@ -51,6 +70,7 @@ extension _AdmitApplicantScreenStateTrackLabel on _AdmitApplicantScreenState {
       _intake = await IntakeRepository().get(widget.record.intake);
       await _loadTemplate();
       await _suggestStartDate();
+      await _suggestSubjects();
       if (mounted) await _suggest();
     } on AppFailure catch (e) {
       _error = e;

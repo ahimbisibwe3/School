@@ -51,4 +51,9 @@ void main() {
     expect(academicYearFor(DateTime(2027, 1, 18)), '2026/27');
     expect(academicYearFor(DateTime(2099, 8, 1)), '2099/00');
   });
+
+  test('a new intake is labelled by the month and year it begins', () {
+    expect(intakeLabelFor(DateTime(2026, 7, 6)), 'JULY26');
+    expect(intakeLabelFor(DateTime(2027, 1, 18)), 'JANUARY27');
+  });
 }

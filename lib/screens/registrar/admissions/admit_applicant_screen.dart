@@ -10,6 +10,7 @@ import '../../../data/models/admission.dart';
 import '../../../data/models/circular_semester_dates.dart';
 import '../../../data/models/semester_end.dart';
 import '../../../data/repositories/semester_calendar_repository.dart';
+import '../../../data/repositories/structure_repository.dart';
 import '../../../data/models/intake.dart';
 import '../../../data/models/office_alert.dart';
 import '../../../data/models/student_contact.dart';
@@ -52,6 +53,9 @@ class _AdmitApplicantScreenState extends State<AdmitApplicantScreen> {
   bool _busy = true;
   // Set once the student exists, so a retry never registers twice.
   String? _created;
+  // The subject list last filled in for the programme, so a later change of
+  // programme replaces only what the Registrar has not edited.
+  String _suggestedSubjects = '';
   final List<String> _missed = [];
 
   @override
@@ -110,6 +114,7 @@ class _AdmitApplicantScreenState extends State<AdmitApplicantScreen> {
                         setState(() => _track = value);
                         _letter.className.text = _trackLabel();
                         _suggest();
+                        _suggestSubjects();
                       },
               ),
               const SizedBox(height: 12),

@@ -46,3 +46,13 @@ String academicYearFor(DateTime start) {
   final second = ((first + 1) % 100).toString().padLeft(2, '0');
   return '$first/$second';
 }
+
+/// The label of the intake that begins on [start], like `JULY26` or
+/// `JANUARY27`. Only a suggestion for a new intake; the Registrar may retype it.
+String intakeLabelFor(DateTime start) {
+  const months = [
+    'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY',
+    'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
+  ];
+  return '${months[start.month - 1]}${(start.year % 100).toString().padLeft(2, '0')}';
+}
