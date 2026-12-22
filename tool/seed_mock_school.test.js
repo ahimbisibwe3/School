@@ -39,7 +39,7 @@ test('fee ids follow {paymentNumber}_Y{year}S{semester} and paid matches the pay
   }
 });
 
-test('every account has a unique email and uid, and a staff or tutor record', () => {
+test('every account has a unique email and uid, and a staff, tutor, applicant or student record', () => {
   const emails = new Set(school.users.map((u) => u.email));
   const uids = new Set(school.users.map((u) => u.uid));
   assert.strictEqual(emails.size, school.users.length);
@@ -47,7 +47,7 @@ test('every account has a unique email and uid, and a staff or tutor record', ()
   const paths = new Set(school.docs.map((d) => d.path));
   for (const u of school.users) {
     const has = paths.has(`staff/${u.uid}`) || paths.has(`tutors/${u.uid}`)
-      || paths.has(`staff_applications/${u.uid}`) || school.students.length === 0;
+      || paths.has(`staff_applications/${u.uid}`) || paths.has(`student_links/${u.uid}`);
     assert.ok(has, `${u.uid} has no record`);
   }
 });
