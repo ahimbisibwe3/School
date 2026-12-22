@@ -12,6 +12,7 @@ on:
         type: choice
         options:
           - "release-split-per-abi"
+          - "release-arm64-v8a"
           - "debug"
         default: "release-split-per-abi"
       school:
@@ -133,8 +134,17 @@ jobs:
           set -o pipefail
           flutter test 2>&1 | tee build.log
 
+      - name: Build release APK (arm64-v8a only)
+        if: ${{ inputs.build_type == 'release-arm64-v8a' }}
+        shell: bash
+        env:
+          STORAGE_URL: ${{ vars.STORAGE_URL }}
+        run: |
+          set -o pipefail
+          bash tool/build_apk_arm64.sh 2>&1 | tee build.log
+
       - name: Build release APKs (one per ABI)
-        if: ${{ inputs.build_type != 'debug' }}
+        if: ${{ inputs.build_type != 'debug' && inputs.build_type != 'release-arm64-v8a' }}
         shell: bash
         env:
           # Repository variable: the storage Worker's address.
