@@ -107,11 +107,19 @@ describe('Phase A: ownership split', () => {
   });
 
   it('the registrar sets every student status; nobody else can (but an assistant, see Phase 5 batch 4); nobody deletes', async () => {
+    const stu = () => doc(as('registrar1'), 'students/stu1');
+    const step = async (label, run) => {
+      try { await run(); } catch (e) { throw new Error(`${label}: ${e.message}`); }
+    };
     for (const status of ['suspended', 'courseTerminated', 'pushedBack', 'retake',
-      'graduated', 'archived', 'completedCourse', 'active']) {
-      await assertSucceeds(updateDoc(doc(as('registrar1'), 'students/stu1'), { status }));
+      'archived', 'completedCourse', 'active']) {
+      await step(`setting ${status}`, () => assertSucceeds(updateDoc(stu(), { status })));
     }
-    await assertFails(updateDoc(doc(as('registrar1'), 'students/stu1'), { status: 'deleted' }));
+    // Graduating is only from a completed course.
+    await step('active -> graduated must fail', () => assertFails(updateDoc(stu(), { status: 'graduated' })));
+    await step('active -> completedCourse', () => assertSucceeds(updateDoc(stu(), { status: 'completedCourse' })));
+    await step('completedCourse -> graduated', () => assertSucceeds(updateDoc(stu(), { status: 'graduated' })));
+    await assertFails(updateDoc(stu(), { status: 'deleted' }));
     for (const uid of ['principal1', 'deputy1', 'bursar1', 'tutor1']) {
       await assertFails(updateDoc(doc(as(uid), 'students/stu1'), { status: 'suspended' }));
     }
