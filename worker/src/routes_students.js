@@ -6,6 +6,9 @@ import { relink } from './student_recovery.js';
 import { sendPush } from './fcm.js';
 import { askQuestion, questionPhoto } from './questions.js';
 import { sendStudentNotice, studentNotices } from './student_notices.js';
+import {
+  sendStaffNotice, staffNoticeTargets, studentNoticeFile, uploadStaffNoticeFile,
+} from './staff_notices.js';
 import { studentTools } from './route_tools.js';
 import { activate } from './activation_activate.js';
 import { blockAccount, issueActivation } from './activation.js';
@@ -15,6 +18,13 @@ import { redeemForm } from './form_link.js';
 import { formPage } from './form_page.js';
 import { addEmail, ownEmails, removeEmail, syncRegistrarEmail } from './student_email.js';
 import { guardianSession } from './guardian_session.js';
+
+// Custom-position staff send by scope; the Principal and Directors by group.
+async function postNotice(request, env) {
+  const body = await request.clone().json().catch(() => ({}));
+  const send = body?.scope ? sendStaffNotice : sendStudentNotice;
+  return send(request, env, { ...studentTools, sendPush });
+}
 
 export function studentRoute(request, env, pathname) {
   const only = (method) => {
@@ -80,12 +90,27 @@ export function studentRoute(request, env, pathname) {
     only('POST');
     return endSession(request, env, studentTools);
   }
+  if (pathname === '/student/notices/targets') {
+    only('GET');
+    return staffNoticeTargets(request, env, studentTools);
+  }
+  const noticeUpload = pathname.match(/^\/student\/notices\/file\/([^/]+)\/([^/]+)$/);
+  if (noticeUpload) {
+    only('PUT');
+    return uploadStaffNoticeFile(request, env, studentTools,
+      decodeURIComponent(noticeUpload[1]), decodeURIComponent(noticeUpload[2]));
+  }
+  const noticeFile = pathname.match(/^\/student\/notices\/([A-Za-z0-9_-]{16,80})\/file$/);
+  if (noticeFile) {
+    only('GET');
+    return studentNoticeFile(request, env, studentTools, noticeFile[1]);
+  }
   if (pathname === '/student/notices') {
     if (request.method === 'GET') {
       return studentNotices(request, env, studentTools);
     }
     only('POST');
-    return sendStudentNotice(request, env, { ...studentTools, sendPush });
+    return postNotice(request, env);
   }
   if (pathname === '/student/unlink') {
     only('POST');

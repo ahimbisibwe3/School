@@ -3,12 +3,9 @@ import { jsonBody } from './device_common.js';
 import { signedIn } from './student_account.js';
 import { studentLink, studentSession } from './student_session.js';
 
+import { PROGRAMMES, YEARS, studentAudiences } from './student_notice_audience.js';
+
 const SENDERS = ['director', 'principal'];
-const PROGRAMMES = [
-  'certificateMidwifery', 'certificateNursing', 'diplomaDirectMidwifery',
-  'diplomaDirectNursing', 'diplomaExtensionMidwifery', 'diplomaExtensionNursing',
-];
-const YEARS = [1, 2, 3];
 const json = (data) => new Response(JSON.stringify(data), {
   headers: { 'Content-Type': 'application/json' },
 });
@@ -66,9 +63,7 @@ export async function studentNotices(request, env, tools) {
   const link = await studentLink(env, claims.sub, tools.read);
   if (!link) throw new HttpError(403, 'Link your student number first.');
   const { student } = await studentSession(env, claims, link, tools.read);
-  const p = student.programType;
-  const y = Number(student.year);
-  const mine = new Set(['all', `p_${p}`, `y_${y}`, `p_${p}_y_${y}`]);
+  const mine = studentAudiences(student, link.studentId);
   const rows = await tools.query(env, '', {
     from: [{ collectionId: 'student_notices' }],
     orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }],
@@ -81,6 +76,7 @@ export async function studentNotices(request, env, tools) {
       .map((n) => ({
         id: n.id, title: n.title, body: n.body,
         fromName: n.fromName, createdAt: n.createdAt,
+        ...(n.file ? { fileName: n.file.name } : {}),
       })),
   });
 }
