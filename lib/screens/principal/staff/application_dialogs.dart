@@ -9,9 +9,10 @@ import '../../../widgets/forms/app_text_field.dart';
 part 'application_dialogs_reject_application_dialog_state.dart';
 part 'application_dialogs_approve.dart';
 
-/// The roles that suggested titles usually need. Only a suggestion: the
-/// approver decides.
-Set<StaffRole> suggestedRolesFor(String title) {
+/// The roles a title can be given. Only an assistant or deputy to a defined
+/// position (the Registrar or the Bursar) is offered a role; every other
+/// title is approved with no roles and gets the notice screen.
+Set<StaffRole> offeredRolesFor(String title) {
   final t = title.toLowerCase();
   if (!t.contains('assistant') && !t.contains('deputy')) return {};
   if (t.contains('registrar')) return {StaffRole.registrarAssistant};
@@ -20,6 +21,9 @@ Set<StaffRole> suggestedRolesFor(String title) {
   }
   return {};
 }
+
+/// The offered role is ticked to start with; the approver may untick it.
+Set<StaffRole> suggestedRolesFor(String title) => offeredRolesFor(title);
 
 /// Confirm the title, choose roles, approve.
 class ApproveApplicationDialog extends StatefulWidget {
@@ -46,6 +50,25 @@ class _ApproveApplicationDialogState extends State<ApproveApplicationDialog> {
   AppFailure? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _title.addListener(_titleChanged);
+  }
+
+  /// Retyping the position changes which roles can be offered.
+  void _titleChanged() {
+    final offered = offeredRolesFor(_title.text);
+    _roles
+      ..removeWhere((r) => !offered.contains(r))
+      ..addAll(offered.difference(_offeredBefore));
+    _offeredBefore = offered;
+    setState(() {});
+  }
+
+  late Set<StaffRole> _offeredBefore =
+      offeredRolesFor(widget.application.position);
+
+  @override
   void dispose() {
     _title.dispose();
     super.dispose();
@@ -54,6 +77,7 @@ class _ApproveApplicationDialogState extends State<ApproveApplicationDialog> {
   @override
   Widget build(BuildContext context) {
     final a = widget.application;
+    final offered = offeredRolesFor(_title.text);
     return AlertDialog(
       title: Text('Approve ${a.name}'),
       content: SingleChildScrollView(
@@ -63,10 +87,16 @@ class _ApproveApplicationDialogState extends State<ApproveApplicationDialog> {
           children: [
             AppTextField(controller: _title, label: 'Position'),
             const SizedBox(height: 8),
-            const Text('Roles (a title alone gives no access)',
-                style: TextStyle(fontWeight: FontWeight.w600)),
+            if (offered.isEmpty)
+              const Text(
+                'This position needs no role. They can send notices to '
+                'students and post to the Public Space.',
+              )
+            else
+              const Text('Role (a title alone gives no access)',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
             for (final role in StaffRole.values)
-              if (role != StaffRole.publisher)
+              if (offered.contains(role))
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _roles.contains(role),

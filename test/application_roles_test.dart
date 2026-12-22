@@ -11,4 +11,14 @@ void main() {
     expect(suggestedRolesFor('Bursar'), isEmpty);
     expect(suggestedRolesFor('Assistant Cook'), isEmpty);
   });
+
+  test('only an assistant or deputy to a defined position is offered a role',
+      () {
+    expect(offeredRolesFor('Deputy Registrar'), {StaffRole.registrarAssistant});
+    expect(offeredRolesFor('Assistant Bursar'), {StaffRole.bursarAssistant});
+    for (final title in ['Security guard', 'Chaplain', 'Askari', 'Accountant',
+        'Librarian', 'Registrar', 'Bursar']) {
+      expect(offeredRolesFor(title), isEmpty, reason: title);
+    }
+  });
 }
