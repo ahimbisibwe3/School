@@ -52,6 +52,23 @@ test('every account has a unique email and uid, and a staff or tutor record', ()
   }
 });
 
+test('student 001 of every class has an activated sign-in the Worker can resolve', () => {
+  const byPath = new Map(school.docs.map((d) => [d.path, d.data]));
+  const firsts = school.students.filter((st) => st.number.endsWith('/001'));
+  assert.strictEqual(firsts.length, 28);
+  for (const st of firsts) {
+    const key = st.number.replaceAll('/', '_');
+    const owner = byPath.get(`student_link_owners/${key}`);
+    const link = byPath.get(`student_links/${owner.uid}`);
+    assert.strictEqual(link.studentId, st.id);
+    assert.strictEqual(link.studentKey, key);
+    const user = school.users.find((u) => u.uid === owner.uid);
+    assert.strictEqual(user.email, link.loginEmail);
+    assert.match(link.loginEmail, /^[a-z0-9_]+@students\.school\.invalid$/);
+    assert.deepStrictEqual(byPath.get(`account_kinds/${owner.uid}`), { kind: 'student' });
+  }
+});
+
 test('assignment ids are {tutorId}_{subjectId}', () => {
   for (const a of school.assignments) {
     assert.ok(school.docs.some((d) => d.path === `tutor_assignments/${a.tutor.uid}_${a.subject}`));

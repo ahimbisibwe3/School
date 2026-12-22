@@ -27,11 +27,13 @@
 //     class with 6 subjects of 4 topics; every subject and every topic has a
 //     tutor
 //   - class tuition, a payment number, a fee record and payments per student
+//   - student 001 of every class (28) with a sign-in already activated: sign
+//     in with the student number (e.g. MS/CN11/001) and the mock password.
+//     Students 002 to 012 are left for the Registrar to activate.
 //   - public posts, pending staff applications, public admission applications
 //
 // Not made: files (content uploads, photos, PDFs live in Storage and the
-// Worker's bucket), student sign-in accounts (students claim their number
-// through the app and Worker), results, attendance, timetables.
+// Worker's bucket), results, attendance, timetables.
 //
 // Safe to run twice: accounts and documents have fixed ids and are replaced.
 'use strict';
@@ -276,6 +278,24 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
       put(`student_numbers/${key}`, { studentNumber: number, studentId: id });
       students.push({ id, number, name: p.name, c });
 
+      // Student 001 of every class already has a sign-in (as if activated), so
+      // the student app can be tried at once. The others are left to be
+      // activated by the Registrar. Sign in with the student number and the
+      // mock password; the app asks the Worker for the account's email, which
+      // is this hidden address.
+      if (n === 1) {
+        const uid = `mock_student_${slug(number)}`;
+        const loginEmail = `${key.toLowerCase()}@students.school.invalid`;
+        users.push({ uid, email: loginEmail, password, displayName: p.name });
+        logins.push({ role: 'Student', name: p.name, email: number });
+        put(`student_link_owners/${key}`, { uid, linkedAt: addDays(now, -60) });
+        put(`student_links/${uid}`, {
+          studentId: id, studentNumber: number, studentKey: key, loginEmail, linkedAt: addDays(now, -60),
+        });
+        put(`account_kinds/${uid}`, { kind: 'student' });
+        noCode.add(uid);
+      }
+
       const paymentNumber = crypto.createHash('sha256').update(number).digest('hex').slice(0, 7).toUpperCase();
       put(`fee_numbers/${paymentNumber}`, { studentNumber: number, updatedBy: 'mock_bursar', updatedAt: addDays(now, -65) });
       const tuition = TUITION[c.track.series];
@@ -491,7 +511,8 @@ async function main() {
   await push(projectId, school, key);
 
   console.log('\nMock logins (email / password ' + password + '):');
-  for (const l of school.logins.filter((x) => !/^Tutor|applicant/i.test(x.role))) console.log(`  ${l.role.padEnd(22)} ${l.email}   ${l.name}`);
+  for (const l of school.logins.filter((x) => !/^Tutor|applicant|^Student/i.test(x.role))) console.log(`  ${l.role.padEnd(22)} ${l.email}   ${l.name}`);
+  console.log('  Students: sign in with the student number, e.g. ' + school.logins.find((l) => l.role === 'Student').email + ' (001 of every class)');
   console.log('  Tutors: mock tutor emails are in Authentication; first tutor: ' + school.logins.find((l) => l.role === 'Tutor').email);
   if (school.accessCodes.length) {
     console.log('\nAccess codes (staff and tutors, confirmed):');
