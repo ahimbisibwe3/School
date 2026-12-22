@@ -66,7 +66,13 @@
     }
 
     function studentStatusAllowed() {
-      return isStudentStatus(request.resource.data.get('status', 'active'))
+      return (isStudentStatus(request.resource.data.get('status', 'active'))
+              // Graduating needs the course completed first; completing comes
+              // only from publishing results.
+              && (request.resource.data.get('status', 'active') != 'graduated'
+                  || (resource != null
+                      && resource.data.get('status', 'active')
+                         == 'completedCourse')))
         || (resource != null
             && request.resource.data.get('status', 'active')
                == resource.data.get('status', 'active'));

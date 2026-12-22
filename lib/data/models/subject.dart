@@ -14,6 +14,10 @@ class Subject {
   /// Topics for sharing among tutors; empty = undivided.
   final List<String> topics;
 
+  /// A practical paper: a retake in it is always a pushback. The Registrar
+  /// can change it; until then it follows [looksPractical].
+  final bool practical;
+
   const Subject({
     required this.id,
     required this.name,
@@ -22,7 +26,13 @@ class Subject {
     required this.semester,
     required this.createdAt,
     this.topics = const [],
-  });
+    bool? practical,
+  }) : practical = practical ?? false;
+
+  /// The default for a paper nobody has marked: the name says practical.
+  /// Only a starting point; the stored flag always wins.
+  static bool looksPractical(String name) =>
+      name.toLowerCase().contains('practical');
 
   /// Valid year/semester for the track; check before creating.
   bool get hasValidYearSemester {
@@ -47,6 +57,8 @@ class Subject {
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       topics: (data['topics'] as List?)?.whereType<String>().toList() ??
           const [],
+      practical:
+          data['practical'] as bool? ?? looksPractical(data['name'] as String),
     );
   }
 
@@ -58,6 +70,7 @@ class Subject {
       'semester': semester,
       'createdAt': Timestamp.fromDate(createdAt),
       if (topics.isNotEmpty) 'topics': topics,
+      'practical': practical,
     };
   }
 }

@@ -29,7 +29,6 @@ import '../../../data/models/student_entry.dart';
 import '../../../data/repositories/student_directory_repository.dart';
 import '../../../widgets/staff/student_search_bar.dart';
 import '../../registrar/intakes/intake_dialogs.dart';
-import 'student_status_dialog.dart';
 
 part 'student_register_drawer.dart';
 part 'student_admission_fields.dart';
@@ -37,7 +36,6 @@ part 'student_list.dart';
 part 'student_list_empty.dart';
 part 'student_list_tile.dart';
 part 'admin_students_actions.dart';
-part 'admin_students_actions_change_status.dart';
 part 'admin_students_screen_open_bio.dart';
 part 'student_admission_fields_suggest_number.dart';
 part 'admin_students_screen_body.dart';

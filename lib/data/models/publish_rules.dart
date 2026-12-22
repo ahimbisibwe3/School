@@ -9,8 +9,8 @@ part 'publish_rules_publish_outcome.dart';
 part 'publish_rules_evaluate_publish.dart';
 part 'publish_rules_publish_plan.dart';
 
-/// Papers failed or missed in one semester that push a student back (before
-/// the gate semester).
+/// Papers still to be passed, from any semester, that push a student back.
+/// With one practical among them, a single paper does.
 const int kPushbackPapers = 3;
 
 /// What publishing does to a student's status.
@@ -45,6 +45,9 @@ class PublishStudent {
   /// The person's ledger, with old marks read as attempt 1.
   final AttemptsLedger ledger;
 
+  /// Subjects marked practical; a retake in one is always a pushback.
+  final Set<String> practicalIds;
+
   const PublishStudent({
     required this.id,
     required this.personId,
@@ -54,5 +57,6 @@ class PublishStudent {
     required this.status,
     required this.registration,
     required this.ledger,
+    this.practicalIds = const {},
   });
 }

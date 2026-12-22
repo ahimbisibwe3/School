@@ -59,8 +59,10 @@ PublishStudent _student({
   required List<String> papers,
   List<UhpabAttempt> stored = const [],
   List<UhpabUnit> units = const [],
+  Set<String> practical = const {},
 }) =>
     PublishStudent(
+      practicalIds: practical,
       id: 'stu1',
       personId: 'pers1',
       studentNumber: 'ADM-JULY26-CN-001',
@@ -241,6 +243,55 @@ void main() {
         ],
       ));
       expect(o.change, PublishChange.none);
+    });
+  });
+
+  group('carried papers and practicals', () {
+    test('papers carried from earlier semesters count toward the three', () {
+      final o = evaluatePublish(_student(
+        y: 1,
+        s: 2,
+        papers: ['a', 'b'],
+        units: [_unit('old1', 30), _unit('old2', 20)],
+        stored: [_sat('a', 80, y: 1, s: 2), _sat('b', 40, y: 1, s: 2)],
+      ));
+      expect(o.change, PublishChange.pushback);
+      expect(o.reason, contains('3 papers'));
+    });
+
+    test('a single practical retake is a pushback', () {
+      final o = evaluatePublish(_student(
+        y: 1,
+        s: 1,
+        papers: ['a', 'prac'],
+        practical: {'prac'},
+        stored: [_sat('a', 80, y: 1, s: 1), _sat('prac', 30, y: 1, s: 1)],
+      ));
+      expect(o.change, PublishChange.pushback);
+      expect(o.reason, contains('practical'));
+    });
+
+    test('a retake in a theory paper alone is not', () {
+      final o = evaluatePublish(_student(
+        y: 1,
+        s: 1,
+        papers: ['a', 'prac'],
+        practical: {'prac'},
+        stored: [_sat('a', 30, y: 1, s: 1), _sat('prac', 80, y: 1, s: 1)],
+      ));
+      expect(o.change, PublishChange.none);
+      expect(o.retakesCarried, 1);
+    });
+
+    test('a practical retake in the final semester stays a retake', () {
+      final o = evaluatePublish(_student(
+        y: 3,
+        s: 1,
+        papers: ['a', 'prac'],
+        practical: {'prac'},
+        stored: [_sat('a', 80, y: 3, s: 1), _sat('prac', 30, y: 3, s: 1)],
+      ));
+      expect(o.change, PublishChange.retake);
     });
   });
 

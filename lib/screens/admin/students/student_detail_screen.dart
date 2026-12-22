@@ -31,6 +31,8 @@ import '../../../widgets/profile/student_avatar.dart';
 import '../../registrar/bio/official_photo.dart';
 import '../../staff/notices/staff_notice_screen.dart';
 import 'student_account_section.dart';
+import '../../../data/models/student_status.dart';
+import 'student_status_change.dart';
 import 'student_set_dialog.dart';
 import '../../registrar/results/results_screen.dart';
 
@@ -98,12 +100,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
         appBar: AppBar(
           title: const Text('Student'),
           actions: [
-            if (_canManageAccount)
-              IconButton(
-                tooltip: 'Student account',
-                icon: const Icon(Icons.more_vert),
-                onPressed: _openAccountSheet,
-              ),
+            _actionsMenu(context),
           ],
         ),
         body: Column(

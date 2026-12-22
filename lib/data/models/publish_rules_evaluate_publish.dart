@@ -3,10 +3,10 @@ part of 'publish_rules.dart';
 /// Applies the rules that run on publish to one student: papers registered
 /// with no result become missed; a third failed attempt at a paper ends the
 /// course; in the final semester everything passed completes the course and
-/// anything else is a retake; at the gate semester any retake is a pushback;
-/// before it three papers failed or missed in the semester are. After the gate
-/// nobody is pushed back, only given retakes. Only an enrolled student's
-/// status changes.
+/// anything else is a retake; at the gate semester (the one before the final)
+/// any retake is a pushback; in any other semester three papers still to be
+/// passed, or a retake in a practical paper, is. UHPAB registers a pushback as
+/// a re-sit. Only an enrolled student's status changes.
 PublishOutcome evaluatePublish(PublishStudent student) {
   final registration = student.registration;
   final year = registration.sittingYear;
@@ -38,7 +38,6 @@ PublishOutcome evaluatePublish(PublishStudent student) {
 
   final after = student.ledger.withAdded(missed);
   final sat = after.attempts.where(isThisSitting).toList();
-  final failed = sat.where((a) => a.outcome != SittingOutcome.pass).length;
   final thirdFails = [
     for (final a in sat)
       if (a.outcome == SittingOutcome.fail && after.exhausted(a.subjectId))
@@ -70,10 +69,14 @@ PublishOutcome evaluatePublish(PublishStudent student) {
     change = PublishChange.pushback;
     reason = 'Gate semester (Year ${gate.year}, Semester ${gate.semester}): '
         'a retake is a pushback. Still to pass $carriedNames.';
-  } else if (place < gatePlace && failed >= kPushbackPapers) {
+  } else if (carried.any((a) => student.practicalIds.contains(a.subjectId))) {
     change = PublishChange.pushback;
-    reason = '$failed papers failed or missed in the semester '
-        '($kPushbackPapers pushes a student back).';
+    reason = 'Retake in a practical paper: '
+        '${carried.where((a) => student.practicalIds.contains(a.subjectId)).map((a) => a.subjectName).join(', ')}.';
+  } else if (carried.length >= kPushbackPapers) {
+    change = PublishChange.pushback;
+    reason = '${carried.length} papers still to be passed '
+        '($kPushbackPapers pushes a student back): $carriedNames.';
   }
 
   // Only an enrolled student changes, and only to a status they do not have.

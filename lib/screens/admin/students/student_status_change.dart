@@ -1,7 +1,44 @@
-part of 'admin_students_screen.dart';
+import 'package:material_ui/material_ui.dart';
 
-extension _AdminStudentsActionsChangeStatus on _AdminStudentsScreenState {
-  Future<void> _changeStatus(StudentRecord student, StudentStatus status) async {
+import '../../../core/errors/app_failure.dart';
+import '../../../data/models/reentry.dart';
+import '../../../data/models/student_record.dart';
+import '../../../data/models/student_status.dart';
+import '../../../data/repositories/student_reentry_repository.dart';
+import '../../../data/repositories/student_repository.dart';
+import '../../../data/services/graduation_check.dart';
+import 'student_status_dialog.dart';
+
+/// Sets [status] on [student] from the student's page. Completing the course
+/// comes only from publishing results, and graduating needs the checks in
+/// [graduationBlockers]. True when the status was changed.
+Future<bool> changeStudentStatus(
+  BuildContext context,
+  StudentRecord student,
+  StudentStatus status,
+) async {
+  if (status == StudentStatus.graduated) {
+    final blockers = await graduationBlockers(student);
+    if (!context.mounted) return false;
+    if (blockers.isNotEmpty) {
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text('${student.name} cannot graduate yet'),
+          content: Text(blockers.map((b) => '• $b').join('\n')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(c).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+      return false;
+    }
+  }
+  var changed = false;
+
     if (status == StudentStatus.courseTerminated) {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -23,12 +60,12 @@ extension _AdminStudentsActionsChangeStatus on _AdminStudentsScreenState {
           ],
         ),
       );
-      if (confirmed != true) return;
+      if (confirmed != true) return false;
     }
 
-    if (!mounted) return;
+    if (!context.mounted) return false;
     final details = await askStatusDetails(context, student, status);
-    if (details == null) return;
+    if (details == null) return false;
 
     try {
       if (MovementEntry.leaving(
@@ -45,7 +82,7 @@ extension _AdminStudentsActionsChangeStatus on _AdminStudentsScreenState {
           transferLetter: details.transferLetter,
         );
       } else {
-        await _repository.updateStudentStatus(
+        await StudentRepository().updateStudentStatus(
           studentId: student.id,
           status: status,
           transferLetter: details.transferLetter,
@@ -53,19 +90,20 @@ extension _AdminStudentsActionsChangeStatus on _AdminStudentsScreenState {
           leaveSemesters: details.leaveSemesters,
         );
       }
+      changed = true;
     } on SentForApproval catch (e) {
       // Queued for the Registrar, not an error.
-      if (mounted) {
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.message)),
         );
       }
     } catch (e) {
-      if (mounted) {
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not update status: $e')),
         );
       }
     }
-  }
+  return changed;
 }

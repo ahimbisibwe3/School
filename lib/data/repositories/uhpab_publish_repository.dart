@@ -1,6 +1,7 @@
 import '../models/pending_action.dart';
 import '../services/verification_gate.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../models/subject.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/utils/student_number.dart';
@@ -41,11 +42,17 @@ class UhpabPublishRepository {
     try {
       final snap = await _firestore.collection('students').get();
       final students = [for (final d in snap.docs) StudentRecord.fromFirestore(d)];
+      // Subjects marked practical, found once for every student.
+      final subjects = await _firestore.collection('subjects').get();
+      final practical = {
+        for (final d in subjects.docs)
+          if (Subject.fromFirestore(d).practical) d.id,
+      };
       final outcomes = <PublishOutcome>[];
       for (var i = 0; i < students.length; i += _readChunk) {
         final chunk = students.skip(i).take(_readChunk);
         final done = await Future.wait([
-          for (final s in chunk) _evaluate(s, semesterKey),
+          for (final s in chunk) _evaluate(s, semesterKey, practical),
         ]);
         outcomes.addAll(done.whereType<PublishOutcome>());
       }

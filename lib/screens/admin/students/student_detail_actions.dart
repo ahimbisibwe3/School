@@ -102,4 +102,41 @@ extension _StudentDetailActions on _StudentDetailScreenState {
           : key.contains('_y_')
               ? 'Class'
               : 'All';
+
+  /// Statuses the Registrar sets by hand. Retake and pushed back come from
+  /// publishing results, completing the course too, and graduating is offered
+  /// only once the course is completed (and then checked).
+  List<StudentStatus> get _manualStatuses => [
+        for (final status in StudentStatus.values)
+          if (status != _student.status &&
+              status != StudentStatus.retake &&
+              status != StudentStatus.pushedBack &&
+              status != StudentStatus.completedCourse &&
+              (status != StudentStatus.graduated ||
+                  _student.status == StudentStatus.completedCourse))
+            status,
+      ];
+
+  Widget _actionsMenu(BuildContext context) {
+    final canSetStatus = StaffAccess.of(context).canSetStudentStatus;
+    if (!_canManageAccount && !canSetStatus) return const SizedBox.shrink();
+    return PopupMenuButton<Object>(
+      tooltip: 'More',
+      onSelected: (choice) async {
+        if (choice == 'account') {
+          _openAccountSheet();
+        } else if (choice is StudentStatus) {
+          final changed = await changeStudentStatus(context, _student, choice);
+          if (changed && mounted) Navigator.of(context).pop();
+        }
+      },
+      itemBuilder: (_) => [
+        if (_canManageAccount)
+          const PopupMenuItem(value: 'account', child: Text('Student account')),
+        if (canSetStatus)
+          for (final status in _manualStatuses)
+            PopupMenuItem(value: status, child: Text(status.action)),
+      ],
+    );
+  }
 }

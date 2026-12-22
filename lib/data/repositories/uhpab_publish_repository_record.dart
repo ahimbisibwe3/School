@@ -31,6 +31,7 @@ extension UhpabPublishRepositoryRecord on UhpabPublishRepository {
   Future<PublishOutcome?> _evaluate(
     StudentRecord student,
     String semesterKey,
+    Set<String> practicalIds,
   ) async {
     final registrationDoc = await _firestore
         .collection('uhpab_registration')
@@ -55,6 +56,7 @@ extension UhpabPublishRepositoryRecord on UhpabPublishRepository {
       status: student.status,
       registration: registration,
       ledger: ledger,
+      practicalIds: practicalIds,
     ));
   }
 }
