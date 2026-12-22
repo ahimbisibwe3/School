@@ -1404,6 +1404,29 @@ describe('result slip and transcript template', () => {
   });
 });
 
+describe('programme codes for the HTIN', () => {
+  const path = 'settings/uhpab';
+  const codes = (uid, extra = {}) => ({
+    programmeCodes: { diplomaExtensionNursing: 'DNE' },
+    updatedBy: uid, updatedAt: serverTimestamp(), ...extra,
+  });
+
+  it('the registrar edits them and records staff read them', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), path), codes('registrar1')));
+    await assertSucceeds(getDoc(doc(as('registrar1'), path)));
+    await assertSucceeds(getDoc(doc(as('principal1'), path)));
+  });
+
+  it('nobody else edits them, and they hold only known programmes', async () => {
+    for (const uid of ['principal1', 'bursar1', 'tutor1']) {
+      await assertFails(setDoc(doc(as(uid), path), codes(uid)));
+    }
+    await assertFails(getDoc(doc(as('tutor1'), path)));
+    await assertFails(setDoc(doc(as('registrar1'), path),
+      codes('registrar1', { programmeCodes: { somethingElse: 'X' } })));
+  });
+});
+
 describe('saved class tuition', () => {
   const saved = (uid, extra = {}) => ({
     programType: 'certificateNursing', year: 1, semester: 2, tuition: 1500000,
@@ -3018,18 +3041,18 @@ describe('Phase 2: intakes, admission and sets', () => {
     await assertSucceeds(admitStudent(doc(r, 'students/b2'), withPerson('b2', admit({ studentNumber: 'ADM-JULY26-DNE-025' }))));
   });
 
-  it('the set and the UHPAB NSIN are validated', async () => {
+  it('the set and the HTIN are validated', async () => {
     const r = as('registrar1');
     await assertSucceeds(admitStudent(doc(r, 'students/c1'), withPerson('c1', admit({ setNumber: 15.5 }))));
     await assertFails(admitStudent(doc(r, 'students/c2'), withPerson('c2', admit({ setNumber: 'fifteen' }))));
     await assertFails(admitStudent(doc(r, 'students/c3'), withPerson('c3', admit({ setNumber: 0 }))));
-    await assertFails(admitStudent(doc(r, 'students/c4'), withPerson('c4', admit({ uhpabNsin: 7 }))));
-    await assertSucceeds(updateDoc(doc(r, 'students/stu1'), { uhpabNsin: 'N2026/0012' }));
+    await assertFails(admitStudent(doc(r, 'students/c4'), withPerson('c4', admit({ htin: 7 }))));
+    await assertSucceeds(updateDoc(doc(r, 'students/stu1'), { htin: 'N2026/0012' }));
   });
 
-  it('the secretary types the set and NSIN only; others cannot', async () => {
+  it('the secretary types the set and HTIN only; others cannot', async () => {
     await assertSucceeds(updateDoc(doc(as('regasst1'), 'students/stu1'), { setNumber: 16 }));
-    await assertSucceeds(updateDoc(doc(as('regasst1'), 'students/stu1'), { uhpabNsin: 'N2026/0012' }));
+    await assertSucceeds(updateDoc(doc(as('regasst1'), 'students/stu1'), { htin: 'N2026/0012' }));
     await assertFails(updateDoc(doc(as('regasst1'), 'students/stu1'), { setNumber: 'x' }));
     await assertFails(updateDoc(doc(as('regasst1'), 'students/stu1'), { name: 'Other' }));
     await assertFails(updateDoc(doc(as('regasst1'), 'students/stu1'), { setNumber: 17, status: 'suspended', name: 'Other' }));
@@ -3701,7 +3724,7 @@ describe('Phase 5: re-entry and the movement history', () => {
     await assertFails(updateDoc(old, { movedTo: 'ADM-JAN27-CN-099' }));
     await assertFails(updateDoc(old, { setNumber: 16 }));
     await assertFails(updateDoc(doc(as('regasst1'), `students/${person}`), { setNumber: 16 }));
-    await assertFails(updateDoc(doc(as('regasst1'), `students/${person}`), { uhpabNsin: 'N123456' }));
+    await assertFails(updateDoc(doc(as('regasst1'), `students/${person}`), { htin: 'N123456' }));
   });
 
   it('movedTo and reentryOf are set only by a re-entry', async () => {

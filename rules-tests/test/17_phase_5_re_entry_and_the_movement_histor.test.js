@@ -129,7 +129,7 @@ describe('Phase 5: re-entry and the movement history', () => {
     await assertFails(updateDoc(old, { movedTo: 'ADM-JAN27-CN-099' }));
     await assertFails(updateDoc(old, { setNumber: 16 }));
     await assertFails(updateDoc(doc(as('regasst1'), `students/${person}`), { setNumber: 16 }));
-    await assertFails(updateDoc(doc(as('regasst1'), `students/${person}`), { uhpabNsin: 'N123456' }));
+    await assertFails(updateDoc(doc(as('regasst1'), `students/${person}`), { htin: 'N123456' }));
   });
 
   it('movedTo and reentryOf are set only by a re-entry', async () => {

@@ -30,6 +30,8 @@ import '../../../widgets/coursework/coursework_list.dart';
 import '../../../widgets/profile/student_avatar.dart';
 import '../../registrar/bio/official_photo.dart';
 import '../../staff/notices/staff_notice_screen.dart';
+import '../../../core/utils/htin.dart';
+import '../../../data/repositories/uhpab_codes_repository.dart';
 import 'student_account_section.dart';
 import '../../../data/models/student_status.dart';
 import 'student_status_change.dart';
@@ -53,10 +55,10 @@ class StudentDetailScreen extends StatefulWidget {
 }
 
 class _StudentDetailScreenState extends State<StudentDetailScreen> {
-  /// The set and UHPAB NSIN after an edit here (the record itself is fixed).
+  /// The set and HTIN after an edit here (the record itself is fixed).
   bool _setEdited = false;
   num? _editedSet;
-  String? _editedNsin;
+  String? _editedHtin;
 
   late final bool _showFees =
       context.read<AuthProvider>().resolvedRole?.isPrincipalLevel ?? false;

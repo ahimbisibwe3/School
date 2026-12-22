@@ -3,18 +3,18 @@ part of 'student_repository.dart';
 extension StudentUpdates on StudentRepository {
   /// The Registrar and assistants (the secretary) type these; blank clears.
   /// [setNumber] may be x.5 after a pushback.
-  Future<void> updateSetAndNsin({
+  Future<void> updateSetAndHtin({
     required String studentId,
     num? setNumber,
-    String? uhpabNsin,
+    String? htin,
   }) async {
     await ConnectivityGuard.requireOnline();
     try {
       await _students.doc(studentId).update({
         'setNumber': setNumber ?? FieldValue.delete(),
-        'uhpabNsin': uhpabNsin == null || uhpabNsin.isEmpty
+        'htin': htin == null || htin.isEmpty
             ? FieldValue.delete()
-            : uhpabNsin,
+            : htin,
       });
     } on FirebaseException {
       throw const UnknownFailure(

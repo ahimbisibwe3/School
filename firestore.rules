@@ -137,20 +137,20 @@ service cloud.firestore {
                 && d.get('leaveSemesters', null) is int
                 && d.leaveSemesters >= 1
                 && d.leaveSemesters <= 8))
-        // Intake label, set (x.5 after a pushback) and the UHPAB NSIN typed
+        // Intake label, set (x.5 after a pushback) and the HTIN typed
         // later; each is optional here.
         && d.get('intake', 'AA') is string
         && d.get('intake', 'AA').size() <= 20
         && d.get('setNumber', 1) is number
         && d.get('setNumber', 1) >= 1
         && d.get('setNumber', 1) <= 999
-        && d.get('uhpabNsin', 'AAA') is string
+        && d.get('htin', 'AAA') is string
         && d.get('movedTo', 'AAA') is string
         && d.get('movedTo', 'AAA').size() <= 30
         && d.get('movedToId', 'AAA') is string
         && d.get('reentryOf', 'AAA') is string
-        && d.get('uhpabNsin', 'AAA').size() >= 3
-        && d.get('uhpabNsin', 'AAA').size() <= 30;
+        && d.get('htin', 'AAA').size() >= 3
+        && d.get('htin', 'AAA').size() <= 30;
     }
 
     /// A student record belongs to a person. A new person's ID is the ID of
@@ -1556,7 +1556,7 @@ service cloud.firestore {
         && studentDetailsOk();
 
       // Registrar only, except that the Registrar's assistants (the
-      // secretary) type the set and the UHPAB NSIN and nothing else. The
+      // secretary) type the set and the HTIN and nothing else. The
       // Worker moves students up each semester with the service account (it
       // bypasses these rules).
       //
@@ -1603,7 +1603,7 @@ service cloud.firestore {
           && studentDetailsOk())
         || (isRegistrarDuty()
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['setNumber', 'uhpabNsin'])
+               .hasOnly(['setNumber', 'htin'])
           && studentDetailsOk()));
 
       // Never deleted: the Registrar sets the status to 'archived' instead.
@@ -3374,6 +3374,24 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // --- settings/uhpab: the programme codes in the HTIN (JUL27/U151/DNE/001).
+    // Records staff read them to suggest an HTIN; only the Registrar edits. ---
+
+    match /settings/uhpab {
+      function codesOk(m) {
+        return m is map && m.size() <= 20
+          && m.keys().hasOnly(['certificateMidwifery', 'certificateNursing',
+               'diplomaDirectMidwifery', 'diplomaDirectNursing',
+               'diplomaExtensionMidwifery', 'diplomaExtensionNursing']);
+      }
+      allow get: if isRecordsStaff();
+      allow create, update: if isRegistrar()
+        && request.resource.data.keys().hasOnly(
+             ['programmeCodes', 'updatedBy', 'updatedAt'])
+        && codesOk(request.resource.data.programmeCodes)
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
     // --- directorReports: what the Principal (or Deputy) releases to the
     // Directors. Directors read only these, never the raw school records.
     // A released report is immutable; a change is the next version. The

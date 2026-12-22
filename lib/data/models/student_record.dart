@@ -33,7 +33,7 @@ class StudentRecord {
   final num? setNumber;
 
   /// The number UHPAB issues later; separate from [studentNumber].
-  final String? uhpabNsin;
+  final String? htin;
 
   /// Shared by all of one person's records: a pushback or a return from leave
   /// gives a new record and a new student number, and this stays. A new
@@ -65,7 +65,7 @@ class StudentRecord {
     this.leaveSemesters,
     this.intake,
     this.setNumber,
-    this.uhpabNsin,
+    this.htin,
     this.personId,
     this.reentryOf,
     this.movedTo,
@@ -92,7 +92,7 @@ class StudentRecord {
     'leaveSemesters',
     'intake',
     'setNumber',
-    'uhpabNsin',
+    'htin',
     'personId',
     'reentryOf',
     'movedTo',
@@ -131,7 +131,7 @@ class StudentRecord {
       leaveSemesters: (data['leaveSemesters'] as num?)?.toInt(),
       intake: data['intake'] as String?,
       setNumber: data['setNumber'] as num?,
-      uhpabNsin: data['uhpabNsin'] as String?,
+      htin: data['htin'] as String?,
       personId: data['personId'] as String?,
       reentryOf: data['reentryOf'] as String?,
       movedTo: data['movedTo'] as String?,

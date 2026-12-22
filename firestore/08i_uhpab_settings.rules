@@ -1,0 +1,18 @@
+    // --- settings/uhpab: the programme codes in the HTIN (JUL27/U151/DNE/001).
+    // Records staff read them to suggest an HTIN; only the Registrar edits. ---
+
+    match /settings/uhpab {
+      function codesOk(m) {
+        return m is map && m.size() <= 20
+          && m.keys().hasOnly(['certificateMidwifery', 'certificateNursing',
+               'diplomaDirectMidwifery', 'diplomaDirectNursing',
+               'diplomaExtensionMidwifery', 'diplomaExtensionNursing']);
+      }
+      allow get: if isRecordsStaff();
+      allow create, update: if isRegistrar()
+        && request.resource.data.keys().hasOnly(
+             ['programmeCodes', 'updatedBy', 'updatedAt'])
+        && codesOk(request.resource.data.programmeCodes)
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }

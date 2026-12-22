@@ -22,7 +22,7 @@
         && studentDetailsOk();
 
       // Registrar only, except that the Registrar's assistants (the
-      // secretary) type the set and the UHPAB NSIN and nothing else. The
+      // secretary) type the set and the HTIN and nothing else. The
       // Worker moves students up each semester with the service account (it
       // bypasses these rules).
       //
@@ -69,7 +69,7 @@
           && studentDetailsOk())
         || (isRegistrarDuty()
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['setNumber', 'uhpabNsin'])
+               .hasOnly(['setNumber', 'htin'])
           && studentDetailsOk()));
 
       // Never deleted: the Registrar sets the status to 'archived' instead.

@@ -2,41 +2,63 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/models/intake.dart';
 
-/// What the Registrar or secretary typed: a blank set or NSIN clears it.
-typedef SetAndNsin = ({num? setNumber, String uhpabNsin});
+/// What the Registrar or secretary typed: a blank set or HTIN clears it.
+/// [programmeCode] is set only when the Registrar typed one for the first time.
+typedef SetAndHtin = ({num? setNumber, String htin, String? programmeCode});
 
-/// Asks for the student's set and UHPAB NSIN; null if cancelled.
-Future<SetAndNsin?> askSetAndNsin(
+/// Asks for the student's set and HTIN; null if cancelled. [htinPrefix] is the
+/// suggested front of the HTIN (null when a code is missing); with
+/// [askProgrammeCode] the Registrar can type the programme code that is.
+Future<SetAndHtin?> askSetAndHtin(
   BuildContext context, {
   num? setNumber,
-  String? uhpabNsin,
+  String? htin,
+  String? htinPrefix,
+  bool askProgrammeCode = false,
 }) =>
-    showDialog<SetAndNsin>(
+    showDialog<SetAndHtin>(
       context: context,
-      builder: (_) =>
-          _SetAndNsinDialog(setNumber: setNumber, uhpabNsin: uhpabNsin),
+      builder: (_) => _SetAndHtinDialog(
+        setNumber: setNumber,
+        htin: htin,
+        htinPrefix: htinPrefix,
+        askProgrammeCode: askProgrammeCode,
+      ),
     );
 
-class _SetAndNsinDialog extends StatefulWidget {
+class _SetAndHtinDialog extends StatefulWidget {
   final num? setNumber;
-  final String? uhpabNsin;
-  const _SetAndNsinDialog({this.setNumber, this.uhpabNsin});
+  final String? htin;
+  final String? htinPrefix;
+  final bool askProgrammeCode;
+  const _SetAndHtinDialog({
+    this.setNumber,
+    this.htin,
+    this.htinPrefix,
+    this.askProgrammeCode = false,
+  });
 
   @override
-  State<_SetAndNsinDialog> createState() => _SetAndNsinDialogState();
+  State<_SetAndHtinDialog> createState() => _SetAndHtinDialogState();
 }
 
-class _SetAndNsinDialogState extends State<_SetAndNsinDialog> {
+class _SetAndHtinDialogState extends State<_SetAndHtinDialog> {
   late final _set = TextEditingController(
     text: widget.setNumber == null ? '' : Intake.formatSet(widget.setNumber!),
   );
-  late final _nsin = TextEditingController(text: widget.uhpabNsin ?? '');
+  late final _htin = TextEditingController(
+    text: (widget.htin ?? '').isNotEmpty
+        ? widget.htin
+        : widget.htinPrefix ?? '',
+  );
+  final _programme = TextEditingController();
   String? _error;
 
   @override
   void dispose() {
     _set.dispose();
-    _nsin.dispose();
+    _htin.dispose();
+    _programme.dispose();
     super.dispose();
   }
 
@@ -47,18 +69,25 @@ class _SetAndNsinDialogState extends State<_SetAndNsinDialog> {
       setState(() => _error = 'The set must be a number from 1 to 999.');
       return;
     }
-    final nsin = _nsin.text.trim().toUpperCase();
-    if (nsin.isNotEmpty && (nsin.length < 3 || nsin.length > 30)) {
-      setState(() => _error = 'The UHPAB NSIN is 3 to 30 characters.');
+    var htin = _htin.text.trim().toUpperCase();
+    // Only the suggested front, no serial typed yet: nothing to save.
+    if (htin == widget.htinPrefix) htin = '';
+    if (htin.isNotEmpty && (htin.length < 3 || htin.length > 30)) {
+      setState(() => _error = 'The HTIN is 3 to 30 characters.');
       return;
     }
-    Navigator.of(context).pop((setNumber: set, uhpabNsin: nsin));
+    final programme = _programme.text.trim().toUpperCase();
+    Navigator.of(context).pop((
+      setNumber: set,
+      htin: htin,
+      programmeCode: programme.isEmpty ? null : programme,
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Set and UHPAB NSIN'),
+      title: const Text('Set and HTIN'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -69,12 +98,26 @@ class _SetAndNsinDialogState extends State<_SetAndNsinDialog> {
           ),
           const SizedBox(height: 8),
           TextField(
-            controller: _nsin,
+            controller: _htin,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(
-              labelText: 'UHPAB NSIN (when UHPAB issues it)',
+            decoration: InputDecoration(
+              labelText: 'HTIN (when UHPAB issues it)',
+              helperText: widget.htinPrefix == null
+                  ? null
+                  : 'Add the serial UHPAB gave, e.g. ${widget.htinPrefix}001',
             ),
           ),
+          if (widget.askProgrammeCode && widget.htinPrefix == null) ...[
+            const SizedBox(height: 8),
+            TextField(
+              controller: _programme,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(
+                labelText: 'Programme code in the HTIN (e.g. DNE)',
+                helperText: 'Saved once, so the HTIN can be suggested.',
+              ),
+            ),
+          ],
           if (_error != null) ...[
             const SizedBox(height: 8),
             Text(

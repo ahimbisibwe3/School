@@ -48,14 +48,14 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
     _row('Status', status[0].toUpperCase() + status.substring(1)),
     _row('Intake', _student.intake ?? ''),
     _row('Set', _currentSet == null ? '' : Intake.formatSet(_currentSet!)),
-    _row('UHPAB NSIN', _currentNsin ?? ''),
+    _row('HTIN', _currentHtin ?? ''),
     if (StaffAccess.of(context).isRegistrarDuty)
       Align(
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
-          onPressed: _editSetAndNsin,
+          onPressed: _editSetAndHtin,
           icon: const Icon(Icons.edit),
-          label: const Text('Edit set and UHPAB NSIN'),
+          label: const Text('Edit set and HTIN'),
         ),
       ),
     _row('Admitted', DateFormat('d MMM y').format(_student.admittedAt)),

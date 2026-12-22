@@ -17,7 +17,7 @@ extension StudentRecordIsActive on StudentRecord {
       if (leaveSemesters != null) 'leaveSemesters': leaveSemesters,
       if (intake != null) 'intake': intake,
       if (setNumber != null) 'setNumber': setNumber,
-      if (uhpabNsin != null) 'uhpabNsin': uhpabNsin,
+      if (htin != null) 'htin': htin,
       if (personId != null) 'personId': personId,
       if (reentryOf != null) 'reentryOf': reentryOf,
       if (movedTo != null) 'movedTo': movedTo,

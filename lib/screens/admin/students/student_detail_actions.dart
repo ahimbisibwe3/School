@@ -7,27 +7,45 @@ extension _StudentDetailActions on _StudentDetailScreenState {
 
   num? get _currentSet => _setEdited ? _editedSet : _student.setNumber;
 
-  String? get _currentNsin => _setEdited ? _editedNsin : _student.uhpabNsin;
+  String? get _currentHtin => _setEdited ? _editedHtin : _student.htin;
 
-  /// The Registrar or secretary types the set and the UHPAB NSIN.
-  Future<void> _editSetAndNsin() async {
-    final typed = await askSetAndNsin(
+  /// The Registrar or secretary types the set and the HTIN.
+  Future<void> _editSetAndHtin() async {
+    final codes = UhpabCodesRepository();
+    String? prefix;
+    try {
+      prefix = htinPrefix(
+        intakeLabel: _student.intake,
+        schoolCode: await codes.schoolCode(),
+        programmeCode: (await codes.programmeCodes())[_student.programType],
+      );
+    } catch (_) {
+      // Offline or not allowed to read: the dialog just has no suggestion.
+    }
+    if (!mounted) return;
+    final typed = await askSetAndHtin(
       context,
       setNumber: _currentSet,
-      uhpabNsin: _currentNsin,
+      htin: _currentHtin,
+      htinPrefix: prefix,
+      askProgrammeCode: context.read<AuthProvider>().resolvedRole ==
+          UserRole.registrar,
     );
     if (typed == null || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await StudentRepository().updateSetAndNsin(
+      if (typed.programmeCode != null) {
+        await codes.saveProgrammeCode(_student.programType, typed.programmeCode!);
+      }
+      await StudentRepository().updateSetAndHtin(
         studentId: _student.id,
         setNumber: typed.setNumber,
-        uhpabNsin: typed.uhpabNsin,
+        htin: typed.htin,
       );
       setState(() {
         _setEdited = true;
         _editedSet = typed.setNumber;
-        _editedNsin = typed.uhpabNsin.isEmpty ? null : typed.uhpabNsin;
+        _editedHtin = typed.htin.isEmpty ? null : typed.htin;
       });
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('$e')));

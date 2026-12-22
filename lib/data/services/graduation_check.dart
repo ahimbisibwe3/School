@@ -20,7 +20,7 @@ Future<List<String>> graduationBlockers(
   if (student.status != StudentStatus.completedCourse) {
     blockers.add('The course is not completed yet.');
   }
-  if ((student.uhpabNsin ?? '').trim().isEmpty) {
+  if ((student.htin ?? '').trim().isEmpty) {
     blockers.add('No HTIN recorded: UHPAB has not verified this student.');
   }
   final owed = <String>[];
