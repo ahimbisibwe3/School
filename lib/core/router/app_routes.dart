@@ -42,6 +42,7 @@ class AppRoutes {
   static const String approvals = '/staff/approvals';
   static const String teachingProgress = '/staff/progress';
   static const String myAssistants = '/staff/assistants';
+  static const String staffStudentNotice = '/staff/notice';
 
   // Notices: any signed-in staff member or tutor.
   static const String notices = '/notices';

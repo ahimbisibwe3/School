@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../../../core/utils/save_file.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/models/student_record.dart';
@@ -30,7 +31,18 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
     WidgetsBinding.instance.addObserver(this);
     final p = widget.student.programType.name;
     final y = widget.student.year;
-    unawaited(StudentTopics.follow(['all', 'p_$p', 'y_$y', 'p_${p}_y_$y']));
+    final set = widget.student.setNumber;
+    unawaited(StudentTopics.follow([
+      'all',
+      'p_$p',
+      'y_$y',
+      'p_${p}_y_$y',
+      // A notice to one set or to this student alone; the Worker's key for a
+      // set writes the point of x.5 as a dash.
+      if (set != null)
+        'p_${p}_set_${(set == set.truncate() ? '${set.truncate()}' : '$set').replaceFirst('.', '-')}',
+      's_${widget.student.id}',
+    ]));
     unawaited(_load());
   }
 
@@ -60,6 +72,20 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
     }
   }
 
+  Future<void> _openFile(Map<String, dynamic> notice) async {
+    final name = '${notice['fileName']}';
+    try {
+      final bytes = await _api.noticeFile('${notice['id']}');
+      if (!mounted) return;
+      await openToPrint(context, name, bytes);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the file.')),
+      );
+    }
+  }
+
   Future<void> _open() async {
     await _load();
     if (!mounted) return;
@@ -80,6 +106,13 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
                       ListTile(
                         title: Text('${n['title']}'),
                         subtitle: Text('${n['body']}\n${n['fromName']}'),
+                        trailing: n['fileName'] == null
+                            ? null
+                            : IconButton(
+                                tooltip: 'Open ${n['fileName']}',
+                                icon: const Icon(Icons.attach_file),
+                                onPressed: () => _openFile(n),
+                              ),
                       ),
                   ],
                 ),

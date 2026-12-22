@@ -29,25 +29,34 @@ extension _StaffHomeWelcomeChildren on _StaffHomeScreenState {
     ];
   }
 
-  Widget _noRolesCard(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.info_outline, color: AppColors.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'No roles assigned yet. '
-                'Please contact the administrators.',
-                style: AppTypography.body(context),
-              ),
-            ),
-          ],
+  /// A custom position with no role: what they can do. Send a notice to
+  /// students, or post to the Public Space as every staff member can.
+  List<Widget> _customStaffActions(BuildContext context) {
+    Widget action(IconData icon, String title, String subtitle, String route) {
+      return Card(
+        child: ListTile(
+          leading: Icon(icon, color: AppColors.primary),
+          title: Text(title),
+          subtitle: Text(subtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _open(route),
         ),
+      );
+    }
+
+    return [
+      action(
+        Icons.campaign_outlined,
+        'Notice to students',
+        'To a class, a set or one student. Type it or upload a file.',
+        AppRoutes.staffStudentNotice,
       ),
-    );
+      action(
+        Icons.public,
+        'Public Space',
+        'Post for everyone, as usual.',
+        AppRoutes.publicHome,
+      ),
+    ];
   }
 }

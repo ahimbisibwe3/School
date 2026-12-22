@@ -90,8 +90,10 @@ String? routerGuard(
   // --- Teaching progress: Principal level, Registrar and his assistants ---
   if (path == AppRoutes.teachingProgress) return _progressGuard(auth);
 
-  // --- Custom-position home ---
-  if (isStaffHomeRoute) return _staffHomeGuard(auth);
+  // --- Custom-position home and their notice to students ---
+  if (isStaffHomeRoute || path == AppRoutes.staffStudentNotice) {
+    return _staffHomeGuard(auth);
+  }
 
   // --- Tutor ---
   if (isTutorRoute) return _tutorGuard(path, auth);
