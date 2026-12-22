@@ -6,14 +6,36 @@ extension _ReportRelease on _ReleaseReportScreenState {
     List<DirectorReport> mine,
   ) {
     return [
-      TextField(
-        controller: _note,
-        maxLength: 2000,
-        maxLines: 5,
-        decoration: const InputDecoration(
-          labelText: 'Note to the Directors',
-          alignLabelWithHint: true,
+      Text(
+        'Comments to the Directors',
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      for (var i = 0; i < _comments.length; i++)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _comments[i],
+                maxLength: 500,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: 'Comment ${i + 1}',
+                  alignLabelWithHint: true,
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Remove this comment',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _removeComment(i),
+            ),
+          ],
         ),
+      TextButton.icon(
+        onPressed: _comments.length >= 10 ? null : _addComment,
+        icon: const Icon(Icons.add),
+        label: const Text('Add a comment'),
       ),
       const SizedBox(height: 8),
       FilledButton(

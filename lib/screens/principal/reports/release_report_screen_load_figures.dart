@@ -44,12 +44,18 @@ extension _ReleaseReportScreenStateLoadFigures on _ReleaseReportScreenState {
     final key = DirectorReportType.keyFor(_typeName.text);
     final known = DirectorReportType.known(key ?? '');
     final counted = await _count(known);
+    // Text values are not counted, so they stay when the figures are counted
+    // again.
+    final kept = [for (final l in _lines) if (l.isText) l];
     for (final l in _lines) {
-      l.dispose();
+      if (!l.isText) l.dispose();
     }
     _countedFor = known?.name;
     _counted = counted;
-    _lines = [for (final e in counted.entries) _FigureLine(e.key, e.value)];
+    _lines = [
+      for (final e in counted.entries) _FigureLine(e.key, e.value),
+      ...kept,
+    ];
     return counted;
   }
 
@@ -85,8 +91,8 @@ extension _ReleaseReportScreenStateLoadFigures on _ReleaseReportScreenState {
   }
 
   /// The lines as typed, or a message saying what is wrong with them.
-  (Map<String, int>?, String?) _typedFigures() {
-    final out = <String, int>{};
+  (Map<String, dynamic>?, String?) _typedFigures() {
+    final out = <String, dynamic>{};
     for (final l in _lines) {
       final name = l.name.text.trim();
       if (name.isEmpty || name.length > 60) {
@@ -96,18 +102,26 @@ extension _ReleaseReportScreenStateLoadFigures on _ReleaseReportScreenState {
         return (null, 'A line name cannot hold a slash or start with __.');
       }
       if (out.containsKey(name)) return (null, 'Two lines are named "$name".');
+      if (l.isText) {
+        final text = l.value.text.trim();
+        if (text.isEmpty || text.length > 120) {
+          return (null, 'Value \"$name\" needs text of up to 120 characters.');
+        }
+        out[name] = text;
+        continue;
+      }
       final number = int.tryParse(l.value.text.trim().replaceAll(',', ''));
       if (number == null || number < 0) {
         return (null, 'Line "$name" needs a whole number, 0 or more.');
       }
       out[name] = number;
     }
-    if (out.isEmpty) return (null, 'Add at least one line to report.');
+    if (out.isEmpty) return (null, 'Add at least one record or value to report.');
     return (out, null);
   }
 
   /// What differs from the counted figures, for the Directors to see.
-  List<String> _adjustments(Map<String, int> typed) => [
+  List<String> _adjustments(Map<String, dynamic> typed) => [
         for (final e in typed.entries)
           if (!_counted.containsKey(e.key))
             '${e.key} (added)'
@@ -135,6 +149,14 @@ extension _ReleaseReportScreenStateLoadFigures on _ReleaseReportScreenState {
     }
     final (typed, problem) = _typedFigures();
     if (typed == null) return tell(problem!);
+    final comments = [
+      for (final c in _comments)
+        if (c.text.trim().isNotEmpty) c.text.trim(),
+    ];
+    final note = comments.join('\n\n');
+    if (note.length > 2000) {
+      return tell('The comments together can be up to 2000 characters.');
+    }
     final adjusted = _adjustments(typed);
     final ok = await showDialog<bool>(
       context: context,
@@ -170,13 +192,16 @@ extension _ReleaseReportScreenStateLoadFigures on _ReleaseReportScreenState {
         to: _to == null ? null : _isoDay(_to!),
         adjusted: adjusted,
         title: '$typeName report, $period',
-        note: _note.text.trim(),
+        note: note,
         figures: typed,
         releasedByName: account.name,
         releasedByRole: account.role.name,
         existing: existing,
       );
-      _note.clear();
+      for (final c in _comments) {
+        c.dispose();
+      }
+      _comments.clear();
       released = true;
     } on AppFailure catch (e) {
       message = e.message;

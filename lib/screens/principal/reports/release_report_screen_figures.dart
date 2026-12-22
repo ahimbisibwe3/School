@@ -131,73 +131,144 @@ extension _ReportFigures on _ReleaseReportScreenState {
     ];
   }
 
+  static const _maxLines = 80;
+  static const _maxComments = 10;
+
+  void _addRecord() {
+    if (_lines.length >= _maxLines) return;
+    setState(() => _lines.add(_FigureLine('', null)));
+  }
+
+  void _addValue() {
+    if (_lines.length >= _maxLines) return;
+    setState(() => _lines.add(_FigureLine('', null, isText: true)));
+  }
+
+  void _addComment() {
+    if (_comments.length >= _maxComments) return;
+    setState(() => _comments.add(TextEditingController()));
+  }
+
+  void _removeLine(int i) => setState(() => _lines.removeAt(i).dispose());
+
+  void _removeComment(int i) =>
+      setState(() => _comments.removeAt(i).dispose());
+
+  /// The Add button: a record, a value or a comment.
+  Future<void> _addMenu() async {
+    final pick = await showModalBottomSheet<int>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.format_list_numbered),
+              title: const Text('Add a record'),
+              subtitle: const Text('A name with a number'),
+              onTap: () => Navigator.pop(sheet, 0),
+            ),
+            ListTile(
+              leading: const Icon(Icons.short_text),
+              title: const Text('Add a value'),
+              subtitle: const Text('A name with a text'),
+              onTap: () => Navigator.pop(sheet, 1),
+            ),
+            ListTile(
+              leading: const Icon(Icons.comment_outlined),
+              title: const Text('Add a comment'),
+              subtitle: const Text('A comment to the Directors'),
+              onTap: () => Navigator.pop(sheet, 2),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (pick == null || !mounted) return;
+    switch (pick) {
+      case 0:
+        _addRecord();
+      case 1:
+        _addValue();
+      default:
+        _addComment();
+    }
+  }
+
+  Widget _lineRow(int i) {
+    final line = _lines[i];
+    return Row(
+      key: ObjectKey(line),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextField(
+            controller: line.name,
+            maxLength: 60,
+            decoration: InputDecoration(
+              labelText: line.isText ? 'Value name' : 'Record',
+              counterText: '',
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: line.isText ? 140 : 96,
+          child: TextField(
+            controller: line.value,
+            maxLength: line.isText ? 120 : null,
+            keyboardType:
+                line.isText ? TextInputType.text : TextInputType.number,
+            decoration: InputDecoration(
+              labelText: line.isText ? 'Value' : 'Number',
+              counterText: '',
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: line.isText ? 'Remove this value' : 'Remove this record',
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () => _removeLine(i),
+        ),
+      ],
+    );
+  }
+
   List<Widget> _figureEditor(BuildContext context) {
     final known = DirectorReportType.known(_countedFor ?? '');
+    final title = Theme.of(context).textTheme.titleMedium;
+    final small = Theme.of(context).textTheme.bodySmall;
     return [
       Text(
         known == null
-            ? 'Figures'
+            ? 'Records'
             : switch (known) {
                 DirectorReportType.discipline ||
                 DirectorReportType.lifecycle =>
-                  'Figures counted for the dates above',
-                _ => 'Figures (counted now)',
+                  'Records counted for the dates above',
+                _ => 'Records (counted now)',
               },
-        style: Theme.of(context).textTheme.titleMedium,
+        style: title,
       ),
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(
           known == null
-              ? 'There is nothing to count for this report. Add your own lines.'
-              : 'Counted from the records. Change, remove or add any line; '
-                  'the Directors are told which lines you changed.',
-          style: Theme.of(context).textTheme.bodySmall,
+              ? 'There is nothing to count for this report. Add your own '
+                  'records.'
+              : 'Counted from the records. Change, remove or add any '
+                  'record; the Directors are told which ones you changed.',
+          style: small,
         ),
       ),
       for (var i = 0; i < _lines.length; i++)
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _lines[i].name,
-                maxLength: 60,
-                decoration: const InputDecoration(
-                  labelText: 'Line',
-                  counterText: '',
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 96,
-              child: TextField(
-                controller: _lines[i].value,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Number',
-                  counterText: '',
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: 'Remove this line',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => setState(() {
-                _lines.removeAt(i).dispose();
-              }),
-            ),
-          ],
-        ),
+        if (!_lines[i].isText) _lineRow(i),
       Row(
         children: [
           TextButton.icon(
-            onPressed: _lines.length >= 80
-                ? null
-                : () => setState(() => _lines.add(_FigureLine('', null))),
+            onPressed: _lines.length >= _maxLines ? null : _addRecord,
             icon: const Icon(Icons.add),
-            label: const Text('Add a line'),
+            label: const Text('Add a record'),
           ),
           if (_counted.isNotEmpty)
             TextButton(
@@ -205,6 +276,23 @@ extension _ReportFigures on _ReleaseReportScreenState {
               child: const Text('Count again'),
             ),
         ],
+      ),
+      const SizedBox(height: 8),
+      Text('Values', style: title),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          'Anything written rather than counted, like a rating or a remark '
+          'in a few words.',
+          style: small,
+        ),
+      ),
+      for (var i = 0; i < _lines.length; i++)
+        if (_lines[i].isText) _lineRow(i),
+      TextButton.icon(
+        onPressed: _lines.length >= _maxLines ? null : _addValue,
+        icon: const Icon(Icons.add),
+        label: const Text('Add a value'),
       ),
     ];
   }

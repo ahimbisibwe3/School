@@ -39,12 +39,14 @@ class ReleaseReportScreen extends StatefulWidget {
   State<ReleaseReportScreen> createState() => _ReleaseReportScreenState();
 }
 
-/// One line of the figures: a name and a number he can change, remove or add.
+/// One line of the report: a name and a number (a record) or a name and a
+/// text (a value) that he can change, remove or add.
 class _FigureLine {
   final TextEditingController name;
   final TextEditingController value;
+  final bool isText;
 
-  _FigureLine(String name, int? value)
+  _FigureLine(String name, Object? value, {this.isText = false})
       : name = TextEditingController(text: name),
         value = TextEditingController(text: value?.toString() ?? '');
 
@@ -59,7 +61,8 @@ typedef _Window = ({String label, DateTime from, DateTime? to});
 
 class _ReleaseReportScreenState extends State<ReleaseReportScreen> {
   final _reports = DirectorReportRepository();
-  final _note = TextEditingController();
+  /// The comments to the Directors, one box each; released as the note.
+  final List<TextEditingController> _comments = [];
   final _typeName = TextEditingController(
     text: DirectorReportType.values.first.label,
   );
@@ -90,7 +93,9 @@ class _ReleaseReportScreenState extends State<ReleaseReportScreen> {
 
   @override
   void dispose() {
-    _note.dispose();
+    for (final c in _comments) {
+      c.dispose();
+    }
     _typeName.dispose();
     _period.dispose();
     for (final l in _lines) {
@@ -103,6 +108,11 @@ class _ReleaseReportScreenState extends State<ReleaseReportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Report to Directors')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addMenu,
+        icon: const Icon(Icons.add),
+        label: const Text('Add'),
+      ),
       body: SafeArea(
         child: FutureBuilder<Map<String, int>>(
           future: _figures,
@@ -124,7 +134,7 @@ class _ReleaseReportScreenState extends State<ReleaseReportScreen> {
                     if (r.type == key && r.period == period) r,
                 ]..sort((a, b) => b.version.compareTo(a.version));
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                   children: [
                     ..._selectors(context),
                     const SizedBox(height: 16),
