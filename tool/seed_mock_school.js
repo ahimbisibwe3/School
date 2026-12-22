@@ -28,8 +28,8 @@
 //     tutor
 //   - class tuition, a payment number, a fee record and payments per student
 //   - student 001 of every class (28) with a sign-in already activated: sign
-//     in with the student number (e.g. MS/CN11/001) and the mock password.
-//     Students 002 to 012 are left for the Registrar to activate.
+//     in with the admission number (e.g. ADM-JULY26-CN-001) and the mock password.
+//     The other 11 of each class are left for the Registrar to activate.
 //   - public posts, pending staff applications, public admission applications
 //
 // Not made: files (content uploads, photos, PDFs live in Storage and the
@@ -72,10 +72,10 @@ const LAST = ['Akello', 'Byaruhanga', 'Chebet', 'Driciru', 'Ekirapa', 'Fiona', '
 const TRACKS = {
   certificateMidwifery: { label: 'Certificate – Midwifery', code: 'CM', years: { 1: 2, 2: 2, 3: 1 }, field: 'midwifery', series: 'certificate' },
   certificateNursing: { label: 'Certificate – Nursing', code: 'CN', years: { 1: 2, 2: 2, 3: 1 }, field: 'nursing', series: 'certificate' },
-  diplomaDirectMidwifery: { label: 'Diploma Direct Entry – Midwifery', code: 'DDM', years: { 1: 2, 2: 2, 3: 2 }, field: 'midwifery', series: 'diplomaDirect' },
-  diplomaDirectNursing: { label: 'Diploma Direct Entry – Nursing', code: 'DDN', years: { 1: 2, 2: 2, 3: 2 }, field: 'nursing', series: 'diplomaDirect' },
-  diplomaExtensionMidwifery: { label: 'Diploma Extension – Midwifery', code: 'DEM', years: { 1: 2, 2: 1 }, field: 'midwifery', series: 'diplomaExtension' },
-  diplomaExtensionNursing: { label: 'Diploma Extension – Nursing', code: 'DEN', years: { 1: 2, 2: 1 }, field: 'nursing', series: 'diplomaExtension' },
+  diplomaDirectMidwifery: { label: 'Diploma Direct Entry – Midwifery', code: 'DMD', years: { 1: 2, 2: 2, 3: 2 }, field: 'midwifery', series: 'diplomaDirect' },
+  diplomaDirectNursing: { label: 'Diploma Direct Entry – Nursing', code: 'DND', years: { 1: 2, 2: 2, 3: 2 }, field: 'nursing', series: 'diplomaDirect' },
+  diplomaExtensionMidwifery: { label: 'Diploma Extension – Midwifery', code: 'DME', years: { 1: 2, 2: 1 }, field: 'midwifery', series: 'diplomaExtension' },
+  diplomaExtensionNursing: { label: 'Diploma Extension – Nursing', code: 'DNE', years: { 1: 2, 2: 1 }, field: 'nursing', series: 'diplomaExtension' },
 };
 
 // Six subjects per class, four topics each. The first three subjects are
@@ -260,23 +260,29 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
 
   // --- students, their numbers, payment numbers, fees and payments ---
   const students = [];
+  const seqCount = new Map();
   const intakeFor = (c) => (c.year === 1 && c.semester === 1 ? 'JULY26' : 'JAN26');
   const methods = ['bank', 'schoolPay'];
   for (const c of classes) {
     for (let n = 1; n <= STUDENTS_PER_CLASS; n++) {
       const p = uniquePerson('student');
-      const number = `MS/${c.track.code}${c.year}${c.semester}/${pad(n, 3)}`;
+      // ADM-<intake>-<track>-<running number>, as the app suggests. The running
+      // number counts on through all the classes of an intake and track.
+      const intake = intakeFor(c);
+      const seqKey = `${intake}-${c.track.code}`;
+      const seq = (seqCount.get(seqKey) || 0) + 1;
+      seqCount.set(seqKey, seq);
+      const number = `ADM-${seqKey}-${pad(seq, 3)}`;
       const key = number.replaceAll('/', '_');
       const id = `mock_${slug(number)}`;
       const admittedAt = addDays(now, -90 - c.year * 30);
-      const intake = intakeFor(c);
       put(`students/${id}`, {
         studentNumber: number, name: p.name, programType: c.programType, year: c.year,
         semester: c.semester, status: 'active', admittedAt, intake,
         setNumber: { certificate: 21, diplomaDirect: 14, diplomaExtension: 9 }[c.track.series] + (intake === 'JULY26' ? 1 : 0),
       });
       put(`student_numbers/${key}`, { studentNumber: number, studentId: id });
-      students.push({ id, number, name: p.name, c });
+      students.push({ id, number, name: p.name, c, first: n === 1 });
 
       // Student 001 of every class already has a sign-in (as if activated), so
       // the student app can be tried at once. The others are left to be
@@ -512,7 +518,7 @@ async function main() {
 
   console.log('\nMock logins (email / password ' + password + '):');
   for (const l of school.logins.filter((x) => !/^Tutor|applicant|^Student/i.test(x.role))) console.log(`  ${l.role.padEnd(22)} ${l.email}   ${l.name}`);
-  console.log('  Students: sign in with the student number, e.g. ' + school.logins.find((l) => l.role === 'Student').email + ' (001 of every class)');
+  console.log('  Students: sign in with the admission number, e.g. ' + school.logins.find((l) => l.role === 'Student').email + ' (the first of every class)');
   console.log('  Tutors: mock tutor emails are in Authentication; first tutor: ' + school.logins.find((l) => l.role === 'Tutor').email);
   if (school.accessCodes.length) {
     console.log('\nAccess codes (staff and tutors, confirmed):');

@@ -18,6 +18,7 @@ test('all 28 classes of the six tracks exist', () => {
 test('student numbers are valid and their reservations point back', () => {
   const byPath = new Map(school.docs.map((d) => [d.path, d.data]));
   for (const st of school.students) {
+    assert.match(st.number, /^ADM-(JAN26|JULY26)-(CN|CM|DND|DMD|DNE|DME)-\d{3,}$/);
     assert.match(st.number, /^[A-Z0-9][A-Z0-9/.\-]{2,29}$/);
     const rec = byPath.get(`students/${st.id}`);
     assert.strictEqual(rec.studentNumber, st.number);
@@ -52,9 +53,9 @@ test('every account has a unique email and uid, and a staff, tutor, applicant or
   }
 });
 
-test('student 001 of every class has an activated sign-in the Worker can resolve', () => {
+test('the first student of every class has an activated sign-in the Worker can resolve', () => {
   const byPath = new Map(school.docs.map((d) => [d.path, d.data]));
-  const firsts = school.students.filter((st) => st.number.endsWith('/001'));
+  const firsts = school.students.filter((st) => st.first);
   assert.strictEqual(firsts.length, 28);
   for (const st of firsts) {
     const key = st.number.replaceAll('/', '_');
@@ -64,7 +65,7 @@ test('student 001 of every class has an activated sign-in the Worker can resolve
     assert.strictEqual(link.studentKey, key);
     const user = school.users.find((u) => u.uid === owner.uid);
     assert.strictEqual(user.email, link.loginEmail);
-    assert.match(link.loginEmail, /^[a-z0-9_]+@students\.school\.invalid$/);
+    assert.match(link.loginEmail, /^[a-z0-9_-]+@students\.school\.invalid$/);
     assert.deepStrictEqual(byPath.get(`account_kinds/${owner.uid}`), { kind: 'student' });
   }
 });
