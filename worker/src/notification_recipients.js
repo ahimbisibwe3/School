@@ -8,6 +8,11 @@ const ALLOWED_STAFF_ROLES = new Set([
   'registrar',
   'bursar',
 ]);
+// Staff with a position (a nurse, a sports master, a chaplain...) may send a
+// message, but only to the office: the Principal, the Deputy, the Registrar
+// and the Bursar. They cannot write to tutors or to each other.
+export const OFFICE_ROLES = ALLOWED_STAFF_ROLES;
+const OFFICE_ONLY_ROLES = new Set(['staffMember']);
 
 export const TOKEN_PATTERN = /^[\x21-\x7e]{20,4096}$/;
 
@@ -39,7 +44,9 @@ export async function activeAccount(env, uid, tools) {
       name: staff.name || 'Staff member',
       role: staff.role,
       type: 'staff',
-      allowedToSend: ALLOWED_STAFF_ROLES.has(staff.role),
+      allowedToSend: ALLOWED_STAFF_ROLES.has(staff.role) ||
+        OFFICE_ONLY_ROLES.has(staff.role),
+      officeOnly: OFFICE_ONLY_ROLES.has(staff.role),
     };
   }
   const tutor = await tools.read(env, `tutors/${uid}`);
@@ -76,15 +83,22 @@ async function recipients(env, tools) {
         uid: account.id,
         name: account.name || 'Staff member',
         role: account.position || account.role || 'staff',
+        office: OFFICE_ROLES.has(account.role),
       })),
     ...tutors
       .filter((account) => account.status === 'active')
-      .map((account) => ({ uid: account.id, name: account.name || 'Tutor', role: 'tutor' })),
+      .map((account) => ({
+        uid: account.id, name: account.name || 'Tutor', role: 'tutor', office: false,
+      })),
   ];
 }
 
 export async function notificationRecipients(request, env, tools) {
   const sender = await senderFor(request, env, tools);
   const all = await recipients(env, tools);
-  return Response.json({ recipients: all.filter((r) => r.uid !== sender.uid) });
+  return Response.json({
+    recipients: all
+      .filter((r) => r.uid !== sender.uid && (!sender.officeOnly || r.office))
+      .map(({ office, ...r }) => r),
+  });
 }

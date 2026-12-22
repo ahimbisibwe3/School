@@ -1,5 +1,5 @@
 import { HttpError } from './common.js';
-import { REQUEST_ID_PATTERN, activeAccount, jsonBody, senderFor } from './notification_recipients.js';
+import { OFFICE_ROLES, REQUEST_ID_PATTERN, activeAccount, jsonBody, senderFor } from './notification_recipients.js';
 
 export async function sendNotification(request, env, tools) {
   const sender = await senderFor(request, env, tools);
@@ -19,6 +19,10 @@ export async function sendNotification(request, env, tools) {
 
   const recipient = await activeAccount(env, toUid, tools);
   if (!recipient) throw new HttpError(404, 'Recipient is not an active staff member or tutor.');
+
+  if (sender.officeOnly && !OFFICE_ROLES.has(recipient.role)) {
+    throw new HttpError(403, 'You can send messages to the Principal, Deputy, Registrar and Bursar.');
+  }
 
   const notice = {
     toUid,

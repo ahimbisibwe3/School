@@ -74,7 +74,7 @@ describe('Worker notification recipients', () => {
 
   it('refuses callers who may not send notifications', async () => {
     const tools = toolsFor({
-      sender: { status: 'active', role: 'staffMember', name: 'Assistant' },
+      sender: { status: 'active', role: 'director', name: 'Director' },
       staff: [{ id: 'staff-2', status: 'active', name: 'Bursar' }],
     });
     await assert.rejects(
@@ -88,5 +88,24 @@ describe('Worker notification recipients', () => {
       notificationRecipients(get(null), env, toolsFor({ sender: registrar })),
       (error) => error.status === 401,
     );
+  });
+
+  it('lets staff with a position see only the office, not tutors or each other', async () => {
+    const tools = toolsFor({
+      sender: { status: 'active', role: 'staffMember', name: 'Nurse' },
+      staff: [
+        { id: 'sender-1', status: 'active', name: 'Nurse', role: 'staffMember', position: 'Nurse' },
+        { id: 'p-1', status: 'active', name: 'Principal', role: 'principal' },
+        { id: 'd-1', status: 'active', name: 'Deputy', role: 'deputyPrincipal' },
+        { id: 'r-1', status: 'active', name: 'Registrar', role: 'registrar' },
+        { id: 'b-1', status: 'active', name: 'Bursar', role: 'bursar' },
+        { id: 'c-1', status: 'active', name: 'Cook', role: 'staffMember', position: 'Cook' },
+      ],
+      tutors: [{ id: 'tutor-1', status: 'active', name: 'Tutor One' }],
+    });
+
+    const { recipients } = await (await notificationRecipients(get(), env, tools)).json();
+
+    assert.deepEqual(recipients.map((r) => r.uid), ['p-1', 'd-1', 'r-1', 'b-1']);
   });
 });
