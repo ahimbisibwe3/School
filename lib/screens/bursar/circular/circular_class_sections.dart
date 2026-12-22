@@ -27,6 +27,7 @@ extension _CircularClassSections on _CircularClassScreenState {
     String first,
     String second, {
     bool number = false,
+    bool date = false,
   }) => [
     for (final p in rows)
       PairRow(
@@ -36,6 +37,8 @@ extension _CircularClassSections on _CircularClassScreenState {
         firstLabel: first,
         secondLabel: second,
         secondIsNumber: number,
+        secondIsDate: date,
+        dateStart: _semesterStart,
         onChanged: (_) => setState(() {}),
         onRemove: _canEdit ? () => setState(() => rows.remove(p)) : null,
       ),
@@ -58,7 +61,8 @@ extension _CircularClassSections on _CircularClassScreenState {
       ),
     ),
     const SizedBox(height: 8),
-    ..._rows(_draft.instalments, 'Amount (UGX)', 'Due (YYYY-MM-DD)'),
+    ..._rows(_draft.instalments, 'Amount (UGX)', 'Due (YYYY-MM-DD)',
+        date: true),
     _add('Add an instalment', _draft.instalments, max: 6),
     TextField(
       controller: _draft.clearBy,

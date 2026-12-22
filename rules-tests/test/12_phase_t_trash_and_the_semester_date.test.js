@@ -202,7 +202,11 @@ describe('Phase T: Trash and the semester date', () => {
         await assertFails(set(uid, edit(uid)));
         await assertSucceeds(getDoc(doc(as(uid), 'settings/semester')));
       }
-      for (const uid of ['bursar1', 'tutor1']) {
+      for (const uid of ['bursar1', 'bursarasst1']) {
+        await assertFails(set(uid, edit(uid)));
+        await assertSucceeds(getDoc(doc(as(uid), 'settings/semester')));
+      }
+      for (const uid of ['tutor1', 'askari1']) {
         await assertFails(set(uid, edit(uid)));
         await assertFails(getDoc(doc(as(uid), 'settings/semester')));
       }

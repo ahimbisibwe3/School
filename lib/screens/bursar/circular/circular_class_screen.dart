@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/utils/money.dart';
 import '../../../data/models/circular_class.dart';
+import '../../../data/models/circular_semester_dates.dart';
+import '../../../data/repositories/semester_calendar_repository.dart';
 import '../../../data/repositories/circular_repository.dart';
 import '../../../widgets/forms/academic_structure_picker.dart';
 import 'circular_action.dart';
@@ -47,8 +49,39 @@ class _CircularClassScreenState extends State<CircularClassScreen> {
   late int? _semester = widget.args.block?.semester;
   bool _busy = false;
 
+  /// The start of the semester this circular is for, from the Registrar's
+  /// calendar; the date pickers open there.
+  DateTime? _semesterStart;
+
   bool get _isNew => widget.args.block == null;
   bool get _canEdit => widget.args.editable && !_busy;
+
+  @override
+  void initState() {
+    super.initState();
+    _suggestDates();
+  }
+
+  /// A new class block starts with "Clear the rest by" set to the end of the
+  /// semester. Both it and the dates stay editable.
+  Future<void> _suggestDates() async {
+    try {
+      final calendar = await SemesterCalendarRepository()
+          .watch()
+          .first
+          .timeout(const Duration(seconds: 4));
+      final dates = circularSemesterDates(calendar, DateTime.now());
+      if (dates == null || !mounted) return;
+      setState(() {
+        _semesterStart = dates.start;
+        if (_isNew && _draft.clearBy.text.trim().isEmpty) {
+          _draft.clearBy.text = circularDay(dates.end);
+        }
+      });
+    } catch (_) {
+      // No calendar, or not readable now: the boxes stay as they are.
+    }
+  }
 
   @override
   void dispose() {

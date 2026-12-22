@@ -51,6 +51,11 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
   final _tuition = TextEditingController();
   final _brought = TextEditingController();
 
+  /// Leaving the student number box looks the student up, so the name, class
+  /// and payment code fill in without a button.
+  final _numberFocus = FocusNode();
+  String _lookedUp = '';
+
   ProgramType? _track;
   int? _year;
   int? _semester;
@@ -75,6 +80,9 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
   @override
   void initState() {
     super.initState();
+    _numberFocus.addListener(() {
+      if (!_numberFocus.hasFocus) _lookUpTyped();
+    });
     final from = widget.from;
     final entry = widget.entry;
     _track = from?.programType ?? entry?.programType;
@@ -122,6 +130,7 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
     _number.dispose();
     _tuition.dispose();
     _brought.dispose();
+    _numberFocus.dispose();
     super.dispose();
   }
 

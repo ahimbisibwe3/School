@@ -5,6 +5,7 @@ import '../common/app_error_display.dart';
 /// Text field with inline error.
 class AppTextField extends StatelessWidget {
   final TextEditingController controller;
+  final FocusNode? focusNode;
   final String label;
   final bool obscureText;
   final TextInputType keyboardType;
@@ -15,6 +16,7 @@ class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
     required this.controller,
+    this.focusNode,
     required this.label,
     this.obscureText = false,
     this.keyboardType = TextInputType.text,
@@ -30,6 +32,7 @@ class AppTextField extends StatelessWidget {
       children: [
         TextFormField(
           controller: controller,
+          focusNode: focusNode,
           obscureText: obscureText,
           keyboardType: keyboardType,
           onChanged: onChanged,

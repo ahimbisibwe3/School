@@ -29,7 +29,21 @@ extension _BursarAddFeeActions on _BursarAddFeeScreenState {
     }
   }
 
+  /// A typed student number that looks right is looked up once; typing a
+  /// different one looks that one up. What it fills stays editable.
+  void _lookUpTyped() {
+    final typed = _studentNumber.text.trim();
+    if (_busy ||
+        typed.isEmpty ||
+        typed == _lookedUp ||
+        StudentNumber.basicError(typed) != null) {
+      return;
+    }
+    _find();
+  }
+
   Future<void> _find() async {
+    _lookedUp = _studentNumber.text.trim();
     final problem = StudentNumber.basicError(_studentNumber.text);
     if (problem != null) {
       setState(() => _error = UnknownFailure(problem));

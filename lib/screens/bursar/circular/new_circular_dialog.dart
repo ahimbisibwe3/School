@@ -4,6 +4,7 @@ import '../../../core/constants/academic_structure.dart';
 import '../../../data/models/circular.dart';
 import '../../../data/models/circular_class.dart';
 import '../../../data/models/student_entry.dart';
+import '../../../data/repositories/student_repository.dart';
 import '../directory/bursar_students_screen.dart';
 import '../../../widgets/forms/academic_structure_picker.dart';
 
@@ -22,7 +23,10 @@ typedef NewCircular = ({
 Future<NewCircular?> showNewCircularDialog(
   BuildContext context, {
   String? latest,
-}) {
+}) async {
+  // The sets the Registrar holds, offered as choices; a number can still be typed.
+  final sets = await _registrarSets();
+  if (!context.mounted) return null;
   final title = TextEditingController();
   final setNumber = TextEditingController();
   StudentEntry? student;
@@ -80,12 +84,27 @@ Future<NewCircular?> showNewCircularDialog(
                     semester = s;
                   },
                 ),
-              if (scope == CircularScope.classSet)
+              if (scope == CircularScope.classSet) ...[
+                if (sets.isNotEmpty)
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final n in sets)
+                        ChoiceChip(
+                          label: Text('Set $n'),
+                          selected: setNumber.text.trim() == '$n',
+                          onSelected: (_) =>
+                              setState(() => setNumber.text = '$n'),
+                        ),
+                    ],
+                  ),
                 TextField(
                   controller: setNumber,
                   keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
                   decoration: const InputDecoration(labelText: 'Set number'),
                 ),
+              ],
               if (scope == CircularScope.student) ...[
                 OutlinedButton.icon(
                   icon: const Icon(Icons.person_search),
@@ -162,4 +181,23 @@ Future<NewCircular?> showNewCircularDialog(
       ),
     ),
   );
+}
+
+/// Whole-numbered sets of students still on the Registrar's books, lowest
+/// first. A circular for a set is keyed by a whole number. Empty when they
+/// cannot be read now.
+Future<List<int>> _registrarSets() async {
+  try {
+    final students = await StudentRepository().watchAllStudents().first;
+    final sets = <int>{
+      for (final s in students)
+        if (s.movedTo == null && s.status.isEnrolled && s.setNumber != null &&
+            s.setNumber == s.setNumber!.truncate())
+          s.setNumber!.truncate(),
+    }.toList()
+      ..sort();
+    return sets;
+  } catch (_) {
+    return const [];
+  }
 }

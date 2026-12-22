@@ -1,0 +1,28 @@
+import 'semester_calendar.dart';
+import 'semester_end.dart';
+
+/// The semester a circular made on [today] is for, from the Registrar's
+/// calendar: this one, until it has ended, then the next one. Null when the
+/// calendar has no usable pair of dates. Only a suggestion: every box it
+/// fills stays editable.
+({DateTime start, DateTime end})? circularSemesterDates(
+  SemesterCalendar calendar,
+  DateTime today,
+) {
+  final day = DateTime(today.year, today.month, today.day);
+  final start = calendar.dateOf(CalendarDate.startsOn);
+  final end = calendar.dateOf(CalendarDate.endsOn);
+  final nextStart = calendar.dateOf(CalendarDate.nextStartsOn);
+  final nextEnd = calendar.dateOf(CalendarDate.nextEndsOn);
+  final thisEnded = end != null && day.isAfter(end);
+  if (thisEnded && nextStart != null && nextEnd != null) {
+    return (start: nextStart, end: nextEnd);
+  }
+  if (start != null && end != null && !thisEnded) {
+    return (start: start, end: end);
+  }
+  return null;
+}
+
+/// YYYY-MM-DD, the way the circular keeps a date.
+String circularDay(DateTime d) => SemesterEnd.format(d);

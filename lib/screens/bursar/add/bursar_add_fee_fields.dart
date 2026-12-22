@@ -7,6 +7,7 @@ extension _BursarAddFeeFields on _BursarAddFeeScreenState {
     return [
       AppTextField(
         controller: _studentNumber,
+        focusNode: _numberFocus,
         label: 'Student number (leave empty if not yet given)',
         validator: (v) =>
             (v ?? '').trim().isEmpty ? null : StudentNumber.basicError(v!),

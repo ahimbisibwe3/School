@@ -52,6 +52,7 @@ extension _StudentDraftSections on _StudentDraftScreenState {
     String first,
     String second, {
     bool number = false,
+    bool date = false,
   }) => [
     for (final p in rows)
       PairRow(
@@ -61,6 +62,7 @@ extension _StudentDraftSections on _StudentDraftScreenState {
         firstLabel: first,
         secondLabel: second,
         secondIsNumber: number,
+        secondIsDate: date,
         onChanged: (_) => setState(() {}),
         onRemove: () => setState(() => rows.remove(p)),
       ),
@@ -98,7 +100,8 @@ extension _StudentDraftSections on _StudentDraftScreenState {
         ),
       ),
       _gap(),
-      ..._rows(_block.instalments, 'Amount (UGX)', 'Due (YYYY-MM-DD)'),
+      ..._rows(_block.instalments, 'Amount (UGX)', 'Due (YYYY-MM-DD)',
+          date: true),
       _add('Add an instalment', _block.instalments, max: 6),
       TextField(
         controller: _block.clearBy,
