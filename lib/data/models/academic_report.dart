@@ -2,20 +2,33 @@ import '../../core/constants/academic_structure.dart';
 import 'student_record.dart';
 import 'student_status.dart';
 
-/// The periods a report can cover, as `2026-S1` (January to June) and
-/// `2026-S2` (July to December).
-class ReportPeriod {
-  ReportPeriod._();
+/// The dates a report covers, first day to last day, either end left open.
+/// They start from the school's semester calendar and the Principal can
+/// change them; nothing here assumes how the year is divided.
+class ReportRange {
+  final DateTime? from;
+  final DateTime? to;
 
-  /// This year's two periods and last year's, newest first.
-  static List<String> options(DateTime now) => [
-        for (final year in [now.year, now.year - 1])
-          for (final part in [2, 1]) '$year-S$part',
-      ];
+  const ReportRange({this.from, this.to});
 
-  /// The period [date] falls in.
-  static String of(DateTime date) =>
-      '${date.year}-S${date.month <= 6 ? 1 : 2}';
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// [date] falls on or after [from] and on or before [to], whole days.
+  bool contains(DateTime date) {
+    final day = _day(date);
+    if (from != null && day.isBefore(_day(from!))) return false;
+    if (to != null && day.isAfter(_day(to!))) return false;
+    return true;
+  }
+
+  /// [date] is before the first day, so it belongs to an earlier period.
+  bool startsBefore(DateTime date) =>
+      from != null && _day(date).isBefore(_day(from!));
+
+  /// A period name made from its start, like `2026-07`. It is only a
+  /// starting point; the Principal types over it freely.
+  static String labelFor(DateTime start) =>
+      '${start.year}-${start.month.toString().padLeft(2, '0')}';
 }
 
 /// The figures of an academic report, counted from the student records.

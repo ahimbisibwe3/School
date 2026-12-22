@@ -8,7 +8,7 @@ List<List<DirectorReport>> recentReportGroups(
 }) {
   final groups = <String, List<DirectorReport>>{};
   for (final r in all) {
-    groups.putIfAbsent('${r.type.name}|${r.period}', () => []).add(r);
+    groups.putIfAbsent('${r.type}|${r.period}', () => []).add(r);
   }
   final list = [
     for (final g in groups.values)

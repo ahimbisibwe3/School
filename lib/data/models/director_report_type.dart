@@ -10,6 +10,24 @@ enum DirectorReportType {
 
   final String label;
   const DirectorReportType(this.label);
+
+  /// The built-in type for an id key, or null for one the Principal made up.
+  static DirectorReportType? known(String key) => values.asNameMap()[key];
+
+  /// The id part for a typed report name: the built-in type when the name is
+  /// its label or key, else the name's letters and digits joined by dashes
+  /// (2 to 30 characters). Null when nothing usable is left.
+  static String? keyFor(String name) {
+    final t = name.trim().toLowerCase();
+    for (final v in values) {
+      if (v.label.toLowerCase() == t || v.name == t) return v.name;
+    }
+    var slug = t
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    if (slug.length > 30) slug = slug.substring(0, 30).replaceAll(RegExp(r'-+$'), '');
+    return slug.length >= 2 ? slug : null;
+  }
 }
 
 /// Who stands behind a released report: the preparer's typed stamp, and the

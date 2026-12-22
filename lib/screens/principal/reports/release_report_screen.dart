@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/academic_report.dart';
+import '../../../data/models/semester_calendar.dart';
 import '../../../data/models/director_report.dart';
 import '../../../data/models/discipline_figures.dart';
 import '../../../data/models/financial_figures.dart';
@@ -14,6 +15,7 @@ import '../../../data/repositories/discipline_report_repository.dart';
 import '../../../data/repositories/discipline_repository.dart';
 import '../../../data/repositories/fee_repository.dart';
 import '../../../data/repositories/lifecycle_log_repository.dart';
+import '../../../data/repositories/semester_calendar_repository.dart';
 import '../../../data/repositories/staff_repository.dart';
 import '../../../data/repositories/student_repository.dart';
 import '../../../data/repositories/tutor_repository.dart';
@@ -24,9 +26,11 @@ part 'release_report_screen_load_figures.dart';
 part 'release_report_screen_figures.dart';
 part 'release_report_screen_release.dart';
 
-/// The Principal or Deputy reviews the figures of a report for a period (the
-/// academic, financial, discipline or student lifecycle report), adds a note
-/// and releases them to the Directors. A release never changes; releasing again
+/// The Principal or Deputy reviews the figures of a report for a period,
+/// changes any of them, adds a note and releases them to the Directors.
+/// The report type, the period and its dates are typed in; the built-in
+/// types count their figures from the records and the period starts from
+/// the school's semester calendar. A release never changes; releasing again
 /// makes the next version.
 class ReleaseReportScreen extends StatefulWidget {
   const ReleaseReportScreen({super.key});
@@ -35,17 +39,31 @@ class ReleaseReportScreen extends StatefulWidget {
   State<ReleaseReportScreen> createState() => _ReleaseReportScreenState();
 }
 
+/// One line of the figures: a name and a number he can change, remove or add.
+class _FigureLine {
+  final TextEditingController name;
+  final TextEditingController value;
+
+  _FigureLine(String name, int? value)
+      : name = TextEditingController(text: name),
+        value = TextEditingController(text: value?.toString() ?? '');
+
+  void dispose() {
+    name.dispose();
+    value.dispose();
+  }
+}
+
+/// A period the school's calendar offers to start from.
+typedef _Window = ({String label, DateTime from, DateTime? to});
+
 class _ReleaseReportScreenState extends State<ReleaseReportScreen> {
   final _reports = DirectorReportRepository();
   final _note = TextEditingController();
-  /// The reports built so far; the others come later.
-  static const _types = [
-    DirectorReportType.academic,
-    DirectorReportType.financial,
-    DirectorReportType.discipline,
-    DirectorReportType.lifecycle,
-    DirectorReportType.staff,
-  ];
+  final _typeName = TextEditingController(
+    text: DirectorReportType.values.first.label,
+  );
+  final _period = TextEditingController();
 
   late final _students = StudentRepository().watchAllStudents().first;
   late final _cases = DisciplineRepository().watchAllCases().first;
@@ -55,15 +73,29 @@ class _ReleaseReportScreenState extends State<ReleaseReportScreen> {
   late final _staff = StaffRepository().watchAllStaff().first;
   late final _tutors = TutorRepository().watchAllTutors().first;
   late final Stream<List<DirectorReport>> _released = _reports.watchAll();
-  late final List<String> _periods = ReportPeriod.options(DateTime.now());
-  late String _period = ReportPeriod.of(DateTime.now());
-  DirectorReportType _type = DirectorReportType.academic;
-  late Future<Map<String, int>> _figures = _loadFigures();
+
+  /// What the figures were counted as, to tell what was changed.
+  Map<String, int> _counted = {};
+  List<_FigureLine> _lines = [];
+
+  /// The dates the report covers, and the periods the calendar offers.
+  DateTime? _from;
+  DateTime? _to;
+  List<_Window> _windows = [];
+
+  /// The id key of the type the figures were counted for.
+  String? _countedFor;
+  late Future<Map<String, int>> _figures = _start();
   bool _busy = false;
 
   @override
   void dispose() {
     _note.dispose();
+    _typeName.dispose();
+    _period.dispose();
+    for (final l in _lines) {
+      l.dispose();
+    }
     super.dispose();
   }
 
@@ -81,24 +113,24 @@ class _ReleaseReportScreenState extends State<ReleaseReportScreen> {
               );
             }
             if (!loaded.hasData) return const AppLoadingIndicator();
-            final figures = loaded.data!;
             return StreamBuilder<List<DirectorReport>>(
               stream: _released,
               builder: (context, released) {
                 final existing = released.data ?? const <DirectorReport>[];
+                final key = DirectorReportType.keyFor(_typeName.text);
+                final period = _period.text.trim();
                 final mine = [
                   for (final r in existing)
-                    if (r.type == _type && r.period == _period)
-                      r,
+                    if (r.type == key && r.period == period) r,
                 ]..sort((a, b) => b.version.compareTo(a.version));
                 return ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    ..._selectors(),
+                    ..._selectors(context),
                     const SizedBox(height: 16),
-                    ..._figureRows(context, figures),
+                    ..._figureEditor(context),
                     const SizedBox(height: 8),
-                    ..._releaseSection(figures, existing, mine),
+                    ..._releaseSection(existing, mine),
                   ],
                 );
               },

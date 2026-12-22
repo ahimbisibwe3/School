@@ -63,6 +63,18 @@ class _Version extends StatelessWidget {
             style: text.bodySmall,
           ),
         const SizedBox(height: 12),
+        if (report.from != null || report.to != null)
+          Text(
+            'Covers ${report.from ?? 'the start'} to ${report.to ?? 'now'}',
+            style: text.bodySmall,
+          ),
+        if (report.adjusted.isNotEmpty)
+          Text(
+            'Changed by the Principal from the counted figures: '
+            '${report.adjusted.join(', ')}',
+            style: text.bodySmall,
+          ),
+        const SizedBox(height: 12),
         if (report.note.isNotEmpty) ...[
           Text(report.note),
           const SizedBox(height: 12),

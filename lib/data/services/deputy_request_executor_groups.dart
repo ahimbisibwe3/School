@@ -102,8 +102,12 @@ extension DeputyRequestGroups on DeputyRequestExecutor {
         final me = await _me();
         final reports = DirectorReportRepository();
         await reports.release(
-          type: DirectorReportType.values.byName(text('type')),
+          type: text('type'),
+          typeName: p['typeName'] as String? ?? '',
           period: text('period'),
+          from: p['from'] as String?,
+          to: p['to'] as String?,
+          adjusted: [for (final a in p['adjusted'] as List? ?? const []) '$a'],
           title: text('title'),
           note: text('note'),
           figures: Map<String, dynamic>.from(p['figures'] as Map),

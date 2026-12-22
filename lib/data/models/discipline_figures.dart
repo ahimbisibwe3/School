@@ -1,4 +1,4 @@
-import 'academic_report.dart' show ReportPeriod;
+import 'academic_report.dart' show ReportRange;
 import 'discipline_case.dart';
 import 'discipline_report.dart';
 import 'student_record.dart';
@@ -8,27 +8,24 @@ import 'student_record.dart';
 class DisciplineFigures {
   DisciplineFigures._();
 
-  /// [cases] are every case on record; the case counts cover those dated in
-  /// [period] (as `2026-S1`). [pendingReports] are the reports still waiting
+  /// [cases] are every case on record; the case counts cover those dated
+  /// within [range]. [pendingReports] are the reports still waiting
   /// for the Registrar, counted as they stand now.
   static Map<String, int> figures({
     required List<DisciplineCase> cases,
     required List<DisciplineReport> pendingReports,
     required List<StudentRecord> students,
-    required String period,
+    required ReportRange range,
   }) {
-    String? periodOf(DisciplineCase c) {
-      final date = DateTime.tryParse(c.date);
-      return date == null ? null : ReportPeriod.of(date);
-    }
-
     final inPeriod = [
       for (final c in cases)
-        if (periodOf(c) == period) c,
+        if (DateTime.tryParse(c.date) case final d? when range.contains(d)) c,
     ];
     final earlierUnresolved = cases.where((c) {
-      final p = periodOf(c);
-      return p != null && p.compareTo(period) < 0 && c.status != CaseStatus.closed;
+      final d = DateTime.tryParse(c.date);
+      return d != null &&
+          range.startsBefore(d) &&
+          c.status != CaseStatus.closed;
     }).length;
 
     final perStudent = <String, int>{};

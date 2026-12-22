@@ -7,8 +7,8 @@ import 'package:school_app/widgets/staff/director_drawer.dart';
 import 'package:school_app/widgets/staff/staff_drawer.dart';
 
 DirectorReport _r(String period, int version, int day) => DirectorReport(
-      id: DirectorReport.idFor(DirectorReportType.academic, period, version),
-      type: DirectorReportType.academic,
+      id: DirectorReport.idFor('academic', period, version),
+      type: 'academic',
       period: period,
       version: version,
       title: 'Academic $period',

@@ -40,10 +40,19 @@ void main() {
     expect(f.containsKey('Enrolled in Certificate – Midwifery'), isFalse);
   });
 
-  test('periods run by half year, newest first', () {
-    expect(ReportPeriod.of(DateTime(2026, 3, 1)), '2026-S1');
-    expect(ReportPeriod.of(DateTime(2026, 12, 4)), '2026-S2');
-    expect(ReportPeriod.options(DateTime(2026, 12, 4)),
-        ['2026-S2', '2026-S1', '2025-S2', '2025-S1']);
+  test('a range covers whole days and either end may be open', () {
+    final r = ReportRange(from: DateTime(2026, 7, 1), to: DateTime(2026, 12, 15));
+    expect(r.contains(DateTime(2026, 7, 1, 0, 5)), isTrue);
+    expect(r.contains(DateTime(2026, 12, 15, 23, 59)), isTrue);
+    expect(r.contains(DateTime(2026, 6, 30)), isFalse);
+    expect(r.contains(DateTime(2026, 12, 16)), isFalse);
+    expect(r.startsBefore(DateTime(2026, 6, 30)), isTrue);
+    expect(const ReportRange().contains(DateTime(1999, 1, 1)), isTrue);
+    expect(const ReportRange().startsBefore(DateTime(1999, 1, 1)), isFalse);
+  });
+
+  test('a period name starts from the first day', () {
+    expect(ReportRange.labelFor(DateTime(2026, 7, 6)), '2026-07');
+    expect(ReportRange.labelFor(DateTime(2027, 1, 11)), '2027-01');
   });
 }

@@ -1,9 +1,21 @@
 part of 'director_reports_screen.dart';
 
 extension _DirectorReportsScreenStateSection on _DirectorReportsScreenState {
+  /// The types that have a release: the built-in ones in their usual order,
+  /// then any the Principal named himself, A to Z.
+  List<String> _typeKeys(List<DirectorReport> all) {
+    final used = {for (final r in all) r.type};
+    return [
+      for (final t in DirectorReportType.values)
+        if (used.contains(t.name)) t.name,
+      ...(used.where((k) => DirectorReportType.known(k) == null).toList()
+        ..sort()),
+    ];
+  }
+
   List<Widget> _section(
     BuildContext context,
-    DirectorReportType type,
+    String type,
     List<DirectorReport> all,
   ) {
     final ofType = [
@@ -18,7 +30,7 @@ extension _DirectorReportsScreenStateSection on _DirectorReportsScreenState {
       Padding(
         padding: const EdgeInsets.only(top: 16, bottom: 4),
         child: Text(
-          type.label,
+          ofType.first.typeLabel,
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ),

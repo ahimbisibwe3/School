@@ -2,7 +2,6 @@ part of 'release_report_screen.dart';
 
 extension _ReportRelease on _ReleaseReportScreenState {
   List<Widget> _releaseSection(
-    Map<String, int> figures,
     List<DirectorReport> existing,
     List<DirectorReport> mine,
   ) {
@@ -19,7 +18,7 @@ extension _ReportRelease on _ReleaseReportScreenState {
       const SizedBox(height: 8),
       FilledButton(
         onPressed:
-            _busy ? null : () => _release(figures, existing),
+            _busy ? null : () => _release(existing),
         child: Text(
           mine.isEmpty
               ? 'Release to Directors'
@@ -29,7 +28,7 @@ extension _ReportRelease on _ReleaseReportScreenState {
       if (mine.isNotEmpty) ...[
         const SizedBox(height: 16),
         Text(
-          'Already released for $_period: '
+          'Already released for ${_period.text.trim()}: '
           'version ${mine.first.version} '
           'by ${mine.first.releasedByName}.',
         ),

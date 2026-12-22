@@ -1,4 +1,4 @@
-import 'academic_report.dart' show ReportPeriod;
+import 'academic_report.dart' show ReportRange;
 import 'lifecycle_log.dart';
 import 'student_record.dart';
 import 'student_status.dart';
@@ -8,17 +8,17 @@ import 'student_status.dart';
 class LifecycleFigures {
   LifecycleFigures._();
 
-  /// Admissions and publish-time changes are those dated in [period] (as
-  /// `2026-S1`), each counting people, not papers. The "(now)" figures are the
+  /// Admissions and publish-time changes are those dated within [range],
+  /// each counting people, not papers. The "(now)" figures are the
   /// student records as they stand.
   static Map<String, int> figures({
     required List<StudentRecord> students,
     required List<LoggedChange> changes,
-    required String period,
+    required ReportRange range,
   }) {
     int changed(LogKind kind) => {
           for (final c in changes)
-            if (c.kind == kind && ReportPeriod.of(c.at) == period) c.personId,
+            if (c.kind == kind && range.contains(c.at)) c.personId,
         }.length;
     // A record that was re-entered is closed; the new one stands for it.
     final current = students.where((s) => s.movedTo == null).toList();
@@ -29,7 +29,7 @@ class LifecycleFigures {
       // A re-entry keeps the admission date, so it is not a new admission.
       'New admissions in this period': students
           .where((s) =>
-              s.reentryOf == null && ReportPeriod.of(s.admittedAt) == period)
+              s.reentryOf == null && range.contains(s.admittedAt))
           .length,
       'Pushed back at publishing': changed(LogKind.pushback),
       'Terminated at publishing': changed(LogKind.termination),

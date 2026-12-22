@@ -193,12 +193,16 @@ describe('Phase T: Trash and the semester date', () => {
       endsOn: '2026-12-20', updatedBy: uid, updatedAt: serverTimestamp(), ...extra,
     });
 
-    it('is read and set only by the registrar side', async () => {
+    it('is set only by the registrar side; the Principal and Deputy may read it', async () => {
       await assertSucceeds(set('registrar1', edit('registrar1')));
       await assertSucceeds(getDoc(doc(as('registrar1'), 'settings/semester')));
       await assertSucceeds(set('regasst1', edit('regasst1')));
       await assertSucceeds(getDoc(doc(as('regasst1'), 'settings/semester')));
-      for (const uid of ['principal1', 'deputy1', 'bursar1', 'tutor1']) {
+      for (const uid of ['principal1', 'deputy1']) {
+        await assertFails(set(uid, edit(uid)));
+        await assertSucceeds(getDoc(doc(as(uid), 'settings/semester')));
+      }
+      for (const uid of ['bursar1', 'tutor1']) {
         await assertFails(set(uid, edit(uid)));
         await assertFails(getDoc(doc(as(uid), 'settings/semester')));
       }

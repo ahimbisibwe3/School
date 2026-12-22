@@ -67,7 +67,8 @@
           && d.updatedAt == request.time;
       }
 
-      allow read: if isRegistrarDuty();
+      // The Principal and Deputy read the dates to start a report's period.
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
       allow create: if isRegistrarWriter() && isSemesterEdit()
         && request.resource.data.keys().hasAny(['startsOn', 'endsOn',
                                                 'nextStartsOn', 'nextEndsOn'])

@@ -107,13 +107,26 @@ describe('Director reports (released by the Principal, read by Directors)', () =
 
   it('the id, type, period and fields must be well formed', async () => {
     const ref = doc(as('principal1'), 'directorReports', id);
-    await assertFails(setDoc(ref, release({ type: 'gossip' })));
+    await assertFails(setDoc(ref, release({ type: 'Gossip!' })));
+    await assertFails(setDoc(ref, release({ type: 'x' })));
+    await assertFails(setDoc(ref, release({ typeName: 'a'.repeat(61) })));
+    await assertFails(setDoc(ref, release({ from: 'July' })));
+    await assertFails(setDoc(ref, release({ adjusted: 'a lot' })));
     await assertFails(setDoc(ref, release({ period: 'last term' })));
     await assertFails(setDoc(ref, release({ title: '' })));
     await assertFails(setDoc(ref, release({ figures: 'many' })));
     await assertFails(setDoc(ref, release({ extra: true })));
     await assertFails(setDoc(doc(as('principal1'), 'directorReports', 'whatever'), release()));
     await assertFails(setDoc(doc(as('principal1'), 'directorReports', 'academic_2026-S1_v2'), release()));
+  });
+
+  it('the Principal may name his own report type and period, and the dates it covers', async () => {
+    const mine = release({
+      type: 'health-safety', typeName: 'Health and safety', period: '2026-07',
+      from: '2026-07-06', to: '2026-12-15',
+      adjusted: ['students (edited)', 'incidents (added)'],
+    });
+    await assertSucceeds(setDoc(doc(as('principal1'), 'directorReports', 'health-safety_2026-07_v1'), mine));
   });
 
   it('a released report is immutable; a change is the next version', async () => {

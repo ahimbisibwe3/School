@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_app/core/constants/academic_structure.dart';
+import 'package:school_app/data/models/academic_report.dart';
 import 'package:school_app/data/models/discipline_case.dart';
 import 'package:school_app/data/models/discipline_figures.dart';
 import 'package:school_app/data/models/discipline_report.dart';
@@ -63,7 +64,7 @@ void main() {
       ],
       pendingReports: const [],
       students: students,
-      period: '2026-S1',
+      range: ReportRange(from: DateTime(2026, 1, 1), to: DateTime(2026, 6, 30)),
     );
     expect(f['Cases in this period'], 4);
     expect(f['Open'], 2);
@@ -86,7 +87,7 @@ void main() {
       ],
       pendingReports: const [],
       students: students,
-      period: '2026-S1',
+      range: ReportRange(from: DateTime(2026, 1, 1), to: DateTime(2026, 6, 30)),
     );
     expect(f['Cases in this period'], 0);
     expect(f['Unresolved cases from earlier periods'], 2);
@@ -101,7 +102,7 @@ void main() {
         _r('3', ReportState.verified),
       ],
       students: students,
-      period: '2026-S1',
+      range: ReportRange(from: DateTime(2026, 1, 1), to: DateTime(2026, 6, 30)),
     );
     expect(f['Reports waiting for the Registrar (now)'], 2);
   });
@@ -111,7 +112,7 @@ void main() {
       cases: [_c('1', 'A/1', 'not-a-date')],
       pendingReports: const [],
       students: students,
-      period: '2026-S1',
+      range: ReportRange(from: DateTime(2026, 1, 1), to: DateTime(2026, 6, 30)),
     );
     expect(f['Cases in this period'], 0);
     expect(f['Unresolved cases from earlier periods'], 0);
@@ -123,7 +124,7 @@ void main() {
       cases: [_c('1', 'A/1', '2026-02-10')],
       pendingReports: const [],
       students: students,
-      period: '2026-S1',
+      range: ReportRange(from: DateTime(2026, 1, 1), to: DateTime(2026, 6, 30)),
     );
     expect(f.keys.any((k) => k.contains('A/1') || k.contains('Late')), isFalse);
     expect(f.length, lessThanOrEqualTo(80));

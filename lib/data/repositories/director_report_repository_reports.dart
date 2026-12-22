@@ -15,8 +15,12 @@ extension DirectorReportRepositoryReports on DirectorReportRepository {
   /// Releases [figures] and [note] as the next version of the report for
   /// [period]. [existing] is every version already released.
   Future<void> release({
-    required DirectorReportType type,
+    required String type,
+    String typeName = '',
     required String period,
+    String? from,
+    String? to,
+    List<String> adjusted = const [],
     required String title,
     required String note,
     required Map<String, dynamic> figures,
@@ -30,11 +34,15 @@ extension DirectorReportRepositoryReports on DirectorReportRepository {
     await ConnectivityGuard.requireOnline();
     await const VerificationGate().holdLazy(
       PendingType.reportRelease,
-      target: '${type.name}-$period',
+      target: '$type-$period',
       summary: () async => 'Release "$title" to the Directors',
       payload: () => {
-        'type': type.name,
+        'type': type,
+        'typeName': typeName,
         'period': period,
+        'from': from,
+        'to': to,
+        'adjusted': adjusted,
         'title': title,
         'note': note,
         'figures': figures,
@@ -72,8 +80,12 @@ extension DirectorReportRepositoryReports on DirectorReportRepository {
                 role: releasedByRole,
               );
         await _reports.doc(id).set({
-          'type': type.name,
+          'type': type,
+          if (typeName.isNotEmpty) 'typeName': typeName,
           'period': period,
+          if (from != null) 'from': from,
+          if (to != null) 'to': to,
+          if (adjusted.isNotEmpty) 'adjusted': adjusted,
           'version': next,
           'supersedes':
               next == 1 ? '' : DirectorReport.idFor(type, period, next - 1),

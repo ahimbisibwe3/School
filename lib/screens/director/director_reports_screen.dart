@@ -51,7 +51,7 @@ class _DirectorReportsScreenState extends State<DirectorReportsScreen> {
                     padding: EdgeInsets.all(8),
                     child: Text('No report has been released yet.'),
                   ),
-                for (final type in DirectorReportType.values)
+                for (final type in _typeKeys(all))
                   ..._section(context, type, all),
               ],
             );

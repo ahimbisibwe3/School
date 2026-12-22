@@ -8,8 +8,19 @@ part 'director_report_type.dart';
 /// Released reports never change; a correction is the next version.
 class DirectorReport {
   final String id;
-  final DirectorReportType type;
+  /// The id key of the type: one of [DirectorReportType] or one the
+  /// Principal named himself; [typeName] is what he typed.
+  final String type;
+  final String typeName;
   final String period;
+
+  /// The dates the report covers (`2026-07-06`), when he gave them.
+  final String? from;
+  final String? to;
+
+  /// Lines he changed, added or removed from the counted figures, like
+  /// `Enrolled students (edited)`. Empty when he released them as counted.
+  final List<String> adjusted;
   final int version;
   final String title;
   final String note;
@@ -27,7 +38,11 @@ class DirectorReport {
   const DirectorReport({
     required this.id,
     required this.type,
+    this.typeName = '',
     required this.period,
+    this.from,
+    this.to,
+    this.adjusted = const [],
     required this.version,
     required this.title,
     this.note = '',
@@ -40,16 +55,26 @@ class DirectorReport {
   });
 
   /// The document id the rules require.
-  static String idFor(DirectorReportType type, String period, int version) =>
-      '${type.name}_${period}_v$version';
+  static String idFor(String type, String period, int version) =>
+      '${type}_${period}_v$version';
+
+  /// What the report is called: what he typed, else the built-in label.
+  String get typeLabel => typeName.isNotEmpty
+      ? typeName
+      : (DirectorReportType.known(type)?.label ?? type);
 
   factory DirectorReport.fromMap(String id, Map<String, dynamic> data) {
     final released = data['releasedAt'];
     return DirectorReport(
       id: id,
-      type: DirectorReportType.values.asNameMap()[data['type']] ??
-          DirectorReportType.academic,
+      type: data['type'] as String? ?? '',
+      typeName: data['typeName'] as String? ?? '',
       period: data['period'] as String? ?? '',
+      from: data['from'] as String?,
+      to: data['to'] as String?,
+      adjusted: [
+        for (final a in data['adjusted'] as List? ?? const []) '$a',
+      ],
       version: (data['version'] as num?)?.toInt() ?? 1,
       title: data['title'] as String? ?? '',
       note: data['note'] as String? ?? '',
@@ -66,7 +91,7 @@ class DirectorReport {
   static List<DirectorReport> latestPerPeriod(List<DirectorReport> all) {
     final best = <String, DirectorReport>{};
     for (final r in all) {
-      final key = '${r.type.name}|${r.period}';
+      final key = '${r.type}|${r.period}';
       final current = best[key];
       if (current == null || r.version > current.version) best[key] = r;
     }

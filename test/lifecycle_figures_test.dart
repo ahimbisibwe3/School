@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_app/data/models/academic_report.dart';
 import 'package:school_app/core/constants/academic_structure.dart';
 import 'package:school_app/data/models/lifecycle_figures.dart';
 import 'package:school_app/data/models/lifecycle_log.dart';
@@ -40,7 +41,7 @@ void main() {
         (kind: LogKind.pushback, personId: 'a', at: DateTime(2026, 9, 1)),
         (kind: LogKind.pushback, personId: 'b', at: DateTime(2026, 3, 1)),
       ],
-      period: '2026-S2',
+      range: ReportRange(from: DateTime(2026, 7, 1), to: DateTime(2026, 12, 31)),
     );
     expect(f['New admissions in this period'], 2);
     expect(f['Missed a paper'], 1);

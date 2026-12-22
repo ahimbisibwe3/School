@@ -56,6 +56,13 @@
                 && get(staffPath(d.preparedBy.uid)).data.role
                      == 'deputyPrincipal');
       }
+      function optionalText(d, key, max) {
+        return !(key in d) || (d[key] is string && d[key].size() <= max);
+      }
+      function optionalDay(d, key) {
+        return !(key in d)
+          || (d[key] is string && d[key].matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'));
+      }
       function isNewRelease() {
         let d = request.resource.data;
         let me = get(/databases/$(database)/documents/staff/$(request.auth.uid));
@@ -63,11 +70,15 @@
                  'note', 'figures', 'releasedBy', 'releasedByName',
                  'releasedByRole', 'releasedAt', 'preparedBy'];
         return d.keys().hasAll(required)
-          && d.keys().hasOnly(required.concat(['verifiedBy']))
+          && d.keys().hasOnly(required.concat(['verifiedBy', 'typeName', 'from',
+                                               'to', 'adjusted']))
+          && optionalText(d, 'typeName', 60)
+          && optionalDay(d, 'from') && optionalDay(d, 'to')
+          && (!('adjusted' in d) || (d.adjusted is list && d.adjusted.size() <= 160))
           && stampsOk(d, me)
-          && d.type in ['academic', 'financial', 'discipline', 'lifecycle', 'staff']
+          && d.type is string && d.type.matches('[a-z0-9-]{2,30}')
           && d.period is string
-          && d.period.matches('[0-9]{4}-[A-Za-z0-9]{1,6}')
+          && d.period.matches('[A-Za-z0-9][A-Za-z0-9._-]{0,19}')
           && d.version is int && d.version >= 1 && d.version <= 30
           && reportId == d.type + '_' + d.period + '_v' + vnum(d.version)
           && d.supersedes is string
