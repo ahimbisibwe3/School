@@ -6,7 +6,9 @@ import '../../../core/constants/academic_structure.dart';
 import '../../../core/constants/user_role.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/save_file.dart';
 import '../../../core/utils/student_number.dart';
+import '../../../data/services/student_account_api.dart';
 import '../../../data/models/attendance.dart';
 import '../../../data/models/coursework.dart';
 import '../../../data/models/student_record.dart';
@@ -27,6 +29,7 @@ import '../../../widgets/attendance/attendance_list.dart';
 import '../../../widgets/coursework/coursework_list.dart';
 import '../../../widgets/profile/student_avatar.dart';
 import '../../registrar/bio/official_photo.dart';
+import '../../staff/notices/staff_notice_screen.dart';
 import 'student_account_section.dart';
 import 'student_set_dialog.dart';
 import '../../registrar/results/results_screen.dart';
@@ -55,6 +58,12 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
 
   late final bool _showFees =
       context.read<AuthProvider>().resolvedRole?.isPrincipalLevel ?? false;
+  late final bool _canUpload = switch (context.read<AuthProvider>().resolvedRole) {
+    UserRole.staffMember || UserRole.registrar || UserRole.bursar => true,
+    _ => false,
+  };
+  late Future<List<Map<String, dynamic>>>? _documents =
+      _canUpload ? _loadDocuments() : null;
   late Future<Map<String, String>> _bio = _loadBio();
   late final _subjects = _loadSubjects();
   late final _timetables = _loadTimetables();
@@ -66,17 +75,58 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final status = _student.status.label;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Student')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          ..._identityChildren(context, status),
-          ..._bioChildren(context),
-          ..._academicChildren(context),
-          ..._recordChildren(context),
-          ..._timetableChildren(context),
-        ],
+    // Tuition stays with Principal level only; nothing else changes by role.
+    final tabs = <(String, List<Widget> Function())>[
+      ('Bio data', () => _bioChildren(context)),
+      ('Admission', () => _admissionChildren(context, status)),
+      ('Subjects', () => _subjectsChildren(context)),
+      ('Coursework', () => [
+            ..._courseworkChildren(context),
+            ..._attendanceChildren(context),
+          ]),
+      ('UHPAB results', () => _uhpabChildren(context)),
+      ('Documents', () => _documentsChildren(context)),
+      ('Clinical placements', () => _placementChildren(context)),
+      ('Discipline', () => _disciplineChildren(context)),
+      ('Movements', () => _movementChildren(context)),
+      if (_showFees) ('Tuition', () => _tuitionChildren(context)),
+    ];
+    return DefaultTabController(
+      length: tabs.length,
+      initialIndex: 1,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Student'),
+          actions: [
+            if (_canManageAccount)
+              IconButton(
+                tooltip: 'Student account',
+                icon: const Icon(Icons.more_vert),
+                onPressed: _openAccountSheet,
+              ),
+          ],
+        ),
+        body: Column(
+          children: [
+            _headerRow(context, status),
+            TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              tabs: [for (final t in tabs) Tab(text: t.$1)],
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  for (final t in tabs)
+                    ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      children: t.$2(),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 part of 'student_detail_screen.dart';
 
 extension _StudentDetailStudyChildren on _StudentDetailScreenState {
-  List<Widget> _academicChildren(BuildContext context) {
+  List<Widget> _subjectsChildren(BuildContext context) {
     return [
     _heading('Subjects this semester'),
     _section<List<(Subject, String)>>(
@@ -18,6 +18,11 @@ extension _StudentDetailStudyChildren on _StudentDetailScreenState {
           ),
       ],
     ),
+    ];
+  }
+
+  List<Widget> _courseworkChildren(BuildContext context) {
+    return [
     _heading('Coursework'),
     _section<List<CourseworkEntry>>(
       _coursework,
@@ -72,8 +77,32 @@ extension _StudentDetailStudyChildren on _StudentDetailScreenState {
     }
   }
 
-  List<Widget> _timetableChildren(BuildContext context) {
+  List<Widget> _documentsChildren(BuildContext context) {
     return [
+    if (_canUpload) ...[
+      FilledButton.icon(
+        onPressed: _uploadDocument,
+        icon: const Icon(Icons.upload_file),
+        label: const Text('Upload a document or notice'),
+      ),
+      _heading('Files sent'),
+      _section<List<Map<String, dynamic>>>(
+        _documents!,
+        (docs) => [
+          if (docs.isEmpty) const Text('No files sent to this student yet.'),
+          for (final d in docs)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.description),
+              title: Text('${d['title']}'),
+              subtitle: Text('${d['fileName']}'
+                  '${'${d['fromName'] ?? ''}'.isEmpty ? '' : ' · ${d['fromName']}'}'),
+              trailing: Chip(label: Text(_audienceLabel('${d['audience']}'))),
+              onTap: () => _openDocument(d),
+            ),
+        ],
+      ),
+    ],
     _heading('Timetables'),
     _section<List<Timetable>>(
       _timetables,
@@ -91,6 +120,11 @@ extension _StudentDetailStudyChildren on _StudentDetailScreenState {
           ),
       ],
     ),
+    ];
+  }
+
+  List<Widget> _tuitionChildren(BuildContext context) {
+    return [
     if (_fees case final fees?) ...[
       _heading('Tuition'),
       _section(

@@ -22,11 +22,15 @@ const json = (data) => new Response(JSON.stringify(data), {
 
 export const noticeFileKey = (requestId, name) => `student-notices/${requestId}/${name}`;
 
+// Custom-position staff, the Registrar and the Bursar send files and notices.
+// The Principal's access is unchanged: he is not listed.
+const SENDERS = ['staffMember', 'registrar', 'bursar'];
+
 async function customStaff(request, env, tools) {
   const { sub } = await signedIn(request, env, tools);
   const staff = await tools.read(env, `staff/${sub}`);
-  if (staff?.status !== 'active' || staff.role !== 'staffMember') {
-    throw new HttpError(403, 'Only staff with a position can send this.');
+  if (staff?.status !== 'active' || !SENDERS.includes(staff.role)) {
+    throw new HttpError(403, 'Only staff with a position, the Registrar or the Bursar can send this.');
   }
   return { uid: sub, staff };
 }
@@ -113,5 +117,37 @@ export async function studentNoticeFile(request, env, tools, id) {
   if (!notice?.file || !notice.audience?.some((key) => mine.has(key))) {
     throw new HttpError(404, 'File not found.');
   }
+  return download(env, { key: notice.file.key, name: notice.file.name });
+}
+
+// What was sent to one student (their own, class and set), for the Documents
+// tab. Senders only; the Principal's access is unchanged.
+export async function studentDocuments(request, env, tools, studentId) {
+  await customStaff(request, env, tools);
+  const student = await tools.read(env, `students/${studentId}`);
+  if (!student) throw new HttpError(404, 'Student not found.');
+  const mine = studentAudiences(student, studentId);
+  const rows = await tools.query(env, '', {
+    from: [{ collectionId: 'student_notices' }],
+    orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }],
+    limit: 200,
+  });
+  return json({
+    documents: rows
+      .filter((n) => n.file && n.audience?.some((key) => mine.has(key)))
+      .slice(0, 50)
+      .map((n) => ({
+        id: n.id, title: n.title, fromName: n.fromName, createdAt: n.createdAt,
+        fileName: n.file.name,
+        audience: n.audience.find((key) => mine.has(key)),
+      })),
+  });
+}
+
+// A sender opens the file of a notice that was sent to a student.
+export async function staffNoticeFile(request, env, tools, id) {
+  await customStaff(request, env, tools);
+  const notice = await tools.read(env, `student_notices/${id}`);
+  if (!notice?.file) throw new HttpError(404, 'File not found.');
   return download(env, { key: notice.file.key, name: notice.file.name });
 }

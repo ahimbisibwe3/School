@@ -1,7 +1,7 @@
 part of 'student_detail_screen.dart';
 
 extension _StudentDetailRecordChildren on _StudentDetailScreenState {
-  List<Widget> _recordChildren(BuildContext context) {
+  List<Widget> _attendanceChildren(BuildContext context) {
     return [
     _heading('Attendance'),
     _section<List<Attendance>>(
@@ -13,6 +13,11 @@ extension _StudentDetailRecordChildren on _StudentDetailScreenState {
           AttendanceList(items: items),
       ],
     ),
+    ];
+  }
+
+  List<Widget> _uhpabChildren(BuildContext context) {
+    return [
     _heading('UHPAB results'),
     OutlinedButton.icon(
       onPressed: () => context.push(
@@ -30,6 +35,11 @@ extension _StudentDetailRecordChildren on _StudentDetailScreenState {
       icon: const Icon(Icons.fact_check),
       label: const Text('Open UHPAB sittings and registration'),
     ),
+    ];
+  }
+
+  List<Widget> _movementChildren(BuildContext context) {
+    return [
     _heading('Movement history'),
     OutlinedButton.icon(
       onPressed: () => context.push(
@@ -39,6 +49,11 @@ extension _StudentDetailRecordChildren on _StudentDetailScreenState {
       icon: const Icon(Icons.history),
       label: const Text('Open movement history'),
     ),
+    ];
+  }
+
+  List<Widget> _placementChildren(BuildContext context) {
+    return [
     _heading('Clinical placements'),
     OutlinedButton.icon(
       onPressed: () => context.push(
@@ -48,6 +63,11 @@ extension _StudentDetailRecordChildren on _StudentDetailScreenState {
       icon: const Icon(Icons.local_hospital),
       label: const Text('Open clinical placements'),
     ),
+    ];
+  }
+
+  List<Widget> _disciplineChildren(BuildContext context) {
+    return [
     _heading('Discipline'),
     OutlinedButton.icon(
       onPressed: () => context.push(

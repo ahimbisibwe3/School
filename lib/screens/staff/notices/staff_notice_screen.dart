@@ -13,7 +13,9 @@ import '../../../data/services/student_account_api.dart';
 /// notice to a class, a set or one student. It is typed or a file. They see
 /// student names and class/set only.
 class StaffNoticeScreen extends StatefulWidget {
-  const StaffNoticeScreen({super.key});
+  /// Opened from a student's Documents tab: that student is chosen first.
+  final String? presetStudentId;
+  const StaffNoticeScreen({super.key, this.presetStudentId});
 
   @override
   State<StaffNoticeScreen> createState() => _StaffNoticeScreenState();
@@ -57,7 +59,15 @@ class _StaffNoticeScreenState extends State<StaffNoticeScreen> {
   Future<void> _load() async {
     try {
       final found = await _api.noticeTargets();
-      if (mounted) setState(() => _targets = found);
+      if (!mounted) return;
+      setState(() {
+        _targets = found;
+        final id = widget.presetStudentId;
+        if (id != null) {
+          _student = found.where((t) => t.id == id).firstOrNull;
+          if (_student != null) _who = _Who.student;
+        }
+      });
     } on AppFailure catch (e) {
       if (mounted) setState(() => _loadError = e);
     }

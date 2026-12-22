@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  sendStaffNotice, staffNoticeTargets, studentNoticeFile,
+  sendStaffNotice, staffNoticeTargets, studentNoticeFile, studentDocuments,
 } from '../src/staff_notices.js';
 import { studentNotices } from '../src/student_notices.js';
 import { scopeAudience } from '../src/student_notice_audience.js';
@@ -76,11 +76,19 @@ describe('custom staff notices', () => {
     assert.deepEqual(t.calls.created[0].doc.file, { name: 'a.pdf', key });
   });
 
-  it('refuses a student who is not studying, and non-custom staff', async () => {
+  it('lets the Registrar and the Bursar send, and refuses the Principal', async () => {
+    for (const role of ['registrar', 'bursar']) {
+      const res = await staffNoticeTargets(get(), {}, tools({ role }));
+      assert.equal(res.status, 200);
+    }
+    await assert.rejects(staffNoticeTargets(get(), {}, tools({ role: 'principal' })));
+  });
+
+  it('refuses a student who is not studying, and the Principal', async () => {
     await assert.rejects(sendStaffNotice(
       post({ requestId: ID, title: 'T', body: 'B', scope: { kind: 'student', studentId: 'c' } }), {}, tools()));
     await assert.rejects(sendStaffNotice(post({ requestId: ID, title: 'T', body: 'B', scope: classScope }),
-      {}, tools({ role: 'bursar' })));
+      {}, tools({ role: 'principal' })));
     await assert.rejects(staffNoticeTargets(get(), {}, tools({ role: 'principal' })));
   });
 
@@ -115,5 +123,18 @@ describe('custom staff notices', () => {
     assert.equal(open.status, 200);
     await assert.rejects(studentNoticeFile(get(), env,
       tools({ notice: { audience: ['s_b'], file } }), ID));
+  });
+
+  it('lists the files sent to a student for a sender, not for the Principal', async () => {
+    const t = tools({ role: 'registrar' });
+    t.read = ((orig) => async (e, path) => path === 'students/a' ? students.a : orig(e, path))(t.read);
+    t.query = async () => [
+      { id: 'n1', title: 'Circular', file: { name: 'c.pdf', key: 'k' }, audience: ['p_certificateNursing_y_2'], fromName: 'X' },
+      { id: 'n2', title: 'Other class', file: { name: 'o.pdf', key: 'k2' }, audience: ['p_certificateNursing_y_1'] },
+      { id: 'n3', title: 'Typed only', audience: ['s_a'] },
+    ];
+    const data = await (await studentDocuments(get(), {}, t, 'a')).json();
+    assert.deepEqual(data.documents.map((d) => d.id), ['n1']);
+    await assert.rejects(studentDocuments(get(), {}, tools({ role: 'principal' }), 'a'));
   });
 });

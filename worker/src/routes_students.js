@@ -8,6 +8,7 @@ import { askQuestion, questionPhoto } from './questions.js';
 import { sendStudentNotice, studentNotices } from './student_notices.js';
 import {
   sendStaffNotice, staffNoticeTargets, studentNoticeFile, uploadStaffNoticeFile,
+  studentDocuments, staffNoticeFile,
 } from './staff_notices.js';
 import { studentTools } from './route_tools.js';
 import { activate } from './activation_activate.js';
@@ -99,6 +100,16 @@ export function studentRoute(request, env, pathname) {
     only('PUT');
     return uploadStaffNoticeFile(request, env, studentTools,
       decodeURIComponent(noticeUpload[1]), decodeURIComponent(noticeUpload[2]));
+  }
+  const docsOf = pathname.match(/^\/student\/documents\/([A-Za-z0-9_-]{1,128})$/);
+  if (docsOf) {
+    only('GET');
+    return studentDocuments(request, env, studentTools, docsOf[1]);
+  }
+  const sentFile = pathname.match(/^\/student\/documents\/file\/([A-Za-z0-9_-]{16,80})$/);
+  if (sentFile) {
+    only('GET');
+    return staffNoticeFile(request, env, studentTools, sentFile[1]);
   }
   const noticeFile = pathname.match(/^\/student\/notices\/([A-Za-z0-9_-]{16,80})\/file$/);
   if (noticeFile) {

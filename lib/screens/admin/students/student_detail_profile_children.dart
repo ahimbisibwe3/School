@@ -1,25 +1,43 @@
 part of 'student_detail_screen.dart';
 
 extension _StudentDetailProfileChildren on _StudentDetailScreenState {
-  List<Widget> _identityChildren(BuildContext context, String status) {
-    return [
-    Row(
+  Widget _headerRow(BuildContext context, String status) {
+    final programme = kTrackDefinitions[_student.programType]?.label ??
+        _student.programType.name;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: Row(
       children: [
         StudentAvatar(
           studentKey: _bioKey,
           name: _student.name,
-          radius: 36,
+          radius: 26,
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            _student.name,
-            style: Theme.of(context).textTheme.headlineSmall,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _student.name,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              Text(
+                '${_student.studentNumber} · $programme · '
+                'Y${_student.year} S${_student.semester}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ),
         ),
+        Chip(label: Text(status[0].toUpperCase() + status.substring(1))),
       ],
-    ),
-    _heading('Admission'),
+      ),
+    );
+  }
+
+  List<Widget> _admissionChildren(BuildContext context, String status) {
+    return [
     _row('Student number', _student.studentNumber),
     _row(
       'Programme',
@@ -41,14 +59,23 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
         ),
       ),
     _row('Admitted', DateFormat('d MMM y').format(_student.admittedAt)),
-    if (context.read<AuthProvider>().resolvedRole
-        case final role?
-        when role == UserRole.registrar || role.isPrincipalLevel) ...[
-      _heading('Student account'),
-      StudentAccountSection(studentNumber: _student.studentNumber),
-    ],
     ];
   }
+
+  /// The sign-in controls, now behind the menu in the app bar.
+  bool get _canManageAccount => switch (context.read<AuthProvider>().resolvedRole) {
+        final role? => role == UserRole.registrar || role.isPrincipalLevel,
+        _ => false,
+      };
+
+  void _openAccountSheet() => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: StudentAccountSection(studentNumber: _student.studentNumber),
+        ),
+      );
 
   List<Widget> _bioChildren(BuildContext context) {
     return [

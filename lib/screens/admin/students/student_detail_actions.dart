@@ -59,4 +59,47 @@ extension _StudentDetailActions on _StudentDetailScreenState {
     );
     if (mounted) setState(() => _bio = _loadBio());
   }
+
+  Future<List<Map<String, dynamic>>> _loadDocuments() async {
+    final api = StudentAccountApi();
+    try {
+      return await api.studentDocuments(_student.id);
+    } finally {
+      api.close();
+    }
+  }
+
+  Future<void> _uploadDocument() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StaffNoticeScreen(presetStudentId: _student.id),
+      ),
+    );
+    if (mounted) setState(() => _documents = _loadDocuments());
+  }
+
+  Future<void> _openDocument(Map<String, dynamic> doc) async {
+    final api = StudentAccountApi();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final bytes = await api.sentDocumentFile('${doc['id']}');
+      if (!mounted) return;
+      await openToPrint(context, '${doc['fileName']}', bytes);
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not open the file.')),
+      );
+    } finally {
+      api.close();
+    }
+  }
+
+  /// "Student", "Class" or "Set" from the audience key a file was sent to.
+  String _audienceLabel(String key) => key.startsWith('s_')
+      ? 'Student'
+      : key.contains('_set_')
+          ? 'Set'
+          : key.contains('_y_')
+              ? 'Class'
+              : 'All';
 }
