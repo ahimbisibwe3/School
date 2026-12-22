@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/errors/app_failure.dart';
 import '../../data/services/student_account_api.dart';
 import '../../widgets/common/app_loading_indicator.dart';
+import 'classwork_defaults.dart';
 import 'classwork_marks_screen.dart';
 import 'classwork_text.dart';
 
@@ -41,8 +42,19 @@ class _SubjectClassworkScreenState extends State<SubjectClassworkScreen> {
   }
 
   Future<void> _create() async {
-    var title = '';
-    var outOf = '';
+    // Starts from the subject's latest classwork; both boxes can be changed.
+    var start = (title: '', outOf: '');
+    try {
+      final data = await _data;
+      start = nextClassworkDefaults(
+        (data['items'] as List).cast<Map<String, dynamic>>(),
+      );
+    } catch (_) {
+      // The list could not be read: the boxes start empty.
+    }
+    if (!mounted) return;
+    final titleBox = TextEditingController(text: start.title);
+    final outOfBox = TextEditingController(text: start.outOf);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -51,14 +63,14 @@ class _SubjectClassworkScreenState extends State<SubjectClassworkScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
+              controller: titleBox,
               maxLength: 80,
               decoration: const InputDecoration(labelText: 'Name'),
-              onChanged: (v) => title = v,
             ),
             TextField(
+              controller: outOfBox,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: 'Marked out of'),
-              onChanged: (v) => outOf = v,
             ),
           ],
         ),
@@ -74,6 +86,10 @@ class _SubjectClassworkScreenState extends State<SubjectClassworkScreen> {
         ],
       ),
     );
+    final title = titleBox.text;
+    final outOf = outOfBox.text;
+    titleBox.dispose();
+    outOfBox.dispose();
     if (confirmed != true || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {

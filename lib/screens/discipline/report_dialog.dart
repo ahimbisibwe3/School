@@ -38,12 +38,26 @@ class _ReportDialogState extends State<ReportDialog> {
   );
   final _offence = TextEditingController();
   final _action = TextEditingController();
+  // Leaving the number box looks the student up, so the name shows without
+  // tapping the search icon.
+  final _numberFocus = FocusNode();
   StudentRecord? _student;
   bool _busy = false;
   AppFailure? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _numberFocus.addListener(() {
+      if (_numberFocus.hasFocus || _busy || _student != null) return;
+      final typed = _number.text.trim();
+      if (typed.isNotEmpty && StudentNumber.basicError(typed) == null) _find();
+    });
+  }
+
+  @override
   void dispose() {
+    _numberFocus.dispose();
     _number.dispose();
     _date.dispose();
     _offence.dispose();
@@ -64,6 +78,7 @@ class _ReportDialogState extends State<ReportDialog> {
           children: [
             TextFormField(
               controller: _number,
+              focusNode: _numberFocus,
               decoration: InputDecoration(
                 labelText: 'Student number',
                 suffixIcon: IconButton(
