@@ -59,8 +59,8 @@ void main() {
       'Profile',
       'School profile',
       'Directors',
-      'Principal and Deputy',
-      'Principal and approvals',
+      'Principal',
+      'Approvals',
       'Staff and tutors',
       'Reports',
     ]);

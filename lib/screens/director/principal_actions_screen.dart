@@ -49,7 +49,7 @@ class _PrincipalActionsScreenState extends State<PrincipalActionsScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const DrawerMenuButton(),
-        title: const Text('Principal and approvals'),
+        title: const Text('Approvals'),
       ),
       drawer: directorDrawer(context, current: 'principal'),
       body: StreamBuilder<List<StaffAccount>>(

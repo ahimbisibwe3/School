@@ -46,7 +46,7 @@ extension _DirectorPeopleRows on _DirectorPeopleScreenState {
             ),
           ),
       ],
-      if (me != null && me.role == UserRole.director)
+      if (!widget.principal && me != null && me.role == UserRole.director)
         LeaderReplacementCard(me: me, people: people),
       // Room for the Invite button.
       const SizedBox(height: 88),

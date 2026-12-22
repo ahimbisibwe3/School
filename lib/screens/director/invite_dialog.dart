@@ -9,18 +9,17 @@ import '../../widgets/forms/app_text_field.dart';
 
 part 'invite_dialog_send.dart';
 
-/// Invite a Director, the Principal or the Deputy by email. Pops with the
-/// email when sent.
+/// Invite by email to one of [roles]: the Directors page offers only
+/// Director; the Principal page only the Principal and the Deputy still
+/// missing. Pops with the email when sent.
 class InviteDialog extends StatefulWidget {
   final StaffRepository repository;
-  final bool hasPrincipal;
-  final bool hasDeputy;
+  final List<UserRole> roles;
 
   const InviteDialog({
     super.key,
     required this.repository,
-    required this.hasPrincipal,
-    required this.hasDeputy,
+    required this.roles,
   });
 
   @override
@@ -32,8 +31,13 @@ class _InviteDialogState extends State<InviteDialog> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
-  late UserRole _role =
-      widget.hasPrincipal ? UserRole.director : UserRole.principal;
+  late UserRole _role = widget.roles.first;
+
+  static String _label(UserRole role) => switch (role) {
+        UserRole.principal => 'Principal',
+        UserRole.deputyPrincipal => 'Deputy Principal',
+        _ => 'Director',
+      };
   bool _sending = false;
   AppFailure? _error;
 
@@ -48,35 +52,27 @@ class _InviteDialogState extends State<InviteDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Invite'),
+      title: Text(
+        widget.roles.length == 1 ? 'Invite a ${_label(_role)}' : 'Invite',
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DropdownButtonFormField<UserRole>(
-                initialValue: _role,
-                decoration: const InputDecoration(labelText: 'Position'),
-                items: [
-                  if (!widget.hasPrincipal)
-                    const DropdownMenuItem(
-                      value: UserRole.principal,
-                      child: Text('Principal'),
-                    ),
-                  if (!widget.hasDeputy)
-                    const DropdownMenuItem(
-                      value: UserRole.deputyPrincipal,
-                      child: Text('Deputy Principal'),
-                    ),
-                  const DropdownMenuItem(
-                    value: UserRole.director,
-                    child: Text('Director'),
-                  ),
-                ],
-                onChanged: (v) => _role = v ?? _role,
-              ),
-              const SizedBox(height: 12),
+              if (widget.roles.length > 1) ...[
+                DropdownButtonFormField<UserRole>(
+                  initialValue: _role,
+                  decoration: const InputDecoration(labelText: 'Position'),
+                  items: [
+                    for (final r in widget.roles)
+                      DropdownMenuItem(value: r, child: Text(_label(r))),
+                  ],
+                  onChanged: (v) => _role = v ?? _role,
+                ),
+                const SizedBox(height: 12),
+              ],
               AppTextField(
                 controller: _name,
                 label: 'Full name',

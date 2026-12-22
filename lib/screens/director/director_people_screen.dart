@@ -26,9 +26,10 @@ part 'director_people_screen_invite.dart';
 part 'director_people_screen_menu.dart';
 part 'director_people_screen_rows.dart';
 
-/// The Directors, or (with [principal]) the Principal. The Leading Director
-/// invites, removes and reinstates Directors and hands over; the others can
-/// replace a lost leader.
+/// The Directors, or (with [principal]) the Principal and the Deputy. Each
+/// page invites only its own people. The Leading Director invites, removes
+/// and reinstates Directors and hands over; the other Directors can replace
+/// a lost leader (Directors page only).
 class DirectorPeopleScreen extends StatefulWidget {
   final bool principal;
 
@@ -73,6 +74,7 @@ class _DirectorPeopleScreenState extends State<DirectorPeopleScreen> {
         final hasPrincipal = people.any((s) => s.role == UserRole.principal);
         final hasDeputy =
             people.any((s) => s.role == UserRole.deputyPrincipal);
+        final invitable = _invitable(hasPrincipal, hasDeputy);
         // The Principal page lists the Principal and the Deputy.
         final shown = [
           for (final s in people)
@@ -81,15 +83,16 @@ class _DirectorPeopleScreenState extends State<DirectorPeopleScreen> {
         return Scaffold(
           appBar: AppBar(
             leading: const DrawerMenuButton(),
-            title: Text(widget.principal ? 'Principal and Deputy' : 'Directors'),
+            title: Text(widget.principal ? 'Principal' : 'Directors'),
           ),
           drawer: directorDrawer(
             context,
             current: widget.principal ? 'principal-info' : 'directors',
           ),
-          floatingActionButton: canInvite && snapshot.hasData
+          floatingActionButton:
+              canInvite && snapshot.hasData && invitable.isNotEmpty
               ? FloatingActionButton.extended(
-                  onPressed: () => _invite(hasPrincipal, hasDeputy),
+                  onPressed: () => _invite(invitable),
                   icon: const Icon(Icons.person_add),
                   label: const Text('Invite'),
                 )
