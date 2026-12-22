@@ -1651,7 +1651,9 @@ describe('Phase A: ownership split', () => {
   it('the registrar sets every student status; nobody else can (but an assistant, see Phase 5 batch 4); nobody deletes', async () => {
     for (const status of ['suspended', 'courseTerminated', 'pushedBack', 'retake',
       'archived', 'completedCourse', 'active']) {
-      await assertSucceeds(updateDoc(doc(as('registrar1'), 'students/stu1'), { status }));
+      try {
+        await assertSucceeds(updateDoc(doc(as('registrar1'), 'students/stu1'), { status }));
+      } catch (e) { throw new Error(`setting ${status}: ${e.message}`); }
     }
     // Graduating is only from a completed course.
     await assertFails(updateDoc(doc(as('registrar1'), 'students/stu1'), { status: 'graduated' }));
