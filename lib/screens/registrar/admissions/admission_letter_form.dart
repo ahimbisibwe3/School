@@ -17,11 +17,16 @@ class AdmissionLetterForm extends StatelessWidget {
 
   Future<void> _pickDate(BuildContext context) async {
     final now = DateTime.now();
+    final first = now.subtract(const Duration(days: 30));
+    final last = now.add(const Duration(days: 730));
+    var initial = DateTime.tryParse(controllers.startDate.text.trim()) ?? now;
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
     final picked = await showDatePicker(
       context: context,
-      initialDate: now,
-      firstDate: now.subtract(const Duration(days: 30)),
-      lastDate: now.add(const Duration(days: 730)),
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
     );
     if (picked == null) return;
     final month = picked.month.toString().padLeft(2, '0');

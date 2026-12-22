@@ -9,6 +9,23 @@ extension _AdmitApplicantScreenStateTrackLabel on _AdmitApplicantScreenState {
     return '';
   }
 
+  /// The starting date begins as the next semester start on the Registrar's
+  /// calendar; the Registrar may pick another.
+  Future<void> _suggestStartDate() async {
+    try {
+      final calendar = await SemesterCalendarRepository()
+          .watch()
+          .first
+          .timeout(const Duration(seconds: 4));
+      final start = upcomingSemesterStart(calendar, DateTime.now());
+      if (start != null && mounted && _letter.startDate.text.trim().isEmpty) {
+        setState(() => _letter.startDate.text = SemesterEnd.format(start));
+      }
+    } catch (_) {
+      // No calendar yet: the date is chosen by hand.
+    }
+  }
+
   /// The Registrar's saved wording, unless a failure: they type it instead.
   Future<void> _loadTemplate() async {
     try {
@@ -33,6 +50,7 @@ extension _AdmitApplicantScreenStateTrackLabel on _AdmitApplicantScreenState {
     try {
       _intake = await IntakeRepository().get(widget.record.intake);
       await _loadTemplate();
+      await _suggestStartDate();
       if (mounted) await _suggest();
     } on AppFailure catch (e) {
       _error = e;

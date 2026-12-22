@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/academic_structure.dart';
+import '../../../data/models/circular_semester_dates.dart';
 import '../../../data/models/timetable.dart';
+import '../../../data/repositories/semester_calendar_repository.dart';
 
 part 'timetable_details_dialog_submit.dart';
 part 'timetable_details_dialog_text_fields.dart';
@@ -39,6 +41,24 @@ class _DetailsDialogState extends State<DetailsDialog> {
     _programType = t.programType;
     _yearNo = t.year;
     _semester = t.semester;
+    if (_year.text.trim().isEmpty) _suggestAcademicYear();
+  }
+
+  /// A timetable with no academic year yet gets the one the Registrar's
+  /// calendar is in. The Registrar may retype it.
+  Future<void> _suggestAcademicYear() async {
+    try {
+      final calendar = await SemesterCalendarRepository()
+          .watch()
+          .first
+          .timeout(const Duration(seconds: 4));
+      final dates = circularSemesterDates(calendar, DateTime.now());
+      if (dates != null && mounted && _year.text.trim().isEmpty) {
+        _year.text = academicYearFor(dates.start);
+      }
+    } catch (_) {
+      // No calendar yet: it is typed by hand.
+    }
   }
 
   @override

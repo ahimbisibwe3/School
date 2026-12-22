@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/models/circular_class.dart';
 import '../../../data/models/circular_dates.dart';
+import '../../../data/models/circular_semester_dates.dart';
+import '../../../data/models/semester_end.dart';
+import '../../../data/repositories/semester_calendar_repository.dart';
 import '../../../data/repositories/circular_repository.dart';
 import '../../bursar/circular/circular_action.dart';
 
@@ -31,6 +34,29 @@ class _ClassDatesCardState extends State<ClassDatesCard> {
   bool _busy = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (_date.isEmpty) _suggestDate();
+  }
+
+  /// A class with no reporting date yet starts at the next semester start on
+  /// the calendar. It is saved only when the Registrar saves, and can be changed.
+  Future<void> _suggestDate() async {
+    try {
+      final calendar = await SemesterCalendarRepository()
+          .watch()
+          .first
+          .timeout(const Duration(seconds: 4));
+      final start = upcomingSemesterStart(calendar, DateTime.now());
+      if (start != null && mounted && _date.isEmpty) {
+        setState(() => _date = SemesterEnd.format(start));
+      }
+    } catch (_) {
+      // No calendar yet: the date is chosen by hand.
+    }
+  }
+
+  @override
   void dispose() {
     _note.dispose();
     super.dispose();
@@ -40,12 +66,16 @@ class _ClassDatesCardState extends State<ClassDatesCard> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final current = DateTime.tryParse(_date);
+    final first = DateTime(now.year - 1);
+    final last = DateTime(now.year + 5);
+    var initial = DateTime.tryParse(_date) ?? now;
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
     final day = await showDatePicker(
       context: context,
-      initialDate: current ?? now,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 5),
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
     );
     if (day != null) {
       setState(() => _date = '${day.year}-${_two(day.month)}-${_two(day.day)}');

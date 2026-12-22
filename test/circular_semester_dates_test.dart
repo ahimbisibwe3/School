@@ -34,4 +34,21 @@ void main() {
       isNull,
     );
   });
+
+  test('the upcoming start is the first one not behind today', () {
+    String? day(DateTime? d) => d == null ? null : circularDay(d);
+    expect(day(upcomingSemesterStart(calendar, DateTime(2026, 8, 1))),
+        '2026-09-01');
+    expect(day(upcomingSemesterStart(calendar, DateTime(2026, 9, 1))),
+        '2026-09-01');
+    expect(day(upcomingSemesterStart(calendar, DateTime(2026, 10, 1))),
+        '2027-01-18');
+    expect(upcomingSemesterStart(calendar, DateTime(2027, 2, 1)), isNull);
+  });
+
+  test('the academic year starts in July or later', () {
+    expect(academicYearFor(DateTime(2026, 9, 1)), '2026/27');
+    expect(academicYearFor(DateTime(2027, 1, 18)), '2026/27');
+    expect(academicYearFor(DateTime(2099, 8, 1)), '2099/00');
+  });
 }
