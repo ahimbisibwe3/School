@@ -1656,10 +1656,14 @@ describe('Phase A: ownership split', () => {
       } catch (e) { throw new Error(`setting ${status}: ${e.message}`); }
     }
     // Graduating is only from a completed course.
-    await assertFails(updateDoc(doc(as('registrar1'), 'students/stu1'), { status: 'graduated' }));
-    await assertSucceeds(updateDoc(doc(as('registrar1'), 'students/stu1'), { status: 'completedCourse' }));
-    await assertSucceeds(updateDoc(doc(as('registrar1'), 'students/stu1'), { status: 'graduated' }));
-    await assertFails(updateDoc(doc(as('registrar1'), 'students/stu1'), { status: 'deleted' }));
+    const step = async (label, run) => {
+      try { await run(); } catch (e) { throw new Error(`${label}: ${e.message}`); }
+    };
+    const stu = () => doc(as('registrar1'), 'students/stu1');
+    await step('active -> graduated must fail', () => assertFails(updateDoc(stu(), { status: 'graduated' })));
+    await step('active -> completedCourse', () => assertSucceeds(updateDoc(stu(), { status: 'completedCourse' })));
+    await step('completedCourse -> graduated', () => assertSucceeds(updateDoc(stu(), { status: 'graduated' })));
+    await step('graduated -> deleted must fail', () => assertFails(updateDoc(stu(), { status: 'deleted' })));
     for (const uid of ['principal1', 'deputy1', 'bursar1', 'tutor1']) {
       await assertFails(updateDoc(doc(as(uid), 'students/stu1'), { status: 'suspended' }));
     }
