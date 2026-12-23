@@ -9,6 +9,7 @@ import '../../core/errors/app_failure.dart';
 
 part 'notification_api_close.dart';
 part 'notification_api_headers.dart';
+part 'notification_api_stock.dart';
 
 class NotificationRecipient {
   final String uid;

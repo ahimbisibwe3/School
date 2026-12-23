@@ -93,8 +93,8 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
               access: access,
               onTap: () => _open(AppRoutes.approvals),
             ),
-            if (access.hasNoRoles)
-              ..._customStaffActions(context)
+            if (access.hasNoRoles || access.isNurse)
+              ..._customStaffActions(context, access)
             else
               ..._unfinishedChildren(context, access),
           ],

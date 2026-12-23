@@ -87,6 +87,9 @@ String? routerGuard(
   // --- My assistants: the Registrar and the Bursar ---
   if (path == AppRoutes.myAssistants) return _assistantsGuard(auth);
 
+  // --- Drug stock: the Nurse, Principal level, Registrar and Bursar ---
+  if (path == AppRoutes.drugStock) return _stockGuard(auth);
+
   // --- Teaching progress: Principal level, Registrar and his assistants ---
   if (path == AppRoutes.teachingProgress) return _progressGuard(auth);
 

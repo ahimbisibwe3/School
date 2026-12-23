@@ -20,6 +20,7 @@ import '../../../screens/bursar/detail/bursar_fee_detail_screen.dart';
 import '../../../screens/bursar/dashboard/bursar_dashboard_screen.dart';
 import '../../../screens/bursar/directory/bursar_students_screen.dart';
 import '../../../screens/staff/notices/staff_notice_screen.dart';
+import '../../../screens/staff/stock/drug_stock_screen.dart';
 import '../../../screens/verification/approvals_screen.dart';
 import '../../../screens/progress/teaching_progress_screen.dart';
 import '../../../screens/discipline/my_reports_screen.dart';
@@ -38,6 +39,7 @@ List<RouteBase> staffRoutes() => [
   GoRoute(path: AppRoutes.teachingProgress, builder: (_, __) => const TeachingProgressScreen()),
   GoRoute(path: AppRoutes.myAssistants, builder: (_, __) => const MyAssistantsScreen()),
   GoRoute(path: AppRoutes.staffStudentNotice, builder: (_, __) => const StaffNoticeScreen()),
+  GoRoute(path: AppRoutes.drugStock, builder: (_, __) => const DrugStockScreen()),
 
   // Director
   GoRoute(path: AppRoutes.directorHome, builder: (_, __) => const DirectorHomeScreen()),

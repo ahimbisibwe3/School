@@ -38,6 +38,9 @@ class _NoticesScreenState extends State<NoticesScreen> {
               UserRole.deputyPrincipal,
               UserRole.registrar,
               UserRole.bursar,
+              // A position (nurse, sports master...) writes to the office;
+              // the Worker limits who they can pick.
+              UserRole.staffMember,
             ].contains(role));
     return StreamBuilder<List<Notice>>(
       stream: _notices,

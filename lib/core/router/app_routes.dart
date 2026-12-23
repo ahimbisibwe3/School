@@ -43,6 +43,7 @@ class AppRoutes {
   static const String teachingProgress = '/staff/progress';
   static const String myAssistants = '/staff/assistants';
   static const String staffStudentNotice = '/staff/notice';
+  static const String drugStock = '/staff/stock';
 
   // Notices: any signed-in staff member or tutor.
   static const String notices = '/notices';

@@ -9,6 +9,14 @@ extension StaffAccessIsPrincipalLevel on StaffAccess {
 
   bool get _isCustom => role == UserRole.staffMember;
 
+  /// The Nurse keeps the drug stock.
+  bool get isNurse => _isCustom && roles.contains(StaffRole.nurse);
+
+  /// Who may read the drug stock (the rules agree): the Nurse, Principal
+  /// level, the Registrar (read only) and the Bursar.
+  bool get canSeeDrugStock =>
+      isNurse || isPrincipalLevel || isRegistrar || isBursar;
+
   /// The senior Registrar or a Registrar assistant: the day-to-day work.
   bool get isRegistrarDuty =>
       isRegistrar || (_isCustom && roles.contains(StaffRole.registrarAssistant));

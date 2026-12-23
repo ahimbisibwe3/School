@@ -71,6 +71,14 @@ List<DrawerSection> _drawerSections(
         label: 'Discipline reports',
         onTap: () => go(AppRoutes.myReports, 'reports'),
       ),
+    // The Nurse changes it; the Principal level, Registrar and Bursar read.
+    if (access.canSeeDrugStock)
+      DrawerSection(
+        icon: Icons.medication_outlined,
+        label: 'Drug stock',
+        selected: current == 'stock',
+        onTap: () => go(AppRoutes.drugStock, 'stock'),
+      ),
     // Open to all staff, including those with no role yet.
     DrawerSection(
       icon: Icons.campaign,

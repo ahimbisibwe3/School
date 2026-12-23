@@ -32,6 +32,16 @@ String? _progressGuard(AuthProvider auth) {
   return null;
 }
 
+String? _stockGuard(AuthProvider auth) {
+  if (auth.isResolving) return null;
+  if (!auth.isUsableStaffSession) return AppRoutes.staffLogin;
+  final role = auth.resolvedRole!;
+  final access =
+      StaffAccess(role, roles: auth.staffAccount?.roles ?? const []);
+  if (!access.canSeeDrugStock) return staffHomeFor(role);
+  return null;
+}
+
 String? _staffHomeGuard(AuthProvider auth) {
   if (auth.isResolving) return null;
   if (!auth.isUsableStaffSession) return AppRoutes.staffLogin;
