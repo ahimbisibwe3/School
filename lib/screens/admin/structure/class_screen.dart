@@ -10,6 +10,8 @@ import '../../../data/repositories/tutor_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../core/utils/staff_access.dart';
+import 'add_subject_dialog.dart';
+import 'class_standard_units.dart';
 import 'class_subject_actions.dart';
 import 'class_subject_tile.dart';
 
@@ -73,7 +75,10 @@ class _ClassScreenState extends State<ClassScreen> {
     final g = widget.group;
     final names = {for (final t in tutors) t.id: t.name};
     final canAssign = StaffAccess.of(context).canAssignTutors;
+    final canEdit = StaffAccess.of(context).canEditStructure;
+    final isRegistrar = StaffAccess.of(context).isRegistrar;
     final places = {
+      (year: g.year, semester: g.semester),
       for (final s in subjects) (year: s.year, semester: s.semester),
     }.toList()
       ..sort((a, b) => a.year != b.year
@@ -90,11 +95,6 @@ class _ClassScreenState extends State<ClassScreen> {
           ),
         ),
         const Divider(height: 1),
-        if (places.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('No subjects yet for this programme.'),
-          ),
         for (final place in places) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -108,7 +108,29 @@ class _ClassScreenState extends State<ClassScreen> {
             for (final s in subjects)
               if (s.year == place.year && s.semester == place.semester) s,
           ]..sort((a, b) => a.name.compareTo(b.name))))
-            _subjectTile(s, subjects, assignments, tutors, names, canAssign),
+            _subjectTile(
+                s, subjects, assignments, tutors, names, canAssign, canEdit,
+                isRegistrar),
+          if (canEdit) ...[
+            ClassStandardUnits(
+              key: ValueKey('units-${place.year}-${place.semester}'),
+              track: g.programType,
+              year: place.year,
+              semester: place.semester,
+              subjects: subjects,
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: TextButton.icon(
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add subject'),
+                  onPressed: () => _addSubject(place.year, place.semester),
+                ),
+              ),
+            ),
+          ],
         ],
         const SizedBox(height: 24),
       ],
@@ -122,12 +144,14 @@ class _ClassScreenState extends State<ClassScreen> {
     List<TutorAccount> tutors,
     Map<String, String> names,
     bool canAssign,
+    bool canEdit,
+    bool isRegistrar,
   ) {
     final mine = [
       for (final a in assignments)
         if (a.subjectId == s.id) a,
     ];
-    final act = canAssign
+    final act = canAssign || canEdit
         ? SubjectActions(
             context: context,
             subject: s,
@@ -141,8 +165,32 @@ class _ClassScreenState extends State<ClassScreen> {
       subject: s,
       assignments: mine,
       tutorNames: names,
-      onAssignTopics: act?.pickTutorForTopics,
-      trailingFor: act == null
+      onAssignTopics: canAssign ? act?.pickTutorForTopics : null,
+      menu: act == null || !canEdit
+          ? null
+          : PopupMenuButton<String>(
+              tooltip: 'Subject',
+              onSelected: (v) =>
+                  v == 'rename' ? act.renameSubject() : act.deleteSubject(),
+              itemBuilder: (_) => [
+                const PopupMenuItem(value: 'rename', child: Text('Rename')),
+                if (isRegistrar)
+                  const PopupMenuItem(value: 'delete', child: Text('Delete')),
+              ],
+            ),
+      topicTrailingFor: act == null || !canEdit
+          ? null
+          : (topic) => PopupMenuButton<String>(
+                tooltip: 'Topic',
+                onSelected: (v) => v == 'rename'
+                    ? act.renameTopic(topic)
+                    : act.removeTopic(topic),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'rename', child: Text('Rename')),
+                  PopupMenuItem(value: 'remove', child: Text('Remove')),
+                ],
+              ),
+      trailingFor: act == null || !canAssign
           ? null
           : (a) => PopupMenuButton<String>(
                 tooltip: 'Tutor',
@@ -170,12 +218,19 @@ class _ClassScreenState extends State<ClassScreen> {
               Wrap(
                 spacing: 8,
                 children: [
-                  TextButton.icon(
-                    icon: const Icon(Icons.person_add),
-                    label: const Text('Assign tutor'),
-                    onPressed: act.assignTutor,
-                  ),
-                  if (act.previousStage != null)
+                  if (canEdit)
+                    TextButton.icon(
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add topic'),
+                      onPressed: act.addTopic,
+                    ),
+                  if (canAssign)
+                    TextButton.icon(
+                      icon: const Icon(Icons.person_add),
+                      label: const Text('Assign tutor'),
+                      onPressed: act.assignTutor,
+                    ),
+                  if (canAssign && act.previousStage != null)
                     TextButton.icon(
                       icon: const Icon(Icons.content_copy),
                       label: Text(
@@ -187,5 +242,21 @@ class _ClassScreenState extends State<ClassScreen> {
               ),
             ],
     );
+  }
+
+  Future<void> _addSubject(int year, int semester) async {
+    final added = await showDialog<bool>(
+      context: context,
+      builder: (_) => AddSubjectDialog(
+        repository: StructureRepository(),
+        track: widget.group.programType,
+        year: year,
+        semester: semester,
+      ),
+    );
+    if (added == true && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Subject added.')));
+    }
   }
 }

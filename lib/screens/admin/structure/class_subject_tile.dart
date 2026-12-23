@@ -20,6 +20,12 @@ class ClassSubjectTile extends StatelessWidget {
   /// Opens the topics sheet from the amber note; null when read-only.
   final VoidCallback? onAssignTopics;
 
+  /// Edit and delete for the subject, beside its status; null when read-only.
+  final Widget? menu;
+
+  /// The menu on one topic's row; null when read-only.
+  final Widget? Function(String topic)? topicTrailingFor;
+
   const ClassSubjectTile({
     super.key,
     required this.subject,
@@ -28,6 +34,8 @@ class ClassSubjectTile extends StatelessWidget {
     this.actions = const [],
     this.trailingFor,
     this.onAssignTopics,
+    this.menu,
+    this.topicTrailingFor,
   });
 
   String _name(TutorAssignment a) => tutorNames[a.tutorId] ?? 'Unknown tutor';
@@ -44,7 +52,10 @@ class ClassSubjectTile extends StatelessWidget {
         '${topicCount == 0 ? '' : ' · $topicCount topic${topicCount == 1 ? '' : 's'}'}'
         '${subject.practical ? ' · Practical' : ''}',
       ),
-      trailing: _chip(check),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [_chip(check), if (menu != null) menu!],
+      ),
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -97,6 +108,7 @@ class ClassSubjectTile extends StatelessWidget {
       ),
       title: Text(topic),
       subtitle: Text(names.isEmpty ? 'No tutor yet' : names.join(', ')),
+      trailing: topicTrailingFor?.call(topic),
     );
   }
 
