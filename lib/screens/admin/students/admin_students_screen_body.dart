@@ -20,7 +20,10 @@ extension _AdminStudentsBody on _AdminStudentsScreenState {
               FilterChip(
                 label: const Text('Show archived'),
                 selected: _showArchived,
-                onSelected: (on) => setState(() => _showArchived = on),
+                onSelected: (on) => setState(() {
+                  _showArchived = on;
+                  _directory = null;
+                }),
               ),
               DropdownButton<StudentSort>(
                 value: _sort,

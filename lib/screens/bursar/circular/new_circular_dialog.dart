@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/constants/academic_structure.dart';
 import '../../../data/models/circular.dart';
@@ -6,7 +7,7 @@ import '../../../data/models/circular_class.dart';
 import '../../../data/models/student_entry.dart';
 import '../../../data/models/circular_semester_dates.dart';
 import '../../../data/repositories/semester_calendar_repository.dart';
-import '../../../data/repositories/student_repository.dart';
+import '../../../providers/enrolled_students_provider.dart';
 import '../directory/bursar_students_screen.dart';
 import '../../../widgets/forms/academic_structure_picker.dart';
 
@@ -27,7 +28,7 @@ Future<NewCircular?> showNewCircularDialog(
   String? latest,
 }) async {
   // The sets the Registrar holds, offered as choices; a number can still be typed.
-  final sets = await _registrarSets();
+  final sets = await _registrarSets(context.read<EnrolledStudentsProvider>());
   final suggestedTitle = await _suggestedTitle();
   if (!context.mounted) return null;
   final title = TextEditingController(text: suggestedTitle);
@@ -189,9 +190,9 @@ Future<NewCircular?> showNewCircularDialog(
 /// Whole-numbered sets of students still on the Registrar's books, lowest
 /// first. A circular for a set is keyed by a whole number. Empty when they
 /// cannot be read now.
-Future<List<int>> _registrarSets() async {
+Future<List<int>> _registrarSets(EnrolledStudentsProvider enrolled) async {
   try {
-    final students = await StudentRepository().watchAllStudents().first;
+    final students = await enrolled.watch().first;
     final sets = <int>{
       for (final s in students)
         if (s.movedTo == null && s.status.isEnrolled && s.setNumber != null &&

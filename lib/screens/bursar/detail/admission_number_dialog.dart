@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/utils/admission_number.dart';
 import '../../../core/utils/admission_number_suggestion.dart';
-import '../../../data/repositories/student_repository.dart';
+import '../../../providers/enrolled_students_provider.dart';
 import '../../../data/repositories/fee_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/forms/app_text_field.dart';
@@ -46,11 +47,10 @@ class _AdmissionNumberDialogState extends State<AdmissionNumberDialog> {
     final name = widget.studentName;
     final programme = widget.programme;
     if (name == null || programme == null) return;
+    final enrolled = context.read<EnrolledStudentsProvider>();
     try {
-      final students = await StudentRepository()
-          .watchAllStudents()
-          .first
-          .timeout(const Duration(seconds: 4));
+      final students =
+          await enrolled.watch().first.timeout(const Duration(seconds: 4));
       final found = suggestAdmissionNumber(name, programme, students);
       if (found != null && mounted && _admissionNumber.text.isEmpty) {
         setState(() {

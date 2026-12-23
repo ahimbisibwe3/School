@@ -3,10 +3,13 @@ part of 'admin_students_screen.dart';
 extension _StudentList on _AdminStudentsScreenState {
   Widget _buildStudentList() {
     final access = StaffAccess.of(context);
+    // The list needs each student's tuition status only; the archive is read
+    // only while "Show archived" is on.
     _directory ??= StudentDirectoryRepository().watch(
       access.isPrincipalLevel
-          ? DirectoryViewer.principal
+          ? DirectoryViewer.principalList
           : DirectoryViewer.registrar,
+      includeArchived: _showArchived,
     );
     return StreamBuilder<List<StudentEntry>>(
       stream: _directory,

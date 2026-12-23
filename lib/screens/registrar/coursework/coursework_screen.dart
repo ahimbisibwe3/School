@@ -3,11 +3,13 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/utils/last_class.dart';
 import '../../../core/errors/app_failure.dart';
+import '../../../core/utils/class_catalogue.dart' show attendsWithSet;
 import '../../../data/models/coursework.dart';
 import '../../../data/models/student_record.dart';
 import '../../../data/models/subject.dart';
 import '../../../data/repositories/coursework_repository.dart';
 import '../../../data/repositories/structure_repository.dart';
+import '../../../providers/enrolled_students_provider.dart';
 import '../../../data/repositories/student_repository.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../widgets/common/app_error_display.dart';
@@ -31,7 +33,16 @@ class CourseworkScreen extends StatefulWidget {
   /// With [subject], lists only this student.
   final String? admissionNumber;
 
-  const CourseworkScreen({super.key, this.subject, this.admissionNumber});
+  /// The set whose class was chosen; only that set (and retake students who
+  /// attend with it) is listed. Null lists every set in the class.
+  final num? setNumber;
+
+  const CourseworkScreen({
+    super.key,
+    this.subject,
+    this.admissionNumber,
+    this.setNumber,
+  });
 
   @override
   State<CourseworkScreen> createState() => _CourseworkScreenState();

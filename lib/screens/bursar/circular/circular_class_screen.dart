@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/utils/money.dart';
 import '../../../data/models/circular_class.dart';
 import '../../../data/models/circular_class_suggestion.dart';
-import '../../../data/repositories/student_repository.dart';
+import '../../../providers/enrolled_students_provider.dart';
 import '../../../data/models/circular_semester_dates.dart';
 import '../../../data/repositories/semester_calendar_repository.dart';
 import '../../../data/repositories/circular_repository.dart';
@@ -71,11 +72,10 @@ class _CircularClassScreenState extends State<CircularClassScreen> {
   /// A new block starts at the first class the Registrar has students in
   /// that has no block in this circular yet. The Bursar may pick another.
   Future<void> _suggestClass() async {
+    final enrolled = context.read<EnrolledStudentsProvider>();
     try {
-      final students = await StudentRepository()
-          .watchAllStudents()
-          .first
-          .timeout(const Duration(seconds: 4));
+      final students =
+          await enrolled.watch().first.timeout(const Duration(seconds: 4));
       final next = nextClassWithoutBlock(students, widget.args.all);
       if (next == null || !mounted || _type != null) return;
       setState(() {

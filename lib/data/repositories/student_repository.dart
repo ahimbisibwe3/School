@@ -119,6 +119,14 @@ class StudentRepository {
         );
   }
 
+  /// Every student except the archived ones, live. The archive grows every
+  /// year, so a list that is not asked for it should not read it.
+  Stream<List<StudentRecord>> watchExceptArchived() {
+    return _students.where('status', isNotEqualTo: 'archived').snapshots().map(
+          (snap) => snap.docs.map(StudentRecord.fromFirestore).toList(),
+        );
+  }
+
   Stream<List<StudentRecord>> watchAllStudents() {
     return _students.snapshots().map(
           (snap) => snap.docs.map(StudentRecord.fromFirestore).toList(),

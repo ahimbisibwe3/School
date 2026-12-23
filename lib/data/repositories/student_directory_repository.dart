@@ -10,7 +10,11 @@ import 'student_repository.dart';
 /// Who is looking. The Registrar cannot read tuition, so gets the status
 /// summary instead of fee records; the Bursar and the Principal get the fees
 /// (the Principal's screens are read only).
-enum DirectoryViewer { bursar, registrar, principal }
+///
+/// [principalList] is the Principal's Students list: the status summary like
+/// the Registrar's, because the list shows only a tuition status. The fee
+/// records of one student load in that student's Tuition tab.
+enum DirectoryViewer { bursar, registrar, principal, principalList }
 
 /// Every student, joined with fees (or fee status), parents and contacts.
 class StudentDirectoryRepository {
@@ -26,11 +30,19 @@ class StudentDirectoryRepository {
         _fees = fees ?? FeeRepository(),
         _contacts = contacts ?? StudentContactRepository();
 
-  Stream<List<StudentEntry>> watch(DirectoryViewer viewer) {
-    final seesFees = viewer != DirectoryViewer.registrar;
+  /// [includeArchived] false leaves the archive unread. The Bursar's own
+  /// screen keeps it, because a fee record there joins its student record.
+  Stream<List<StudentEntry>> watch(
+    DirectoryViewer viewer, {
+    bool includeArchived = true,
+  }) {
+    final seesFees =
+        viewer == DirectoryViewer.bursar || viewer == DirectoryViewer.principal;
     return _combine<List<StudentEntry>>(
       [
-        _students.watchAllStudents(),
+        includeArchived
+            ? _students.watchAllStudents()
+            : _students.watchExceptArchived(),
         seesFees
             ? _fees.watchAll()
             : Stream<List<StudentFee>>.value(const []),

@@ -3,7 +3,7 @@ import '../app_routes.dart';
 import '../../../screens/staff/home/staff_home_screen.dart';
 import '../../../screens/registrar/bio/student_bio_screen.dart';
 import '../../../screens/admin/students/student_detail_screen.dart';
-import '../../../screens/registrar/coursework/coursework_screen.dart';
+import '../../../screens/registrar/coursework/coursework_classes_screen.dart';
 import '../../../screens/registrar/uhpab/uhpab_screen.dart';
 import '../../../screens/registrar/uhpab/uhpab_sittings_screen.dart';
 import '../../../screens/registrar/uhpab/uhpab_publish_screen.dart';

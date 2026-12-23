@@ -13,7 +13,7 @@ List<RouteBase> _registrarMainRoutes() => [
   GoRoute(path: AppRoutes.registrarDepartedTutors, builder: (_, __) => const DepartedTutorsScreen()),
   GoRoute(path: AppRoutes.registrarTutors, builder: (_, __) => const AdminTutorsScreen()),
   GoRoute(path: AppRoutes.registrarStudents, builder: (_, __) => const AdminStudentsScreen()),
-  GoRoute(path: AppRoutes.registrarCoursework, builder: (_, __) => const CourseworkScreen()),
+  GoRoute(path: AppRoutes.registrarCoursework, builder: (_, __) => const CourseworkClassesScreen()),
   GoRoute(path: AppRoutes.registrarAttendance, builder: (_, __) => const AttendanceClassesScreen()),
 
   GoRoute(
