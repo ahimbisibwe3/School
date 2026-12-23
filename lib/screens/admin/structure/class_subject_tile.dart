@@ -14,12 +14,20 @@ class ClassSubjectTile extends StatelessWidget {
   /// Rows the Registrar adds under the subject (actions); empty when read-only.
   final List<Widget> actions;
 
+  /// The menu on one tutor's row; null when read-only.
+  final Widget? Function(TutorAssignment)? trailingFor;
+
+  /// Opens the topics sheet from the amber note; null when read-only.
+  final VoidCallback? onAssignTopics;
+
   const ClassSubjectTile({
     super.key,
     required this.subject,
     required this.assignments,
     required this.tutorNames,
     this.actions = const [],
+    this.trailingFor,
+    this.onAssignTopics,
   });
 
   String _name(TutorAssignment a) => tutorNames[a.tutorId] ?? 'Unknown tutor';
@@ -43,9 +51,15 @@ class ClassSubjectTile extends StatelessWidget {
         if (check.issues.contains(SubjectIssue.noTutor))
           const _Note('No tutor yet.'),
         if (check.issues.contains(SubjectIssue.wholeSubjectShared))
-          const _Note(
+          _Note(
             'Several tutors, and one still holds the whole subject. '
             'Share the topics between them.',
+            action: onAssignTopics == null
+                ? null
+                : TextButton(
+                    onPressed: onAssignTopics,
+                    child: const Text('Assign topics'),
+                  ),
           ),
         if (subject.topics.isNotEmpty) ...[
           const _Label('Topics'),
@@ -62,6 +76,7 @@ class ClassSubjectTile extends StatelessWidget {
             subtitle: Text(
               a.coversWholeSubject ? 'Whole subject' : a.topics.join(', '),
             ),
+            trailing: trailingFor?.call(a),
           ),
         ...actions,
       ],
@@ -118,7 +133,8 @@ class _Label extends StatelessWidget {
 
 class _Note extends StatelessWidget {
   final String text;
-  const _Note(this.text);
+  final Widget? action;
+  const _Note(this.text, {this.action});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -129,6 +145,9 @@ class _Note extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.amber),
         ),
-        child: Text(text),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [Text(text), if (action != null) action!],
+        ),
       );
 }

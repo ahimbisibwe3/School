@@ -34,6 +34,56 @@ extension TutorAssignments on TutorRepository {
     return TutorAssignment.fromFirestore(snapshot);
   }
 
+  /// Changes the topics one tutor teaches in a subject (empty = the whole
+  /// subject). Goes through the same Registrar approval as assigning.
+  Future<TutorAssignment> setAssignmentTopics(
+    TutorAssignment assignment,
+    List<String> topics,
+  ) =>
+      assignTutorToSubject(
+        tutorId: assignment.tutorId,
+        subjectId: assignment.subjectId,
+        topics: topics,
+      );
+
+  /// Gives [newTutorId] the place of [old], with the same topics, then takes
+  /// [old] off the subject (to Trash). If the assignment is sent for approval,
+  /// the old tutor stays until it is approved and the Registrar removes him.
+  Future<void> replaceTutor(TutorAssignment old, String newTutorId) async {
+    await assignTutorToSubject(
+      tutorId: newTutorId,
+      subjectId: old.subjectId,
+      topics: old.topics,
+    );
+    await removeAssignment(old.id);
+  }
+
+  /// Copies the tutors of [from] to [to], keeping only topics that [to] has.
+  /// A tutor who already teaches [to], or whose chosen topics [to] does not
+  /// have, is left out. Returns how many were copied.
+  Future<int> copyTutors(Subject from, Subject to) async {
+    final source =
+        await _assignments.where('subjectId', isEqualTo: from.id).get();
+    final existing = await tutorIdsFor(to.id);
+    var copied = 0;
+    for (final doc in source.docs) {
+      final a = TutorAssignment.fromFirestore(doc);
+      if (existing.contains(a.tutorId)) continue;
+      final topics = [
+        for (final t in a.topics)
+          if (to.topics.contains(t)) t,
+      ];
+      if (a.topics.isNotEmpty && topics.isEmpty) continue;
+      await assignTutorToSubject(
+        tutorId: a.tutorId,
+        subjectId: to.id,
+        topics: topics,
+      );
+      copied++;
+    }
+    return copied;
+  }
+
   /// Who teaches a subject.
   Future<List<String>> tutorIdsFor(String subjectId) async {
     final found =

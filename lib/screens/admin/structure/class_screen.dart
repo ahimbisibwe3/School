@@ -9,6 +9,8 @@ import '../../../data/repositories/structure_repository.dart';
 import '../../../data/repositories/tutor_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
+import '../../../core/utils/staff_access.dart';
+import 'class_subject_actions.dart';
 import 'class_subject_tile.dart';
 
 /// One class: who it is, and its subjects with their topics and tutors,
@@ -70,6 +72,7 @@ class _ClassScreenState extends State<ClassScreen> {
   ) {
     final g = widget.group;
     final names = {for (final t in tutors) t.id: t.name};
+    final canAssign = StaffAccess.of(context).canAssignTutors;
     final places = {
       for (final s in subjects) (year: s.year, semester: s.semester),
     }.toList()
@@ -105,18 +108,84 @@ class _ClassScreenState extends State<ClassScreen> {
             for (final s in subjects)
               if (s.year == place.year && s.semester == place.semester) s,
           ]..sort((a, b) => a.name.compareTo(b.name))))
-            ClassSubjectTile(
-              key: ValueKey(s.id),
-              subject: s,
-              assignments: [
-                for (final a in assignments)
-                  if (a.subjectId == s.id) a,
-              ],
-              tutorNames: names,
-            ),
+            _subjectTile(s, subjects, assignments, tutors, names, canAssign),
         ],
         const SizedBox(height: 24),
       ],
+    );
+  }
+
+  Widget _subjectTile(
+    Subject s,
+    List<Subject> subjects,
+    List<TutorAssignment> assignments,
+    List<TutorAccount> tutors,
+    Map<String, String> names,
+    bool canAssign,
+  ) {
+    final mine = [
+      for (final a in assignments)
+        if (a.subjectId == s.id) a,
+    ];
+    final act = canAssign
+        ? SubjectActions(
+            context: context,
+            subject: s,
+            assignments: mine,
+            tutors: tutors,
+            allSubjects: subjects,
+          )
+        : null;
+    return ClassSubjectTile(
+      key: ValueKey(s.id),
+      subject: s,
+      assignments: mine,
+      tutorNames: names,
+      onAssignTopics: act?.pickTutorForTopics,
+      trailingFor: act == null
+          ? null
+          : (a) => PopupMenuButton<String>(
+                tooltip: 'Tutor',
+                onSelected: (v) => switch (v) {
+                  'topics' => act.assignTopics(a),
+                  'replace' => act.replaceTutor(a),
+                  _ => act.removeTutor(a),
+                },
+                itemBuilder: (_) => [
+                  if (s.topics.isNotEmpty)
+                    const PopupMenuItem(
+                      value: 'topics',
+                      child: Text('Change topics'),
+                    ),
+                  const PopupMenuItem(
+                    value: 'replace',
+                    child: Text('Replace tutor'),
+                  ),
+                  const PopupMenuItem(value: 'remove', child: Text('Remove')),
+                ],
+              ),
+      actions: act == null
+          ? const []
+          : [
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    icon: const Icon(Icons.person_add),
+                    label: const Text('Assign tutor'),
+                    onPressed: act.assignTutor,
+                  ),
+                  if (act.previousStage != null)
+                    TextButton.icon(
+                      icon: const Icon(Icons.content_copy),
+                      label: Text(
+                        'Same tutors as ${act.previousStage!.name}',
+                      ),
+                      onPressed: act.copyFromPrevious,
+                    ),
+                ],
+              ),
+            ],
     );
   }
 }
