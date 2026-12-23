@@ -14,6 +14,7 @@ import '../../../widgets/common/app_loading_indicator.dart';
 import 'attendance_row.dart';
 
 part 'attendance_form.dart';
+part 'attendance_form_build_row.dart';
 part 'attendance_actions.dart';
 part 'attendance_screen_dirty.dart';
 part 'attendance_screen_discard_and_leave.dart';
