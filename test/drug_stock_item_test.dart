@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:school/data/models/drug_stock_item.dart';
+import 'package:school_app/data/models/drug_stock_item.dart';
 
 DrugStockItem item({int quantity = 30, int reorder = 10, String? expiry}) =>
     DrugStockItem(
