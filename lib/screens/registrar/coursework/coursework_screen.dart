@@ -1,27 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import '../../../core/constants/academic_structure.dart';
-import '../../../core/utils/last_class.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/class_catalogue.dart' show attendsWithSet;
 import '../../../data/models/coursework.dart';
 import '../../../data/models/student_record.dart';
 import '../../../data/models/subject.dart';
 import '../../../data/repositories/coursework_repository.dart';
-import '../../../data/repositories/structure_repository.dart';
 import '../../../providers/enrolled_students_provider.dart';
 import '../../../data/repositories/student_repository.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
-import '../../../widgets/forms/academic_structure_picker.dart';
 import 'coursework_row.dart';
 
 part 'coursework_form.dart';
 part 'coursework_actions.dart';
 part 'coursework_loading.dart';
 part 'coursework_actions_publish.dart';
-part 'coursework_form_build_subject_picker.dart';
 part 'coursework_form_build_row.dart';
 part 'coursework_screen_dirty.dart';
 
@@ -54,11 +49,7 @@ class _CourseworkScreenState extends State<CourseworkScreen> {
   /// Principal level may look; only the Registrar and assistants change.
   late final bool _canEdit = context.read<AuthProvider>().hasRegistrarDuty;
 
-  ProgramType? _track;
-  int? _year;
-  int? _semester;
   Subject? _subject;
-  Future<List<Subject>>? _subjects;
   List<CourseworkRow>? _rows;
   AppFailure? _error;
   bool _busy = false;
@@ -70,42 +61,9 @@ class _CourseworkScreenState extends State<CourseworkScreen> {
   void initState() {
     super.initState();
     final subject = widget.subject;
-    if (subject == null) {
-      _restoreLast();
-      return;
-    }
-    _track = subject.programType;
-    _year = subject.year;
-    _semester = subject.semester;
-    _loadClass(subject);
+    if (subject != null) _loadClass(subject);
   }
 
-
-  int _pickerGen = 0;
-
-  /// Opens at the class and course unit last used here. The Registrar may
-  /// pick another.
-  Future<void> _restoreLast() async {
-    final last = await LastClass.read('coursework');
-    if (last == null || !mounted) return;
-    final subjects =
-        StructureRepository().watchSubjectsForTrack(last.track).first;
-    setState(() {
-      _track = last.track;
-      _year = last.year;
-      _semester = last.semester;
-      _subjects = subjects;
-      _pickerGen++;
-    });
-    final id = last.subjectId;
-    if (id == null) return;
-    try {
-      final unit = (await subjects).where((s) => s.id == id).firstOrNull;
-      if (unit != null && mounted && _subject == null) _loadClass(unit);
-    } catch (_) {
-      // The units cannot be read now; the Registrar picks one.
-    }
-  }
 
   @override
   void dispose() {

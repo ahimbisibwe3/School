@@ -29,42 +29,7 @@ extension _AttendanceForm on _AttendanceScreenState {
                 ),
               ],
             ),
-          )
-        // Locked while there are unsaved values, which a change would lose.
-        else
-        IgnorePointer(
-          ignoring: _dirty || _busy,
-          child: Opacity(
-            opacity: _dirty ? 0.5 : 1,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AcademicStructurePicker(
-                  key: ValueKey(_pickerGen),
-                  initialTrack: _track,
-                  initialYear: _year,
-                  initialSemester: _semester,
-                  onChanged: (track, year, semester) => setState(() {
-                    if (track != _track) {
-                      _subjects = track == null
-                          ? null
-                          : StructureRepository()
-                              .watchSubjectsForTrack(track)
-                              .first;
-                    }
-                    _track = track;
-                    _year = year;
-                    _semester = semester;
-                    _subject = null;
-                    _clearRows();
-                  }),
-                ),
-                const SizedBox(height: 12),
-                if (_year != null && _semester != null) _buildSubjectPicker(),
-              ],
-            ),
           ),
-        ),
         const SizedBox(height: 12),
         if (_error != null) ...[
           AppInlineError(failure: _error!),

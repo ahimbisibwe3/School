@@ -42,7 +42,7 @@ class ResultsClassesScreen extends StatelessWidget {
                 for (final key in keys)
                   Card(
                     child: ListTile(
-                      title: Text(kTrackDefinitions[key.$1]?.label ?? key.$1.name),
+                      title: Text(_title(key.$1)),
                       subtitle: Text(_subtitle(key, classes[key]!)),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push(
@@ -68,11 +68,19 @@ class ResultsClassesScreen extends StatelessWidget {
     );
   }
 
-  String _subtitle((ProgramType, int, int) key, int count) {
-    final set = intake?.setFor(key.$1);
+  /// "Certificate · Nursing · Set 34", as in Academic Structure.
+  String _title(ProgramType type) {
+    final set = intake?.setFor(type);
     return [
-      'Year ${key.$2} · Semester ${key.$3}',
-      if (set != null) 'Set ${Intake.formatSet(set)}',
+      seriesOf(type).label,
+      courseOf(type),
+      if (set != null) 'Set ${setLabel(set)}',
+    ].join(' · ');
+  }
+
+  String _subtitle((ProgramType, int, int) key, int count) {
+    return [
+      'Year ${key.$2} Semester ${key.$3}',
       '$count ${count == 1 ? 'student' : 'students'}',
     ].join(' · ');
   }

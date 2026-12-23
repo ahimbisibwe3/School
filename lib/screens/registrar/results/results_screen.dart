@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/utils/class_catalogue.dart' show courseOf, seriesOf, setLabel;
 import '../../../data/models/coursework.dart';
 import '../../../data/models/intake.dart';
 import '../../../data/models/student_record.dart';

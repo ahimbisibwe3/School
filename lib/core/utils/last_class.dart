@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../data/models/subject.dart';
 import '../constants/academic_structure.dart';
 
 /// The class (and course unit) a Registrar screen was last used for, kept on
@@ -19,9 +18,6 @@ class LastClass {
   const LastClass(this.track, this.year, this.semester, [this.subjectId]);
 
   static String _key(String screen) => 'last_class_$screen';
-
-  static Future<void> saveSubject(String screen, Subject s) =>
-      save(screen, LastClass(s.programType, s.year, s.semester, s.id));
 
   static Future<void> save(String screen, LastClass last) async {
     try {
