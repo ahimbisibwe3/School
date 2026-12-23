@@ -43,6 +43,15 @@ class StudentInfoCard extends StatelessWidget {
               letterSpacing: 0.5,
             ),
           ),
+          // The HTIN UHPAB gives after verification; absent until then.
+          if ((student.htin ?? '').isNotEmpty)
+            Text(
+              'HTIN (from UHPAB): ${_maskNumber(student.htin!)}',
+              style: AppTypography.caption(context).copyWith(
+                fontFamily: 'monospace',
+                letterSpacing: 0.5,
+              ),
+            ),
         ],
       ),
     );

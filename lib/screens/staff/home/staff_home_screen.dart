@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../../core/constants/position_welcome.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -94,7 +95,11 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
               onTap: () => _open(AppRoutes.approvals),
             ),
             if (access.hasNoRoles || access.isNurse)
-              ..._customStaffActions(context, access)
+              ..._customStaffActions(
+                context,
+                access,
+                position: staff?.positionLabel,
+              )
             else
               ..._unfinishedChildren(context, access),
           ],

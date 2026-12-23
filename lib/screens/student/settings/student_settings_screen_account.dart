@@ -25,6 +25,8 @@ extension _SettingsAccount on StudentSettingsScreen {
               ),
               const Divider(height: 24),
               SettingsInfoRow(label: 'Admission number', value: student.admissionNumber),
+              if ((student.htin ?? '').isNotEmpty)
+                SettingsInfoRow(label: 'HTIN (from UHPAB)', value: student.htin!),
               SettingsInfoRow(
                 label: 'Status',
                 value: student.status.label,

@@ -15,6 +15,10 @@ import { STUDYING, studentLink, studentSession } from './student_session.js';
 import { upload, download } from './file_store.js';
 import { scopeAudience, studentAudiences } from './student_notice_audience.js';
 
+// A guard against spam: one sender, one day (Kampala time).
+export const DAILY_LIMIT = 20;
+const dayKey = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+
 const REQUEST_ID = /^[A-Za-z0-9_-]{16,80}$/;
 const json = (data) => new Response(JSON.stringify(data), {
   headers: { 'Content-Type': 'application/json' },
@@ -99,12 +103,18 @@ export async function sendStaffNotice(request, env, tools) {
     if (!body) body = `File: ${fileName}`;
   }
   const fromName = staff.position ? `${staff.name}, ${staff.position}` : staff.name || 'School';
+  const counter = `staff_notice_daily/${uid}_${dayKey()}`;
+  const used = (await tools.read(env, counter))?.count ?? 0;
+  if (used >= DAILY_LIMIT) {
+    throw new HttpError(429, `You have sent ${DAILY_LIMIT} notices today. Try again tomorrow.`);
+  }
   const created = await tools.createDocument(env, 'student_notices', input.requestId, {
     title, body, audience: [audience], fromUid: uid, fromName,
     createdAt: new Date(), ...(file ? { file } : {}),
     ...(eventDate ? { eventDate } : {}),
   });
   if (!created) throw new HttpError(409, 'This notice was already sent.');
+  await tools.writeDocument(env, counter, { count: used + 1, uid, day: dayKey() });
   let failed = 0;
   try {
     const result = await tools.sendPush(env, { topic: `school_${audience}` }, {

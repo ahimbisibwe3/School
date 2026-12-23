@@ -21,7 +21,7 @@ const students = {
   c: { name: 'Cy', programType: 'certificateNursing', year: 2, status: 'dropped' },
 };
 
-function tools({ role = 'staffMember', status = 'active', stored = [], notice } = {}) {
+function tools({ role = 'staffMember', status = 'active', stored = [], notice, used } = {}) {
   const calls = { topics: [], created: [] };
   return {
     calls,
@@ -32,7 +32,8 @@ function tools({ role = 'staffMember', status = 'active', stored = [], notice } 
       'students/a': students.a,
       'students/c': students.c,
       [`student_notices/${ID}`]: notice,
-    })[path] ?? null,
+    })[path] ?? (path.startsWith('staff_notice_daily/') && used != null ? { count: used } : null),
+    writeDocument: async (_e, path, doc) => { calls.counter = { path, doc }; },
     query: async () => Object.entries(students).map(([id, s]) => ({ id, ...s })),
     createDocument: async (_e, col, id, doc) => { calls.created.push({ col, id, doc }); return true; },
     sendPush: async (_e, to) => { calls.topics.push(to.topic); return { sent: true }; },
@@ -71,6 +72,17 @@ describe('custom staff notices', () => {
       sendStaffNotice(post({ requestId: ID, title: 'Match', body: 'x', scope: classScope, eventDate: '2027-02-30' }), {}, tools()),
       (e) => e.status === 400,
     );
+  });
+
+  it('stops a sender after 20 notices in a day, and counts each one sent', async () => {
+    const t = tools({ used: 3 });
+    await sendStaffNotice(post({ requestId: ID, title: 'T', body: 'B', scope: classScope }), {}, t);
+    assert.equal(t.calls.counter.doc.count, 4);
+    const full = tools({ used: 20 });
+    await assert.rejects(
+      sendStaffNotice(post({ requestId: ID, title: 'T', body: 'B', scope: classScope }), {}, full),
+      (e) => e.status === 429);
+    assert.equal(full.calls.created.length, 0);
   });
 
   it('needs typed text or a file, and a real scope', async () => {

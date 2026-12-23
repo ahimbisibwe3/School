@@ -31,7 +31,11 @@ extension _StaffHomeWelcomeChildren on _StaffHomeScreenState {
 
   /// A custom position with no role: what they can do. Send a notice to
   /// students, or post to the Public Space as every staff member can.
-  List<Widget> _customStaffActions(BuildContext context, StaffAccess access) {
+  List<Widget> _customStaffActions(
+    BuildContext context,
+    StaffAccess access, {
+    String? position,
+  }) {
     Widget action(IconData icon, String title, String subtitle, String route) {
       return Card(
         child: ListTile(
@@ -45,6 +49,14 @@ extension _StaffHomeWelcomeChildren on _StaffHomeScreenState {
     }
 
     return [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(
+          positionWelcome(position),
+          textAlign: TextAlign.center,
+          style: AppTypography.bodyMuted(context),
+        ),
+      ),
       action(
         Icons.campaign_outlined,
         'Notice to students',
