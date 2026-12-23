@@ -7,7 +7,7 @@ const { env, as, anon } = require('./_helpers');
 // The Nurse's drug stock: read by the Nurse, Principal level, Registrar and
 // Bursar; written by nobody from the app (the Worker writes it).
 describe('drug stock', () => {
-  before(async () => {
+  beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       const staff = { name: 'Nurse', email: 'nurse@example.com', role: 'staffMember', status: 'active', position: 'Nurse' };
