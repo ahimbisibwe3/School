@@ -1,6 +1,18 @@
 part of 'admin_students_screen.dart';
 
 extension _StudentList on _AdminStudentsScreenState {
+  /// True when no class is chosen, else only that class's students.
+  bool _inClassFilter(StudentEntry e) {
+    final c = _classFilter;
+    if (c == null) return true;
+    final s = e.student;
+    return s != null &&
+        s.programType == c.programType &&
+        s.setNumber == c.setNumber &&
+        s.year == c.year &&
+        s.semester == c.semester;
+  }
+
   Widget _buildStudentList() {
     final access = StaffAccess.of(context);
     // The list needs each student's tuition status only; the archive is read
@@ -33,7 +45,9 @@ extension _StudentList on _AdminStudentsScreenState {
           StudentSearch.filter(
             [
               for (final e in all)
-                if (_showArchived || e.status != StudentStatus.archived) e,
+                if ((_showArchived || e.status != StudentStatus.archived) &&
+                    _inClassFilter(e))
+                  e,
             ],
             query,
           ),

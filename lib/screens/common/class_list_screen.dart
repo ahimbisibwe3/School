@@ -21,7 +21,15 @@ class ClassListScreen extends StatefulWidget {
   final String title;
   final void Function(BuildContext context, ClassGroup group) onOpen;
 
-  const ClassListScreen({super.key, required this.title, required this.onOpen});
+  /// A drawer, for a screen that is a section of its own (Teaching progress).
+  final Widget? drawer;
+
+  const ClassListScreen({
+    super.key,
+    required this.title,
+    required this.onOpen,
+    this.drawer,
+  });
 
   @override
   State<ClassListScreen> createState() => _ClassListScreenState();
@@ -37,6 +45,7 @@ class _ClassListScreenState extends State<ClassListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
+      drawer: widget.drawer,
       body: StreamBuilder<List<StudentRecord>>(
         stream: _students,
         builder: (context, studentSnap) => StreamBuilder<List<Subject>>(
@@ -175,3 +184,18 @@ class _UnitsChip extends StatelessWidget {
     );
   }
 }
+
+/// Opens the class list so that tapping a class returns it, for a screen that
+/// filters by class. Null when the person goes back without choosing.
+Future<ClassGroup?> pickClass(
+  BuildContext context, {
+  String title = 'Choose a class',
+}) =>
+    Navigator.of(context).push<ClassGroup>(
+      MaterialPageRoute<ClassGroup>(
+        builder: (_) => ClassListScreen(
+          title: title,
+          onOpen: (context, group) => Navigator.of(context).pop(group),
+        ),
+      ),
+    );

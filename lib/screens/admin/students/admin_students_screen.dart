@@ -28,6 +28,8 @@ import '../../../core/utils/student_search.dart';
 import '../../../data/models/student_entry.dart';
 import '../../../data/repositories/student_directory_repository.dart';
 import '../../../widgets/staff/student_search_bar.dart';
+import '../../../core/utils/class_catalogue.dart' show ClassGroup;
+import '../../common/class_list_screen.dart' show pickClass;
 import '../../registrar/intakes/intake_dialogs.dart';
 
 part 'student_register_drawer.dart';
@@ -63,6 +65,9 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
   bool _pendingIntakeRefresh = false;
 
   bool _showArchived = false;
+
+  /// Only the students of this class (set, year, semester), when chosen.
+  ClassGroup? _classFilter;
 
   /// The shared search box, sort and (for the Principal) fee data. The
   /// Registrar sees a tuition status badge but never amounts.

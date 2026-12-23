@@ -110,3 +110,11 @@ test('adding the extra staff did not change anyone else', () => {
   assert.ok(emails.includes('betty.ssemakula@mock.school.test'));
   assert.ok(emails.includes('joseph.mutabazi@mock.school.test'));
 });
+
+test('a bigger school: 43 a class makes 1,204 students with no clash of names, numbers or paths', () => {
+  const school = buildMockSchool({ password: 'MockSchool#2027', perClass: 43 });
+  assert.equal(school.students.length, 28 * 43);
+  assert.deepEqual(checkSchool(school), []);
+  assert.equal(new Set(school.students.map((s) => s.number)).size, school.students.length);
+  assert.equal(new Set(school.students.map((s) => s.name)).size, school.students.length);
+});

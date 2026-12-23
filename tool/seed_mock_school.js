@@ -7,6 +7,7 @@
 //   node tool/seed_mock_school.js <project-id>            push to Firebase
 //   node tool/seed_mock_school.js --dry-run               build only, print counts
 //   node tool/seed_mock_school.js <project-id> --yes      skip the 5 second pause
+//   node tool/seed_mock_school.js --dry-run --per-class=43   about 1,200 students (28 x 43)
 //
 // Environment:
 //   GOOGLE_APPLICATION_CREDENTIALS  service account JSON (push only)
@@ -23,7 +24,8 @@
 //   - Leading Director + 2 Directors, Principal, Deputy, Registrar, Bursar,
 //     a Librarian, a Registrar assistant and a Bursar assistant
 //   - 30 tutors, 3 more waiting for approval
-//   - every class of all six tracks (28 classes), 12 students in each, every
+//   - every class of all six tracks (28 classes), 12 students in each (or
+//     --per-class=N, for a bigger school), every
 //     class with 6 subjects of 4 topics; every subject and every topic has a
 //     tutor
 //   - class tuition, a payment number, a fee record and payments per student
@@ -70,6 +72,9 @@ const LAST = ['Akello', 'Byaruhanga', 'Chebet', 'Driciru', 'Ekirapa', 'Fiona', '
   'Ssemakula', 'Tumusiime', 'Atuhaire', 'Birungi', 'Kyomuhendo', 'Musoke', 'Nabirye', 'Ojok',
   'Tendo', 'Wanyama', 'Zawedde', 'Amongin', 'Kasozi'];
 
+const MIDDLE = ['Amooti', 'Barbra', 'Clare', 'Denis', 'Edith', 'Fred', 'Gloria', 'Henry', 'Immaculate',
+  'John', 'Kevina', 'Lawrence', 'Mercy', 'Noah', 'Olivia', 'Patrick', 'Rebecca', 'Simon', 'Teddy', 'Wilson'];
+
 // -------------------------------------------------------------- the school
 
 const TRACKS = {
@@ -108,7 +113,7 @@ const TUTOR_COUNT = 30;
 
 // ------------------------------------------------------------- the builder
 
-function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), codes = false } = {}) {
+function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), codes = false, perClass = STUDENTS_PER_CLASS } = {}) {
   const rand = rng(256);
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const users = [];   // Firebase Auth accounts
@@ -128,8 +133,11 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
     return { name: `${first} ${last}`, email, phone, tag };
   };
   const uniquePerson = (tag) => {
-    for (;;) {
-      const first = pick(FIRST), last = pick(LAST);
+    for (let tries = 0; ; tries++) {
+      // 40 first names and 30 last names make 1,200 combinations. A bigger
+      // school (--per-class) runs past that, so a middle name is added then.
+      const first = pick(FIRST);
+      const last = tries < 40 ? pick(LAST) : `${pick(MIDDLE)} ${pick(LAST)}`;
       const key = `${first} ${last}`;
       if (!nameCount.has(key)) { nameCount.set(key, 1); return person(first, last, tag); }
     }
@@ -267,7 +275,7 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
   const intakeFor = (c) => (c.year === 1 && c.semester === 1 ? 'JULY26' : 'JAN26');
   const methods = ['bank', 'schoolPay'];
   for (const c of classes) {
-    for (let n = 1; n <= STUDENTS_PER_CLASS; n++) {
+    for (let n = 1; n <= perClass; n++) {
       const p = uniquePerson('student');
       // ADM-<intake>-<track>-<running number>, as the app suggests. The running
       // number counts on through all the classes of an intake and track.
@@ -566,7 +574,11 @@ async function main() {
   const password = process.env.MOCK_PASSWORD || 'MockSchool#2027';
   if (password.length < 8) { console.error('MOCK_PASSWORD must be at least 8 characters.'); process.exit(1); }
   const key = process.env.ACCESS_CODE_KEY || '';
-  const school = buildMockSchool({ password, codes: Boolean(key) });
+  // --per-class=43 makes about 1,200 students, to try the app at a real school's size.
+  const perClassArg = args.find((a) => a.startsWith('--per-class='));
+  const perClass = perClassArg ? Number(perClassArg.split('=')[1]) : STUDENTS_PER_CLASS;
+  if (!Number.isInteger(perClass) || perClass < 10 || perClass > 120) { console.error('--per-class must be a whole number from 10 to 120.'); process.exit(1); }
+  const school = buildMockSchool({ password, codes: Boolean(key), perClass });
   const problems = checkSchool(school);
   if (problems.length) { console.error('The mock school is not whole:\n' + problems.join('\n')); process.exit(1); }
   report(school);

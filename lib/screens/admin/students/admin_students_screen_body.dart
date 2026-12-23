@@ -25,6 +25,23 @@ extension _AdminStudentsBody on _AdminStudentsScreenState {
                   _directory = null;
                 }),
               ),
+              InputChip(
+                label: Text(
+                  _classFilter == null
+                      ? 'Class: any'
+                      : '${_classFilter!.title} · '
+                          'Year ${_classFilter!.year} Semester ${_classFilter!.semester}',
+                ),
+                onPressed: () async {
+                  final group = await pickClass(context);
+                  if (group != null && mounted) {
+                    setState(() => _classFilter = group);
+                  }
+                },
+                onDeleted: _classFilter == null
+                    ? null
+                    : () => setState(() => _classFilter = null),
+              ),
               DropdownButton<StudentSort>(
                 value: _sort,
                 items: [
