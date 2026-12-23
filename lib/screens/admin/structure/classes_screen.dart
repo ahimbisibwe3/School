@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/class_catalogue.dart';
@@ -8,8 +9,8 @@ import '../../../data/models/subject.dart';
 import '../../../data/models/tutor_account.dart';
 import '../../../data/models/tutor_assignment.dart';
 import '../../../data/repositories/structure_repository.dart';
-import '../../../data/repositories/student_repository.dart';
 import '../../../data/repositories/tutor_repository.dart';
+import '../../../providers/enrolled_students_provider.dart';
 import '../../../widgets/common/app_empty_state.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
@@ -27,7 +28,7 @@ class ClassesScreen extends StatefulWidget {
 }
 
 class _ClassesScreenState extends State<ClassesScreen> {
-  late final _students = StudentRepository().watchAllStudents();
+  late final _students = context.read<EnrolledStudentsProvider>().watch();
   late final _subjects = StructureRepository().watchAllSubjects();
   late final _assignments =
       TutorRepository().watchAllAssignments().asBroadcastStream();

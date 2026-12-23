@@ -107,6 +107,18 @@ class StudentRepository {
     }
   }
 
+  /// The statuses that sit in a class: the ones `StudentStatus.isEnrolled`
+  /// accepts. Archived, graduated and the other held students are left out.
+  static const enrolledStatuses = ['active', 'pushedBack', 'retake'];
+
+  /// Only the students in a class, live. Class lists and attendance need no
+  /// more, and the archive grows every year.
+  Stream<List<StudentRecord>> watchEnrolled() {
+    return _students.where('status', whereIn: enrolledStatuses).snapshots().map(
+          (snap) => snap.docs.map(StudentRecord.fromFirestore).toList(),
+        );
+  }
+
   Stream<List<StudentRecord>> watchAllStudents() {
     return _students.snapshots().map(
           (snap) => snap.docs.map(StudentRecord.fromFirestore).toList(),

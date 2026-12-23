@@ -9,6 +9,8 @@ import '../../../data/repositories/attendance_repository.dart';
 import '../../../data/repositories/structure_repository.dart';
 import '../../../data/repositories/student_repository.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../providers/enrolled_students_provider.dart';
+import '../../../core/utils/class_catalogue.dart' show courseOf;
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/forms/academic_structure_picker.dart';
@@ -22,7 +24,11 @@ part 'attendance_screen_discard_and_leave.dart';
 
 /// Registrar enters one unit's attendance.
 class AttendanceScreen extends StatefulWidget {
-  const AttendanceScreen({super.key});
+  /// The unit chosen from the class list. Without one (an old link) the
+  /// screen shows the class picker as before.
+  final Subject? unit;
+
+  const AttendanceScreen({super.key, this.unit});
 
   @override
   State<AttendanceScreen> createState() => _AttendanceScreenState();
@@ -52,7 +58,17 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   @override
   void initState() {
     super.initState();
-    _restoreLast();
+    final unit = widget.unit;
+    if (unit == null) {
+      _restoreLast();
+      return;
+    }
+    _track = unit.programType;
+    _year = unit.year;
+    _semester = unit.semester;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadClass(unit);
+    });
   }
 
   /// Opens at the class and course unit last used here. The Registrar may

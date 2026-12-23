@@ -18,7 +18,7 @@ import '../../../screens/registrar/intakes/intakes_screen.dart';
 import '../../../screens/registrar/results/results_screen.dart';
 import '../../../screens/registrar/admissions/admissions_screen.dart';
 import '../../../screens/registrar/placements/placements_screen.dart';
-import '../../../screens/registrar/attendance/attendance_screen.dart';
+import '../../../screens/registrar/attendance/attendance_classes_screen.dart';
 import '../../../screens/registrar/documents/result_document_screen.dart';
 import '../../../screens/registrar/signed/signed_document_screen.dart';
 import '../../../screens/registrar/signed/signed_documents_screen.dart';

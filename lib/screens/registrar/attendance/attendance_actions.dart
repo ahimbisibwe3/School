@@ -12,7 +12,8 @@ extension _AttendanceActions on _AttendanceScreenState {
     final load = _load;
     try {
       final recorded = await _repository.forSubject(subject.id);
-      final students = await StudentRepository().watchAllStudents().first;
+      final students =
+          await context.read<EnrolledStudentsProvider>().watch().first;
       if (!mounted || load != _load) return;
       final rows = <AttendanceRow>[];
       for (final student in students) {
@@ -26,8 +27,17 @@ extension _AttendanceActions on _AttendanceScreenState {
           rows.add(AttendanceRow(student.admissionNumber, student.name, saved));
         }
       }
-      for (final entry in recorded.entries) {
-        rows.add(AttendanceRow(entry.key, entry.key, entry.value));
+      // A record whose student is no longer in a class (left, suspended):
+      // look the name up among all students, which is rare and costs one load.
+      if (recorded.isNotEmpty) {
+        final names = {
+          for (final s in await StudentRepository().watchAllStudents().first)
+            s.admissionNumber: s.name,
+        };
+        for (final entry in recorded.entries) {
+          rows.add(AttendanceRow(
+              entry.key, names[entry.key] ?? entry.key, entry.value));
+        }
       }
       rows.sort(
         (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),

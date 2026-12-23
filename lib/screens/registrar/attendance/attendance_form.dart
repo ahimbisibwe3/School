@@ -15,7 +15,23 @@ extension _AttendanceForm on _AttendanceScreenState {
               'View only. The Registrar and assistants make changes here.',
             ),
           ),
+        if (widget.unit != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(widget.unit!.name,
+                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  '${courseOf(widget.unit!.programType)} · '
+                  'Year ${widget.unit!.year} Semester ${widget.unit!.semester}',
+                ),
+              ],
+            ),
+          )
         // Locked while there are unsaved values, which a change would lose.
+        else
         IgnorePointer(
           ignoring: _dirty || _busy,
           child: Opacity(
