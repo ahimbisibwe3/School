@@ -4,12 +4,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 /// Worker writes it; the account's owner can read their own.
 class StudentLink {
   final String studentId;
-  final String studentNumber;
-  final String studentKey;
+  final String admissionNumber;
+  final String admissionKey;
   const StudentLink({
     required this.studentId,
-    required this.studentNumber,
-    required this.studentKey,
+    required this.admissionNumber,
+    required this.admissionKey,
   });
 }
 
@@ -35,11 +35,11 @@ class StudentLinkRepository {
     }
     final data = snap.data();
     if (data == null) return null;
-    final number = data['studentNumber'];
+    final number = data['admissionNumber'];
     final id = data['studentId'];
-    final key = data['studentKey'];
+    final key = data['admissionKey'];
     if (number is! String || id is! String || key is! String) return null;
-    return StudentLink(studentId: id, studentNumber: number, studentKey: key);
+    return StudentLink(studentId: id, admissionNumber: number, admissionKey: key);
   }
 
   Future<bool> hasLink(String uid) async => await getOwn(uid) != null;

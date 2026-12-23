@@ -27,7 +27,7 @@ extension PendingActionExecutorTutorFee on PendingActionExecutor {
       case PendingType.feeCreate:
         return _createFee(
           paymentNumber: text('paymentNumber'),
-          studentNumber: text('studentNumber'),
+          admissionNumber: text('admissionNumber'),
           name: text('name'),
           programType: ProgramType.values.byName(text('programType')),
           year: number('year'),
@@ -63,8 +63,8 @@ extension PendingActionExecutorTutorFee on PendingActionExecutor {
           StudentContact.fromMap(Map<String, dynamic>.from(p['values'] as Map)),
           office: Office.values.byName(text('office')),
         );
-      case PendingType.feeAttachStudentNumber:
-        return FeeRepository().attachStudentNumber(text('paymentNumber'), text('studentNumber'));
+      case PendingType.feeAttachAdmissionNumber:
+        return FeeRepository().attachAdmissionNumber(text('paymentNumber'), text('admissionNumber'));
       default:
         return null;
     }

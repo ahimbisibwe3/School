@@ -7,7 +7,7 @@ const later = () => Math.floor(Date.now() / 1000) + 600;
 
 function world() {
   const store = new Map(Object.entries({
-    'student_links/s-uid': { studentId: 's1', studentNumber: 'ABC/1', studentKey: 'ABC_1' },
+    'student_links/s-uid': { studentId: 's1', admissionNumber: 'ABC/1', admissionKey: 'ABC_1' },
     'students/s1': { name: 'Mary Banda', status: 'active', programType: 'nursing' },
     'subjects/anat': { name: 'Anatomy', programType: 'nursing' },
     'subjects/other': { name: 'Midwifery', programType: 'midwifery' },

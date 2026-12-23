@@ -13,7 +13,7 @@ void main() {
   }) =>
       StudentRecord(
         id: 'rec1',
-        studentNumber: 'ADM-JULY26-CN-009',
+        admissionNumber: 'ADM-JULY26-CN-009',
         name: 'Mary Achieng',
         programType: track,
         year: 1,
@@ -140,7 +140,7 @@ void main() {
       expect(base.toFirestore().containsKey('reentryOf'), isFalse);
       final moved = StudentRecord(
         id: 'rec1',
-        studentNumber: base.studentNumber,
+        admissionNumber: base.admissionNumber,
         name: base.name,
         programType: base.programType,
         year: 1,
@@ -164,7 +164,7 @@ void main() {
             ProgramType track = ProgramType.certificateNursing}) =>
         StudentRecord(
           id: 'p$year$semester${status.name}${track.name}',
-          studentNumber: 'X-$year-$semester',
+          admissionNumber: 'X-$year-$semester',
           name: 'Peer',
           programType: track,
           year: year,
@@ -211,7 +211,7 @@ void main() {
     test('falls back to Year 1, Semester 1 when that class does not exist', () {
       final bad = StudentRecord(
         id: 'r',
-        studentNumber: 'X-9',
+        admissionNumber: 'X-9',
         name: 'Odd',
         programType: ProgramType.certificateNursing,
         year: 9,

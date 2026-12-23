@@ -15,14 +15,14 @@ extension _BursarAddFeeActionsSave on _BursarAddFeeScreenState {
     });
     try {
       // A number already on file stays valid if the format has since changed.
-      final number = StudentNumber.normalize(_studentNumber.text);
-      if (number.isNotEmpty && number != widget.from?.studentNumber) {
-        final mismatch = StudentNumber.basicError(number);
+      final number = AdmissionNumber.normalize(_admissionNumber.text);
+      if (number.isNotEmpty && number != widget.from?.admissionNumber) {
+        final mismatch = AdmissionNumber.basicError(number);
         if (mismatch != null) throw UnknownFailure(mismatch);
       }
       final id = await FeeRepository().create(
         paymentNumber: _number.text,
-        studentNumber: _studentNumber.text,
+        admissionNumber: _admissionNumber.text,
         name: _name.text,
         programType: _track!,
         year: _year!,

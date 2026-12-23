@@ -36,7 +36,7 @@ class PublishStudent {
   /// The student record's ID.
   final String id;
   final String personId;
-  final String studentNumber;
+  final String admissionNumber;
   final String name;
   final ProgramType programType;
   final StudentStatus status;
@@ -51,7 +51,7 @@ class PublishStudent {
   const PublishStudent({
     required this.id,
     required this.personId,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.name,
     required this.programType,
     required this.status,

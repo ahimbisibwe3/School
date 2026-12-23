@@ -7,15 +7,15 @@ import '../../data/repositories/attendance_repository.dart';
 
 /// The student dashboard's way to attendance, shown once some is recorded.
 class AttendanceTile extends StatefulWidget {
-  final String studentNumber;
-  const AttendanceTile({super.key, required this.studentNumber});
+  final String admissionNumber;
+  const AttendanceTile({super.key, required this.admissionNumber});
 
   @override
   State<AttendanceTile> createState() => _AttendanceTileState();
 }
 
 class _AttendanceTileState extends State<AttendanceTile> {
-  late final _attendance = AttendanceRepository().watch(widget.studentNumber);
+  late final _attendance = AttendanceRepository().watch(widget.admissionNumber);
 
   @override
   Widget build(BuildContext context) {

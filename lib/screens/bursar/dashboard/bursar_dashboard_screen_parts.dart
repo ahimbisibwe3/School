@@ -47,9 +47,9 @@ extension _BursarFeeParts on _BursarDashboardScreenState {
   }
 
   Widget _feeTile(BuildContext context, StudentFee fee) {
-    final ids = fee.studentNumber.isEmpty
+    final ids = fee.admissionNumber.isEmpty
         ? fee.paymentNumber
-        : '${fee.paymentNumber} · ${fee.studentNumber}';
+        : '${fee.paymentNumber} · ${fee.admissionNumber}';
     return ListTile(
       title: Text(fee.name),
       subtitle: Text(

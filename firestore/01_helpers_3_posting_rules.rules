@@ -1,5 +1,5 @@
     /// A re-entry: a new record for a held person (pushed back or on leave)
-    /// under a new student number, into any existing intake, open or not. It
+    /// under a new admission number, into any existing intake, open or not. It
     /// points at the record it replaces (`reentryOf`), which must be the same
     /// person's, the same name and programme, under a different number, and
     /// still held. The old record must be closed in the same batch: archived
@@ -27,18 +27,18 @@
         && get(/databases/$(database)/documents/students/$(from))
              .data.programType == d.programType
         && get(/databases/$(database)/documents/students/$(from))
-             .data.studentNumber != d.studentNumber
+             .data.admissionNumber != d.admissionNumber
         && getAfter(/databases/$(database)/documents/students/$(from))
              .data.status == 'archived'
         && getAfter(/databases/$(database)/documents/students/$(from))
-             .data.get('movedTo', null) == d.studentNumber
+             .data.get('movedTo', null) == d.admissionNumber
         && getAfter(/databases/$(database)/documents/students/$(from))
              .data.get('movedToId', null) == studentId
         && exists(/databases/$(database)/documents/intakes/$(d.intake));
     }
 
     /// The Registrar closing a held record for a re-entry: archived, and
-    /// pointing at the new record and its student number, nothing else
+    /// pointing at the new record and its admission number, nothing else
     /// changed. The new record must exist in the same batch, with that number
     /// and pointing back (`reentryOf`): a record closed alone would be frozen
     /// with nowhere to go.
@@ -56,7 +56,7 @@
         && getAfter(/databases/$(database)/documents/students/$(d.movedToId))
              .data.get('reentryOf', null) == studentId
         && getAfter(/databases/$(database)/documents/students/$(d.movedToId))
-             .data.studentNumber == d.movedTo;
+             .data.admissionNumber == d.movedTo;
     }
 
     /// Admission is only to an intake that exists and is open.

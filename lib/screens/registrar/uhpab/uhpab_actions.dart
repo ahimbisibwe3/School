@@ -21,7 +21,7 @@ extension _UhpabActions on _UhpabScreenState {
       return;
     }
     await _run(
-      () => _repository.addDocument(_studentNumber, File(path), file.name),
+      () => _repository.addDocument(_admissionNumber, File(path), file.name),
       'Uploaded as a draft. Publish it for the student to see it.',
     );
   }
@@ -30,19 +30,19 @@ extension _UhpabActions on _UhpabScreenState {
     switch (action) {
       case 'publish':
         await _run(
-          () => _repository.saveDocument(_studentNumber, document.withPublished(true)),
+          () => _repository.saveDocument(_admissionNumber, document.withPublished(true)),
           'Published.',
         );
       case 'recall':
         await _run(
-          () => _repository.saveDocument(_studentNumber, document.withPublished(false)),
+          () => _repository.saveDocument(_admissionNumber, document.withPublished(false)),
           'Recalled. The student no longer sees it.',
         );
       case 'delete':
         if (await _confirm('Delete this file?', document.title, 'Delete') &&
             mounted) {
           await _run(
-            () => _repository.deleteDocument(_studentNumber, document),
+            () => _repository.deleteDocument(_admissionNumber, document),
             'Deleted.',
           );
         }

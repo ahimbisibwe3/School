@@ -280,16 +280,16 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
       const id = `mock_${slug(number)}`;
       const admittedAt = addDays(now, -90 - c.year * 30);
       put(`students/${id}`, {
-        studentNumber: number, name: p.name, programType: c.programType, year: c.year,
+        admissionNumber: number, name: p.name, programType: c.programType, year: c.year,
         semester: c.semester, status: 'active', admittedAt, intake,
         setNumber: { certificate: 21, diplomaDirect: 14, diplomaExtension: 9 }[c.track.series] + (intake === 'JULY26' ? 1 : 0),
       });
-      put(`student_numbers/${key}`, { studentNumber: number, studentId: id });
+      put(`admission_numbers/${key}`, { admissionNumber: number, studentId: id });
       students.push({ id, number, name: p.name, c, first: n === 1 });
 
       // Student 001 of every class already has a sign-in (as if activated), so
       // the student app can be tried at once. The others are left to be
-      // activated by the Registrar. Sign in with the student number and the
+      // activated by the Registrar. Sign in with the admission number and the
       // mock password; the app asks the Worker for the account's email, which
       // is this hidden address.
       if (n === 1) {
@@ -299,14 +299,14 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
         logins.push({ role: 'Student', name: p.name, email: number });
         put(`student_link_owners/${key}`, { uid, linkedAt: addDays(now, -60) });
         put(`student_links/${uid}`, {
-          studentId: id, studentNumber: number, studentKey: key, loginEmail, linkedAt: addDays(now, -60),
+          studentId: id, admissionNumber: number, admissionKey: key, loginEmail, linkedAt: addDays(now, -60),
         });
         put(`account_kinds/${uid}`, { kind: 'student' });
         noCode.add(uid);
       }
 
       const paymentNumber = crypto.createHash('sha256').update(number).digest('hex').slice(0, 7).toUpperCase();
-      put(`fee_numbers/${paymentNumber}`, { studentNumber: number, updatedBy: 'mock_bursar', updatedAt: addDays(now, -65) });
+      put(`fee_numbers/${paymentNumber}`, { admissionNumber: number, updatedBy: 'mock_bursar', updatedAt: addDays(now, -65) });
       const tuition = TUITION[c.track.series];
       // A spread of fee states: a quarter paid in full, half part paid, a
       // quarter nothing yet.
@@ -314,7 +314,7 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
       const total = state === 0 ? tuition : state === 1 || state === 2 ? Math.round((tuition * (0.3 + 0.2 * state)) / 10000) * 10000 : 0;
       const feeId = `${paymentNumber}_Y${c.year}S${c.semester}`;
       put(`student_fees/${feeId}`, {
-        paymentNumber, studentNumber: number, name: p.name, programType: c.programType,
+        paymentNumber, admissionNumber: number, name: p.name, programType: c.programType,
         year: c.year, semester: c.semester, tuition, paid: total,
         ...(total > 0 ? { lastPaymentId: `${feeId}_p1` } : {}),
         updatedBy: 'mock_bursar', updatedAt: addDays(now, -20),

@@ -30,7 +30,7 @@ describe('Phase D: assistant verification', () => {
   };
   const attendance = (uid) =>
     setDoc(doc(as(uid), 'student_attendance/ABC_1'),
-      { studentNumber: 'ABC/1', units: {}, ...stamp(uid) });
+      { admissionNumber: 'ABC/1', units: {}, ...stamp(uid) });
   const feeStatus = (uid) =>
     setDoc(doc(as(uid), 'fee_status/N_ADM_001'), { statuses: { Y1S1: 'cleared' }, ...stamp(uid) });
 

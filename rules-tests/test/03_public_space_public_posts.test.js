@@ -128,14 +128,14 @@ describe('student fees', () => {
   const as = (uid) => env.authenticatedContext(uid).firestore();
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const record = (extra = {}) => ({
-    paymentNumber: 'PN12345', studentNumber: 'JAN26/U028/MCK/001', name: 'Mary Achieng',
+    paymentNumber: 'PN12345', admissionNumber: 'JAN26/U028/MCK/001', name: 'Mary Achieng',
     programType: 'certificateNursing', year: 1, semester: 1,
     tuition: 1000, paid: 0, ...stamp('bursar1'), ...extra,
   });
   const open = (extra = {}, owner = 'JAN26/U028/MCK/001') => {
     const db = as('bursar1');
     const batch = writeBatch(db);
-    batch.set(doc(db, 'fee_numbers/PN12345'), { studentNumber: owner, ...stamp('bursar1') });
+    batch.set(doc(db, 'fee_numbers/PN12345'), { admissionNumber: owner, ...stamp('bursar1') });
     batch.set(doc(db, feePath), record(extra));
     return batch.commit();
   };
@@ -199,9 +199,9 @@ describe('student fees', () => {
     const ids = Array.from({ length: 30 }, (_, i) => `CLS${100 + i}`);
     for (const code of ids) {
       const batch = writeBatch(db);
-      batch.set(doc(db, `fee_numbers/${code}`), { studentNumber: '', ...stamp('bursar1') });
+      batch.set(doc(db, `fee_numbers/${code}`), { admissionNumber: '', ...stamp('bursar1') });
       batch.set(doc(db, `student_fees/${code}_Y1S1`),
-        record({ paymentNumber: code, studentNumber: '' }));
+        record({ paymentNumber: code, admissionNumber: '' }));
       await assertSucceeds(batch.commit());
     }
     // Each record gets its log entry in the same batch; a batch holds a few
@@ -271,8 +271,8 @@ describe('student fees', () => {
       await assertFails(other.commit());
     }
   });
-  it('accepts student numbers in any well-formed shape', async () => {
-    await assertSucceeds(open({ studentNumber: '26-0042' }, '26-0042'));
+  it('accepts admission numbers in any well-formed shape', async () => {
+    await assertSucceeds(open({ admissionNumber: '26-0042' }, '26-0042'));
   });
   it('never deletes', async () => {
     await assertSucceeds(open());

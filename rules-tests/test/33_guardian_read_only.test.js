@@ -9,10 +9,10 @@ const { env, anon, student, guardian } = require('./_helpers');
 // reads and nothing else, and only while the student's account is live.
 describe('Guardian sessions are read-only and end with the student account', () => {
   const READ_PATHS = [
-    'students/stu1', 'student_numbers/ABC_1', 'student_results/ABC_1',
+    'students/stu1', 'admission_numbers/ABC_1', 'student_results/ABC_1',
     'student_discipline/ABC_1', 'student_placements/ABC_1', 'student_attendance/ABC_1',
   ];
-  const OTHER_PATHS = ['students/stu2', 'student_numbers/OTHER_2', 'student_results/OTHER_2'];
+  const OTHER_PATHS = ['students/stu2', 'admission_numbers/OTHER_2', 'student_results/OTHER_2'];
   const SHARED_PATHS = ['subjects/s1', 'topic_progress/s1'];
   const get = (db, p) => getDoc(doc(db, p));
   const guardianOfAbc = () => guardian('g1', 'ABC_1', 'stu1');
@@ -20,18 +20,18 @@ describe('Guardian sessions are read-only and end with the student account', () 
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'students/stu1'), { studentNumber: 'ABC/1', name: 'One', status: 'active' });
-      await setDoc(doc(db, 'students/stu2'), { studentNumber: 'OTHER/2', name: 'Other', status: 'active' });
+      await setDoc(doc(db, 'students/stu1'), { admissionNumber: 'ABC/1', name: 'One', status: 'active' });
+      await setDoc(doc(db, 'students/stu2'), { admissionNumber: 'OTHER/2', name: 'Other', status: 'active' });
       await setDoc(doc(db, 'student_links/lk1'), {
-        studentId: 'stu1', studentNumber: 'ABC/1', studentKey: 'ABC_1', linkedAt: new Date(),
+        studentId: 'stu1', admissionNumber: 'ABC/1', admissionKey: 'ABC_1', linkedAt: new Date(),
       });
       await setDoc(doc(db, 'student_link_owners/ABC_1'), { uid: 'lk1', linkedAt: new Date() });
       for (const [n, id] of [['ABC_1', 'stu1'], ['OTHER_2', 'stu2']]) {
-        await setDoc(doc(db, `student_numbers/${n}`), { studentNumber: n, studentId: id });
-        await setDoc(doc(db, `student_results/${n}`), { studentNumber: n, subjects: {} });
-        await setDoc(doc(db, `student_discipline/${n}`), { studentNumber: n, cases: {} });
-        await setDoc(doc(db, `student_placements/${n}`), { studentNumber: n, placements: {} });
-        await setDoc(doc(db, `student_attendance/${n}`), { studentNumber: n, units: {} });
+        await setDoc(doc(db, `admission_numbers/${n}`), { admissionNumber: n, studentId: id });
+        await setDoc(doc(db, `student_results/${n}`), { admissionNumber: n, subjects: {} });
+        await setDoc(doc(db, `student_discipline/${n}`), { admissionNumber: n, cases: {} });
+        await setDoc(doc(db, `student_placements/${n}`), { admissionNumber: n, placements: {} });
+        await setDoc(doc(db, `student_attendance/${n}`), { admissionNumber: n, units: {} });
       }
       await setDoc(doc(db, 'subjects/s1'), { name: 'Anatomy' });
       await setDoc(doc(db, 'topic_progress/s1'), { subjectId: 's1', percent: 40 });
@@ -50,7 +50,7 @@ describe('Guardian sessions are read-only and end with the student account', () 
     const db = guardianOfAbc();
     await assertFails(setDoc(doc(db, 'student_profiles/ABC_1'), { updatedAt: new Date(Date.now() - 60000) }));
     await assertFails(setDoc(doc(db, 'student_results/ABC_1'), { subjects: {} }));
-    await assertFails(setDoc(doc(db, 'student_links/g1'), { studentKey: 'ABC_1', studentId: 'stu1' }));
+    await assertFails(setDoc(doc(db, 'student_links/g1'), { admissionKey: 'ABC_1', studentId: 'stu1' }));
     await assertFails(deleteDoc(doc(db, 'student_results/ABC_1')));
   });
 

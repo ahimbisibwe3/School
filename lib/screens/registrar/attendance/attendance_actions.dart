@@ -16,14 +16,14 @@ extension _AttendanceActions on _AttendanceScreenState {
       if (!mounted || load != _load) return;
       final rows = <AttendanceRow>[];
       for (final student in students) {
-        final saved = recorded.remove(student.studentNumber);
+        final saved = recorded.remove(student.admissionNumber);
         final inClass = student.programType == subject.programType &&
             student.year == subject.year &&
             student.semester == subject.semester &&
             student.isEnrolled;
         // Students with a record stay listed, so it can be corrected.
         if (inClass || saved != null) {
-          rows.add(AttendanceRow(student.studentNumber, student.name, saved));
+          rows.add(AttendanceRow(student.admissionNumber, student.name, saved));
         }
       }
       for (final entry in recorded.entries) {

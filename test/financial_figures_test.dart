@@ -7,7 +7,7 @@ StudentFee _fee(String number, int semester, int tuition, int paid) =>
     StudentFee(
       id: StudentFee.idFor(number, 1, semester),
       paymentNumber: number,
-      studentNumber: '',
+      admissionNumber: '',
       name: 'Student $number',
       programType: ProgramType.certificateNursing,
       year: 1,

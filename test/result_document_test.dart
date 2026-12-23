@@ -12,7 +12,7 @@ import 'package:school_app/data/models/uhpab.dart';
 void main() {
   final student = StudentRecord(
     id: '1',
-    studentNumber: 'ABC/1',
+    admissionNumber: 'ABC/1',
     name: 'Mary (Achieng)',
     programType: ProgramType.certificateNursing,
     year: 1,
@@ -34,7 +34,7 @@ void main() {
 
   const coursework = [
     CourseworkEntry(
-      studentNumber: 'ABC/1',
+      admissionNumber: 'ABC/1',
       subjectId: 'a',
       subjectName: 'Unit a',
       programType: 'certificateNursing',

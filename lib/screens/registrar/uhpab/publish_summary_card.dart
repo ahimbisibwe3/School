@@ -43,7 +43,7 @@ class PublishSummaryCard extends StatelessWidget {
             for (final o in plan.withChange(kind))
               Card(
                 child: ListTile(
-                  title: Text('${o.student.name} · ${o.student.studentNumber}'),
+                  title: Text('${o.student.name} · ${o.student.admissionNumber}'),
                   subtitle: Text(o.reason ?? ''),
                 ),
               ),

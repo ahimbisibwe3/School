@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/errors/app_failure.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/pending_action.dart';
 import '../models/reentry.dart';
 import '../models/student_record.dart';
@@ -18,11 +18,11 @@ part 'student_reentry_repository_records_of.dart';
 part 'student_reentry_repository_commit.dart';
 
 /// Re-entering a held student (pushed back, or back from leave) under a new
-/// record and student number, and the movement history. Fees, coursework,
+/// record and admission number, and the movement history. Fees, coursework,
 /// attendance, discipline and placements belong to the old number and so
 /// start fresh; exam attempts follow the person
 /// (`personId`) and carry over, and the bio data is copied to the new number
-/// because the parents' fee check reads it by student number. The Registrar's,
+/// because the parents' fee check reads it by admission number. The Registrar's,
 /// or an assistant's (it waits for approval while Auto-verify is off).
 class StudentReentryRepository {
   static const _gate = VerificationGate();
@@ -57,7 +57,7 @@ class StudentReentryRepository {
         'Only a pushed-back student or one on leave can be re-entered.',
       );
     }
-    final number = StudentNumber.normalize(newNumber);
+    final number = AdmissionNumber.normalize(newNumber);
     if (number.length < 3) {
       throw const UnknownFailure('Type the new admission number.');
     }
@@ -69,7 +69,7 @@ class StudentReentryRepository {
       await _gate.hold(
         PendingType.studentReenter,
         target: 'students',
-        summary: 'Re-enter ${from.name} (${from.studentNumber}) as $number',
+        summary: 'Re-enter ${from.name} (${from.admissionNumber}) as $number',
         payload: () => {
           'fromId': from.id,
           'newNumber': number,
@@ -80,13 +80,13 @@ class StudentReentryRepository {
           'reason': reason,
         },
       );
-      final oldBio = (await _bio(from.studentNumber).get()).data();
+      final oldBio = (await _bio(from.admissionNumber).get()).data();
       final bio = StudentBioRepository.copyable(oldBio);
       final officialPhoto = oldBio?['officialPhoto'];
       final person = from.personKey;
       final record = StudentRecord(
         id: '',
-        studentNumber: number,
+        admissionNumber: number,
         name: from.name,
         programType: from.programType,
         year: year,

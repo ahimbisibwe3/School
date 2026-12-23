@@ -12,7 +12,7 @@ extension _ReentryCommit on StudentReentryRepository {
     required String reason,
     required String uid,
   }) async {
-    final number = record.studentNumber;
+    final number = record.admissionNumber;
     final person = from.personKey;
     final setNumber = record.setNumber!;
     final year = record.year;
@@ -20,9 +20,9 @@ extension _ReentryCommit on StudentReentryRepository {
     final created = _students.doc();
     final batch = _firestore.batch();
     batch.set(created, record.toFirestore());
-    // The new number is reserved in the same batch (see student_numbers).
+    // The new number is reserved in the same batch (see admission_numbers).
     batch.set(_numberRef(number), {
-      'studentNumber': number,
+      'admissionNumber': number,
       'studentId': created.id,
     });
     if (bio != null) {
@@ -45,7 +45,7 @@ extension _ReentryCommit on StudentReentryRepository {
             : MovementKind.returnFromLeave,
         personId: person,
         studentName: from.name,
-        fromNumber: from.studentNumber,
+        fromNumber: from.admissionNumber,
         toNumber: number,
         fromSet: from.setNumber,
         toSet: setNumber,

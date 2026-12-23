@@ -20,7 +20,7 @@ extension _UhpabPublishScreenStateCanPublish on _UhpabPublishScreenState {
       final unregistered = [
         for (final s in students)
           if (s.isEnrolled && !registered.contains(s.id))
-            '${s.name} · ${s.studentNumber}',
+            '${s.name} · ${s.admissionNumber}',
       ]..sort();
       if (!mounted) return;
       setState(() {

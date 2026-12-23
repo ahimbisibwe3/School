@@ -1,4 +1,4 @@
-// POST /student/link  {studentNumber, fullNames, code}   signed in
+// POST /student/link  {admissionNumber, fullNames, code}   signed in
 // For a student who signed in first (Google, or an email) and now proves who
 // they are: the same number + names + code as activation, but the account that
 // is already signed in becomes the student's. No password is created here, so a
@@ -21,7 +21,7 @@ export async function linkAccount(request, env, tools) {
   });
   if (!reserved) throw new HttpError(409, 'This student already has an account. Contact the Registrar.');
   await tools.writeDocument(env, `student_links/${sub}`, {
-    studentId: student.id, studentNumber: student.studentNumber, studentKey: key,
+    studentId: student.id, admissionNumber: student.admissionNumber, admissionKey: key,
     linkedAt: new Date(),
   });
   await tools.writeDocument(env, `account_kinds/${sub}`, { kind: 'student' });

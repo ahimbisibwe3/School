@@ -8,7 +8,7 @@ StudentFee fee({int semester = 1, int paid = 1000, String name = 'Mary'}) =>
     StudentFee(
       id: 'PN12345_Y1S$semester',
       paymentNumber: 'PN12345',
-      studentNumber: '',
+      admissionNumber: '',
       name: name,
       programType: ProgramType.certificateNursing,
       year: 1,

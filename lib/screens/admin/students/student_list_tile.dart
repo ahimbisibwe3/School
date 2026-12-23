@@ -13,12 +13,12 @@ extension _StudentListTile on _AdminStudentsScreenState {
         extra: student,
       ),
       leading: StudentAvatar(
-        studentKey: StudentNumber.bioKey(student.studentNumber),
+        admissionKey: AdmissionNumber.bioKey(student.admissionNumber),
         name: student.name,
       ),
       title: Text(student.name),
       subtitle: Text(
-        '${student.studentNumber} · Year ${student.year}, Sem ${student.semester} '
+        '${student.admissionNumber} · Year ${student.year}, Sem ${student.semester} '
         '· ${_statusLabel(student.status)}'
         '${student.setNumber == null ? '' : ' · Set ${SetKey.numberText(student.setNumber!)}'}'
         '${fee == null ? '' : '\nTuition: ${fee.label}'}',

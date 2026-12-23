@@ -82,7 +82,7 @@ describe('Teaching progress: tutors mark topics 0 to 100', () => {
 
 describe('Discipline inbox: reports wait for the registrar', () => {
   const report = (uid, name, role, extra = {}) => ({
-    studentNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
+    admissionNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
     reportedBy: uid, reportedByName: name, reportedByRole: role,
     createdAt: serverTimestamp(), state: 'pending', outcome: '',
     decidedBy: null, decidedAt: null, ...extra,
@@ -98,7 +98,7 @@ describe('Discipline inbox: reports wait for the registrar', () => {
     const batch = writeBatch(db);
     batch.update(doc(db, 'discipline_reports/r1'), decide(uid, 'verified'));
     batch.set(doc(db, 'discipline_cases/r1'), {
-      studentNumber: 'ABC/1', date: '2026-12-01', offence: 'Late', action: '', status: 'open',
+      admissionNumber: 'ABC/1', date: '2026-12-01', offence: 'Late', action: '', status: 'open',
       visible: true, updatedBy: uid, updatedAt: serverTimestamp(),
     });
     return batch.commit();

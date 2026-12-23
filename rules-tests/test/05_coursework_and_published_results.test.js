@@ -29,14 +29,14 @@ describe('coursework and published results', () => {
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const marks = { practical: 8, assignments: 4, tests: 4.5, clinical: 7, recordBook: 6 };
   const draft = (uid, extra = {}) => ({
-    studentNumber: 'ABC/1', subjectId: 's1', subjectName: 'CN 111 Anatomy', programType: 'certificateNursing',
+    admissionNumber: 'ABC/1', subjectId: 's1', subjectName: 'CN 111 Anatomy', programType: 'certificateNursing',
     year: 1, semester: 1, marks, published: false, pendingChanges: false, ...stamp(uid), ...extra,
   });
-  const result = (uid, subjects) => ({ studentNumber: 'ABC/1', subjects, ...stamp(uid) });
+  const result = (uid, subjects) => ({ admissionNumber: 'ABC/1', subjects, ...stamp(uid) });
   // What the app does: replace one course unit and keep the others.
   const setUnit = (db, id, value) =>
     setDoc(doc(db, 'student_results/ABC_1'), result('registrar1', { [id]: value }), {
-      mergeFields: ['studentNumber', `subjects.${id}`, 'updatedBy', 'updatedAt'],
+      mergeFields: ['admissionNumber', `subjects.${id}`, 'updatedBy', 'updatedAt'],
     });
 
   it('the registrar saves drafts, complete or not', async () => {
@@ -66,7 +66,7 @@ describe('coursework and published results', () => {
     await assertFails(getDoc(doc(anon(), 'coursework/s1_ABC_1')));
     await assertFails(getDoc(doc(as('tutor1'), 'coursework/s1_ABC_1')));
     await assertFails(getDoc(doc(as('bursar1'), 'coursework/s1_ABC_1')));
-    await assertFails(getDocs(query(collection(anon(), 'coursework'), where('studentNumber', '==', 'ABC/1'))));
+    await assertFails(getDocs(query(collection(anon(), 'coursework'), where('admissionNumber', '==', 'ABC/1'))));
   });
 
   it('staff open results by key but nobody lists them', async () => {
@@ -97,8 +97,8 @@ describe('coursework and published results', () => {
 
 describe('UHPAB results and the Bursar\'s permission', () => {
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
-  const results = (uid) => ({ studentNumber: 'ABC/1', units: {}, documents: {}, ...stamp(uid) });
-  const clearance = (uid, allowed = true) => ({ studentNumber: 'ABC/1', allowed, ...stamp(uid) });
+  const results = (uid) => ({ admissionNumber: 'ABC/1', units: {}, documents: {}, ...stamp(uid) });
+  const clearance = (uid, allowed = true) => ({ admissionNumber: 'ABC/1', allowed, ...stamp(uid) });
 
   it('the registrar writes results; principal level reads them', async () => {
     await assertSucceeds(setDoc(doc(as('registrar1'), 'uhpab_results/ABC_1'), results('registrar1')));
@@ -166,7 +166,7 @@ describe('UHPAB results and the Bursar\'s permission', () => {
 describe('disciplinary cases', () => {
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const fields = { date: '2026-11-28', offence: 'Late', action: '', status: 'open' };
-  const record = (uid, extra = {}) => ({ studentNumber: 'ABC/1', ...fields, visible: false, ...stamp(uid), ...extra });
+  const record = (uid, extra = {}) => ({ admissionNumber: 'ABC/1', ...fields, visible: false, ...stamp(uid), ...extra });
   // What the app does: one batch that saves the case and shows or hides it.
   const save = (uid, visible, id = 'c1') => {
     const db = as(uid);
@@ -174,8 +174,8 @@ describe('disciplinary cases', () => {
     batch.set(doc(db, `discipline_cases/${id}`), record(uid, { visible }));
     batch.set(
       doc(db, 'student_discipline/ABC_1'),
-      { studentNumber: 'ABC/1', cases: { [id]: visible ? fields : deleteField() }, ...stamp(uid) },
-      { mergeFields: ['studentNumber', `cases.${id}`, 'updatedBy', 'updatedAt'] },
+      { admissionNumber: 'ABC/1', cases: { [id]: visible ? fields : deleteField() }, ...stamp(uid) },
+      { mergeFields: ['admissionNumber', `cases.${id}`, 'updatedBy', 'updatedAt'] },
     );
     return batch.commit();
   };
@@ -186,7 +186,7 @@ describe('disciplinary cases', () => {
     await assertSucceeds(save('registrar1', false));
     for (const uid of ['principal1', 'deputy1']) {
       await assertFails(save(uid, false, uid));
-      await assertSucceeds(getDocs(query(collection(as(uid), 'discipline_cases'), where('studentNumber', '==', 'ABC/1'))));
+      await assertSucceeds(getDocs(query(collection(as(uid), 'discipline_cases'), where('admissionNumber', '==', 'ABC/1'))));
     }
   });
 
@@ -197,7 +197,7 @@ describe('disciplinary cases', () => {
       await assertFails(getDoc(doc(as(uid), 'discipline_cases/c1')));
     }
     await assertFails(getDoc(doc(anon(), 'discipline_cases/c1')));
-    await assertFails(setDoc(doc(anon(), 'student_discipline/ABC_1'), { studentNumber: 'ABC/1', cases: {}, ...stamp('x') }));
+    await assertFails(setDoc(doc(anon(), 'student_discipline/ABC_1'), { admissionNumber: 'ABC/1', cases: {}, ...stamp('x') }));
   });
 
   it('a student sees a case only while it is visible', async () => {
@@ -213,7 +213,7 @@ describe('disciplinary cases', () => {
     await assertSucceeds(save('registrar1', false));
     const write = (extra) => setDoc(doc(as('registrar1'), 'discipline_cases/c1'), record('registrar1', extra));
     for (const bad of [{ offence: '' }, { offence: 'x'.repeat(501) }, { status: 'gone' },
-      { date: 'yesterday' }, { studentNumber: 'OTHER/2' }, { extra: 1 }]) {
+      { date: 'yesterday' }, { admissionNumber: 'OTHER/2' }, { extra: 1 }]) {
       await assertFails(write(bad));
     }
     await assertFails(deleteDoc(doc(as('principal1'), 'discipline_cases/c1')));
@@ -222,10 +222,10 @@ describe('disciplinary cases', () => {
 });
 
 describe('clinical placements', () => {
-  const record = (uid, placements) => ({ studentNumber: 'ABC/1', placements, updatedBy: uid, updatedAt: serverTimestamp() });
+  const record = (uid, placements) => ({ admissionNumber: 'ABC/1', placements, updatedBy: uid, updatedAt: serverTimestamp() });
   const set = (uid, id, value) =>
     setDoc(doc(as(uid), 'student_placements/ABC_1'), record(uid, { [id]: value }), {
-      mergeFields: ['studentNumber', `placements.${id}`, 'updatedBy', 'updatedAt'],
+      mergeFields: ['admissionNumber', `placements.${id}`, 'updatedBy', 'updatedAt'],
     });
   const place = { hospital: 'Mulago', activities: 'Rounds', experience: 'Triage', startDate: '2026-12-01', endDate: '2026-12-14' };
 

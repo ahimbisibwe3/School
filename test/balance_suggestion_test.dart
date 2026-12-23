@@ -15,7 +15,7 @@ StudentFee fee(int year, int semester, int owed, {String code = 'PN12345'}) =>
     StudentFee(
       id: StudentFee.idFor(code, year, semester),
       paymentNumber: code,
-      studentNumber: '',
+      admissionNumber: '',
       name: 'Mary',
       programType: ProgramType.diplomaExtensionNursing,
       year: year,

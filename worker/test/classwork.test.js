@@ -29,7 +29,7 @@ test('a tutor cannot change another tutor\'s work', async () => {
 test('a guardian sees their student\'s class work and the student\'s own mark', async () => {
   const gdocs = {
     'student_link_owners/K1': {},
-    'students/s9': { studentNumber: 'N9', programType: 'p', year: 1, semester: 1 },
+    'students/s9': { admissionNumber: 'N9', programType: 'p', year: 1, semester: 1 },
   };
   const gtools = {
     verifyIdTokenClaims: async () => ({ sub: 'g', guardianOf: 'K1', guardianOfId: 's9' }),

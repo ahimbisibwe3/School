@@ -52,7 +52,7 @@ extension _StudentDetailActions on _StudentDetailScreenState {
     }
   }
 
-  String get _bioKey => StudentNumber.bioKey(_student.studentNumber);
+  String get _bioKey => AdmissionNumber.bioKey(_student.admissionNumber);
 
   Future<Map<String, String>> _loadBio() =>
       StudentBioRepository().load(_bioKey);
@@ -73,7 +73,7 @@ extension _StudentDetailActions on _StudentDetailScreenState {
   Future<void> _editBio() async {
     await context.push(
       AppRoutes.registrarStudentBio,
-      extra: (bioKey: _bioKey, label: '${_student.name} · ${_student.studentNumber}'),
+      extra: (bioKey: _bioKey, label: '${_student.name} · ${_student.admissionNumber}'),
     );
     if (mounted) setState(() => _bio = _loadBio());
   }

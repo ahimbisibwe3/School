@@ -91,7 +91,7 @@ void main() {
     expect(admitted.admittedNumber, 'ADM-1');
   });
 
-  test('staff see admitted once there is a student number', () {
+  test('staff see admitted once there is an admission number', () {
     expect(const AdmissionRecord({}).stage, 'new');
     expect(const AdmissionRecord({'stage': 'contacted'}).stage, 'contacted');
     expect(const AdmissionRecord({'stage': 'rejected'}).stage, 'rejected');
@@ -114,7 +114,7 @@ void main() {
       'paymentStatus': 'confirmed',
       'interview': {'result': 'passed', 'note': '', 'date': '2027-07-20'},
       'admission': {
-        'studentNumber': 'ADM-JULY27-DNE-001',
+        'admissionNumber': 'ADM-JULY27-DNE-001',
         'semester': 'Semester 1, July 2027',
         'className': 'Year 1 Direct Nursing',
         'startDate': '2027-08-02',
@@ -124,7 +124,7 @@ void main() {
       },
     });
     expect(admitted.interview!.passed, isTrue);
-    expect(admitted.admission!.studentNumber, 'ADM-JULY27-DNE-001');
+    expect(admitted.admission!.admissionNumber, 'ADM-JULY27-DNE-001');
     expect(admitted.admission!.subjects, ['Anatomy', 'Nursing fundamentals']);
 
     final refused = ApplicationState.fromJson({

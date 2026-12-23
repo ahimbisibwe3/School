@@ -1,12 +1,12 @@
 // A linked student account: re-entry under a new number and the Registrar's
 // corrections.
 //
-//   POST /student/relink     {studentNumber, newStudentNumber}  Registrar,
+//   POST /student/relink     {admissionNumber, newAdmissionNumber}  Registrar,
 //                             Principal, Deputy
 
 import { HttpError } from './common.js';
 import { jsonBody } from './device_common.js';
-import { cleanNumber, findStudent, requireLinkAdmin, studentKey } from './student_account.js';
+import { cleanNumber, findStudent, requireLinkAdmin, admissionKey } from './student_account.js';
 import { moveSome } from './student_question_move.js';
 
 // The link, with `questionsFrom` listing old keys whose questions are still
@@ -14,8 +14,8 @@ import { moveSome } from './student_question_move.js';
 function saveLink(env, tools, uid, link, questionsFrom) {
   return tools.writeDocument(env, `student_links/${uid}`, {
     studentId: link.studentId,
-    studentNumber: link.studentNumber,
-    studentKey: link.studentKey,
+    admissionNumber: link.admissionNumber,
+    admissionKey: link.admissionKey,
     linkedAt: link.linkedAt ? new Date(link.linkedAt) : new Date(),
     ...(questionsFrom.length ? { questionsFrom } : {}),
   });
@@ -24,7 +24,7 @@ function saveLink(env, tools, uid, link, questionsFrom) {
 // Moves a link to another student record. False when that number already
 // belongs to a different account.
 async function moveLink(env, tools, uid, studentId, student) {
-  const key = studentKey(student.studentNumber);
+  const key = admissionKey(student.admissionNumber);
   const created = await tools.createDocument(env, 'student_link_owners', key, {
     uid, linkedAt: new Date(),
   });
@@ -32,7 +32,7 @@ async function moveLink(env, tools, uid, studentId, student) {
     return false;
   }
   const existing = await tools.read(env, `student_links/${uid}`);
-  const old = existing?.studentKey;
+  const old = existing?.admissionKey;
   const profile = old && old !== key
     ? await tools.read(env, `student_profiles/${old}`) : null;
   if (profile?.photo) {
@@ -48,7 +48,7 @@ async function moveLink(env, tools, uid, studentId, student) {
   ])].filter((from) => from !== key);
   const left = await moveSome(env, tools, sources, key);
   await saveLink(env, tools, uid, {
-    studentId, studentNumber: student.studentNumber, studentKey: key,
+    studentId, admissionNumber: student.admissionNumber, admissionKey: key,
   }, left);
   return true;
 }
@@ -70,7 +70,7 @@ export async function followReentry(env, tools, uid, link) {
   // Questions that did not all fit in one batch follow on later checks, one
   // batch per call.
   if (!moved && current?.questionsFrom?.length) {
-    const left = await moveSome(env, tools, current.questionsFrom, current.studentKey);
+    const left = await moveSome(env, tools, current.questionsFrom, current.admissionKey);
     await saveLink(env, tools, uid, current, left);
     current = await tools.read(env, `student_links/${uid}`);
   }
@@ -80,10 +80,10 @@ export async function followReentry(env, tools, uid, link) {
 export async function relink(request, env, tools) {
   const sub = await requireLinkAdmin(request, env, tools);
   const body = await jsonBody(request);
-  const from = cleanNumber(body.studentNumber);
-  const to = cleanNumber(body.newStudentNumber);
+  const from = cleanNumber(body.admissionNumber);
+  const to = cleanNumber(body.newAdmissionNumber);
   if (!from || !to || from === to) throw new HttpError(400, 'Enter both admission numbers.');
-  const fromKey = studentKey(from);
+  const fromKey = admissionKey(from);
   const owner = await tools.read(env, `student_link_owners/${fromKey}`);
   const link = owner?.uid ? await tools.read(env, `student_links/${owner.uid}`) : null;
   if (!link) throw new HttpError(404, 'That admission number is not linked.');
@@ -94,6 +94,6 @@ export async function relink(request, env, tools) {
   }
   await tools.deleteDocument(env, `student_link_owners/${fromKey}`);
   await tools.setPinClaim(env, owner.uid, 0);
-  console.log(`student relinked ${fromKey} to ${studentKey(to)} by ${sub}`);
+  console.log(`student relinked ${fromKey} to ${admissionKey(to)} by ${sub}`);
   return Response.json({ relinked: true });
 }

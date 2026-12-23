@@ -7,7 +7,7 @@ import '../../core/constants/academic_structure.dart';
 import '../../core/errors/app_failure.dart';
 import '../models/pending_action.dart';
 import '../services/verification_gate.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../services/connectivity_guard.dart';
 
 part 'fee_numbers.dart';
@@ -91,8 +91,8 @@ class FeeRepository {
       );
 
   /// Newest first. Bursar and Principal level.
-  Future<List<StudentFee>> recordsForStudent(String studentNumber) async => (await _fetch(
-        _fees.where('studentNumber', isEqualTo: StudentNumber.normalize(studentNumber)),
+  Future<List<StudentFee>> recordsForStudent(String admissionNumber) async => (await _fetch(
+        _fees.where('admissionNumber', isEqualTo: AdmissionNumber.normalize(admissionNumber)),
       ))
         ..sort((a, b) => b.id.compareTo(a.id));
 

@@ -71,7 +71,7 @@ extension _ReentrySheetScreenStateS on _ReentrySheetScreenState {
   Future<void> _suggestNumber() async {
     final intake = _intake;
     if (intake == null) return;
-    final prefix = StudentNumberSuggester.prefixFor(
+    final prefix = AdmissionNumberSuggester.prefixFor(
       intake: intake,
       track: _s.programType,
     );
@@ -79,7 +79,7 @@ extension _ReentrySheetScreenStateS on _ReentrySheetScreenState {
       final existing = await StudentRepository().numbersWithPrefix(prefix);
       if (mounted && _intake == intake) {
         setState(() => _number.text =
-            StudentNumberSuggester.suggest(prefix, existing));
+            AdmissionNumberSuggester.suggest(prefix, existing));
       }
     } on AppFailure {
       // The Registrar can still type the number.

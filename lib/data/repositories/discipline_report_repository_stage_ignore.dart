@@ -19,7 +19,7 @@ extension DisciplineReportRepositoryStageIgnore on DisciplineReportRepository {
     if (data == null) {
       throw const UnknownFailure('This report is no longer in the inbox.');
     }
-    final label = '${report.studentName} (${report.studentNumber}): ${report.offence}';
+    final label = '${report.studentName} (${report.admissionNumber}): ${report.offence}';
     TrashRepository().stage(
       batch,
       kind: TrashKind.disciplineReport,

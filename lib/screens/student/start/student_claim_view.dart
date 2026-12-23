@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../providers/student_provider.dart';
 import '../../../widgets/common/auth_scaffold.dart';
 import '../../../widgets/forms/app_text_field.dart';
@@ -9,7 +9,7 @@ import 'student_start_widgets.dart';
 
 part 'student_claim_view_submit.dart';
 
-/// Student number, full names and the one-time activation code from the
+/// Admission number, full names and the one-time activation code from the
 /// admission form. If all three match the account is linked. A mismatch gives
 /// one message that never says which part was wrong.
 class StudentClaimView extends StatefulWidget {
@@ -56,7 +56,7 @@ class _StudentClaimViewState extends State<StudentClaimView> {
             AppTextField(
               controller: _number,
               label: 'Admission number',
-              validator: (v) => StudentNumber.basicError(v ?? ''),
+              validator: (v) => AdmissionNumber.basicError(v ?? ''),
             ),
             const SizedBox(height: 16),
             AppTextField(

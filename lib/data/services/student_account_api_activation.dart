@@ -26,7 +26,7 @@ extension StudentAccountActivationCalls on StudentAccountApi {
   /// Returns the email to sign in with right away. A mismatch is one generic
   /// 403 that never says which part was wrong.
   Future<String> activate({
-    required String studentNumber,
+    required String admissionNumber,
     required String fullNames,
     required String code,
     required String password,
@@ -35,7 +35,7 @@ extension StudentAccountActivationCalls on StudentAccountApi {
       'POST',
       '/student/activate',
       body: {
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'fullNames': fullNames,
         'code': code,
         'password': password,
@@ -60,7 +60,7 @@ extension StudentAccountActivationCalls on StudentAccountApi {
   /// A parent or guardian: admission number, the student's full names and the
   /// student's password. Returns a custom token for a read-only session.
   Future<String> guardianSession({
-    required String studentNumber,
+    required String admissionNumber,
     required String fullNames,
     required String password,
   }) async {
@@ -68,7 +68,7 @@ extension StudentAccountActivationCalls on StudentAccountApi {
       'POST',
       '/student/guardian/session',
       body: {
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'fullNames': fullNames,
         'password': password,
       },
@@ -80,7 +80,7 @@ extension StudentAccountActivationCalls on StudentAccountApi {
   /// A signed-in account (Google, or an email) takes the student's number
   /// with the same three checks.
   Future<void> linkAccount({
-    required String studentNumber,
+    required String admissionNumber,
     required String fullNames,
     required String code,
   }) async {
@@ -88,7 +88,7 @@ extension StudentAccountActivationCalls on StudentAccountApi {
       'POST',
       '/student/link',
       body: {
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'fullNames': fullNames,
         'code': code,
       },
@@ -105,13 +105,13 @@ extension StudentAccountActivationCalls on StudentAccountApi {
   /// student's current account (lost device, forgotten password, unauthorised
   /// access). Without it, a student who already has an account gets a 409.
   Future<ActivationIssued> issueActivationCode(
-    String studentNumber, {
+    String admissionNumber, {
     bool reset = false,
   }) async {
     final data = await _send(
       'POST',
       '/student/activation/issue',
-      body: {'studentNumber': studentNumber, 'reset': reset},
+      body: {'admissionNumber': admissionNumber, 'reset': reset},
     );
     return (
       code: data['code'] as String,
@@ -122,11 +122,11 @@ extension StudentAccountActivationCalls on StudentAccountApi {
   }
 
   /// Registrar, Principal or Deputy: cuts the account off and issues no code.
-  Future<void> blockAccount(String studentNumber) async {
+  Future<void> blockAccount(String admissionNumber) async {
     await _send(
       'POST',
       '/student/activation/block',
-      body: {'studentNumber': studentNumber},
+      body: {'admissionNumber': admissionNumber},
     );
   }
 
@@ -153,11 +153,11 @@ extension StudentAccountActivationCalls on StudentAccountApi {
 
   /// Registrar level: after correcting the email on the student's record, the
   /// account's sign-in email follows it.
-  Future<void> syncRegistrarEmail(String studentNumber) async {
+  Future<void> syncRegistrarEmail(String admissionNumber) async {
     await _send(
       'POST',
       '/student/email/sync',
-      body: {'studentNumber': studentNumber},
+      body: {'admissionNumber': admissionNumber},
     );
   }
 }

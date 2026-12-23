@@ -65,7 +65,7 @@ PublishStudent _student({
       practicalIds: practical,
       id: 'stu1',
       personId: 'pers1',
-      studentNumber: 'ADM-JULY26-CN-001',
+      admissionNumber: 'ADM-JULY26-CN-001',
       name: 'Stu One',
       programType: type,
       status: status,
@@ -598,7 +598,7 @@ void main() {
         return PublishStudent(
           id: id,
           personId: id,
-          studentNumber: id,
+          admissionNumber: id,
           name: name,
           programType: base.programType,
           status: base.status,

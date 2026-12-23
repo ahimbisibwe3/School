@@ -1,6 +1,6 @@
 part of 'reentry.dart';
 
-/// One move of a person between student numbers, or out of the school. Written
+/// One move of a person between admission numbers, or out of the school. Written
 /// once and never edited.
 class MovementEntry {
   final MovementKind kind;

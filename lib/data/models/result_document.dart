@@ -94,7 +94,7 @@ class ResultDocument {
       title: template[only == null ? 'transcriptTitle' : 'slipTitle'],
       details: [
         ResultDetail('Name', student.name),
-        ResultDetail('Admission number', student.studentNumber),
+        ResultDetail('Admission number', student.admissionNumber),
         ResultDetail(
           'Programme',
           kTrackDefinitions[student.programType]?.label ??

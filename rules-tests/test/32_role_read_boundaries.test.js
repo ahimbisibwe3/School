@@ -11,13 +11,13 @@ const { env, as, anon } = require('./_helpers');
 describe('role read boundaries: student records', () => {
   const RECORDS = ['student_results/ABC_1', 'student_discipline/ABC_1',
     'student_placements/ABC_1', 'student_attendance/ABC_1'];
-  const LOOKUP = ['students/stu1', 'student_numbers/ABC_1'];
+  const LOOKUP = ['students/stu1', 'admission_numbers/ABC_1'];
 
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       for (const path of [...RECORDS, ...LOOKUP]) {
-        await setDoc(doc(db, path), { studentNumber: 'ABC/1', status: 'active' });
+        await setDoc(doc(db, path), { admissionNumber: 'ABC/1', status: 'active' });
       }
       await setDoc(doc(db, 'topic_progress/s1'), { subjectId: 's1', percent: 10 });
     });

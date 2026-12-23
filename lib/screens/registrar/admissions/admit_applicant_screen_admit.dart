@@ -5,7 +5,7 @@ extension _AdmitApplicantScreenStateAdmit on _AdmitApplicantScreenState {
   Future<void> _admit() async {
     final intake = _intake;
     final track = _track;
-    final number = StudentNumber.normalize(_number.text.trim());
+    final number = AdmissionNumber.normalize(_number.text.trim());
     final setText = _set.text.trim();
     final set = num.tryParse(setText);
     final letter = _letter.read();
@@ -40,10 +40,10 @@ extension _AdmitApplicantScreenStateAdmit on _AdmitApplicantScreenState {
     final messenger = ScaffoldMessenger.of(context);
     try {
       if (_created == null) {
-        final mismatch = StudentNumber.basicError(number);
+        final mismatch = AdmissionNumber.basicError(number);
         if (mismatch != null) throw UnknownFailure(mismatch);
         await _students.createStudentRecord(
-          studentNumber: number,
+          admissionNumber: number,
           name: widget.record.fullName,
           programType: track!,
           year: 1,
@@ -76,7 +76,7 @@ extension _AdmitApplicantScreenStateAdmit on _AdmitApplicantScreenState {
   // The student exists by now, so a failure here is reported, not thrown.
   Future<void> _carryOver(String number) async {
     final bio = StudentBioRepository();
-    final key = StudentNumber.bioKey(number);
+    final key = AdmissionNumber.bioKey(number);
     try {
       await bio.save(key, {
         for (final field in StudentBioRepository.fields) field: '',

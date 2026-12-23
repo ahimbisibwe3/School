@@ -7,15 +7,15 @@ import '../../data/repositories/placement_repository.dart';
 
 /// Shown only if there is a placement.
 class PlacementTile extends StatefulWidget {
-  final String studentNumber;
-  const PlacementTile({super.key, required this.studentNumber});
+  final String admissionNumber;
+  const PlacementTile({super.key, required this.admissionNumber});
 
   @override
   State<PlacementTile> createState() => _PlacementTileState();
 }
 
 class _PlacementTileState extends State<PlacementTile> {
-  late final _placements = PlacementRepository().watch(widget.studentNumber);
+  late final _placements = PlacementRepository().watch(widget.admissionNumber);
 
   @override
   Widget build(BuildContext context) {

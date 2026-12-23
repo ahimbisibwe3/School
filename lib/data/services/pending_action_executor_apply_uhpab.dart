@@ -13,37 +13,37 @@ extension PendingActionExecutorUhpab on PendingActionExecutor {
     switch (type) {
       case PendingType.resultClearance:
         return UhpabRepository()
-            .setAllowed(text('studentNumber'), p['allowed'] as bool);
+            .setAllowed(text('admissionNumber'), p['allowed'] as bool);
       case PendingType.uhpabUnitSave:
         return UhpabRepository().saveUnit(
-          text('studentNumber'),
+          text('admissionNumber'),
           UhpabUnit.fromMap(text('subjectId'), p['unit'] as Map),
         );
       case PendingType.uhpabUnitDelete:
-        return UhpabRepository().deleteUnit(text('studentNumber'), text('subjectId'));
+        return UhpabRepository().deleteUnit(text('admissionNumber'), text('subjectId'));
       case PendingType.uhpabFileSave:
         final document = file();
         // The stored path is built from the name, so it must be a safe one.
         if (UhpabDocument.safeName(document.name) != document.name) {
           throw const UnknownFailure('This file name is not allowed.');
         }
-        return UhpabRepository().saveDocument(text('studentNumber'), document);
+        return UhpabRepository().saveDocument(text('admissionNumber'), document);
       case PendingType.uhpabFileDelete:
         final document = file();
         if (UhpabDocument.safeName(document.name) != document.name) {
           throw const UnknownFailure('This file name is not allowed.');
         }
-        return UhpabRepository().deleteDocument(text('studentNumber'), document);
+        return UhpabRepository().deleteDocument(text('admissionNumber'), document);
       case PendingType.uhpabSittingSave:
         return UhpabAttemptRepository().recordSitting(
           personId: text('personId'),
-          studentNumber: text('studentNumber'),
+          admissionNumber: text('admissionNumber'),
           attempt: UhpabAttempt.fromMap(p['attempt'] as Map),
         );
       case PendingType.uhpabSittingCorrect:
         return UhpabAttemptRepository().correctSitting(
           personId: text('personId'),
-          studentNumber: text('studentNumber'),
+          admissionNumber: text('admissionNumber'),
           corrected: UhpabAttempt.fromMap(p['attempt'] as Map),
           latest: p['latest'] == true,
           published: p['published'] == true,
@@ -51,7 +51,7 @@ extension PendingActionExecutorUhpab on PendingActionExecutor {
         );
       case PendingType.uhpabRegistrationSave:
         return UhpabAttemptRepository().saveRegistration(
-          text('studentNumber'),
+          text('admissionNumber'),
           UhpabRegistration.fromRecord(
             Map<String, dynamic>.from(p['registration'] as Map),
           )!,

@@ -24,7 +24,7 @@ extension _SettingsAccount on StudentSettingsScreen {
                 style: AppTypography.caption(context),
               ),
               const Divider(height: 24),
-              SettingsInfoRow(label: 'Admission number', value: student.studentNumber),
+              SettingsInfoRow(label: 'Admission number', value: student.admissionNumber),
               SettingsInfoRow(
                 label: 'Status',
                 value: student.status.label,

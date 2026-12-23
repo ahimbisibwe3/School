@@ -6,7 +6,7 @@ import '../../../data/models/student_record.dart';
 import '../../../data/repositories/fee_repository.dart';
 import '../../../data/repositories/student_repository.dart';
 import '../../../data/repositories/uhpab_repository.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 
@@ -80,7 +80,7 @@ class _ResultAccessScreenState extends State<ResultAccessScreen> {
     final shown = [
       for (final s in students)
         if (s.name.toLowerCase().contains(query) ||
-            s.studentNumber.toLowerCase().contains(query))
+            s.admissionNumber.toLowerCase().contains(query))
           s,
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     if (shown.isEmpty) return const Center(child: Text('No student matches.'));
@@ -91,14 +91,14 @@ class _ResultAccessScreenState extends State<ResultAccessScreen> {
         final student = shown[i];
         final hold = _hold([
           for (final f in fees)
-            if (f.studentNumber == student.studentNumber) f,
+            if (f.admissionNumber == student.admissionNumber) f,
         ]);
         final isAllowed =
-            allowed.contains(StudentNumber.bioKey(student.studentNumber));
+            allowed.contains(AdmissionNumber.bioKey(student.admissionNumber));
         return SwitchListTile(
           title: Text(student.name),
           subtitle: Text(
-            '${student.studentNumber}\n'
+            '${student.admissionNumber}\n'
             '${hold == null ? 'Fees cleared' : '$hold · ${isAllowed ? 'Allowed by Bursar' : 'Results held'}'}',
           ),
           isThreeLine: true,

@@ -2,7 +2,7 @@ part of 'coursework.dart';
 
 /// One student's coursework in one course unit, as the Registrar holds it.
 class CourseworkEntry {
-  final String studentNumber;
+  final String admissionNumber;
   final String subjectId;
   final String subjectName;
   final String programType;
@@ -17,7 +17,7 @@ class CourseworkEntry {
   final bool pendingChanges;
 
   const CourseworkEntry({
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.subjectId,
     required this.subjectName,
     required this.programType,
@@ -30,7 +30,7 @@ class CourseworkEntry {
 
   factory CourseworkEntry.fromMap(Map<String, dynamic> data) =>
       CourseworkEntry(
-        studentNumber: data['studentNumber'] as String,
+        admissionNumber: data['admissionNumber'] as String,
         subjectId: data['subjectId'] as String,
         subjectName: data['subjectName'] as String,
         programType: data['programType'] as String,
@@ -43,7 +43,7 @@ class CourseworkEntry {
 
   /// The reverse of [CourseworkEntry.fromMap].
   Map<String, Object> toMap() => {
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'subjectId': subjectId,
         'subjectName': subjectName,
         'programType': programType,
@@ -60,7 +60,7 @@ class CourseworkEntry {
     bool? pendingChanges,
   }) =>
       CourseworkEntry(
-        studentNumber: studentNumber,
+        admissionNumber: admissionNumber,
         subjectId: subjectId,
         subjectName: subjectName,
         programType: programType,

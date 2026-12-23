@@ -15,8 +15,8 @@ extension QuestionRepositoryDb on QuestionRepository {
           ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
 
   /// The signed-in student's own.
-  Stream<List<StudentQuestion>> watchMine(String studentKey) => _watch(_all
-      .where('studentKey', isEqualTo: studentKey)
+  Stream<List<StudentQuestion>> watchMine(String admissionKey) => _watch(_all
+      .where('admissionKey', isEqualTo: admissionKey)
       .where('removed', isEqualTo: false));
 
   /// A tutor's view of one subject, narrowed to the topics they cover.

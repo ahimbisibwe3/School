@@ -12,7 +12,7 @@ class SignedDocument {
 
   /// `result_slip` or `transcript`.
   final String kind;
-  final String studentNumber;
+  final String admissionNumber;
   final String studentName;
   final String title;
 
@@ -35,7 +35,7 @@ class SignedDocument {
   const SignedDocument({
     required this.id,
     required this.kind,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.studentName,
     required this.title,
     required this.content,
@@ -55,7 +55,7 @@ class SignedDocument {
       SignedDocument(
         id: id,
         kind: map['kind'] as String? ?? 'result_slip',
-        studentNumber: map['studentNumber'] as String? ?? '',
+        admissionNumber: map['admissionNumber'] as String? ?? '',
         studentName: map['studentName'] as String? ?? '',
         title: map['title'] as String? ?? '',
         content: map['content'] as String? ?? '{}',

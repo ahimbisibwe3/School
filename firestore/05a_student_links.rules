@@ -1,10 +1,10 @@
 
     // --- student_links, student_link_owners --- A student's sign-in account
-    // tied to a student number (see worker/src/student_account.js). Only the
+    // tied to an admission number (see worker/src/student_account.js). Only the
     // Worker writes them: no app can create, change or delete one.
     // student_links/{uid}: the account's own student; the person it belongs
     // to can read it, and the Registrar, assistants and Principal level can
-    // read and list. student_link_owners/{studentKey}: which account owns a
+    // read and list. student_link_owners/{admissionKey}: which account owns a
     // number (one account per number); the same staff read it, nobody else.
     // claim_attempts (the guess counters) has no rule: apps are denied, like
     // fee_attempts. Old student_pins and student_claims documents are unused.
@@ -17,7 +17,7 @@
       allow write: if false;
     }
 
-    match /student_link_owners/{studentKey} {
+    match /student_link_owners/{admissionKey} {
       allow get, list: if request.auth != null
         && (isRegistrarDuty() || isPrincipalLevel());
       allow write: if false;

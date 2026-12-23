@@ -1,7 +1,7 @@
     // The Bursar's own copy of what the Registrar holds about a student (set,
     // intake, status, bio text and contacts), kept so the Bursar can open a
     // student offline. No photo, and never results, coursework, discipline or
-    // placements. ID: the bio key of the student number.
+    // placements. ID: the bio key of the admission number.
     match /bursar_student_profiles/{key} {
       function profileShapeOk() {
         return request.resource.data.keys().hasOnly(

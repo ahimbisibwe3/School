@@ -193,7 +193,7 @@ void main() {
         ),
       );
       final back = UhpabRegistration.fromRecord(
-        {'studentNumber': 'X', ...reg.toMap()},
+        {'admissionNumber': 'X', ...reg.toMap()},
       )!;
       expect(back.semesterKey, '2027-01-11');
       expect(back.isFor(2, 1), isTrue);

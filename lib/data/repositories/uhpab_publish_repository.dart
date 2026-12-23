@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/subject.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/app_failure.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/publish_rules.dart';
 import '../models/student_record.dart';
 import '../models/uhpab.dart';
@@ -57,7 +57,7 @@ class UhpabPublishRepository {
         outcomes.addAll(done.whereType<PublishOutcome>());
       }
       outcomes.sort((a, b) =>
-          a.student.studentNumber.compareTo(b.student.studentNumber));
+          a.student.admissionNumber.compareTo(b.student.admissionNumber));
       return PublishPlan(outcomes);
     } on FirebaseException {
       throw const CourseworkFailure(

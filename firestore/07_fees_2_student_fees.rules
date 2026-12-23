@@ -3,12 +3,12 @@
 
       allow create: if isBursarWriter()
         && request.resource.data.keys().hasOnly(
-             ['paymentNumber', 'studentNumber', 'name', 'programType', 'year', 'semester',
+             ['paymentNumber', 'admissionNumber', 'name', 'programType', 'year', 'semester',
               'tuition', 'broughtForward', 'paid', 'updatedBy', 'updatedAt'])
         && request.resource.data.keys().hasAll(
-             ['paymentNumber', 'studentNumber', 'name', 'programType', 'year', 'semester',
+             ['paymentNumber', 'admissionNumber', 'name', 'programType', 'year', 'semester',
               'tuition', 'paid', 'updatedBy', 'updatedAt'])
-        && isStudentNumberOrEmpty(request.resource.data.studentNumber)
+        && isAdmissionNumberOrEmpty(request.resource.data.admissionNumber)
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.name.size() <= 100
@@ -20,7 +20,7 @@
         && request.resource.data.semester in [1, 2]
         && request.resource.data.paymentNumber is string
         && getAfter(/databases/$(database)/documents/fee_numbers/$(request.resource.data.paymentNumber))
-             .data.studentNumber == request.resource.data.studentNumber
+             .data.admissionNumber == request.resource.data.admissionNumber
         && feeId == request.resource.data.paymentNumber
              + '_Y' + string(request.resource.data.year)
              + 'S' + string(request.resource.data.semester)
@@ -37,13 +37,13 @@
       allow update: if isBursarWriter()
         && isFeeStamp()
         && (
-          // Fill in a missing student number, matching the payment number's owner.
-          (resource.data.studentNumber == ''
+          // Fill in a missing admission number, matching the payment number's owner.
+          (resource.data.admissionNumber == ''
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['studentNumber', 'updatedBy', 'updatedAt'])
-            && request.resource.data.studentNumber
+                 .hasOnly(['admissionNumber', 'updatedBy', 'updatedAt'])
+            && request.resource.data.admissionNumber
                  == getAfter(/databases/$(database)/documents/fee_numbers/$(resource.data.paymentNumber))
-                      .data.studentNumber)
+                      .data.admissionNumber)
           ||
           // Change the tuition: one log entry (old amount, new amount, why)
           // in the same write, so no change is ever made in silence.

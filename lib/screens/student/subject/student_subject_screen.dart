@@ -8,7 +8,7 @@ import '../../../core/constants/academic_structure.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../providers/student_provider.dart';
 import '../../questions/my_questions_screen.dart';
 import '../../../data/models/content_item.dart';

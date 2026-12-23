@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/result_pdf.dart';
 import '../../../core/utils/save_file.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../core/constants/user_role.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../data/models/coursework.dart';
@@ -57,7 +57,7 @@ class _ResultDocumentScreenState extends State<ResultDocumentScreen> {
   List<CourseworkEntry> _coursework = [];
   List<UhpabUnit> _uhpab = [];
 
-  /// One line for each move of this person between student numbers.
+  /// One line for each move of this person between admission numbers.
   List<String> _history = [];
   DocumentTemplate? _template;
 

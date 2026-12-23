@@ -32,7 +32,7 @@ const encodeFields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) =>
 
 const doc = (o, name = 'x') => ({ name, fields: encodeFields(o) });
 
-const STUDENT_NUMBER = 'JAN26/U028/CCN/001';
+const ADMISSION_NUMBER = 'JAN26/U028/CCN/001';
 
 const KEY = 'JAN26_U028_CCN_001';
 
@@ -56,8 +56,8 @@ async function outbound(request) {
     const q = (await request.json()).structuredQuery;
     const wanted = q.where.fieldFilter.value.stringValue;
     assert.equal(request.headers.get('authorization'), 'Bearer svc');
-    return MfResponse.json(wanted === STUDENT_NUMBER && fees.length
-      ? fees.map((f) => ({ document: doc({ studentNumber: STUDENT_NUMBER, ...f }) })) : [{}]);
+    return MfResponse.json(wanted === ADMISSION_NUMBER && fees.length
+      ? fees.map((f) => ({ document: doc({ admissionNumber: ADMISSION_NUMBER, ...f }) })) : [{}]);
   }
   // Private records are read with the service account only.
   if (!path.startsWith('/staff/')) {
@@ -97,10 +97,10 @@ beforeEach(() => {
   fees = [{ tuition: 1000000, paid: 1000000 }];
   docs = {
     // Students sign in with an account tied to a number by the Worker's claim.
-    'student_links/stu': { studentId: 's1', studentNumber: STUDENT_NUMBER, studentKey: KEY },
-    'students/s1': { studentNumber: STUDENT_NUMBER, status: 'active', programType: 'certificateNursing' },
-    'student_links/gone': { studentId: 'g1', studentNumber: 'GONE/1', studentKey: 'N_GONE/1' },
-    'students/g1': { studentNumber: 'GONE/1', status: 'terminated', programType: 'certificateNursing' },
+    'student_links/stu': { studentId: 's1', admissionNumber: ADMISSION_NUMBER, admissionKey: KEY },
+    'students/s1': { admissionNumber: ADMISSION_NUMBER, status: 'active', programType: 'certificateNursing' },
+    'student_links/gone': { studentId: 'g1', admissionNumber: 'GONE/1', admissionKey: 'N_GONE/1' },
+    'students/g1': { admissionNumber: 'GONE/1', status: 'terminated', programType: 'certificateNursing' },
     'staff/reg': { role: 'registrar', status: 'active' },
     'staff/boss': { role: 'principal', status: 'active' },
     'staff/money': { role: 'bursar', status: 'active' },
@@ -124,16 +124,16 @@ const results = async (uid = 'stu', typed) => {
   const res = await fetch(new URL('/uhpab', await mf.ready), {
     method: 'POST',
     headers: uid ? { Authorization: `Bearer ${token(uid)}` } : {},
-    body: JSON.stringify(typed ? { studentNumber: typed } : {}),
+    body: JSON.stringify(typed ? { admissionNumber: typed } : {}),
   });
   return { status: res.status, body: await res.json() };
 };
 
-const file = async (method, path, { uid, studentNumber, body } = {}) => {
+const file = async (method, path, { uid, admissionNumber, body } = {}) => {
   const headers = {};
   if (uid) headers.Authorization = `Bearer ${token(uid)}`;
   // Old number-only header: no longer read by the Worker.
-  if (studentNumber) headers['X-Student-Number'] = studentNumber;
+  if (admissionNumber) headers['X-Admission-Number'] = admissionNumber;
   const res = await fetch(new URL(`/files/uhpab/${path}`, await mf.ready), { method, body, headers });
   await res.arrayBuffer();
   return res.status;
@@ -148,7 +148,7 @@ export {
   value,
   encodeFields,
   doc,
-  STUDENT_NUMBER,
+  ADMISSION_NUMBER,
   KEY,
   unit,
   docs,

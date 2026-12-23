@@ -112,7 +112,7 @@ extension _StudentAdmissionFields on _AdminStudentsScreenState {
         ),
         const SizedBox(height: 12),
         AppTextField(
-          controller: _studentNumberController,
+          controller: _admissionNumberController,
           label: 'Admission number',
         ),
         Align(
@@ -140,14 +140,14 @@ extension _StudentAdmissionFields on _AdminStudentsScreenState {
     _setController.text = set == null ? '' : Intake.formatSet(set);
     String? usual;
     try {
-      usual = StudentNumberSuggester.classPrefix(
+      usual = AdmissionNumberSuggester.classPrefix(
         await _repository.numbersInClass(intake.id, track),
       );
     } on AppFailure {
       // The intake and track prefix is enough.
     }
     _prefixController.text = usual ??
-        StudentNumberSuggester.prefixFor(intake: intake.label, track: track);
+        AdmissionNumberSuggester.prefixFor(intake: intake.label, track: track);
     await _suggestNumber();
   }
 }

@@ -18,7 +18,7 @@ describe('unlinking', () => {
     link(w);
     w.store.set('student_pins/uid-1', { hash: 'x' });
     w.state.who = 'reg';
-    await unlink(post({ studentNumber: NUMBER.toLowerCase() }), env, w.tools);
+    await unlink(post({ admissionNumber: NUMBER.toLowerCase() }), env, w.tools);
     assert.ok(!w.store.has('student_links/uid-1'));
     assert.ok(!w.store.has('student_pins/uid-1'));
     assert.ok(!w.store.has(`student_link_owners/${KEY}`));
@@ -29,15 +29,15 @@ describe('unlinking', () => {
     const w = world();
     link(w);
     w.state.who = 'tutorish';
-    await failsWith(unlink(post({ studentNumber: NUMBER }), env, w.tools), 403);
+    await failsWith(unlink(post({ admissionNumber: NUMBER }), env, w.tools), 403);
     w.state.who = 'uid-1';
-    await failsWith(unlink(post({ studentNumber: NUMBER }), env, w.tools), 403);
+    await failsWith(unlink(post({ admissionNumber: NUMBER }), env, w.tools), 403);
   });
 
   it('says so when the number is not linked', async () => {
     const w = world();
     w.state.who = 'reg';
-    await failsWith(unlink(post({ studentNumber: NUMBER }), env, w.tools), 404);
+    await failsWith(unlink(post({ admissionNumber: NUMBER }), env, w.tools), 404);
   });
 });
 

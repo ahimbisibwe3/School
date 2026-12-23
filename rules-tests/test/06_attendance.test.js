@@ -26,10 +26,10 @@ const {
 } = require('./_helpers');
 
 describe('attendance', () => {
-  const record = (uid, units) => ({ studentNumber: 'ABC/1', units, updatedBy: uid, updatedAt: serverTimestamp() });
+  const record = (uid, units) => ({ admissionNumber: 'ABC/1', units, updatedBy: uid, updatedAt: serverTimestamp() });
   const set = (uid, id, value) =>
     setDoc(doc(as(uid), 'student_attendance/ABC_1'), record(uid, { [id]: value }), {
-      mergeFields: ['studentNumber', `units.${id}`, 'updatedBy', 'updatedAt'],
+      mergeFields: ['admissionNumber', `units.${id}`, 'updatedBy', 'updatedAt'],
     });
   const unit = { subjectName: 'CN 111', year: 1, semester: 1, percent: 90 };
   // What the app asks for: everyone with a record in one course unit.
@@ -182,8 +182,8 @@ describe('Registrar assistant (day-to-day work only)', () => {
   const unit = { subjectName: 'CN 111', year: 1, semester: 1, percent: 90 };
   const attendance = (uid) =>
     setDoc(doc(as(uid), 'student_attendance/ABC_1'),
-      { studentNumber: 'ABC/1', units: { s1: unit }, updatedBy: uid, updatedAt: serverTimestamp() },
-      { mergeFields: ['studentNumber', 'units.s1', 'updatedBy', 'updatedAt'] });
+      { admissionNumber: 'ABC/1', units: { s1: unit }, updatedBy: uid, updatedAt: serverTimestamp() },
+      { mergeFields: ['admissionNumber', 'units.s1', 'updatedBy', 'updatedAt'] });
 
   it('records attendance and reads coursework', async () => {
     await assertSucceeds(attendance('regasst1'));

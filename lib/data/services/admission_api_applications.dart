@@ -69,11 +69,11 @@ extension AdmissionApiApplications on AdmissionApi {
   /// details of the admission letter (kept on a retry, so [offer] may be null).
   Future<void> markAdmitted(
     String id,
-    String studentNumber, {
+    String admissionNumber, {
     Map<String, dynamic>? offer,
   }) async {
     await _send('POST', '/admissions/applications/$id/admitted',
-        json: {'studentNumber': studentNumber, if (offer != null) 'offer': offer},
+        json: {'admissionNumber': admissionNumber, if (offer != null) 'offer': offer},
         staff: true);
   }
 }

@@ -61,7 +61,7 @@ extension _SittingsActions on _UhpabSittingsScreenState {
     await _run(
       () => _repository.recordSitting(
         personId: _person,
-        studentNumber: _number,
+        admissionNumber: _number,
         attempt: recorded,
       ),
       entry.missed ? 'Recorded as missed.' : 'Saved as a draft mark.',

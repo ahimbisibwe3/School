@@ -125,13 +125,13 @@ describe('Applying for admission', () => {
     const app = await draft(w);
     await attach(w, app);
     await submit(w, app);
-    w.store.set('students/s1', { studentNumber: 'ADM-1' });
-    w.store.set('students/s2', { studentNumber: 'ADM-2' });
+    w.store.set('students/s1', { admissionNumber: 'ADM-1' });
+    w.store.set('students/s2', { admissionNumber: 'ADM-2' });
     await w.call('POST', `/admissions/applications/${app.id}/interview`,
       { json: { result: 'passed' }, staff: 'reg' });
-    const admit = (studentNumber, staff = 'reg') => w.call('POST',
+    const admit = (admissionNumber, staff = 'reg') => w.call('POST',
       `/admissions/applications/${app.id}/admitted`,
-      { json: { studentNumber, offer: letter }, staff });
+      { json: { admissionNumber, offer: letter }, staff });
     await assert.rejects(admit('ADM-1', 'bur'), fails(403));
     await assert.rejects(admit('ADM-9'), fails(409));
     await admit('adm-1', 'sec');

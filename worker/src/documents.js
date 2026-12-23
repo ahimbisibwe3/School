@@ -53,14 +53,14 @@ export async function findContentRecord(env, key) {
 
 // A student by number. Service account read: the rules do not let a caller
 // look students up by number.
-export async function findStudent(env, studentNumber) {
+export async function findStudent(env, admissionNumber) {
   const rows = await readQuery(env, {
     from: [{ collectionId: 'students' }],
     where: {
       fieldFilter: {
-        field: { fieldPath: 'studentNumber' },
+        field: { fieldPath: 'admissionNumber' },
         op: 'EQUAL',
-        value: { stringValue: studentNumber },
+        value: { stringValue: admissionNumber },
       },
     },
     limit: 1,

@@ -49,7 +49,7 @@ class AuthProvider extends ChangeNotifier {
   /// Whether new people may still register (tests pass their own).
   final Future<bool> Function() _registrationOpen;
 
-  /// Whether this account is already tied to a student number.
+  /// Whether this account is already tied to an admission number.
   final Future<bool> Function(String uid) _hasStudentLink;
 
   /// Keeps a device and account either staff or student.

@@ -20,7 +20,7 @@ class _ResultsStudentScreenState extends State<ResultsStudentScreen> {
   late Future<List<CourseworkEntry>> _entries = _load();
 
   Future<List<CourseworkEntry>> _load() =>
-      CourseworkRepository().forStudent(widget.student.studentNumber);
+      CourseworkRepository().forStudent(widget.student.admissionNumber);
 
   Future<void> _open(Widget page) async {
     await Navigator.of(context)
@@ -75,7 +75,7 @@ class _ResultsStudentScreenState extends State<ResultsStudentScreen> {
                     onTap: () => _open(
                       CourseworkScreen(
                         subject: subject,
-                        studentNumber: widget.student.studentNumber,
+                        admissionNumber: widget.student.admissionNumber,
                       ),
                     ),
                   ),

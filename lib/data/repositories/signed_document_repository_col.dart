@@ -52,7 +52,7 @@ extension SignedDocumentRepositoryCol on SignedDocumentRepository {
   /// and initials are stamped on it.
   Future<String> create({
     required String kind,
-    required String studentNumber,
+    required String admissionNumber,
     required String studentName,
     required String title,
     required String content,
@@ -62,7 +62,7 @@ extension SignedDocumentRepositoryCol on SignedDocumentRepository {
       _run('Could not save the document. Try again.', () async {
         final ref = await _col.add({
           'kind': kind,
-          'studentNumber': studentNumber,
+          'admissionNumber': admissionNumber,
           'studentName': studentName,
           'title': title,
           'content': content,

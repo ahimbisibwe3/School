@@ -29,9 +29,9 @@ class CourseworkScreen extends StatefulWidget {
   final Subject? subject;
 
   /// With [subject], lists only this student.
-  final String? studentNumber;
+  final String? admissionNumber;
 
-  const CourseworkScreen({super.key, this.subject, this.studentNumber});
+  const CourseworkScreen({super.key, this.subject, this.admissionNumber});
 
   @override
   State<CourseworkScreen> createState() => _CourseworkScreenState();

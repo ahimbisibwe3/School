@@ -53,7 +53,7 @@ extension _AttendanceScreenStateDirty on _AttendanceScreenState {
     var saved = false;
     try {
       await _repository.save(subject.id, {
-        for (final entry in changed.entries) entry.key.studentNumber: entry.value,
+        for (final entry in changed.entries) entry.key.admissionNumber: entry.value,
       });
       if (!mounted) return;
       for (final entry in changed.entries) {

@@ -12,7 +12,7 @@ import 'intake_dialogs.dart';
 
 /// The Registrar's intakes: open a new intake, close and reopen admission to
 /// it, type each series' set, and mark it UHPAB-verified. A new intake
-/// restarts student numbering (the number suggestion works per intake).
+/// restarts admission numbering (the number suggestion works per intake).
 class IntakesScreen extends StatefulWidget {
   const IntakesScreen({super.key});
 

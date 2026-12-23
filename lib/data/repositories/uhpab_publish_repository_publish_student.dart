@@ -14,7 +14,7 @@ extension UhpabPublishRepositoryPublishStudent on UhpabPublishRepository {
     for (final m in o.missed) {
       batch.set(_sittings(s.personId).doc(m.id), {
         'personId': s.personId,
-        'studentNumber': s.studentNumber,
+        'admissionNumber': s.admissionNumber,
         ...m.toMap(),
         ...stamp,
       });
@@ -24,7 +24,7 @@ extension UhpabPublishRepositoryPublishStudent on UhpabPublishRepository {
         'published': true,
         ...stamp,
       });
-      if (a.mark != null) _publishMark(batch, s.studentNumber, a, uid);
+      if (a.mark != null) _publishMark(batch, s.admissionNumber, a, uid);
     }
     if (o.change.status != null) {
       batch.update(_firestore.collection('students').doc(s.id), {
@@ -44,7 +44,7 @@ extension UhpabPublishRepositoryPublishStudent on UhpabPublishRepository {
   /// Makes the paper's mark visible to the student, leaving other marks alone.
   void _publishMark(
     WriteBatch batch,
-    String studentNumber,
+    String admissionNumber,
     UhpabAttempt a,
     String uid,
   ) {
@@ -57,9 +57,9 @@ extension UhpabPublishRepositoryPublishStudent on UhpabPublishRepository {
       published: true,
     );
     batch.set(
-      _results(studentNumber),
+      _results(admissionNumber),
       {
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'units': {a.subjectId: unit.toMap()},
         // What the student sees: only the Registrar can add to this list.
         'publishedUnits': FieldValue.arrayUnion([a.subjectId]),
@@ -68,7 +68,7 @@ extension UhpabPublishRepositoryPublishStudent on UhpabPublishRepository {
       },
       SetOptions(
         mergeFields: [
-          'studentNumber',
+          'admissionNumber',
           FieldPath(['units', a.subjectId]),
           'publishedUnits',
           'updatedBy',

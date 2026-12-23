@@ -71,10 +71,10 @@ describe('Phase T: Trash and the semester date', () => {
 
   it('students and other collections cannot be trashed', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
-      await admitStudent(doc(ctx.firestore(), 'students/st1'), { studentNumber: 'ABC/1', status: 'active' });
+      await admitStudent(doc(ctx.firestore(), 'students/st1'), { admissionNumber: 'ABC/1', status: 'active' });
     });
-    await assertFails(trash('registrar1', 'student', 'students/st1', { studentNumber: 'ABC/1' }));
-    await assertFails(trash('registrar1', 'subject', 'students/st1', { studentNumber: 'ABC/1' }));
+    await assertFails(trash('registrar1', 'student', 'students/st1', { admissionNumber: 'ABC/1' }));
+    await assertFails(trash('registrar1', 'subject', 'students/st1', { admissionNumber: 'ABC/1' }));
     await assertFails(trash('registrar1', 'subject', 'staff/registrar1', { name: 'R' }));
     await assertFails(trash('registrar1', 'subject', 'subjects/s1/x/y', subject));
     await assertFails(deleteDoc(doc(as('registrar1'), 'students/st1')));
@@ -136,7 +136,7 @@ describe('Phase T: Trash and the semester date', () => {
   describe('an ignored discipline report', () => {
     const when = Timestamp.fromDate(new Date('2026-12-01T08:00:00Z'));
     const stored = {
-      studentNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
+      admissionNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
       reportedBy: 'tutor1', reportedByName: 'T', reportedByRole: 'tutor',
       createdAt: when, state: 'pending', outcome: '', decidedBy: null, decidedAt: null,
     };

@@ -19,9 +19,9 @@ extension _ResultDocumentActions on _ResultDocumentScreenState {
       final student = widget.student!;
       final school = await SchoolRepository().fetchBio();
       final coursework =
-          await CourseworkRepository().forStudent(student.studentNumber);
+          await CourseworkRepository().forStudent(student.admissionNumber);
       final uhpab =
-          (await UhpabRepository().watch(student.studentNumber).first).units;
+          (await UhpabRepository().watch(student.admissionNumber).first).units;
       // The history is extra: a transcript still prints without it.
       var history = <String>[];
       try {

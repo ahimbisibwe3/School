@@ -25,7 +25,7 @@ extension StudentProviderEnter on StudentProvider {
         }
         return;
       }
-      final record = await _students.findByStudentNumber(link.studentNumber);
+      final record = await _students.findByAdmissionNumber(link.admissionNumber);
       if (run != _run) return;
       if (record == null) {
         _show(
@@ -90,11 +90,11 @@ extension StudentProviderEnter on StudentProvider {
   /// Links the signed-in account with the admission number, full names and the
   /// one-time activation code. A mismatch is one generic message.
   Future<void> submitLink({
-    required String studentNumber,
+    required String admissionNumber,
     required String fullNames,
     required String code,
   }) async {
-    final formatError = StudentNumber.basicError(studentNumber);
+    final formatError = AdmissionNumber.basicError(admissionNumber);
     if (formatError != null) {
       _lastError = UnknownFailure(formatError);
       notifyListeners();
@@ -102,7 +102,7 @@ extension StudentProviderEnter on StudentProvider {
     }
     await _guarded(() async {
       await _api.linkAccount(
-        studentNumber: studentNumber.trim(),
+        admissionNumber: admissionNumber.trim(),
         fullNames: fullNames.trim(),
         code: code.trim(),
       );

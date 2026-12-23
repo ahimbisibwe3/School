@@ -4,10 +4,10 @@ part of 'admin_students_screen.dart';
 
 extension _AdminStudentsActions on _AdminStudentsScreenState {
   Future<void> _createStudent() async {
-    final studentNumber = _studentNumberController.text.trim();
+    final admissionNumber = _admissionNumberController.text.trim();
     final name = _nameController.text.trim();
 
-    if (studentNumber.isEmpty ||
+    if (admissionNumber.isEmpty ||
         name.isEmpty ||
         _selectedIntake == null ||
         _selectedTrack == null ||
@@ -32,15 +32,15 @@ extension _AdminStudentsActions on _AdminStudentsScreenState {
       if (!await confirmNumberPrefix(context, _repository,
               intake: _selectedIntake!.id,
               track: _selectedTrack!,
-              number: studentNumber) ||
+              number: admissionNumber) ||
           !mounted) {
         setState(() => _isSubmitting = false);
         return;
       }
-      final mismatch = StudentNumber.basicError(studentNumber);
+      final mismatch = AdmissionNumber.basicError(admissionNumber);
       if (mismatch != null) throw UnknownFailure(mismatch);
       await _repository.createStudentRecord(
-        studentNumber: studentNumber,
+        admissionNumber: admissionNumber,
         name: name,
         programType: _selectedTrack!,
         year: _selectedYear!,

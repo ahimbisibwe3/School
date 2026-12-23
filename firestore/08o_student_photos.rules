@@ -1,4 +1,4 @@
-    // --- student_profiles/{studentKey}: the student's own daily photo. Set
+    // --- student_profiles/{admissionKey}: the student's own daily photo. Set
     // only by the linked student account, live at once. Nobody else
     // can change or remove it. The official photo is in student_bio. ---
 
@@ -10,7 +10,7 @@
           && d.updatedAt == request.time;
       }
 
-      allow get: if viewsStudentKey(key) || isRegistrarDuty() || isPrincipalLevel();
+      allow get: if viewsAdmissionKey(key) || isRegistrarDuty() || isPrincipalLevel();
       allow list: if false;
       allow create: if studentLinked(key) && ownPhotoOk();
       allow update: if studentLinked(key) && ownPhotoOk();

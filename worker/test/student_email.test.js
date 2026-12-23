@@ -22,9 +22,9 @@ function setup({ contactEmail = 'mary@mail.com', refuse = [] } = {}) {
 }
 
 const activateIt = async (w) => {
-  const { code } = await (await issueActivation(post({ studentNumber: NUMBER }), env, w.tools)).json();
+  const { code } = await (await issueActivation(post({ admissionNumber: NUMBER }), env, w.tools)).json();
   return (await activate(post({
-    studentNumber: NUMBER, fullNames: 'Mary Anne Banda', code, password: 'longenough1',
+    admissionNumber: NUMBER, fullNames: 'Mary Anne Banda', code, password: 'longenough1',
   }), env, w.tools)).json();
 };
 
@@ -86,7 +86,7 @@ test('an extra email cannot be the Registrar email, another student\u2019s recor
   await failsWith(add('classmate@mail.com'), 409);
   await add('free@mail.com');
   w.state.who = 'u-2';
-  w.store.set('student_links/u-2', { studentKey: 'OTHER', studentId: 's2', loginEmail: 'o@x.com' });
+  w.store.set('student_links/u-2', { admissionKey: 'OTHER', studentId: 's2', loginEmail: 'o@x.com' });
   await failsWith(add('free@mail.com'), 409);
 });
 
@@ -95,20 +95,20 @@ test('only the Registrar level syncs a corrected email, and the account follows 
   await activateIt(w);
   w.store.set(`student_contacts/${KEY}`, { email: 'mary.new@mail.com' });
   w.state.who = 'tutorish';
-  await failsWith(syncRegistrarEmail(post({ studentNumber: NUMBER }), env, w.tools), 403);
+  await failsWith(syncRegistrarEmail(post({ admissionNumber: NUMBER }), env, w.tools), 403);
   w.state.who = 'reg';
-  const out = await (await syncRegistrarEmail(post({ studentNumber: NUMBER }), env, w.tools)).json();
+  const out = await (await syncRegistrarEmail(post({ admissionNumber: NUMBER }), env, w.tools)).json();
   assert.deepEqual(out, { email: 'mary.new@mail.com', changed: true });
   assert.equal(users.get('u-1').email, 'mary.new@mail.com');
   assert.equal(w.store.get('student_links/u-1').loginEmail, 'mary.new@mail.com');
-  const again = await (await syncRegistrarEmail(post({ studentNumber: NUMBER }), env, w.tools)).json();
+  const again = await (await syncRegistrarEmail(post({ admissionNumber: NUMBER }), env, w.tools)).json();
   assert.equal(again.changed, false);
 });
 
 test('sync refuses a student with no account or no email on record', async () => {
   const { w } = setup();
-  await failsWith(syncRegistrarEmail(post({ studentNumber: NUMBER }), env, w.tools), 404);
+  await failsWith(syncRegistrarEmail(post({ admissionNumber: NUMBER }), env, w.tools), 404);
   await activateIt(w);
   w.store.set(`student_contacts/${KEY}`, { phone: '0771234567' });
-  await failsWith(syncRegistrarEmail(post({ studentNumber: NUMBER }), env, w.tools), 400);
+  await failsWith(syncRegistrarEmail(post({ admissionNumber: NUMBER }), env, w.tools), 400);
 });

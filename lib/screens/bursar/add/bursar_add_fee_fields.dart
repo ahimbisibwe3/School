@@ -6,11 +6,11 @@ extension _BursarAddFeeFields on _BursarAddFeeScreenState {
   List<Widget> _formFields() {
     return [
       AppTextField(
-        controller: _studentNumber,
+        controller: _admissionNumber,
         focusNode: _numberFocus,
         label: 'Admission number (leave empty if not yet given)',
         validator: (v) =>
-            (v ?? '').trim().isEmpty ? null : StudentNumber.basicError(v!),
+            (v ?? '').trim().isEmpty ? null : AdmissionNumber.basicError(v!),
       ),
       if (_lookupNote != null) Text(_lookupNote!),
       ..._profileCard(context),

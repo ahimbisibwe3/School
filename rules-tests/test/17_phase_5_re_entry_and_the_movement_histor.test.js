@@ -32,7 +32,7 @@ describe('Phase 5: re-entry and the movement history', () => {
     createdBy: uid, createdAt: serverTimestamp(), ...extra,
   });
   const reentry = (extra = {}) => ({
-    personId: person, reentryOf: person, studentNumber: 'ADM-JAN27-CN-004',
+    personId: person, reentryOf: person, admissionNumber: 'ADM-JAN27-CN-004',
     name: 'Stu', status: 'active', intake: 'JAN27', setNumber: 15.5,
     programType: 'certificateNursing', year: 1, semester: 1, ...extra,
   });
@@ -44,9 +44,9 @@ describe('Phase 5: re-entry and the movement history', () => {
   const reenterBatch = async (db, newId, newDoc, close = closing(), oldId = person, extraWrites = () => {}) => {
     const batch = writeBatch(db);
     batch.set(doc(db, `students/${newId}`), newDoc);
-    if (typeof newDoc.studentNumber === 'string') {
-      batch.set(doc(db, `student_numbers/${numberKey(newDoc.studentNumber)}`),
-        { studentNumber: newDoc.studentNumber, studentId: newId });
+    if (typeof newDoc.admissionNumber === 'string') {
+      batch.set(doc(db, `admission_numbers/${numberKey(newDoc.admissionNumber)}`),
+        { admissionNumber: newDoc.admissionNumber, studentId: newId });
     }
     // The closed record names the new one, unless a test says otherwise.
     if (close) batch.update(doc(db, `students/${oldId}`), { movedToId: newId, ...close });
@@ -59,9 +59,9 @@ describe('Phase 5: re-entry and the movement history', () => {
       const db = ctx.firestore();
       // The new intake is closed: a re-entry may still join it.
       await setDoc(doc(db, 'intakes/JAN27'), { label: 'JAN27', admissionOpen: false, uhpabVerified: true, sets: { certificate: 16 } });
-      await setDoc(doc(db, `students/${person}`), { personId: person, studentNumber: OLD_NUMBER, name: 'Stu', programType: 'certificateNursing', status: 'pushedBack', intake: 'JULY26', setNumber: 15 });
-      await setDoc(doc(db, 'students/other'), { personId: 'other', studentNumber: 'ADM-JULY26-CN-010', name: 'Other', programType: 'certificateNursing', status: 'active', intake: 'JULY26' });
-      await setDoc(doc(db, 'students/legacy'), { studentNumber: 'ADM-JULY25-CN-001', name: 'Legacy', programType: 'certificateNursing', status: 'onLeave', leaveReason: 'Illness', leaveSemesters: 1, intake: 'JULY25' });
+      await setDoc(doc(db, `students/${person}`), { personId: person, admissionNumber: OLD_NUMBER, name: 'Stu', programType: 'certificateNursing', status: 'pushedBack', intake: 'JULY26', setNumber: 15 });
+      await setDoc(doc(db, 'students/other'), { personId: 'other', admissionNumber: 'ADM-JULY26-CN-010', name: 'Other', programType: 'certificateNursing', status: 'active', intake: 'JULY26' });
+      await setDoc(doc(db, 'students/legacy'), { admissionNumber: 'ADM-JULY25-CN-001', name: 'Legacy', programType: 'certificateNursing', status: 'onLeave', leaveReason: 'Illness', leaveSemesters: 1, intake: 'JULY25' });
     });
   });
 
@@ -85,12 +85,12 @@ describe('Phase 5: re-entry and the movement history', () => {
 
   it('a record from before person links re-enters too', async () => {
     await assertSucceeds(reenterBatch(r(), 'n8',
-      reentry({ personId: 'legacy', reentryOf: 'legacy', name: 'Legacy', studentNumber: 'ADM-JAN27-CN-005' }),
+      reentry({ personId: 'legacy', reentryOf: 'legacy', name: 'Legacy', admissionNumber: 'ADM-JAN27-CN-005' }),
       closing({ movedTo: 'ADM-JAN27-CN-005' }), 'legacy'));
   });
 
   it('an ordinary admission to a closed intake is still refused', async () => {
-    const admit = { personId: 'n9', studentNumber: 'ADM-JAN27-CN-006', name: 'New', status: 'active', intake: 'JAN27' };
+    const admit = { personId: 'n9', admissionNumber: 'ADM-JAN27-CN-006', name: 'New', status: 'active', intake: 'JAN27' };
     await assertFails(admitStudent(doc(r(), 'students/n9'), admit));
   });
 
@@ -110,14 +110,14 @@ describe('Phase 5: re-entry and the movement history', () => {
 
   it('a held record is re-entered once only', async () => {
     await assertSucceeds(reenterBatch(r(), 'n1', reentry()));
-    await assertFails(reenterBatch(r(), 'n2', reentry({ studentNumber: 'ADM-JAN27-CN-007' }),
+    await assertFails(reenterBatch(r(), 'n2', reentry({ admissionNumber: 'ADM-JAN27-CN-007' }),
       closing({ movedTo: 'ADM-JAN27-CN-007' })));
   });
 
   it('the name and programme must match and the number must be new', async () => {
     await assertFails(reenterBatch(r(), 'n1', reentry({ name: 'Someone Else' })));
     await assertFails(reenterBatch(r(), 'n1', reentry({ programType: 'certificateMidwifery' })));
-    await assertFails(reenterBatch(r(), 'n1', reentry({ studentNumber: OLD_NUMBER }), closing({ movedTo: OLD_NUMBER })));
+    await assertFails(reenterBatch(r(), 'n1', reentry({ admissionNumber: OLD_NUMBER }), closing({ movedTo: OLD_NUMBER })));
     await assertSucceeds(reenterBatch(r(), 'n1', reentry()));
   });
 
@@ -137,10 +137,10 @@ describe('Phase 5: re-entry and the movement history', () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'intakes/OPEN1'), { label: 'OPEN1', admissionOpen: true, uhpabVerified: true, sets: { certificate: 17 } });
     });
-    const admit = { personId: 'a1', studentNumber: 'ADM-OPEN1-CN-001', name: 'New', status: 'active', intake: 'OPEN1' };
+    const admit = { personId: 'a1', admissionNumber: 'ADM-OPEN1-CN-001', name: 'New', status: 'active', intake: 'OPEN1' };
     await assertSucceeds(admitStudent(doc(r(), 'students/a1'), admit));
-    await assertFails(admitStudent(doc(r(), 'students/a2'), { ...admit, personId: 'a2', studentNumber: 'ADM-OPEN1-CN-002', reentryOf: person }));
-    await assertFails(admitStudent(doc(r(), 'students/a3'), { ...admit, personId: 'a3', studentNumber: 'ADM-OPEN1-CN-003', movedTo: 'ADM-OPEN1-CN-009' }));
+    await assertFails(admitStudent(doc(r(), 'students/a2'), { ...admit, personId: 'a2', admissionNumber: 'ADM-OPEN1-CN-002', reentryOf: person }));
+    await assertFails(admitStudent(doc(r(), 'students/a3'), { ...admit, personId: 'a3', admissionNumber: 'ADM-OPEN1-CN-003', movedTo: 'ADM-OPEN1-CN-009' }));
     // A re-entry's new record has no movedTo of its own.
     await assertFails(reenterBatch(r(), 'n1', reentry({ movedTo: 'ADM-JAN27-CN-050' })));
     // Neither can be set or changed later on a record that is not being closed.
@@ -172,9 +172,9 @@ describe('Phase 5: re-entry and the movement history', () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'intakes/OPEN1'), { label: 'OPEN1', admissionOpen: true, uhpabVerified: true, sets: { certificate: 17 } });
     });
-    const admit = { personId: 'a9', studentNumber: 'ADM-OPEN1-CN-009', name: 'New', status: 'active', intake: 'OPEN1' };
+    const admit = { personId: 'a9', admissionNumber: 'ADM-OPEN1-CN-009', name: 'New', status: 'active', intake: 'OPEN1' };
     // The same admission is fine without the field and refused with it.
-    await assertSucceeds(admitStudent(doc(r(), 'students/a8'), { ...admit, personId: 'a8', studentNumber: 'ADM-OPEN1-CN-008' }));
+    await assertSucceeds(admitStudent(doc(r(), 'students/a8'), { ...admit, personId: 'a8', admissionNumber: 'ADM-OPEN1-CN-008' }));
     await assertFails(admitStudent(doc(r(), 'students/a9'), { ...admit, movedToId: 'n1' }));
     await assertFails(reenterBatch(r(), 'n1', reentry({ movedToId: 'x' })));
   });

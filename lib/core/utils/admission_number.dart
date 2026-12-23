@@ -1,8 +1,8 @@
-/// Student numbers: 3 to 30 letters and digits, which may include / . or -.
+/// Admission numbers: 3 to 30 letters and digits, which may include / . or -.
 /// The shape within a class comes from its own numbers (see
-/// StudentNumberSuggester). Stored as `studentNumber`.
-class StudentNumber {
-  StudentNumber._();
+/// AdmissionNumberSuggester). Stored as `admissionNumber`.
+class AdmissionNumber {
+  AdmissionNumber._();
 
   /// Upper case with no surrounding spaces.
   static String normalize(String input) => input.trim().toUpperCase();

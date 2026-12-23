@@ -39,7 +39,7 @@ class PublishOutcome {
           LifecycleLogEntry(
             kind: LogKind.missed,
             personId: student.personId,
-            studentNumber: student.studentNumber,
+            admissionNumber: student.admissionNumber,
             studentName: student.name,
             semesterKey: semesterKey,
             reason: '${m.subjectName} was registered but has no result, so it '
@@ -49,7 +49,7 @@ class PublishOutcome {
           LifecycleLogEntry(
             kind: change.logKind!,
             personId: student.personId,
-            studentNumber: student.studentNumber,
+            admissionNumber: student.admissionNumber,
             studentName: student.name,
             semesterKey: semesterKey,
             reason: reason!,

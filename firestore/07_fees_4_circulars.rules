@@ -59,7 +59,7 @@
         && circularId.split('-')[2] == d.scope
         && isCircularText(d.target, 60)
         && d.get('bio', {}) is map
-        && d.get('bio', {}).keys().hasOnly(['name', 'studentNumber', 'paymentCode',
+        && d.get('bio', {}).keys().hasOnly(['name', 'admissionNumber', 'paymentCode',
              'parent', 'district', 'dateOfBirth', 'phone', 'schools'])
         && d.get('hide', []) is list && d.get('hide', []).size() <= 3
         && d.semester == circularId

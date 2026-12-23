@@ -4,7 +4,7 @@
 //
 //   GET  /f                 the page (see form_page.js). The token stays in the
 //                           URL's #fragment, so it never reaches server logs.
-//   POST /form/redeem {token}  public, once -> {name, studentNumber, code,
+//   POST /form/redeem {token}  public, once -> {name, admissionNumber, code,
 //                           expiresAt, email, phone}
 //
 // Collections (this Worker only):
@@ -36,7 +36,7 @@ export async function createFormLink(env, tools, { key, details, expiresAt, orig
   const secret = token();
   const id = await hmac(env, 'form-link', secret);
   await tools.writeDocument(env, `admission_form_links/${id}`, {
-    studentKey: key, sealed: await seal(env, details), expiresAt, issuedAt: new Date(),
+    admissionKey: key, sealed: await seal(env, details), expiresAt, issuedAt: new Date(),
   });
   await tools.writeDocument(env, `admission_form_latest/${key}`, { id });
   return `${origin}/f#${secret}`;
@@ -55,7 +55,7 @@ export async function redeemForm(request, env, tools) {
   }
   const details = await unseal(env, link.sealed);
   await tools.deleteDocument(env, `admission_form_links/${id}`);
-  await tools.deleteDocument(env, `admission_form_latest/${link.studentKey}`);
+  await tools.deleteDocument(env, `admission_form_latest/${link.admissionKey}`);
   return new Response(JSON.stringify({ ...details, expiresAt: link.expiresAt }), {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });

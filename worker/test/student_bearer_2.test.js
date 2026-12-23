@@ -49,7 +49,7 @@ describe('student Bearer: fees', () => {
     const res = await ask(pinned('s1'), { code: 'PN1001' });
     assert.equal(res.status, 200);
     const body = await res.json();
-    assert.equal(body.records[0].studentNumber, num('001'));
+    assert.equal(body.records[0].admissionNumber, num('001'));
     assert.deepEqual(userTokenReads, []);
   });
   it('needs no payment code: the account is the proof', async () => {
@@ -64,11 +64,11 @@ describe('student Bearer: fees', () => {
     assert.equal(record.payments[0].preparedBy.name, 'Peter Okello');
     assert.equal(record.broughtForward, 0);
   });
-  it('ignores a typed payment code and a typed student number', async () => {
-    const res = await ask(pinned('s1'), { code: 'PN1002', studentNumber: num('002') });
+  it('ignores a typed payment code and a typed admission number', async () => {
+    const res = await ask(pinned('s1'), { code: 'PN1002', admissionNumber: num('002') });
     assert.equal(res.status, 200);
     const body = await res.json();
-    assert.equal(body.records[0].studentNumber, num('001'));
+    assert.equal(body.records[0].admissionNumber, num('001'));
   });
   it('serves a student who has graduated and still owes fees', async () => {
     assert.equal((await ask(pinned('s6'), {})).status, 200);

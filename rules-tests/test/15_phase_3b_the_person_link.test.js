@@ -11,7 +11,7 @@ const {
 describe('Phase 3b: the person link', () => {
   const r = () => as('registrar1');
   const admit = (extra = {}) => ({
-    studentNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
+    admissionNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
     intake: 'JULY26', ...extra,
   });
 
@@ -19,8 +19,8 @@ describe('Phase 3b: the person link', () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'intakes/JULY26'), { label: 'JULY26', admissionOpen: true, uhpabVerified: false, sets: {} });
-      await setDoc(doc(db, 'students/p1'), { personId: 'p1', studentNumber: 'ADM-JULY25-DNE-001', name: 'Old', status: 'archived', intake: 'JULY26' });
-      await setDoc(doc(db, 'students/p2'), { personId: 'p1', studentNumber: 'ADM-JAN26-DNE-005', name: 'Old', status: 'active', intake: 'JULY26' });
+      await setDoc(doc(db, 'students/p1'), { personId: 'p1', admissionNumber: 'ADM-JULY25-DNE-001', name: 'Old', status: 'archived', intake: 'JULY26' });
+      await setDoc(doc(db, 'students/p2'), { personId: 'p1', admissionNumber: 'ADM-JAN26-DNE-005', name: 'Old', status: 'active', intake: 'JULY26' });
     });
   });
 

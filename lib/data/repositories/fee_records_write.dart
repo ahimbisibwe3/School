@@ -4,7 +4,7 @@ extension FeeRecordsWrite on FeeRepository {
   /// Opens a student's record for a semester, with nothing paid yet.
   Future<String> create({
     required String paymentNumber,
-    required String studentNumber,
+    required String admissionNumber,
     required String name,
     required ProgramType programType,
     required int year,
@@ -13,7 +13,7 @@ extension FeeRecordsWrite on FeeRepository {
     int broughtForward = 0,
   }) async {
     await ConnectivityGuard.requireOnline();
-    final normalized = StudentNumber.normalize(studentNumber);
+    final normalized = AdmissionNumber.normalize(admissionNumber);
     final number = StudentFee.normalizeNumber(paymentNumber);
     final ref = _fees.doc(StudentFee.idFor(number, year, semester));
     final numberRef = _numbers.doc(number);
@@ -27,7 +27,7 @@ extension FeeRecordsWrite on FeeRepository {
       summary: 'Fee record for ${name.trim()}, year $year semester $semester',
       payload: () => {
         'paymentNumber': number,
-        'studentNumber': normalized,
+        'admissionNumber': normalized,
         'name': name.trim(),
         'programType': programType.name,
         'year': year,
@@ -39,7 +39,7 @@ extension FeeRecordsWrite on FeeRepository {
     await _run(() => _firestore.runTransaction((tx) async {
           final owner = await tx.get(numberRef);
           if (owner.exists) {
-            final ownerNumber = owner.data()!['studentNumber'] as String;
+            final ownerNumber = owner.data()!['admissionNumber'] as String;
             if (ownerNumber != normalized) {
               throw FeeFailure(
                 ownerNumber.isEmpty
@@ -53,7 +53,7 @@ extension FeeRecordsWrite on FeeRepository {
               );
             }
           }
-          // With no student number to compare, the name is what tells students apart.
+          // With no admission number to compare, the name is what tells students apart.
           if (owner.exists && normalized.isEmpty) {
             final others = await _fees
                 .where('paymentNumber', isEqualTo: number)
@@ -69,11 +69,11 @@ extension FeeRecordsWrite on FeeRepository {
           }
           if ((await tx.get(ref)).exists) throw const FeeRecordExists();
           if (!owner.exists) {
-            tx.set(numberRef, {'studentNumber': normalized, ..._stamp()});
+            tx.set(numberRef, {'admissionNumber': normalized, ..._stamp()});
           }
           tx.set(ref, {
             'paymentNumber': number,
-            'studentNumber': normalized,
+            'admissionNumber': normalized,
             'name': name.trim(),
             'programType': programType.name,
             'year': year,

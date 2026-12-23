@@ -8,12 +8,12 @@ import '../../../widgets/profile/photo_field.dart';
 
 /// The student's own photo: saved at once, no approval.
 class StudentPhotoCard extends StatefulWidget {
-  final String studentKey;
+  final String admissionKey;
   final String name;
 
   const StudentPhotoCard({
     super.key,
-    required this.studentKey,
+    required this.admissionKey,
     required this.name,
   });
 
@@ -34,7 +34,7 @@ class _StudentPhotoCardState extends State<StudentPhotoCard> {
 
   Future<void> _load() async {
     try {
-      final photo = await _repository.load(widget.studentKey);
+      final photo = await _repository.load(widget.admissionKey);
       if (mounted) setState(() => _photo = photo);
     } catch (_) {
       // Offline: the card stays hidden rather than offering to overwrite.
@@ -45,7 +45,7 @@ class _StudentPhotoCardState extends State<StudentPhotoCard> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      await _repository.saveOwn(widget.studentKey, bytes);
+      await _repository.saveOwn(widget.admissionKey, bytes);
       await _load();
     } on AppFailure catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));

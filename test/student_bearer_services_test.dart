@@ -17,7 +17,7 @@ http.Response _json(Object body, [int status = 200]) => http.Response(
 
 void main() {
   group('UhpabService', () {
-    test('sends the Bearer token and no student number', () async {
+    test('sends the Bearer token and no admission number', () async {
       late http.Request seen;
       final service = UhpabService(
         client: MockClient((request) async {
@@ -34,7 +34,7 @@ void main() {
       expect(seen.method, 'POST');
       expect(seen.url.path, '/uhpab');
       expect(seen.headers['Authorization'], 'Bearer id-token');
-      expect(seen.headers.containsKey('X-Student-Number'), isFalse);
+      expect(seen.headers.containsKey('X-Admission-Number'), isFalse);
       expect(jsonDecode(seen.body), isEmpty);
     });
 
@@ -99,7 +99,7 @@ void main() {
         expect(seen.headers['Authorization'], 'Bearer id-token');
         final body = jsonDecode(seen.body) as Map<String, dynamic>;
         expect(body.keys, ['code']);
-        expect(body.containsKey('studentNumber'), isFalse);
+        expect(body.containsKey('admissionNumber'), isFalse);
       },
     );
 
@@ -157,7 +157,7 @@ void main() {
       expect(seen.headers.containsKey('Authorization'), isFalse);
       final body = jsonDecode(seen.body) as Map<String, dynamic>;
       expect(body['guardian'], 'A Guardian');
-      expect(body.containsKey('studentNumber'), isFalse);
+      expect(body.containsKey('admissionNumber'), isFalse);
     });
   });
 }

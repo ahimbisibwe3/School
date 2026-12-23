@@ -30,7 +30,7 @@ Uint8List clearancePdf(
   line('configsch', size: 18, bold: true, gap: 30);
   line('Tuition Clearance Slip', size: 14, bold: true, gap: 40);
   line('Name: ${fee.name}');
-  line('Admission number: ${fee.studentNumber.isEmpty ? 'Not yet given' : fee.studentNumber}');
+  line('Admission number: ${fee.admissionNumber.isEmpty ? 'Not yet given' : fee.admissionNumber}');
   line('Payment code: ${fee.paymentNumber}');
   // The built-in PDF font has no long dash.
   line('Programme: ${_programme(fee).replaceAll('–', '-')}');

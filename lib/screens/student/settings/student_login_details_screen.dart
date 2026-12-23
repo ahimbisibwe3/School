@@ -66,7 +66,7 @@ class _StudentLoginDetailsScreenState extends State<StudentLoginDetailsScreen> {
           if (_error != null) AppInlineError(failure: _error!),
           if (student != null) ...[
             _row('Name', student.name),
-            _row('Admission number', student.studentNumber),
+            _row('Admission number', student.admissionNumber),
           ],
           if (d == null && _error == null)
             const Center(child: CircularProgressIndicator()),

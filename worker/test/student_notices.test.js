@@ -20,7 +20,7 @@ function tools(role, rows = []) {
     verifyIdTokenClaims: async () => ({ sub: 'u', pinUntil: Date.now() / 1000 + 60 }),
     read: async (_e, path) => ({
       'staff/u': role ? { status: 'active', role, name: 'N' } : null,
-      'student_links/u': { studentId: 's', studentNumber: '1', studentKey: 'N_1' },
+      'student_links/u': { studentId: 's', admissionNumber: '1', admissionKey: 'N_1' },
       'students/s': { programType: 'certificateNursing', year: 2 },
     })[path] ?? null,
     createDocument: async () => true,

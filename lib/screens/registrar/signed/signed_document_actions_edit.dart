@@ -47,11 +47,11 @@ extension _SignedDocumentActionsEdit on _SignedDocumentScreenState {
     final logo = await rootBundle.load('assets/images/school_logo.jpg');
     if (!mounted) return;
     final photo = await StudentBioRepository()
-        .officialPhoto(StudentNumber.bioKey(d.studentNumber));
+        .officialPhoto(AdmissionNumber.bioKey(d.admissionNumber));
     if (!mounted) return;
     await saveToPhone(
       context,
-      '${d.kind}_signed_${StudentNumber.bioKey(d.studentNumber)}.pdf',
+      '${d.kind}_signed_${AdmissionNumber.bioKey(d.admissionNumber)}.pdf',
       resultPdf(
         document,
         logo: logo.buffer.asUint8List(logo.offsetInBytes, logo.lengthInBytes),

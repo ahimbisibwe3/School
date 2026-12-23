@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  STUDENT_NUMBER,
+  ADMISSION_NUMBER,
   KEY,
   unit,
   docs,
@@ -58,8 +58,8 @@ describe('UHPAB results', () => {
     assert.equal((await results(null)).status, 401);
   });
 
-  it('refuses a bare student number with no sign-in', async () => {
-    assert.equal((await results(null, STUDENT_NUMBER)).status, 401);
+  it('refuses a bare admission number with no sign-in', async () => {
+    assert.equal((await results(null, ADMISSION_NUMBER)).status, 401);
   });
 
   it('ignores a typed number when signed in', async () => {
@@ -73,7 +73,7 @@ describe('UHPAB results', () => {
     assert.equal(await file('PUT', path, { uid: 'boss', body: 'x' }), 403);
     assert.equal(await file('PUT', path, { uid: 'money', body: 'x' }), 403);
     assert.equal(await file('PUT', path, { uid: 'stu', body: 'x' }), 403);
-    assert.equal(await file('PUT', path, { studentNumber: STUDENT_NUMBER, body: 'x' }), 401);
+    assert.equal(await file('PUT', path, { admissionNumber: ADMISSION_NUMBER, body: 'x' }), 401);
     assert.equal(await file('PUT', path, { body: 'x' }), 401);
     assert.equal(await file('PUT', path, { uid: 'reg', body: 'x' }), 201);
     assert.equal(await file('GET', path, { uid: 'boss' }), 200);
@@ -94,7 +94,7 @@ describe('UHPAB results', () => {
     assert.equal(await file('GET', `${KEY}/d1/slip.pdf`, { uid: 'stu' }), 200);
     assert.equal(await file('GET', `${KEY}/d2/draft.pdf`, { uid: 'stu' }), 404);
     assert.equal(await file('GET', `${KEY}/d1/slip.pdf`, { uid: 'gone' }), 403);
-    assert.equal(await file('GET', `${KEY}/d1/slip.pdf`, { studentNumber: STUDENT_NUMBER }), 401);
+    assert.equal(await file('GET', `${KEY}/d1/slip.pdf`, { admissionNumber: ADMISSION_NUMBER }), 401);
     setFees([{ tuition: 1000, paid: 0 }]);
     assert.equal(await file('GET', `${KEY}/d1/slip.pdf`, { uid: 'stu' }), 403);
   });

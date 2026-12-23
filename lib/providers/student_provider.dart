@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/foundation.dart';
 
 import '../core/errors/app_failure.dart';
-import '../core/utils/student_number.dart';
+import '../core/utils/admission_number.dart';
 import '../data/models/student_record.dart';
 import '../data/repositories/student_link_repository.dart';
 import '../data/repositories/student_repository.dart';
@@ -16,7 +16,7 @@ part 'student_provider_show.dart';
 part 'student_provider_enter.dart';
 part 'student_provider_account.dart';
 
-/// A student's account: Google or email sign-in, tied to a student number by
+/// A student's account: Google or email sign-in, tied to an admission number by
 /// the one-time activation code. A linked account is the way in; there is no
 /// PIN.
 class StudentProvider extends ChangeNotifier {

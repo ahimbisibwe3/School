@@ -11,7 +11,7 @@ import '../../../core/utils/fee_export.dart';
 import '../../../core/utils/fee_totals.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/save_file.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../data/models/student_fee.dart';
 import '../../../data/repositories/fee_repository.dart';
 import '../../../widgets/common/app_empty_state.dart';
@@ -20,7 +20,7 @@ import '../../../widgets/common/app_loading_indicator.dart';
 import '../fee_status_label.dart';
 import 'payment_dialog.dart';
 import 'tuition_dialog.dart';
-import 'student_number_dialog.dart';
+import 'admission_number_dialog.dart';
 import '../../../data/models/staff_account.dart';
 
 part 'bursar_fee_detail_actions.dart';

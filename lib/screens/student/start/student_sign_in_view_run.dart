@@ -55,7 +55,7 @@ extension _StudentSignInViewStateRun on _StudentSignInViewState {
       final String token;
       try {
         token = await api.guardianSession(
-          studentNumber: number,
+          admissionNumber: number,
           fullNames: _names.text.trim(),
           password: password,
         );

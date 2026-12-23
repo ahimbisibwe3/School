@@ -5,11 +5,11 @@ import 'student_status.dart';
 part 'student_record_is_active.dart';
 
 /// Admission record, created by the Registrar. ACADEMIC DATA ONLY: never add
-/// fee data here, since it is readable by student number alone. `studentNumber` is kept
+/// fee data here, since it is readable by admission number alone. `admissionNumber` is kept
 /// unparsed.
 class StudentRecord {
   final String id;
-  final String studentNumber;
+  final String admissionNumber;
   final String name;
   final ProgramType programType;
   final int year;
@@ -32,11 +32,11 @@ class StudentRecord {
   /// A number, since a pushback makes it x.5 (15 becomes 15.5).
   final num? setNumber;
 
-  /// The number UHPAB issues later; separate from [studentNumber].
+  /// The number UHPAB issues later; separate from [admissionNumber].
   final String? htin;
 
   /// Shared by all of one person's records: a pushback or a return from leave
-  /// gives a new record and a new student number, and this stays. A new
+  /// gives a new record and a new admission number, and this stays. A new
   /// person's is their first record's ID. Null on a record made before this
   /// existed; use [personKey].
   final String? personId;
@@ -44,7 +44,7 @@ class StudentRecord {
   /// On a record made by a re-entry: the record it replaces.
   final String? reentryOf;
 
-  /// On a record that was re-entered: the student number the person has now,
+  /// On a record that was re-entered: the admission number the person has now,
   /// so the old number still leads somewhere.
   final String? movedTo;
 
@@ -53,7 +53,7 @@ class StudentRecord {
 
   const StudentRecord({
     required this.id,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.name,
     required this.programType,
     required this.year,
@@ -72,7 +72,7 @@ class StudentRecord {
     this.movedToId,
   });
 
-  /// Who this record is about, across student numbers.
+  /// Who this record is about, across admission numbers.
   String get personKey => personId ?? id;
 
   /// May sign in and take part in classes (see [StudentStatus.isEnrolled]).
@@ -80,7 +80,7 @@ class StudentRecord {
 
   /// Only these fields are read; see above.
   static const _knownFields = {
-    'studentNumber',
+    'admissionNumber',
     'name',
     'programType',
     'year',
@@ -119,7 +119,7 @@ class StudentRecord {
 
     return StudentRecord(
       id: doc.id,
-      studentNumber: data['studentNumber'] as String,
+      admissionNumber: data['admissionNumber'] as String,
       name: data['name'] as String,
       programType: ProgramType.values.byName(data['programType'] as String),
       year: data['year'] as int,

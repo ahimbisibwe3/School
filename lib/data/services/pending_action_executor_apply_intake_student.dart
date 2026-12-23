@@ -32,7 +32,7 @@ extension PendingActionExecutorIntakeStudent on PendingActionExecutor {
         );
       case PendingType.studentAdmit:
         return StudentRepository().createStudentRecord(
-          studentNumber: text('studentNumber'),
+          admissionNumber: text('admissionNumber'),
           name: text('name'),
           programType: ProgramType.values.byName(text('programType')),
           year: number('year'),

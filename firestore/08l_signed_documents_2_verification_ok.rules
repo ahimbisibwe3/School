@@ -48,17 +48,17 @@
 
       function isNewDocument() {
         let d = sdNew();
-        return d.keys().hasOnly(['kind', 'studentNumber', 'studentName',
+        return d.keys().hasOnly(['kind', 'admissionNumber', 'studentName',
                                  'title', 'content', 'status', 'createdBy',
                                  'createdByName', 'signerUid', 'signerName',
                                  'signatures', 'returnReason', 'createdAt',
                                  'updatedAt', 'releasedAt', 'preparedBy'])
-          && d.keys().hasAll(['kind', 'studentNumber', 'studentName', 'title',
+          && d.keys().hasAll(['kind', 'admissionNumber', 'studentName', 'title',
                               'content', 'status', 'createdBy', 'signerUid',
                               'signatures', 'createdAt', 'updatedAt',
                               'preparedBy'])
           && d.kind in ['result_slip', 'transcript']
-          && d.studentNumber is string && d.studentNumber.size() <= 40
+          && d.admissionNumber is string && d.admissionNumber.size() <= 40
           && d.studentName is string && d.studentName.size() <= 200
           && d.title is string && d.title.size() <= 200
           && d.content is string && d.content.size() <= 200000

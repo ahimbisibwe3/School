@@ -25,17 +25,17 @@ describe('Phase 4: publishing results', () => {
   const sittingPath = (id) => `uhpab_attempts/${person}/sittings/${id}`;
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const entry = (extra = {}, uid = 'registrar1') => ({
-    personId: person, studentNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
+    personId: person, admissionNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
     year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
     outcome: 'fail', mark: 45, attempt: 1, ...stamp(uid), ...extra,
   });
   const seeded = (extra = {}) => ({
-    personId: person, studentNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
+    personId: person, admissionNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
     year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
     outcome: 'fail', mark: 45, attempt: 1, updatedBy: 'registrar1', updatedAt: new Date(), ...extra,
   });
   const logEntry = (extra = {}, uid = 'registrar1') => ({
-    kind: 'pushback', personId: person, studentNumber: key, studentName: 'Stu',
+    kind: 'pushback', personId: person, admissionNumber: key, studentName: 'Stu',
     semesterKey, reason: '3 papers failed or missed in the semester.',
     createdBy: uid, createdAt: serverTimestamp(), ...extra,
   });
@@ -53,7 +53,7 @@ describe('Phase 4: publishing results', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, `students/${person}`), { personId: person, studentNumber: key, name: 'Stu', status: 'active' });
+      await setDoc(doc(db, `students/${person}`), { personId: person, admissionNumber: key, name: 'Stu', status: 'active' });
       await setDoc(doc(db, sittingPath('anatomy_1')), seeded());
       await setDoc(doc(db, sittingPath('physio_1')), seeded({ subjectId: 'physio', subjectName: 'Physiology', outcome: 'pass', mark: 70, published: true }));
     });
@@ -170,7 +170,7 @@ describe('Phase 4: publishing results', () => {
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ reason: '' })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ reason: 'x'.repeat(501) })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ semesterKey: 'July' })));
-    await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ studentNumber: 'ab' })));
+    await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ admissionNumber: 'ab' })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ extra: 1 })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ createdBy: 'someoneelse' })));
     // A client clock is never the server time. A minute in the past cannot
@@ -228,11 +228,11 @@ describe('Phase 4: publishing results', () => {
     batch.set(doc(r, sittingPath('chem_1')), { ...missed, published: true });
     batch.update(doc(r, sittingPath('anatomy_1')), { published: true, ...stamp('registrar1') });
     batch.set(doc(r, `uhpab_results/${key}`), {
-      studentNumber: key,
+      admissionNumber: key,
       units: { anatomy: { published: true } },
       publishedUnits: arrayUnion('anatomy'),
       ...stamp('registrar1'),
-    }, { mergeFields: ['studentNumber', new FieldPath('units', 'anatomy', 'published'), 'publishedUnits', 'updatedBy', 'updatedAt'] });
+    }, { mergeFields: ['admissionNumber', new FieldPath('units', 'anatomy', 'published'), 'publishedUnits', 'updatedBy', 'updatedAt'] });
     batch.update(doc(r, `students/${person}`), { status: 'pushedBack' });
     batch.set(doc(r, 'lifecycle_log/b1'), logEntry());
     batch.set(doc(r, 'lifecycle_log/b2'), logEntry({ kind: 'missed', reason: 'Chemistry has no result.' }));

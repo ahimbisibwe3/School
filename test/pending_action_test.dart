@@ -82,7 +82,7 @@ void main() {
 
   test('coursework survives the queue', () {
     const entry = CourseworkEntry(
-      studentNumber: 'A/1',
+      admissionNumber: 'A/1',
       subjectId: 's',
       subjectName: 'Anatomy',
       programType: 'p',
@@ -224,7 +224,7 @@ void main() {
       );
       final payload = {
         'personId': 'pers1',
-        'studentNumber': 'ADM-JULY26-DNE-024',
+        'admissionNumber': 'ADM-JULY26-DNE-024',
         'attempt': sat.toMap(),
         'latest': true,
         'published': false,
@@ -273,7 +273,7 @@ void main() {
         ],
       );
       final payload = {
-        'studentNumber': 'ADM-JULY26-DNE-024',
+        'admissionNumber': 'ADM-JULY26-DNE-024',
         'registration': registration.toMap(),
       };
       final back = UhpabRegistration.fromRecord(

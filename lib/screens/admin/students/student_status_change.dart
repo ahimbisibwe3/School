@@ -72,7 +72,7 @@ Future<bool> changeStudentStatus(
             status: status,
             personId: student.personKey,
             studentName: student.name,
-            fromNumber: student.studentNumber,
+            fromNumber: student.admissionNumber,
           ) !=
           null) {
         // A transfer out or a termination is written with its history line.

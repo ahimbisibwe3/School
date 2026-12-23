@@ -10,7 +10,7 @@ enum CaseStatus {
 /// A disciplinary case against one student.
 class DisciplineCase {
   final String id;
-  final String studentNumber;
+  final String admissionNumber;
 
   /// YYYY-MM-DD.
   final String date;
@@ -25,7 +25,7 @@ class DisciplineCase {
 
   const DisciplineCase({
     required this.id,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.date,
     required this.offence,
     this.action = '',
@@ -36,10 +36,10 @@ class DisciplineCase {
   /// The limit on the offence and the action. The rules check the same.
   static const int maxText = 500;
 
-  factory DisciplineCase.fromMap(String id, String studentNumber, Map data) =>
+  factory DisciplineCase.fromMap(String id, String admissionNumber, Map data) =>
       DisciplineCase(
         id: id,
-        studentNumber: studentNumber,
+        admissionNumber: admissionNumber,
         date: data['date'] as String,
         offence: data['offence'] as String,
         action: data['action'] as String? ?? '',
@@ -57,7 +57,7 @@ class DisciplineCase {
 
   DisciplineCase withVisible(bool value) => DisciplineCase(
         id: id,
-        studentNumber: studentNumber,
+        admissionNumber: admissionNumber,
         date: date,
         offence: offence,
         action: action,

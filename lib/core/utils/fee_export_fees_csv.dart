@@ -14,7 +14,7 @@ Uint8List feesCsv(List<StudentFee> fees) {
       [
         text(f.name),
         text(f.paymentNumber),
-        text(f.studentNumber),
+        text(f.admissionNumber),
         text(_programme(f)),
         f.year,
         f.semester,

@@ -35,8 +35,8 @@ class _FakeApi implements StudentAccountApi {
 class _FakeLinks implements StudentLinkRepository {
   StudentLink? link = const StudentLink(
     studentId: 's1',
-    studentNumber: 'ADM-JULY26-DNE-024',
-    studentKey: 'N_ADM-JULY26-DNE-024',
+    admissionNumber: 'ADM-JULY26-DNE-024',
+    admissionKey: 'N_ADM-JULY26-DNE-024',
   );
 
   @override
@@ -52,11 +52,11 @@ class _FakeStudents implements StudentRepository {
   bool missing = false;
 
   @override
-  Future<StudentRecord?> findByStudentNumber(String number) async => missing
+  Future<StudentRecord?> findByAdmissionNumber(String number) async => missing
       ? null
       : StudentRecord(
           id: 's1',
-          studentNumber: number,
+          admissionNumber: number,
           name: 'Mary Anne Banda',
           programType: ProgramType.certificateNursing,
           year: 1,
@@ -133,7 +133,7 @@ void main() {
     await _settle();
     expect(rig.provider.stage, StudentStage.active);
     expect(rig.provider.isUsableSession, isTrue);
-    expect(rig.provider.currentStudent?.studentNumber, 'ADM-JULY26-DNE-024');
+    expect(rig.provider.currentStudent?.admissionNumber, 'ADM-JULY26-DNE-024');
   });
 
   test('a badly formed number never reaches the server', () async {
@@ -142,7 +142,7 @@ void main() {
     await _settle();
     rig.provider.startClaim();
     await rig.provider.submitLink(
-      studentNumber: ' ',
+      admissionNumber: ' ',
       fullNames: 'Mary Anne Banda',
       code: 'ABCD2345',
     );

@@ -7,7 +7,7 @@ extension UhpabAttemptCorrections on UhpabAttemptRepository {
   /// require, and its mark stays visible to the student.
   Future<void> correctSitting({
     required String personId,
-    required String studentNumber,
+    required String admissionNumber,
     required UhpabAttempt corrected,
     required bool latest,
     bool published = false,
@@ -17,12 +17,12 @@ extension UhpabAttemptCorrections on UhpabAttemptRepository {
       PendingType.uhpabSittingCorrect,
       target: 'uhpab_attempts',
       summary: '${PendingType.uhpabSittingCorrect.label}: '
-          '${corrected.subjectName} for $studentNumber '
+          '${corrected.subjectName} for $admissionNumber '
           '(attempt ${corrected.attempt}, now ${corrected.summary})'
           '${published ? ', already published' : ''}',
       payload: () => {
         'personId': personId,
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'attempt': corrected.toMap(),
         'latest': latest,
         'published': published,
@@ -39,7 +39,7 @@ extension UhpabAttemptCorrections on UhpabAttemptRepository {
         'updatedAt': FieldValue.serverTimestamp(),
       });
       final draft = latest
-          ? _draftMark(studentNumber, corrected, uid, published: published)
+          ? _draftMark(admissionNumber, corrected, uid, published: published)
           : null;
       if (draft != null) batch.set(draft.ref, draft.data, draft.options);
       return batch.commit();
@@ -54,7 +54,7 @@ extension UhpabAttemptCorrections on UhpabAttemptRepository {
     Map<String, Object> data,
     SetOptions options,
   })? _draftMark(
-    String studentNumber,
+    String admissionNumber,
     UhpabAttempt attempt,
     String uid, {
     bool published = false,
@@ -70,9 +70,9 @@ extension UhpabAttemptCorrections on UhpabAttemptRepository {
       published: published,
     );
     return (
-      ref: _results(studentNumber),
+      ref: _results(admissionNumber),
       data: {
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'units': {attempt.subjectId: unit.toMap()},
         // A new draft takes the subject off the published list, so the
         // student sees nothing for it until Publish results. A correction of
@@ -84,7 +84,7 @@ extension UhpabAttemptCorrections on UhpabAttemptRepository {
       },
       options: SetOptions(
         mergeFields: [
-          'studentNumber',
+          'admissionNumber',
           FieldPath(['units', attempt.subjectId]),
           if (!published) 'publishedUnits',
           'updatedBy',

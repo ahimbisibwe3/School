@@ -22,7 +22,7 @@ enum LogKind {
 class LifecycleLogEntry {
   final LogKind kind;
   final String personId;
-  final String studentNumber;
+  final String admissionNumber;
   final String studentName;
 
   /// The semester whose results were published (the calendar's start date).
@@ -32,7 +32,7 @@ class LifecycleLogEntry {
   const LifecycleLogEntry({
     required this.kind,
     required this.personId,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.studentName,
     required this.semesterKey,
     required this.reason,
@@ -42,7 +42,7 @@ class LifecycleLogEntry {
   Map<String, Object> toMap() => {
         'kind': kind.name,
         'personId': personId,
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'studentName': studentName,
         'semesterKey': semesterKey,
         'reason': reason,

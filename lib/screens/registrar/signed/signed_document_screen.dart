@@ -7,7 +7,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/result_pdf.dart';
 import '../../../core/utils/save_file.dart';
 import '../../../core/utils/staff_access.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../data/models/notice.dart';
 import '../../../data/models/result_document.dart';
 import '../../../data/models/result_document_json.dart';

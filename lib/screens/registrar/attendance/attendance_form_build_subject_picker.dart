@@ -45,7 +45,7 @@ extension _AttendanceFormBuildSubjectPicker on _AttendanceScreenState {
     final percent = row.percent;
     final low = percent != null && percent < kAttendanceMinimum;
     return Padding(
-      key: ValueKey(row.studentNumber),
+      key: ValueKey(row.admissionNumber),
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,7 +58,7 @@ extension _AttendanceFormBuildSubjectPicker on _AttendanceScreenState {
                   row.name,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                Text('${row.studentNumber}${row.isChanged ? ' · Not saved' : ''}'),
+                Text('${row.admissionNumber}${row.isChanged ? ' · Not saved' : ''}'),
                 if (low)
                   Text(
                     'Below ${kAttendanceMinimum.toInt()}%',

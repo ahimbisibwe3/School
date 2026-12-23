@@ -6,7 +6,7 @@ import '../../../widgets/common/auth_scaffold.dart';
 import '../../../widgets/common/app_error_display.dart';
 import 'student_start_widgets.dart';
 
-/// An email sign-in must be verified before the student number is asked for.
+/// An email sign-in must be verified before the admission number is asked for.
 class StudentVerifyEmailView extends StatefulWidget {
   const StudentVerifyEmailView({super.key});
 

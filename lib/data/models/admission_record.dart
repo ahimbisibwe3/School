@@ -22,7 +22,7 @@ class AdmissionRecord {
   String get interviewDate =>
       (data['interview'] as Map?)?['date'] as String? ?? '';
 
-  /// The student number given on admission; empty until then.
+  /// The admission number given on admission; empty until then.
   String get admittedNumber => text('admittedNumber');
 
   /// `new`, `contacted`, `rejected` or `admitted`.

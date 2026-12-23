@@ -99,6 +99,6 @@ service cloud.firestore {
     /// assigned role is NOT included, and neither is a Director.
     function isRecordsStaff() { return isRegistrarDuty() || isPrincipalLevel(); }
     /// Who may look a student up by number: the above, and the Bursar side,
-    /// who need the student number for fees.
+    /// who need the admission number for fees.
     function isStudentLookupStaff() { return isRecordsStaff() || isBursarDuty(); }
 

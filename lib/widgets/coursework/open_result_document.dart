@@ -6,11 +6,11 @@ import '../../data/models/uhpab.dart';
 import '../../data/repositories/uhpab_repository.dart';
 import '../../data/services/storage_service.dart';
 
-/// Download and open. [studentNumber] is whose document it is; the viewer's
+/// Download and open. [admissionNumber] is whose document it is; the viewer's
 /// own sign-in decides access on the Worker.
 Future<void> openResultDocument(
   BuildContext context,
-  String studentNumber,
+  String admissionNumber,
   UhpabDocument document,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
@@ -18,7 +18,7 @@ Future<void> openResultDocument(
   try {
     final folder = await getTemporaryDirectory();
     final file = await StorageService().downloadForOffline(
-      storagePath: UhpabRepository.pathOf(studentNumber, document),
+      storagePath: UhpabRepository.pathOf(admissionNumber, document),
       localPath: '${folder.path}/${document.id}_${document.name}',
     );
     final result = await OpenFilex.open(file.path);

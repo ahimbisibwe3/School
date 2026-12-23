@@ -8,17 +8,17 @@ extension UhpabAttemptRepositorySittings on UhpabAttemptRepository {
           .collection('sittings');
 
   CollectionReference<Map<String, dynamic>> _registrations(
-    String studentNumber,
+    String admissionNumber,
   ) =>
       _firestore
           .collection('uhpab_registration')
-          .doc(StudentNumber.bioKey(studentNumber))
+          .doc(AdmissionNumber.bioKey(admissionNumber))
           .collection('semesters');
 
-  DocumentReference<Map<String, dynamic>> _results(String studentNumber) =>
+  DocumentReference<Map<String, dynamic>> _results(String admissionNumber) =>
       _firestore
           .collection('uhpab_results')
-          .doc(StudentNumber.bioKey(studentNumber));
+          .doc(AdmissionNumber.bioKey(admissionNumber));
 
   /// The stored entries only; [AttemptsLedger.merge] adds the old marks.
   Stream<List<UhpabAttempt>> watchStored(String personId) =>
@@ -28,8 +28,8 @@ extension UhpabAttemptRepositorySittings on UhpabAttemptRepository {
 
   /// Every semester's registration, so a later semester never hides an
   /// earlier one.
-  Stream<List<UhpabRegistration>> watchRegistrations(String studentNumber) =>
-      _registrations(studentNumber).snapshots().map(
+  Stream<List<UhpabRegistration>> watchRegistrations(String admissionNumber) =>
+      _registrations(admissionNumber).snapshots().map(
             (s) => [
               for (final d in s.docs)
                 if (UhpabRegistration.fromRecord(d.data()) case final r?) r,

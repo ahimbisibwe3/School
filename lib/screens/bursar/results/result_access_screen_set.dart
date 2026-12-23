@@ -28,7 +28,7 @@ extension _ResultAccessScreenStateSet on _ResultAccessScreenState {
     );
     if (confirmed != true) return;
     try {
-      await _repository.setAllowed(student.studentNumber, allowed);
+      await _repository.setAllowed(student.admissionNumber, allowed);
     } on AppFailure catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
     }

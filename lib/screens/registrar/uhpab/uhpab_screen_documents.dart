@@ -17,7 +17,7 @@ extension _UhpabDocuments on _UhpabScreenState {
             leading: const Icon(Icons.description),
             title: Text(document.title),
             subtitle: Text(document.published ? 'Published' : 'Draft'),
-            onTap: () => openResultDocument(context, _studentNumber, document),
+            onTap: () => openResultDocument(context, _admissionNumber, document),
             trailing: _canEdit
                 ? PopupMenuButton<String>(
                     enabled: !_busy,

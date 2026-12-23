@@ -6,7 +6,7 @@ extension _BursarStudentTile on _BursarStudentsScreenState {
     final fee = _pick(entry);
     final type = entry.programType;
     final ids = [
-      if (entry.studentNumber.isNotEmpty) entry.studentNumber,
+      if (entry.admissionNumber.isNotEmpty) entry.admissionNumber,
       if (entry.paymentNumber.isNotEmpty) entry.paymentNumber,
     ].join(' · ');
     final where = [

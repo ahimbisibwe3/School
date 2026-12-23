@@ -16,11 +16,11 @@ function setup() {
   return { w, users };
 }
 
-const issue = async (w, body = { studentNumber: NUMBER }) =>
+const issue = async (w, body = { admissionNumber: NUMBER }) =>
   (await issueActivation(post(body), env, w.tools)).json();
 
 const attempt = (w, code, over = {}) => activate(post({
-  studentNumber: NUMBER, fullNames: 'banda MARY anne', code, password: 'longenough1', ...over,
+  admissionNumber: NUMBER, fullNames: 'banda MARY anne', code, password: 'longenough1', ...over,
 }), env, w.tools);
 
 test('Registrar issues a code; names in any order and the code with a dash activate', async () => {
@@ -58,7 +58,7 @@ test('a short password is refused and the code stays usable', async () => {
   assert.equal((await (await attempt(w, code)).json()).activated, true);
 });
 
-test('guesses are limited per student number', async () => {
+test('guesses are limited per admission number', async () => {
   const { w } = setup();
   await issue(w);
   for (let i = 0; i < 10; i++) await failsWith(attempt(w, 'AAAAAAAA'), 403);
@@ -68,17 +68,17 @@ test('guesses are limited per student number', async () => {
 test('only Registrar level issues codes; an existing account needs reset', async () => {
   const { w } = setup();
   w.state.who = 'tutorish';
-  await failsWith(issueActivation(post({ studentNumber: NUMBER }), env, w.tools), 403);
+  await failsWith(issueActivation(post({ admissionNumber: NUMBER }), env, w.tools), 403);
   w.state.who = 'reg';
   const { code } = await issue(w);
   await attempt(w, code);
-  await failsWith(issueActivation(post({ studentNumber: NUMBER }), env, w.tools), 409);
+  await failsWith(issueActivation(post({ admissionNumber: NUMBER }), env, w.tools), 409);
 });
 
 test('reset cuts the old account off and a new code activates again', async () => {
   const { w, users } = setup();
   await attempt(w, (await issue(w)).code);
-  const again = await issue(w, { studentNumber: NUMBER, reset: true });
+  const again = await issue(w, { admissionNumber: NUMBER, reset: true });
   assert.equal(users.size, 0, 'old sign-in deleted');
   assert.equal(w.store.has(`student_link_owners/${KEY}`), false);
   assert.equal((await (await attempt(w, again.code)).json()).activated, true);
@@ -87,7 +87,7 @@ test('reset cuts the old account off and a new code activates again', async () =
 test('block cuts the account off and issues no code', async () => {
   const { w, users } = setup();
   await attempt(w, (await issue(w)).code);
-  await blockAccount(post({ studentNumber: NUMBER }), env, w.tools);
+  await blockAccount(post({ admissionNumber: NUMBER }), env, w.tools);
   assert.equal(users.size, 0);
   assert.equal(w.store.has(`activation_codes/${KEY}`), false);
 });
@@ -117,7 +117,7 @@ test('usernames are unique, shaped, and change once every 30 days', async () => 
   await set('mary.banda');
   await failsWith(set('mary.b2'), 429);
   w.store.get('student_links/u-1').usernameChangedAt = new Date(Date.now() - 31 * 864e5);
-  w.store.set('student_usernames/taken.one', { studentKey: 'other', uid: 'x' });
+  w.store.set('student_usernames/taken.one', { admissionKey: 'other', uid: 'x' });
   await failsWith(set('taken.one'), 409);
   await set('mary.b2');
   assert.equal(w.store.has('student_usernames/mary.banda'), false, 'old name freed');
@@ -128,13 +128,13 @@ test('a signed-in Google or email account links with the same checks and burns t
   const { code } = await issue(w);
   w.state.who = 'google-uid';
   const link = (over = {}) => linkAccount(post({
-    studentNumber: NUMBER, fullNames: 'Mary Anne Banda', code, ...over,
+    admissionNumber: NUMBER, fullNames: 'Mary Anne Banda', code, ...over,
   }), env, w.tools);
   await failsWith(link({ fullNames: 'Someone Else' }), 403);
   assert.equal((await (await link()).json()).linked, true);
   assert.equal(users.size, 0, 'no new sign-in is created');
   assert.equal(w.store.get(`student_link_owners/${KEY}`).uid, 'google-uid');
-  assert.equal(w.store.get('student_links/google-uid').studentKey, KEY);
+  assert.equal(w.store.get('student_links/google-uid').admissionKey, KEY);
   await failsWith(link(), 409); // already linked
   w.state.who = 'another';
   await failsWith(link(), 403); // code used

@@ -12,31 +12,31 @@ extension _CourseworkLoading on _CourseworkScreenState {
     final load = _load;
     try {
       final entries = {
-        for (final e in await _repository.forSubject(subject.id)) e.studentNumber: e,
+        for (final e in await _repository.forSubject(subject.id)) e.admissionNumber: e,
       };
       final List<StudentRecord> students =
           await StudentRepository().watchAllStudents().first;
       final rows = <CourseworkRow>[];
       for (final student in students) {
-        final entry = entries.remove(student.studentNumber);
+        final entry = entries.remove(student.admissionNumber);
         final inClass = student.programType == subject.programType &&
             student.year == subject.year &&
             student.semester == subject.semester &&
             student.isEnrolled;
         // Keep students with marks listed after they move on.
         if (inClass || entry != null) {
-          rows.add(CourseworkRow(student.studentNumber, student.name, entry));
+          rows.add(CourseworkRow(student.admissionNumber, student.name, entry));
         }
       }
       for (final entry in entries.values) {
-        rows.add(CourseworkRow(entry.studentNumber, entry.studentNumber, entry));
+        rows.add(CourseworkRow(entry.admissionNumber, entry.admissionNumber, entry));
       }
-      final only = widget.studentNumber;
+      final only = widget.admissionNumber;
       if (only != null) {
         for (final row in rows) {
-          if (row.studentNumber != only) row.dispose();
+          if (row.admissionNumber != only) row.dispose();
         }
-        rows.removeWhere((row) => row.studentNumber != only);
+        rows.removeWhere((row) => row.admissionNumber != only);
       }
       rows.sort(
         (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),

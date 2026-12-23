@@ -20,7 +20,7 @@ StudentRecord student(
 }) =>
     StudentRecord(
       id: number,
-      studentNumber: number,
+      admissionNumber: number,
       name: name,
       programType: type,
       year: year,
@@ -43,7 +43,7 @@ StudentFee fee(
     StudentFee(
       id: StudentFee.idFor(payment, year, semester),
       paymentNumber: payment,
-      studentNumber: number,
+      admissionNumber: number,
       name: name,
       programType: type,
       year: year,
@@ -91,7 +91,7 @@ void main() {
     test('nobody disappears: unmatched fee records stay as their own entry', () {
       expect(entries.length, 8);
       expect(named('Hannah Orphan').student, isNull);
-      expect(named('Grace Newcomer').studentNumber, '');
+      expect(named('Grace Newcomer').admissionNumber, '');
       expect(named('Fred Old').fees, isEmpty);
     });
 
@@ -102,7 +102,7 @@ void main() {
       expect(anna.contact.phone, '0772111222');
     });
 
-    test('contacts found by payment code before a student number exists', () {
+    test('contacts found by payment code before an admission number exists', () {
       expect(named('Grace Newcomer').contact.guardianPhone, '0701999888');
     });
 
@@ -122,7 +122,7 @@ void main() {
       expect(find('okello anna'), ['Anna Okello']);
     });
     test('by payment code', () => expect(find('pn3'), ['Carol Namuli']));
-    test('by student number, ignoring punctuation', () {
+    test('by admission number, ignoring punctuation', () {
       expect(find('adm 004'), ['David Opio']);
       expect(find('adm-004'), ['David Opio']);
     });

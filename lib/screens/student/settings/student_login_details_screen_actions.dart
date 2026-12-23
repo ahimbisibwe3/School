@@ -69,7 +69,7 @@ extension _LoginDetailsActions on _StudentLoginDetailsScreenState {
         gap: 28,
       ),
       SlipLine('Name: ${student.name}'),
-      SlipLine('Admission number: ${student.studentNumber}'),
+      SlipLine('Admission number: ${student.admissionNumber}'),
       SlipLine('Username: ${show(d.username)}'),
       SlipLine('Email on file with the Registrar: ${show(d.registrarEmail)}'),
       SlipLine('Another sign-in email: ${show(d.aliasEmail)}'),
@@ -82,7 +82,7 @@ extension _LoginDetailsActions on _StudentLoginDetailsScreenState {
     ]);
     await saveToPhone(
       context,
-      'login-details-${student.studentNumber.replaceAll('/', '-')}.pdf',
+      'login-details-${student.admissionNumber.replaceAll('/', '-')}.pdf',
       bytes,
     );
   }

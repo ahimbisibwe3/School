@@ -31,7 +31,7 @@ class StudentAccountInactiveScreen extends StatelessWidget {
     final moved = student.movedTo;
     final (title, message) = switch (student.status) {
       StudentStatus.archived when moved != null => (
-          'New Student Number',
+          'New Admission Number',
           'You now have a new admission number: $moved. Ask the Registrar to '
               'link it to your account.',
         ),

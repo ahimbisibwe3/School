@@ -9,7 +9,7 @@ import 'package:school_app/data/models/student_status.dart';
 
 StudentRecord _s(String number, StudentStatus status) => StudentRecord(
       id: number,
-      studentNumber: number,
+      admissionNumber: number,
       name: 'Student $number',
       programType: ProgramType.certificateNursing,
       year: 1,
@@ -27,7 +27,7 @@ DisciplineCase _c(
 }) =>
     DisciplineCase(
       id: id,
-      studentNumber: number,
+      admissionNumber: number,
       date: date,
       offence: 'Late',
       status: status,
@@ -36,7 +36,7 @@ DisciplineCase _c(
 
 DisciplineReport _r(String id, ReportState state) => DisciplineReport(
       id: id,
-      studentNumber: 'A/1',
+      admissionNumber: 'A/1',
       studentName: 'A',
       date: '2026-03-01',
       offence: 'Late',

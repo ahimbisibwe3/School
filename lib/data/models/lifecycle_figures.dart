@@ -4,7 +4,7 @@ import 'student_record.dart';
 import 'student_status.dart';
 
 /// The figures of a student lifecycle report. Plain counts only: no names, no
-/// student numbers and no reasons leave the Registrar's records.
+/// admission numbers and no reasons leave the Registrar's records.
 class LifecycleFigures {
   LifecycleFigures._();
 

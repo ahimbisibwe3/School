@@ -5,7 +5,7 @@ import '../../../providers/student_provider.dart';
 import '../../../widgets/common/auth_scaffold.dart';
 import 'student_start_widgets.dart';
 
-/// Signed in, no student number yet. Students get their number from the
+/// Signed in, no admission number yet. Students get their number from the
 /// Registrar; until it is linked nothing else is open.
 class StudentWelcomeView extends StatelessWidget {
   const StudentWelcomeView({super.key});

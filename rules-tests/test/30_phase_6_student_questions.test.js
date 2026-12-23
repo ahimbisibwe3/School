@@ -25,7 +25,7 @@ const {
 describe('Phase 6, student questions', () => {
   const KEY = 'ABC_1';
   const question = (extra = {}) => ({
-    studentKey: KEY, studentName: 'Student', subjectId: 's1', topic: '', itemId: 'existing1',
+    admissionKey: KEY, studentName: 'Student', subjectId: 's1', topic: '', itemId: 'existing1',
     itemName: 'a.pdf', text: 'Why?', createdAt: new Date(), status: 'open', removed: false, ...extra,
   });
   const at = (db, id = 'q1') => doc(db, `student_questions/${id}`);
@@ -39,8 +39,8 @@ describe('Phase 6, student questions', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'student_links/lk1'), { studentId: 'stu1', studentNumber: 'ABC/1', studentKey: KEY, linkedAt: new Date() });
-      await setDoc(doc(db, 'student_links/lk2'), { studentId: 'stu2', studentNumber: 'OTHER/2', studentKey: 'OTHER_2', linkedAt: new Date() });
+      await setDoc(doc(db, 'student_links/lk1'), { studentId: 'stu1', admissionNumber: 'ABC/1', admissionKey: KEY, linkedAt: new Date() });
+      await setDoc(doc(db, 'student_links/lk2'), { studentId: 'stu2', admissionNumber: 'OTHER/2', admissionKey: 'OTHER_2', linkedAt: new Date() });
       await setDoc(at(db), question());
       await setDoc(at(db, 'gone'), question({ removed: true }));
     });
@@ -61,10 +61,10 @@ describe('Phase 6, student questions', () => {
   });
 
   it('can be listed with the filters the app uses', async () => {
-    await assertSucceeds(list(student('lk1'), where('studentKey', '==', KEY), visible));
+    await assertSucceeds(list(student('lk1'), where('admissionKey', '==', KEY), visible));
     await assertSucceeds(list(as('tutor1'), where('subjectId', '==', 's1'), visible));
     await assertSucceeds(list(as('registrar1')));
-    await assertFails(list(student('lk2'), where('studentKey', '==', KEY), visible));
+    await assertFails(list(student('lk2'), where('admissionKey', '==', KEY), visible));
     await assertFails(list(as('tutor1'), where('subjectId', '==', 's1')));
     await assertFails(list(as('tutor3'), where('subjectId', '==', 's1'), visible));
   });

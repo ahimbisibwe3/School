@@ -7,9 +7,9 @@ extension CourseworkRepositoryFirestore on CourseworkRepository {
   CollectionReference<Map<String, dynamic>> get _coursework =>
       _firestore.collection('coursework');
 
-  DocumentReference<Map<String, dynamic>> _results(String studentNumber) => _firestore
+  DocumentReference<Map<String, dynamic>> _results(String admissionNumber) => _firestore
       .collection('student_results')
-      .doc(StudentNumber.bioKey(studentNumber));
+      .doc(AdmissionNumber.bioKey(admissionNumber));
 
   Future<List<CourseworkEntry>> _fetch(
     String field,
@@ -70,9 +70,9 @@ extension CourseworkRepositoryFirestore on CourseworkRepository {
   void _setDraft(WriteBatch batch, CourseworkEntry entry, String uid) {
     batch.set(
       _coursework
-          .doc('${entry.subjectId}_${StudentNumber.bioKey(entry.studentNumber)}'),
+          .doc('${entry.subjectId}_${AdmissionNumber.bioKey(entry.admissionNumber)}'),
       {
-        'studentNumber': entry.studentNumber,
+        'admissionNumber': entry.admissionNumber,
         'subjectId': entry.subjectId,
         'subjectName': entry.subjectName,
         'programType': entry.programType,

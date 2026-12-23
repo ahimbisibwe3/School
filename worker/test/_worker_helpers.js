@@ -120,7 +120,7 @@ const path = (name, subject = 'anatomy') =>
 
 const as = (uid) => ({ Authorization: `Bearer ${token(uid)}` });
 
-const studentNumber = (n) => ({ 'X-Student-Number': `JAN26/U028/MCK/${n}` });
+const admissionNumber = (n) => ({ 'X-Admission-Number': `JAN26/U028/MCK/${n}` });
 
 const call = (method, name, headers = {}, body, subject) =>
   send(path(name, subject), { method, headers, body });
@@ -147,7 +147,7 @@ export {
   send,
   path,
   as,
-  studentNumber,
+  admissionNumber,
   call,
   status,
 };

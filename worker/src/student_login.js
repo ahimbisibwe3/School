@@ -7,11 +7,11 @@
 //   POST /student/username  {username}  signed in: set or change the username
 //
 // Collection (this Worker only):
-//   student_usernames/{name}  studentKey, uid
+//   student_usernames/{name}  admissionKey, uid
 
 import { HttpError } from './common.js';
 import { jsonBody } from './device_common.js';
-import { NUMBER_LIMIT, cleanNumber, countAttempt, hmac, json, signedIn, studentKey } from './student_account.js';
+import { NUMBER_LIMIT, cleanNumber, countAttempt, hmac, json, signedIn, admissionKey } from './student_account.js';
 import { aliasId, cleanEmail } from './student_email.js';
 
 export const USERNAME = /^[a-z0-9.]{4,20}$/;
@@ -32,14 +32,14 @@ export async function resolveLogin(request, env, tools) {
     // An extra email a student added signs in to their account; any other
     // email is what Firebase already knows.
     const alias = cleanEmail(raw) ? await tools.read(env, `student_email_aliases/${await aliasId(env, cleanEmail(raw))}`) : null;
-    const viaAlias = alias?.studentKey ? await accountEmail(env, tools, alias.studentKey) : null;
+    const viaAlias = alias?.admissionKey ? await accountEmail(env, tools, alias.admissionKey) : null;
     return json({ email: viaAlias ?? raw });
   }
 
   const name = raw.toLowerCase();
   await countAttempt(env, tools, `login_${await hmac(env, 'login', name)}`, NUMBER_LIMIT * 3);
   const byName = USERNAME.test(name) ? await tools.read(env, `student_usernames/${name}`) : null;
-  const key = byName?.studentKey ?? studentKey(cleanNumber(raw));
+  const key = byName?.admissionKey ?? admissionKey(cleanNumber(raw));
   const email = await accountEmail(env, tools, key);
   const fake = `${(await hmac(env, 'unknown-login', name)).slice(0, 20)}@students.school.invalid`;
   return json({ email: email ?? fake });
@@ -59,7 +59,7 @@ export async function setUsername(request, env, tools) {
     throw new HttpError(429, 'You can change your username once every 30 days.');
   }
   const taken = await tools.createDocument(env, 'student_usernames', name, {
-    studentKey: link.studentKey, uid: sub,
+    admissionKey: link.admissionKey, uid: sub,
   });
   if (!taken) throw new HttpError(409, 'That username is taken. Try another.');
   if (link.username) await tools.deleteDocument(env, `student_usernames/${link.username}`);

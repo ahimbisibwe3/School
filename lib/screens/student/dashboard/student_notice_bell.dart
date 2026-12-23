@@ -37,7 +37,7 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
     return [...upcoming, ..._notices.where((n) => !_isUpcoming(n))];
   }
 
-  String get _seenKey => 'seen_notices_${widget.student.studentNumber}';
+  String get _seenKey => 'seen_notices_${widget.student.admissionNumber}';
 
   @override
   void initState() {

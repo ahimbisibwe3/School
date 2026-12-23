@@ -18,7 +18,7 @@ class ReportCard extends StatelessWidget {
           ListTile(
             title: Text(report.offence),
             subtitle: Text([
-              '${report.studentName} · ${report.studentNumber}',
+              '${report.studentName} · ${report.admissionNumber}',
               '${report.date} · reported by ${report.reportedByName}',
               if (report.action.isNotEmpty) 'Action: ${report.action}',
               report.state.label,

@@ -28,7 +28,7 @@ describe('Phase 3: UHPAB sittings and registration', () => {
   const regPath = (semester = semesterKey) => `uhpab_registration/${key}/semesters/${semester}`;
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const sitting = (extra = {}, uid = 'registrar1') => ({
-    personId: person, studentNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
+    personId: person, admissionNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
     year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
     outcome: 'fail', mark: 45, attempt: 1, ...stamp(uid), ...extra,
   });
@@ -37,7 +37,7 @@ describe('Phase 3: UHPAB sittings and registration', () => {
     return { ...rest, ...extra };
   };
   const registration = (extra = {}, uid = 'registrar1') => ({
-    studentNumber: key, semesterKey, sittingYear: 2, sittingSemester: 1,
+    admissionNumber: key, semesterKey, sittingYear: 2, sittingSemester: 1,
     papers: { anatomy: { subjectName: 'Anatomy', year: 1, semester: 1, retake: true } },
     ...stamp(uid), ...extra,
   });
@@ -45,19 +45,19 @@ describe('Phase 3: UHPAB sittings and registration', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, `students/${person}`), { personId: person, studentNumber: key, name: 'Stu', status: 'active' });
+      await setDoc(doc(db, `students/${person}`), { personId: person, admissionNumber: key, name: 'Stu', status: 'active' });
       await setDoc(doc(db, sittingPath('anatomy_1')), {
-        personId: person, studentNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
+        personId: person, admissionNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
         year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
         outcome: 'fail', mark: 45, attempt: 1, updatedBy: 'registrar1', updatedAt: new Date(),
       });
       await setDoc(doc(db, sittingPath('physio_1')), {
-        personId: person, studentNumber: key, subjectId: 'physio', subjectName: 'Physiology',
+        personId: person, admissionNumber: key, subjectId: 'physio', subjectName: 'Physiology',
         year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
         outcome: 'missed', updatedBy: 'registrar1', updatedAt: new Date(),
       });
       await setDoc(doc(db, regPath()), {
-        studentNumber: key, semesterKey, sittingYear: 1, sittingSemester: 1, papers: {},
+        admissionNumber: key, semesterKey, sittingYear: 1, sittingSemester: 1, papers: {},
         updatedBy: 'registrar1', updatedAt: new Date(),
       });
     });
@@ -128,7 +128,7 @@ describe('Phase 3: UHPAB sittings and registration', () => {
     await assertFails(setDoc(doc(r, sittingPath('anatomy_2')),
       sitting({ sitting: 2, sittingSemester: 0 })));
     await assertFails(setDoc(doc(r, sittingPath('anatomy_2')),
-      sitting({ sitting: 2, studentNumber: 7 })));
+      sitting({ sitting: 2, admissionNumber: 7 })));
     await assertFails(setDoc(doc(r, sittingPath('anatomy_2')),
       sitting({ sitting: 2, updatedBy: 'someoneelse' })));
     await assertFails(setDoc(doc(r, sittingPath('anatomy_2')),
@@ -141,10 +141,10 @@ describe('Phase 3: UHPAB sittings and registration', () => {
     batch.set(doc(r, sittingPath('anatomy_2')),
       sitting({ sitting: 2, attempt: 2, outcome: 'pass', mark: 62 }));
     batch.set(doc(r, `uhpab_results/${key}`), {
-      studentNumber: key,
+      admissionNumber: key,
       units: { anatomy: { subjectName: 'Anatomy', year: 1, semester: 1, mark: 62, published: false } },
       ...stamp('registrar1'),
-    }, { mergeFields: ['studentNumber', new FieldPath('units', 'anatomy'), 'updatedBy', 'updatedAt'] });
+    }, { mergeFields: ['admissionNumber', new FieldPath('units', 'anatomy'), 'updatedBy', 'updatedAt'] });
     await assertSucceeds(batch.commit());
   });
 
@@ -252,7 +252,7 @@ describe('Phase 3: UHPAB sittings and registration', () => {
     for (const type of ['uhpab.sittingSave', 'uhpab.sittingCorrect', 'uhpab.registrationSave']) {
       await assertSucceeds(setDoc(doc(as('regasst1'), `pending_actions/${type.replace('.', '-')}`), {
         senior: 'registrar', type, target: 'uhpab_attempts', summary: 'UHPAB sitting: Anatomy',
-        payload: { personId: 'pers1', studentNumber: key, attempt: { subjectId: 'anatomy' } },
+        payload: { personId: 'pers1', admissionNumber: key, attempt: { subjectId: 'anatomy' } },
         requestedBy: 'regasst1', requestedByName: 'RegAsst',
         status: 'pending', reason: '', createdAt: serverTimestamp(),
         decidedBy: null, decidedAt: null,

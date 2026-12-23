@@ -22,7 +22,7 @@ enum UserRole {
   /// Self-registers; the Registrar assigns subjects.
   tutor,
 
-  /// No password; enters by student number.
+  /// No password; enters by admission number.
   student,
 }
 

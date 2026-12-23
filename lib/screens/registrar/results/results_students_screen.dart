@@ -52,7 +52,7 @@ class _ResultsStudentsScreenState extends State<ResultsStudentsScreen> {
     final byStudent = <String, Map<String, CourseworkEntry>>{};
     for (final entries in found) {
       for (final e in entries) {
-        (byStudent[e.studentNumber] ??= {})[e.subjectId] = e;
+        (byStudent[e.admissionNumber] ??= {})[e.subjectId] = e;
       }
     }
     return (subjects: subjects, byStudent: byStudent);
@@ -136,7 +136,7 @@ class _ResultsStudentsScreenState extends State<ResultsStudentsScreen> {
   }
 
   Widget _tile(BuildContext context, StudentRecord student, _ClassMarks marks) {
-    final entries = marks.byStudent[student.studentNumber] ?? const {};
+    final entries = marks.byStudent[student.admissionNumber] ?? const {};
     final total = marks.subjects.length;
     final complete = [
       for (final s in marks.subjects)
@@ -151,8 +151,8 @@ class _ResultsStudentsScreenState extends State<ResultsStudentsScreen> {
         title: Text(student.name),
         subtitle: Text(
           total == 0
-              ? '${student.studentNumber}\nNo subjects set up'
-              : '${student.studentNumber}\n'
+              ? '${student.admissionNumber}\nNo subjects set up'
+              : '${student.admissionNumber}\n'
                   'Coursework $complete/$total · Published $published/$total',
         ),
         isThreeLine: true,

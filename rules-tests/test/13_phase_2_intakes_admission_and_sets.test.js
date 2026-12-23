@@ -22,7 +22,7 @@ describe('Phase 2: intakes, admission and sets', () => {
     createdBy: 'registrar1', createdAt: serverTimestamp(), ...extra,
   });
   const admit = (extra = {}) => ({
-    studentNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
+    admissionNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
     intake: 'JULY26', setNumber: 15, ...extra,
   });
 
@@ -91,9 +91,9 @@ describe('Phase 2: intakes, admission and sets', () => {
     const r = as('registrar1');
     await assertSucceeds(admitStudent(doc(r, 'students/b1'), withPerson('b1', admit())));
     await updateDoc(doc(r, 'intakes/JULY26'), { admissionOpen: false, ...stamp('registrar1') });
-    await assertFails(admitStudent(doc(r, 'students/b2'), withPerson('b2', admit({ studentNumber: 'ADM-JULY26-DNE-025' }))));
+    await assertFails(admitStudent(doc(r, 'students/b2'), withPerson('b2', admit({ admissionNumber: 'ADM-JULY26-DNE-025' }))));
     await updateDoc(doc(r, 'intakes/JULY26'), { admissionOpen: true, ...stamp('registrar1') });
-    await assertSucceeds(admitStudent(doc(r, 'students/b2'), withPerson('b2', admit({ studentNumber: 'ADM-JULY26-DNE-025' }))));
+    await assertSucceeds(admitStudent(doc(r, 'students/b2'), withPerson('b2', admit({ admissionNumber: 'ADM-JULY26-DNE-025' }))));
   });
 
   it('the set and the HTIN are validated', async () => {

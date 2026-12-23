@@ -19,16 +19,16 @@ extension StudentAccountStaffCalls on StudentAccountApi {
   }
 
   /// Registrar or Principal level.
-  Future<void> unlink(String studentNumber) async {
+  Future<void> unlink(String admissionNumber) async {
     await _send('POST', '/student/unlink',
-        body: {'studentNumber': studentNumber});
+        body: {'admissionNumber': admissionNumber});
   }
 
   /// Registrar or Principal level.
-  Future<void> relink(String studentNumber, String newStudentNumber) async {
+  Future<void> relink(String admissionNumber, String newAdmissionNumber) async {
     await _send('POST', '/student/relink', body: {
-      'studentNumber': studentNumber,
-      'newStudentNumber': newStudentNumber,
+      'admissionNumber': admissionNumber,
+      'newAdmissionNumber': newAdmissionNumber,
     });
   }
 

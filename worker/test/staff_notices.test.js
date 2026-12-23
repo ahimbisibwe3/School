@@ -28,7 +28,7 @@ function tools({ role = 'staffMember', status = 'active', stored = [], notice } 
     verifyIdTokenClaims: async () => ({ sub: 'u' }),
     read: async (_e, path) => ({
       'staff/u': { status, role, name: 'Rev. Sam', position: 'Chaplain' },
-      'student_links/u': { studentId: 'a', studentNumber: '1', studentKey: 'N_1' },
+      'student_links/u': { studentId: 'a', admissionNumber: '1', admissionKey: 'N_1' },
       'students/a': students.a,
       'students/c': students.c,
       [`student_notices/${ID}`]: notice,

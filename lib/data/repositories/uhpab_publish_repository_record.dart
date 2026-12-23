@@ -10,10 +10,10 @@ extension UhpabPublishRepositoryRecord on UhpabPublishRepository {
           .doc(personId)
           .collection('sittings');
 
-  DocumentReference<Map<String, dynamic>> _results(String studentNumber) =>
+  DocumentReference<Map<String, dynamic>> _results(String admissionNumber) =>
       _firestore
           .collection('uhpab_results')
-          .doc(StudentNumber.bioKey(studentNumber));
+          .doc(AdmissionNumber.bioKey(admissionNumber));
 
   /// Whether the publish record for the semester exists.
   Future<bool> isRecorded(String semesterKey) async {
@@ -35,14 +35,14 @@ extension UhpabPublishRepositoryRecord on UhpabPublishRepository {
   ) async {
     final registrationDoc = await _firestore
         .collection('uhpab_registration')
-        .doc(StudentNumber.bioKey(student.studentNumber))
+        .doc(AdmissionNumber.bioKey(student.admissionNumber))
         .collection('semesters')
         .doc(semesterKey)
         .get();
     final registration = UhpabRegistration.fromRecord(registrationDoc.data());
     if (registration == null) return null;
     final sittings = await _sittings(student.personKey).get();
-    final results = await _results(student.studentNumber).get();
+    final results = await _results(student.admissionNumber).get();
     final ledger = AttemptsLedger.merge(
       stored: [for (final d in sittings.docs) UhpabAttempt.fromMap(d.data())],
       units: UhpabResults.fromRecord(results.data()).units,
@@ -50,7 +50,7 @@ extension UhpabPublishRepositoryRecord on UhpabPublishRepository {
     return evaluatePublish(PublishStudent(
       id: student.id,
       personId: student.personKey,
-      studentNumber: student.studentNumber,
+      admissionNumber: student.admissionNumber,
       name: student.name,
       programType: student.programType,
       status: student.status,

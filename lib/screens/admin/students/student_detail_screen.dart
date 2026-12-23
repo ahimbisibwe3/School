@@ -7,7 +7,7 @@ import '../../../core/constants/user_role.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/save_file.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../data/services/student_account_api.dart';
 import '../../../data/models/attendance.dart';
 import '../../../data/models/coursework.dart';
@@ -71,10 +71,10 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   late Future<Map<String, String>> _bio = _loadBio();
   late final _subjects = _loadSubjects();
   late final _timetables = _loadTimetables();
-  late final _coursework = CourseworkRepository().forStudent(_student.studentNumber);
-  late final _attendance = AttendanceRepository().watch(_student.studentNumber).first;
+  late final _coursework = CourseworkRepository().forStudent(_student.admissionNumber);
+  late final _attendance = AttendanceRepository().watch(_student.admissionNumber).first;
   late final _fees =
-      _showFees ? FeeRepository().recordsForStudent(_student.studentNumber) : null;
+      _showFees ? FeeRepository().recordsForStudent(_student.admissionNumber) : null;
 
   @override
   Widget build(BuildContext context) {

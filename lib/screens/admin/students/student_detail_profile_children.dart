@@ -9,7 +9,7 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
       child: Row(
       children: [
         StudentAvatar(
-          studentKey: _bioKey,
+          admissionKey: _bioKey,
           name: _student.name,
           radius: 26,
         ),
@@ -23,7 +23,7 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Text(
-                '${_student.studentNumber} · $programme · '
+                '${_student.admissionNumber} · $programme · '
                 'Y${_student.year} S${_student.semester}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -38,7 +38,7 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
 
   List<Widget> _admissionChildren(BuildContext context, String status) {
     return [
-    _row('Admission number', _student.studentNumber),
+    _row('Admission number', _student.admissionNumber),
     _row(
       'Programme',
       kTrackDefinitions[_student.programType]?.label ??
@@ -73,7 +73,7 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
         showDragHandle: true,
         builder: (_) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          child: StudentAccountSection(studentNumber: _student.studentNumber),
+          child: StudentAccountSection(admissionNumber: _student.admissionNumber),
         ),
       );
 

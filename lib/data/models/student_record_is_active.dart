@@ -5,7 +5,7 @@ extension StudentRecordIsActive on StudentRecord {
 
   Map<String, dynamic> toFirestore() {
     return {
-      'studentNumber': studentNumber,
+      'admissionNumber': admissionNumber,
       'name': name,
       'programType': programType.name,
       'year': year,

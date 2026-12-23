@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/app_failure.dart';
 import '../models/pending_action.dart';
 import '../services/verification_gate.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/attendance.dart';
 
 part 'attendance_repository_firestore.dart';
@@ -27,7 +27,7 @@ class AttendanceRepository {
         'subjectId': subjectId,
         'students': [
           for (final e in entries)
-            {'studentNumber': e.key, 'attendance': e.value?.toMap()},
+            {'admissionNumber': e.key, 'attendance': e.value?.toMap()},
         ],
       },
     );
@@ -37,9 +37,9 @@ class AttendanceRepository {
         final batch = _firestore.batch();
         for (final entry in entries.skip(i).take(400)) {
           batch.set(
-            _records.doc(StudentNumber.bioKey(entry.key)),
+            _records.doc(AdmissionNumber.bioKey(entry.key)),
             {
-              'studentNumber': entry.key,
+              'admissionNumber': entry.key,
               'units': {
                 subjectId: entry.value?.toMap() ?? FieldValue.delete(),
               },
@@ -48,7 +48,7 @@ class AttendanceRepository {
             },
             SetOptions(
               mergeFields: [
-                'studentNumber',
+                'admissionNumber',
                 FieldPath(['units', subjectId]),
                 'updatedBy',
                 'updatedAt',

@@ -6,7 +6,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/utils/fee_totals.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/student_listing.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../data/models/student_entry.dart';
 import '../../../data/models/student_contact.dart';
 import '../../../data/models/student_fee.dart';
@@ -25,7 +25,7 @@ part 'bursar_add_fee_actions_save.dart';
 part 'bursar_add_fee_fields.dart';
 part 'bursar_add_fee_profile.dart';
 
-/// New tuition record; "Find student" fills by student number. Never writes `students`.
+/// New tuition record; "Find student" fills by admission number. Never writes `students`.
 class BursarAddFeeScreen extends StatefulWidget {
   /// Set when adding another semester for a student already listed.
   final StudentFee? from;
@@ -42,8 +42,8 @@ class BursarAddFeeScreen extends StatefulWidget {
 
 class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _studentNumber = TextEditingController(
-      text: widget.from?.studentNumber ?? widget.entry?.studentNumber);
+  late final _admissionNumber = TextEditingController(
+      text: widget.from?.admissionNumber ?? widget.entry?.admissionNumber);
   late final _name =
       TextEditingController(text: widget.from?.name ?? widget.entry?.name);
   late final _number = TextEditingController(
@@ -51,7 +51,7 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
   final _tuition = TextEditingController();
   final _brought = TextEditingController();
 
-  /// Leaving the student number box looks the student up, so the name, class
+  /// Leaving the admission number box looks the student up, so the name, class
   /// and payment code fill in without a button.
   final _numberFocus = FocusNode();
   String _lookedUp = '';
@@ -93,7 +93,7 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
       _contact = entry.contact;
       // Fills the rest (payment code, class, tuition, balance) from the
       // student's records, so nothing has to be typed.
-      if (entry.studentNumber.isNotEmpty) {
+      if (entry.admissionNumber.isNotEmpty) {
         _find();
       } else {
         _fillTuition();
@@ -104,7 +104,7 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
       final next = _after(from);
       _year = next?.$1;
       _semester = next?.$2;
-      if (from.studentNumber.isNotEmpty) {
+      if (from.admissionNumber.isNotEmpty) {
         _find();
       } else {
         _fillTuition();
@@ -125,7 +125,7 @@ class _BursarAddFeeScreenState extends State<BursarAddFeeScreen> {
 
   @override
   void dispose() {
-    _studentNumber.dispose();
+    _admissionNumber.dispose();
     _name.dispose();
     _number.dispose();
     _tuition.dispose();

@@ -139,11 +139,11 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
     createdBy: 'regasst1', createdAt: serverTimestamp(),
   });
   const admit = (extra = {}) => ({
-    personId: 'a1', studentNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
+    personId: 'a1', admissionNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
     intake: 'JULY26', setNumber: 15, ...extra,
   });
   const reentry = () => ({
-    personId: person, reentryOf: person, studentNumber: NEW_NUMBER,
+    personId: person, reentryOf: person, admissionNumber: NEW_NUMBER,
     name: 'Stu', status: 'active', intake: 'JAN27', setNumber: 15.5,
     programType: 'certificateNursing', year: 1, semester: 1,
   });
@@ -161,7 +161,7 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
     const db = as(uid);
     const batch = writeBatch(db);
     batch.set(doc(db, 'students/n1'), reentry());
-    batch.set(doc(db, `student_numbers/${numberKey(NEW_NUMBER)}`), { studentNumber: NEW_NUMBER, studentId: 'n1' });
+    batch.set(doc(db, `admission_numbers/${numberKey(NEW_NUMBER)}`), { admissionNumber: NEW_NUMBER, studentId: 'n1' });
     batch.set(doc(db, `student_bio/N_${NEW_NUMBER}`), bio(uid));
     batch.update(doc(db, `students/${person}`), { status: 'archived', movedTo: NEW_NUMBER, movedToId: 'n1' });
     batch.set(doc(db, `student_movements/${person}/events/m1`), movement(uid));
@@ -173,7 +173,7 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'intakes/JULY26'), { label: 'JULY26', admissionOpen: true, uhpabVerified: false, sets: {} });
       await setDoc(doc(db, 'intakes/JAN27'), { label: 'JAN27', admissionOpen: false, uhpabVerified: true, sets: { certificate: 16 } });
-      await setDoc(doc(db, `students/${person}`), { personId: person, studentNumber: OLD_NUMBER, name: 'Stu', programType: 'certificateNursing', status: 'pushedBack', intake: 'JULY26', setNumber: 15 });
+      await setDoc(doc(db, `students/${person}`), { personId: person, admissionNumber: OLD_NUMBER, name: 'Stu', programType: 'certificateNursing', status: 'pushedBack', intake: 'JULY26', setNumber: 15 });
     });
   });
 
@@ -190,7 +190,7 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
 
   it('an assistant admits a student while Auto-verify is on, to an open intake only', async () => {
     await assertSucceeds(admitStudent(doc(as('regasst1'), 'students/a1'), admit()));
-    await assertFails(admitStudent(doc(as('regasst1'), 'students/a2'), admit({ personId: 'a2', studentNumber: 'ADM-JULY26-DNE-025', intake: 'JAN27' })));
+    await assertFails(admitStudent(doc(as('regasst1'), 'students/a2'), admit({ personId: 'a2', admissionNumber: 'ADM-JULY26-DNE-025', intake: 'JAN27' })));
   });
 
   it('an assistant re-enters a held student in one batch, and only that closes the old record', async () => {

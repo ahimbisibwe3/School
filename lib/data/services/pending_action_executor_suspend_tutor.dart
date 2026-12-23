@@ -46,7 +46,7 @@ extension PendingActionExecutorSuspendTutor on PendingActionExecutor {
   /// again after the decision failed to save), the same record is accepted.
   Future<void> _createFee({
     required String paymentNumber,
-    required String studentNumber,
+    required String admissionNumber,
     required String name,
     required ProgramType programType,
     required int year,
@@ -58,7 +58,7 @@ extension PendingActionExecutorSuspendTutor on PendingActionExecutor {
     try {
       await repository.create(
         paymentNumber: paymentNumber,
-        studentNumber: studentNumber,
+        admissionNumber: admissionNumber,
         name: name,
         programType: programType,
         year: year,
@@ -72,7 +72,7 @@ extension PendingActionExecutorSuspendTutor on PendingActionExecutor {
           .first;
       final same = found != null &&
           found.name == name &&
-          found.studentNumber == studentNumber &&
+          found.admissionNumber == admissionNumber &&
           found.programType == programType &&
           found.tuition == tuition &&
           found.broughtForward == broughtForward;

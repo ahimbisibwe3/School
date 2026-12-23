@@ -3,11 +3,11 @@
       allow read: if isRegistrarDuty() || isPrincipalLevel();
       allow create, update: if isRegistrarWriter()
         && request.resource.data.keys().hasOnly(
-             ['studentNumber', 'date', 'offence', 'action', 'status', 'visible',
+             ['admissionNumber', 'date', 'offence', 'action', 'status', 'visible',
               'updatedBy', 'updatedAt'])
-        && request.resource.data.studentNumber is string
+        && request.resource.data.admissionNumber is string
         && (resource == null
-            || request.resource.data.studentNumber == resource.data.studentNumber)
+            || request.resource.data.admissionNumber == resource.data.admissionNumber)
         && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && request.resource.data.offence is string
         && request.resource.data.offence.size() >= 1
@@ -22,11 +22,11 @@
 
     // Visible cases; staff and the student's own linked account; not listable.
     match /student_discipline/{key} {
-      allow get: if isRecordsStaff() || viewsStudentKey(key);
+      allow get: if isRecordsStaff() || viewsAdmissionKey(key);
       allow create, update: if isRegistrarWriter()
         && request.resource.data.keys().hasOnly(
-             ['studentNumber', 'cases', 'updatedBy', 'updatedAt'])
-        && request.resource.data.studentNumber is string
+             ['admissionNumber', 'cases', 'updatedBy', 'updatedAt'])
+        && request.resource.data.admissionNumber is string
         && request.resource.data.get('cases', {}) is map
         && isFeeStamp();
       allow delete: if false;
@@ -34,11 +34,11 @@
 
     // Staff and the student's own linked account; not listable.
     match /student_placements/{key} {
-      allow get: if isRecordsStaff() || viewsStudentKey(key);
+      allow get: if isRecordsStaff() || viewsAdmissionKey(key);
       allow create, update: if isRegistrarWriter()
         && request.resource.data.keys().hasOnly(
-             ['studentNumber', 'placements', 'updatedBy', 'updatedAt'])
-        && request.resource.data.studentNumber is string
+             ['admissionNumber', 'placements', 'updatedBy', 'updatedAt'])
+        && request.resource.data.admissionNumber is string
         && request.resource.data.get('placements', {}) is map
         && isFeeStamp();
       allow delete: if false;
@@ -46,12 +46,12 @@
 
     // Staff and the student's own linked account; only staff search.
     match /student_attendance/{key} {
-      allow get: if isRecordsStaff() || viewsStudentKey(key);
+      allow get: if isRecordsStaff() || viewsAdmissionKey(key);
       allow list: if isRegistrarDuty() || isPrincipalLevel();
       allow create, update: if isRegistrarWriter()
         && request.resource.data.keys().hasOnly(
-             ['studentNumber', 'units', 'updatedBy', 'updatedAt'])
-        && request.resource.data.studentNumber is string
+             ['admissionNumber', 'units', 'updatedBy', 'updatedAt'])
+        && request.resource.data.admissionNumber is string
         && request.resource.data.get('units', {}) is map
         && isFeeStamp();
       allow delete: if false;

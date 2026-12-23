@@ -1,7 +1,7 @@
 part of 'student_reentry_repository.dart';
 
 extension StudentReentryRepositoryRecordsOf on StudentReentryRepository {
-  /// Every record of one person (one per student number), oldest first.
+  /// Every record of one person (one per admission number), oldest first.
   Future<List<StudentRecord>> recordsOf(String personId) async {
     try {
       final byPerson =

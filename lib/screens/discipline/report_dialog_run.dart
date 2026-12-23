@@ -18,9 +18,9 @@ extension _ReportDialogStateRun on _ReportDialogState {
   }
 
   Future<void> _find() => _run(() async {
-        final problem = StudentNumber.basicError(_number.text);
+        final problem = AdmissionNumber.basicError(_number.text);
         if (problem != null) throw UnknownFailure(problem);
-        _student = await StudentRepository().findByStudentNumber(_number.text);
+        _student = await StudentRepository().findByAdmissionNumber(_number.text);
         if (_student == null) {
           throw const UnknownFailure('No student has this number.');
         }
@@ -31,7 +31,7 @@ extension _ReportDialogStateRun on _ReportDialogState {
     if (student == null || !_form.currentState!.validate()) return;
     await _run(() async {
       await widget.repository.submit(
-        studentNumber: student.studentNumber,
+        admissionNumber: student.admissionNumber,
         studentName: student.name,
         date: _date.text,
         offence: _offence.text.trim(),

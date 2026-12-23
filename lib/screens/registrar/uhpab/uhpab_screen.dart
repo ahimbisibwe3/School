@@ -15,7 +15,7 @@ import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/coursework/open_result_document.dart';
 
 part 'uhpab_actions.dart';
-part 'uhpab_screen_student_number.dart';
+part 'uhpab_screen_admission_number.dart';
 part 'uhpab_screen_documents.dart';
 
 /// UHPAB marks and documents; Registrar edits.
@@ -29,7 +29,7 @@ class UhpabScreen extends StatefulWidget {
 
 class _UhpabScreenState extends State<UhpabScreen> {
   final _repository = UhpabRepository();
-  late final _results = _repository.watch(_studentNumber);
+  late final _results = _repository.watch(_admissionNumber);
   late final bool _canEdit =
       context.read<AuthProvider>().hasRegistrarDuty;
   bool _busy = false;
@@ -56,7 +56,7 @@ class _UhpabScreenState extends State<UhpabScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                '${widget.student.name} · $_studentNumber',
+                '${widget.student.name} · $_admissionNumber',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const Text(

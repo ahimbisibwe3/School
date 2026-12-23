@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_failure.dart';
-import '../../../core/utils/student_number.dart';
-import '../../../core/utils/student_number_suggester.dart';
+import '../../../core/utils/admission_number.dart';
+import '../../../core/utils/admission_number_suggester.dart';
 import '../../../data/models/intake.dart';
 import '../../../data/models/reentry.dart';
 import '../../../data/models/student_record.dart';
@@ -19,7 +19,7 @@ import 'reentry_form.dart';
 part 'reentry_sheet_screen_s.dart';
 part 'reentry_sheet_screen_submit.dart';
 
-/// The re-entry sheet: a held student gets a new record and student number.
+/// The re-entry sheet: a held student gets a new record and admission number.
 /// For a pushback the reason is pre-filled from what publishing logged, the
 /// set is the next junior one (15 becomes 15.5) and the intake is the one with
 /// the junior set. The Registrar types or confirms the intake, set, class and

@@ -3,7 +3,7 @@
     //
     // A student signs in with a username, admission number, email or Google.
     // student_links/{uid} (written only by the Worker, at activation) ties
-    // that account to one student number. There is no separate PIN: a Registrar
+    // that account to one admission number. There is no separate PIN: a Registrar
     // reset or block deletes the link, so a link means a live account.
     //
     // A guardian signs in with the student's admission number, full names and
@@ -29,11 +29,11 @@
       return request.auth != null && exists(studentLinkPath());
     }
 
-    /// The account tied to this student (key = StudentNumber.bioKey, the id of
-    /// student_numbers and of the per-student records). Use for WRITES.
-    function studentLinked(studentKey) {
+    /// The account tied to this student (key = AdmissionNumber.bioKey, the id of
+    /// admission_numbers and of the per-student records). Use for WRITES.
+    function studentLinked(admissionKey) {
       return hasStudentSession()
-        && get(studentLinkPath()).data.studentKey == studentKey;
+        && get(studentLinkPath()).data.admissionKey == admissionKey;
     }
 
     /// The same, by the id of the `students` record.
@@ -55,9 +55,9 @@
     }
 
     /// Read-only: the student's own account, or that student's guardian.
-    function viewsStudentKey(studentKey) {
-      return studentLinked(studentKey)
-        || (guardianLive() && guardianKey() == studentKey);
+    function viewsAdmissionKey(admissionKey) {
+      return studentLinked(admissionKey)
+        || (guardianLive() && guardianKey() == admissionKey);
     }
 
     function viewsStudentId(studentId) {

@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/student_record.dart';
 import '../models/student_status.dart';
 import '../models/uhpab.dart';
@@ -25,7 +25,7 @@ Future<List<String>> graduationBlockers(
   }
   final owed = <String>[];
   for (final fee in await (fees ?? FeeRepository()).recordsForStudent(
-    student.studentNumber,
+    student.admissionNumber,
   )) {
     if (fee.balance > 0) owed.add('Year ${fee.year}, Semester ${fee.semester}');
   }
@@ -39,7 +39,7 @@ Future<List<String>> graduationBlockers(
       .get();
   final results = await db
       .collection('uhpab_results')
-      .doc(StudentNumber.bioKey(student.studentNumber))
+      .doc(AdmissionNumber.bioKey(student.admissionNumber))
       .get();
   final ledger = AttemptsLedger.merge(
     stored: [for (final d in sittings.docs) UhpabAttempt.fromMap(d.data())],

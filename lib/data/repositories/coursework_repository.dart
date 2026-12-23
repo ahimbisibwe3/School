@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/app_failure.dart';
 import '../models/pending_action.dart';
 import '../services/verification_gate.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/coursework.dart';
 import '../services/connectivity_guard.dart';
 
@@ -25,18 +25,18 @@ class CourseworkRepository {
   /// Students handled per batch: two writes each, under Firestore's 500.
   static const _batchSize = 200;
 
-  Future<List<CourseworkEntry>> forStudent(String studentNumber) async =>
-      _sorted(await _fetch('studentNumber', studentNumber));
+  Future<List<CourseworkEntry>> forStudent(String admissionNumber) async =>
+      _sorted(await _fetch('admissionNumber', admissionNumber));
 
   /// What the student sees, newest class first.
-  Stream<List<CourseworkEntry>> watchPublished(String studentNumber) =>
-      _results(studentNumber).snapshots().map((snapshot) {
+  Stream<List<CourseworkEntry>> watchPublished(String admissionNumber) =>
+      _results(admissionNumber).snapshots().map((snapshot) {
         final subjects = snapshot.data()?['subjects'] as Map? ?? const {};
         return _sorted([
           for (final entry in subjects.entries)
             CourseworkEntry.fromMap({
               ...Map<String, dynamic>.from(entry.value as Map),
-              'studentNumber': studentNumber,
+              'admissionNumber': admissionNumber,
               'subjectId': entry.key as String,
               'published': true,
             }),

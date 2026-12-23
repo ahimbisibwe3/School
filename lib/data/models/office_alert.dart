@@ -17,7 +17,7 @@ class OfficeAlert {
   final Office from;
   final Office to;
 
-  /// The student number or payment code of the student's shared records.
+  /// The admission number or payment code of the student's shared records.
   final String key;
   final String summary;
   final String byName;

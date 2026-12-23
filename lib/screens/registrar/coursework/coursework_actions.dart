@@ -14,7 +14,7 @@ extension _CourseworkActions on _CourseworkScreenState {
     }
     final subject = _subject!;
     return CourseworkEntry(
-      studentNumber: row.studentNumber,
+      admissionNumber: row.admissionNumber,
       subjectId: subject.id,
       subjectName: subject.name,
       programType: subject.programType.name,

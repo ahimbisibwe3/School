@@ -1,7 +1,7 @@
 // Gatekeeper for a private R2 bucket. PUT/GET/DELETE
 // /files/subjects/{subjectId}/content/{name} and
 // /files/public/{uid}/{postId}/{name}; UHPAB in uhpab.js. Auth: Bearer ID
-// token (staff, tutors, and students with a linked account). No endpoint accepts a bare student number. Staff and tutor records
+// token (staff, tutors, and students with a linked account). No endpoint accepts a bare admission number. Staff and tutor records
 // are read as the caller, so rules apply; a linked student account is read
 // with the service account only.
 

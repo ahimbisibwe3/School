@@ -19,7 +19,7 @@ class StudentFee {
   final String id;
   final String paymentNumber;
   /// Empty until the student has been given one.
-  final String studentNumber;
+  final String admissionNumber;
   final String name;
   final ProgramType programType;
   final int year;
@@ -34,7 +34,7 @@ class StudentFee {
   const StudentFee({
     required this.id,
     required this.paymentNumber,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.name,
     required this.programType,
     required this.year,
@@ -73,7 +73,7 @@ class StudentFee {
     return StudentFee(
       id: id,
       paymentNumber: data['paymentNumber'] as String,
-      studentNumber: data['studentNumber'] as String,
+      admissionNumber: data['admissionNumber'] as String,
       name: data['name'] as String,
       programType: ProgramType.values.byName(data['programType'] as String),
       year: data['year'] as int,

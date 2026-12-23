@@ -7,15 +7,15 @@ import '../../data/repositories/discipline_repository.dart';
 
 /// Shown only if there are cases.
 class DisciplineTile extends StatefulWidget {
-  final String studentNumber;
-  const DisciplineTile({super.key, required this.studentNumber});
+  final String admissionNumber;
+  const DisciplineTile({super.key, required this.admissionNumber});
 
   @override
   State<DisciplineTile> createState() => _DisciplineTileState();
 }
 
 class _DisciplineTileState extends State<DisciplineTile> {
-  late final _cases = DisciplineRepository().watchVisible(widget.studentNumber);
+  late final _cases = DisciplineRepository().watchVisible(widget.admissionNumber);
 
   @override
   Widget build(BuildContext context) {

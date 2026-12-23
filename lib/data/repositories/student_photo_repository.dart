@@ -6,7 +6,7 @@ import '../../core/errors/app_failure.dart';
 import '../services/connectivity_guard.dart';
 import 'profile_repository.dart';
 
-/// A student's own daily photo (`student_profiles/{studentKey}`). The official
+/// A student's own daily photo (`student_profiles/{admissionKey}`). The official
 /// photo is separate: see StudentBioRepository.
 class StudentPhoto {
   final Uint8List? bytes;

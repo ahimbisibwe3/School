@@ -27,7 +27,7 @@ const {
 
 describe('Phase A: ownership split', () => {
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
-  const newStudent = (extra = {}) => ({ studentNumber: 'N1', name: 'New', status: 'active', intake: 'JULY26', ...extra });
+  const newStudent = (extra = {}) => ({ admissionNumber: 'N1', name: 'New', status: 'active', intake: 'JULY26', ...extra });
 
   it('the principal, deputy and registrar (or an assistant, see Phase 5) suspend tutors; nobody else does', async () => {
     await assertSucceeds(updateDoc(doc(as('principal1'), 'tutors/tutor1'), { status: 'suspended' }));
@@ -129,7 +129,7 @@ describe('Phase A: ownership split', () => {
 
   it('a record with the old "terminated" status can still be edited', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
-      await admitStudent(doc(ctx.firestore(), 'students/old1'), { studentNumber: 'O1', name: 'Old', status: 'terminated' });
+      await admitStudent(doc(ctx.firestore(), 'students/old1'), { admissionNumber: 'O1', name: 'Old', status: 'terminated' });
     });
     await assertSucceeds(updateDoc(doc(as('registrar1'), 'students/old1'), { name: 'Renamed' }));
     await assertFails(updateDoc(doc(as('registrar1'), 'students/stu1'), { status: 'terminated' }));

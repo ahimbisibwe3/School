@@ -2,7 +2,7 @@ part of 'admission.dart';
 
 /// The admission letter: what the Registrar entered when admitting.
 class AdmissionLetter {
-  final String studentNumber;
+  final String admissionNumber;
   final String semester;
   final String className;
   final String startDate;
@@ -11,7 +11,7 @@ class AdmissionLetter {
   final String schoolInfo;
 
   const AdmissionLetter({
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.semester,
     required this.className,
     required this.startDate,
@@ -22,7 +22,7 @@ class AdmissionLetter {
 
   factory AdmissionLetter.fromJson(Map<String, dynamic> data) =>
       AdmissionLetter(
-        studentNumber: data['studentNumber'] as String? ?? '',
+        admissionNumber: data['admissionNumber'] as String? ?? '',
         semester: data['semester'] as String? ?? '',
         className: data['className'] as String? ?? '',
         startDate: data['startDate'] as String? ?? '',

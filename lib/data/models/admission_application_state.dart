@@ -14,7 +14,7 @@ class ApplicationState {
   /// Why the application was not accepted; empty otherwise.
   final String reason;
 
-  /// The student number, once admitted.
+  /// The admission number, once admitted.
   final String admittedNumber;
   final InterviewOutcome? interview;
   final AdmissionLetter? admission;

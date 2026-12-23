@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { studentKey } from '../src/student_account.js';
+import { admissionKey } from '../src/student_account.js';
 
 const env = { FIREBASE_PROJECT_ID: 'test-project', STUDENT_PIN_KEY: 'test-pin-key' };
 
@@ -7,10 +7,10 @@ const now = () => Math.floor(Date.now() / 1000);
 
 const NUMBER = 'ADM-JULY26-DNE-024';
 
-const KEY = studentKey(NUMBER);
+const KEY = admissionKey(NUMBER);
 
 const baseDocs = () => ({
-  'students/s1': { name: 'Mary Anne Banda', studentNumber: NUMBER, programType: 'dne', status: 'active' },
+  'students/s1': { name: 'Mary Anne Banda', admissionNumber: NUMBER, programType: 'dne', status: 'active' },
   [`student_bio/${KEY}`]: { dateOfBirth: '2001-05-14' },
   'staff/reg': { status: 'active', role: 'registrar' },
   'staff/tutorish': { status: 'active', role: 'bursar' },
@@ -62,7 +62,7 @@ const get = () => new Request('https://worker.example/x', {
   headers: { Authorization: 'Bearer token' },
 });
 
-const good = { studentNumber: NUMBER, fullNames: 'Mary Anne Banda', dateOfBirth: '2001-05-14' };
+const good = { admissionNumber: NUMBER, fullNames: 'Mary Anne Banda', dateOfBirth: '2001-05-14' };
 
 async function failsWith(promise, status) {
   await assert.rejects(promise, (e) => e.status === status);
@@ -71,7 +71,7 @@ async function failsWith(promise, status) {
 // A student account already tied to its number (what activation leaves behind).
 const link = (w, uid = 'uid-1') => {
   w.store.set(`student_links/${uid}`, {
-    studentId: 's1', studentNumber: NUMBER, studentKey: KEY, linkedAt: new Date(),
+    studentId: 's1', admissionNumber: NUMBER, admissionKey: KEY, linkedAt: new Date(),
   });
   w.store.set(`student_link_owners/${KEY}`, { uid });
 };

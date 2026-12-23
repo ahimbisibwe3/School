@@ -25,7 +25,7 @@ class _StudentDisciplineScreenState extends State<StudentDisciplineScreen> {
     final student = context.read<StudentProvider>().currentStudent;
     return student == null
         ? null
-        : DisciplineRepository().watchVisible(student.studentNumber);
+        : DisciplineRepository().watchVisible(student.admissionNumber);
   }
 
   @override

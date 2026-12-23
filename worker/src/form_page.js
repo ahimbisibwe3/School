@@ -51,7 +51,7 @@ $('open').onclick=function(){
   .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error||j.message||'Could not open.');e.gone=r.status===410;throw e}return j})})
   .then(function(d){
     history.replaceState(null,'',location.pathname);
-    $('name').textContent=d.name;$('num').textContent=d.studentNumber;
+    $('name').textContent=d.name;$('num').textContent=d.admissionNumber;
     $('email').textContent=d.email||'';$('phone').textContent=d.phone||'';
     if(!d.email){$('emailT').classList.add('hide');$('email').classList.add('hide')}
     if(!d.phone){$('phoneT').classList.add('hide');$('phone').classList.add('hide')}

@@ -10,7 +10,7 @@ import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/placement/placement_card.dart';
 import 'placement_dialog.dart';
 
-part 'placements_screen_student_number.dart';
+part 'placements_screen_admission_number.dart';
 
 /// Clinical placements; Registrar edits.
 class PlacementsScreen extends StatefulWidget {
@@ -23,7 +23,7 @@ class PlacementsScreen extends StatefulWidget {
 
 class _PlacementsScreenState extends State<PlacementsScreen> {
   final _repository = PlacementRepository();
-  late final _placements = _repository.watch(_studentNumber);
+  late final _placements = _repository.watch(_admissionNumber);
   late final bool _canEdit =
       context.read<AuthProvider>().hasRegistrarDuty;
 
@@ -55,7 +55,7 @@ class _PlacementsScreenState extends State<PlacementsScreen> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
             children: [
               Text(
-                '${widget.student.name} · $_studentNumber',
+                '${widget.student.name} · $_admissionNumber',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 12),

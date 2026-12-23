@@ -4,7 +4,7 @@ import 'discipline_report.dart';
 import 'student_record.dart';
 
 /// The figures of a discipline report. Plain counts only: no names, no
-/// student numbers and no offence text leave the Registrar's records.
+/// admission numbers and no offence text leave the Registrar's records.
 class DisciplineFigures {
   DisciplineFigures._();
 
@@ -30,11 +30,11 @@ class DisciplineFigures {
 
     final perStudent = <String, int>{};
     for (final c in inPeriod) {
-      perStudent[c.studentNumber] = (perStudent[c.studentNumber] ?? 0) + 1;
+      perStudent[c.admissionNumber] = (perStudent[c.admissionNumber] ?? 0) + 1;
     }
     final enrolled = {
       for (final s in students)
-        if (s.isEnrolled) s.studentNumber,
+        if (s.isEnrolled) s.admissionNumber,
     };
 
     return {

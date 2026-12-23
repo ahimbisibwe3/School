@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/constants/academic_structure.dart';
-import '../../core/utils/student_number.dart';
-import '../../core/utils/student_number_suggester.dart';
+import '../../core/utils/admission_number.dart';
+import '../../core/utils/admission_number_suggester.dart';
 import '../../data/repositories/student_repository.dart';
 
 /// Warns, without blocking, when a typed number does not start like the
@@ -15,14 +15,14 @@ Future<bool> confirmNumberPrefix(
 }) async {
   String? usual;
   try {
-    usual = StudentNumberSuggester.classPrefix(
+    usual = AdmissionNumberSuggester.classPrefix(
       await repository.numbersInClass(intake, track),
     );
   } catch (_) {
     return true;
   }
   if (usual == null ||
-      StudentNumber.normalize(number).startsWith(usual) ||
+      AdmissionNumber.normalize(number).startsWith(usual) ||
       !context.mounted) {
     return true;
   }
@@ -32,7 +32,7 @@ Future<bool> confirmNumberPrefix(
       title: const Text('Different from the others?'),
       content: Text(
         'Other students in this class start with $usual. '
-        '${StudentNumber.normalize(number)} does not.',
+        '${AdmissionNumber.normalize(number)} does not.',
       ),
       actions: [
         TextButton(

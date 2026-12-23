@@ -6,7 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/errors/app_failure.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../data/models/office_alert.dart';
 import '../../../data/models/student_contact.dart';
 import '../../../data/repositories/student_contact_repository.dart';
@@ -19,10 +19,10 @@ part 'student_account_section_code_dialog.dart';
 /// The Registrar's and Principal level's controls for a student's sign-in:
 /// issue the one-time activation code for the admission form, reset the
 /// account (new code), block it, make the sign-in email follow the email on
-/// the student's record, or move it to another student number.
+/// the student's record, or move it to another admission number.
 class StudentAccountSection extends StatelessWidget {
-  final String studentNumber;
-  const StudentAccountSection({super.key, required this.studentNumber});
+  final String admissionNumber;
+  const StudentAccountSection({super.key, required this.admissionNumber});
 
   @override
   Widget build(BuildContext context) => Wrap(

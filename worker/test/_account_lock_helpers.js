@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { deviceCode, recordKind, resetDevice } from '../src/account_kind.js';
-import { studentKey } from '../src/student_account.js';
+import { admissionKey } from '../src/student_account.js';
 import { keyedHash } from '../src/device_common.js';
 
 const env = {
@@ -15,16 +15,16 @@ const NUMBER = 'ADM-JULY26-DNE-024';
 
 const NEXT = 'ADM-JAN27-DNE-003';
 
-const KEY = studentKey(NUMBER);
+const KEY = admissionKey(NUMBER);
 
 const DEVICE = 'device-0001';
 
 const code = async () => deviceCode(await keyedHash(env, 'device', DEVICE));
 
 const baseDocs = () => ({
-  'students/s1': { name: 'Mary Anne Banda', studentNumber: NUMBER, setNumber: 6 },
+  'students/s1': { name: 'Mary Anne Banda', admissionNumber: NUMBER, setNumber: 6 },
   [`student_bio/${KEY}`]: { dateOfBirth: '2001-05-14' },
-  'student_fees/f1': { studentNumber: NUMBER, paymentNumber: 'PAY1' },
+  'student_fees/f1': { admissionNumber: NUMBER, paymentNumber: 'PAY1' },
   'staff/reg': { status: 'active', role: 'registrar' },
   'staff/boss': { status: 'active', role: 'principal' },
   'staff/burs': { status: 'active', role: 'bursar' },
@@ -86,13 +86,13 @@ const reset = async (w, uid) => {
 };
 
 const link = (w) => {
-  w.store.set('student_links/uid-1', { studentId: 's1', studentNumber: NUMBER, studentKey: KEY });
+  w.store.set('student_links/uid-1', { studentId: 's1', admissionNumber: NUMBER, admissionKey: KEY });
   w.store.set(`student_link_owners/${KEY}`, { uid: 'uid-1' });
 };
 
 const reenter = (w) => {
   w.store.set('students/s1', { ...w.store.get('students/s1'), movedTo: NEXT, movedToId: 's2' });
-  w.store.set('students/s2', { name: 'Mary Anne Banda', studentNumber: NEXT });
+  w.store.set('students/s2', { name: 'Mary Anne Banda', admissionNumber: NEXT });
 };
 
 export {

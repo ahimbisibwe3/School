@@ -1,6 +1,6 @@
     // --- UHPAB sittings --- The attempts ledger: one entry per UHPAB sitting
     // of one paper, under the person's ID, so it follows the person when a
-    // pushback or a return from leave gives a new student number. An entry
+    // pushback or a return from leave gives a new admission number. An entry
     // is a pass, a fail or a missed paper. A pass or fail uses an attempt (it
     // carries `attempt`, 1 or more) and a mark; a missed paper uses none and
     // has neither. The entry's ID is `<subjectId>_<sitting>`, where `sitting`
@@ -10,19 +10,19 @@
     // Registrar, assistants and Principal read; students do not.
     match /uhpab_attempts/{personId}/sittings/{entryId} {
       function sittingKeysOk(d) {
-        return d.keys().hasOnly(['personId', 'studentNumber', 'subjectId', 'subjectName',
+        return d.keys().hasOnly(['personId', 'admissionNumber', 'subjectId', 'subjectName',
                  'year', 'semester', 'sitting', 'sittingYear',
                  'sittingSemester', 'outcome', 'mark', 'attempt',
                  'published', 'corrected', 'updatedBy', 'updatedAt'])
-          && d.keys().hasAll(['personId', 'studentNumber', 'subjectId', 'subjectName',
+          && d.keys().hasAll(['personId', 'admissionNumber', 'subjectId', 'subjectName',
                  'year', 'semester', 'sitting', 'sittingYear',
                  'sittingSemester', 'outcome', 'updatedBy', 'updatedAt']);
       }
 
       function sittingShapeOk(d) {
         return d.personId is string && d.personId == personId
-          && d.studentNumber is string
-          && d.studentNumber.size() >= 3 && d.studentNumber.size() <= 30
+          && d.admissionNumber is string
+          && d.admissionNumber.size() >= 3 && d.admissionNumber.size() <= 30
           && d.subjectId is string
           && d.subjectId.size() >= 1 && d.subjectId.size() <= 100
           && d.subjectName is string

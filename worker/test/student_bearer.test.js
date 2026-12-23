@@ -58,10 +58,10 @@ describe('student Bearer: subject files', () => {
     assert.equal(await status('/files/subjects/anatomy/content/b.pdf',
       { method: 'PUT', headers: pinned('s1'), body: 'x' }), 403);
   });
-  it('ignores a typed student number when signed in', async () => {
+  it('ignores a typed admission number when signed in', async () => {
     // s2 is midwifery; the header names a nursing student. The link decides.
     assert.equal(await status(FILE,
-      { headers: { ...pinned('s2'), 'X-Student-Number': num('001') } }), 403);
+      { headers: { ...pinned('s2'), 'X-Admission-Number': num('001') } }), 403);
   });
   it('gives no access to an account with no link and no staff or tutor record', async () => {
     assert.equal(await status(FILE, { headers: pinned('stranger') }), 403);
@@ -93,7 +93,7 @@ describe('student Bearer: UHPAB results', () => {
     assert.deepEqual(userTokenReads, []);
   });
   it('ignores a typed number: another student\u2019s results never come back', async () => {
-    const res = await results(pinned('s1'), { studentNumber: num('002') });
+    const res = await results(pinned('s1'), { admissionNumber: num('002') });
     assert.deepEqual((await res.json()).units.map((u) => u.mark), [61]);
   });
   it('refuses no link or a student who is not active', async () => {

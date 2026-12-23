@@ -18,12 +18,12 @@ class StudentUhpabScreen extends StatefulWidget {
 }
 
 class _StudentUhpabScreenState extends State<StudentUhpabScreen> {
-  late final String? _studentNumber =
-      context.read<StudentProvider>().currentStudent?.studentNumber;
+  late final String? _admissionNumber =
+      context.read<StudentProvider>().currentStudent?.admissionNumber;
   late Future<UhpabResults>? _results = _load();
 
   Future<UhpabResults>? _load() =>
-      _studentNumber == null ? null : UhpabService().forStudent();
+      _admissionNumber == null ? null : UhpabService().forStudent();
 
   void _reload() => setState(() => _results = _load());
 
@@ -91,7 +91,7 @@ class _StudentUhpabScreenState extends State<StudentUhpabScreen> {
                     title: Text(document.title),
                     trailing: const Icon(Icons.download),
                     onTap: () =>
-                        openResultDocument(context, _studentNumber!, document),
+                        openResultDocument(context, _admissionNumber!, document),
                   ),
                 ),
             ],

@@ -22,7 +22,7 @@ extension _ReentrySheetScreenStateSubmit on _ReentrySheetScreenState {
     final confirmed = await confirmReentry(
       context,
       student: _s,
-      number: StudentNumber.normalize(_number.text),
+      number: AdmissionNumber.normalize(_number.text),
       set: set,
       year: year,
       semester: semester,

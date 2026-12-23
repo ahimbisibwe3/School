@@ -66,7 +66,7 @@ extension AuthProviderReapply on AuthProvider {
   }
 
   /// A student's new email sign-in, with a verification link. Nothing is
-  /// linked to a student number yet: the student steps follow. A failed
+  /// linked to an admission number yet: the student steps follow. A failed
   /// verification email is not fatal; the verify screen can send it again.
   Future<void> registerStudentAccount({
     required String email,

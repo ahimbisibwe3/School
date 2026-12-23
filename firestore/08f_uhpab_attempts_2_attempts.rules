@@ -1,5 +1,5 @@
     // The papers UHPAB registered the student for in one semester, under the
-    // student number, with the semester named by its start date in the
+    // admission number, with the semester named by its start date in the
     // calendar. One per semester and kept, because results come back after the
     // next semester has begun and a registered paper with no result is missed.
     // The Registrar ticks the papers from a pre-filled list; saving replaces
@@ -10,15 +10,15 @@
       allow read: if isRegistrarDuty() || isPrincipalLevel();
 
       allow create, update: if isRegistrarWriter()
-        && request.resource.data.keys().hasOnly(['studentNumber',
+        && request.resource.data.keys().hasOnly(['admissionNumber',
              'semesterKey', 'sittingYear', 'sittingSemester', 'papers',
              'updatedBy', 'updatedAt'])
-        && request.resource.data.keys().hasAll(['studentNumber',
+        && request.resource.data.keys().hasAll(['admissionNumber',
              'semesterKey', 'sittingYear', 'sittingSemester', 'papers',
              'updatedBy', 'updatedAt'])
-        && request.resource.data.studentNumber is string
-        && request.resource.data.studentNumber.size() >= 3
-        && request.resource.data.studentNumber.size() <= 30
+        && request.resource.data.admissionNumber is string
+        && request.resource.data.admissionNumber.size() >= 3
+        && request.resource.data.admissionNumber.size() <= 30
         && request.resource.data.semesterKey == semesterKey
         && semesterKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && request.resource.data.sittingYear is int
@@ -43,19 +43,19 @@
 
       allow create: if isRegistrarWriter()
         && request.resource.data.keys().hasOnly(['kind', 'personId',
-             'studentNumber', 'studentName', 'semesterKey', 'reason',
+             'admissionNumber', 'studentName', 'semesterKey', 'reason',
              'createdBy', 'createdAt'])
         && request.resource.data.keys().hasAll(['kind', 'personId',
-             'studentNumber', 'studentName', 'semesterKey', 'reason',
+             'admissionNumber', 'studentName', 'semesterKey', 'reason',
              'createdBy', 'createdAt'])
         && request.resource.data.kind in ['missed', 'pushback', 'termination',
              'completed', 'retake']
         && request.resource.data.personId is string
         && request.resource.data.personId.size() >= 1
         && request.resource.data.personId.size() <= 100
-        && request.resource.data.studentNumber is string
-        && request.resource.data.studentNumber.size() >= 3
-        && request.resource.data.studentNumber.size() <= 30
+        && request.resource.data.admissionNumber is string
+        && request.resource.data.admissionNumber.size() >= 3
+        && request.resource.data.admissionNumber.size() <= 30
         && request.resource.data.studentName is string
         && request.resource.data.studentName.size() >= 1
         && request.resource.data.studentName.size() <= 150

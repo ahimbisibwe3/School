@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/errors/app_failure.dart';
-import '../../../core/utils/student_number.dart';
-import '../../../core/utils/student_number_suggester.dart';
+import '../../../core/utils/admission_number.dart';
+import '../../../core/utils/admission_number_suggester.dart';
 import '../../../data/models/admission.dart';
 import '../../../data/models/circular_semester_dates.dart';
 import '../../../data/models/semester_end.dart';
@@ -21,7 +21,7 @@ import '../../../data/repositories/student_repository.dart';
 import '../../../data/services/admission_api.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/forms/app_text_field.dart';
-import '../student_number_prefix_check.dart';
+import '../admission_number_prefix_check.dart';
 import 'admission_letter_form.dart';
 
 part 'admit_applicant_screen_track_label.dart';

@@ -43,7 +43,7 @@ extension DisciplineReportRepositoryDecideById on DisciplineReportRepository {
         'decidedAt': FieldValue.serverTimestamp(),
       })
       ..set(_firestore.collection('discipline_cases').doc(item.id), {
-        'studentNumber': item.studentNumber,
+        'admissionNumber': item.admissionNumber,
         ...item.toStudentMap(),
         'visible': item.visible,
         ...stamp,
@@ -51,15 +51,15 @@ extension DisciplineReportRepositoryDecideById on DisciplineReportRepository {
       ..set(
         _firestore
             .collection('student_discipline')
-            .doc(StudentNumber.bioKey(item.studentNumber)),
+            .doc(AdmissionNumber.bioKey(item.admissionNumber)),
         {
-          'studentNumber': item.studentNumber,
+          'admissionNumber': item.admissionNumber,
           'cases': {item.id: item.toStudentMap()},
           ...stamp,
         },
         SetOptions(
           mergeFields: [
-            'studentNumber',
+            'admissionNumber',
             FieldPath(['cases', item.id]),
             'updatedBy',
             'updatedAt',

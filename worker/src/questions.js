@@ -33,7 +33,7 @@ export async function askQuestion(request, env, tools) {
   const claims = await caller(request, env, tools);
   const link = await studentLink(env, claims.sub, tools.read);
   if (!link) throw new HttpError(403, 'Only students can ask questions.');
-  const { student, studentKey } = await studentSession(env, claims, link, tools.read);
+  const { student, admissionKey } = await studentSession(env, claims, link, tools.read);
   if (!STUDYING.includes(student.status)) throw new HttpError(403, 'You do not have access.');
 
   const body = await jsonBody(request);
@@ -50,7 +50,7 @@ export async function askQuestion(request, env, tools) {
 
   const day = kampalaDay();
   const used = await tools.increment(
-    env, `claim_attempts/question_${studentKey}_${day}`, 'failures', 1);
+    env, `claim_attempts/question_${admissionKey}_${day}`, 'failures', 1);
   if (used > DAILY_QUESTIONS) {
     throw new HttpError(429,
       `You have asked ${DAILY_QUESTIONS} questions today. Try again tomorrow.`);
@@ -59,7 +59,7 @@ export async function askQuestion(request, env, tools) {
   const id = crypto.randomUUID();
   const topic = item.topic || '';
   await tools.createDocument(env, 'student_questions', id, {
-    studentKey,
+    admissionKey,
     studentName: student.name || 'Student',
     subjectId: item.subjectId,
     topic,

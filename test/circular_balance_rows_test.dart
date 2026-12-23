@@ -8,7 +8,7 @@ StudentFee fee(String code, String name, int year, int semester, int owed) =>
     StudentFee(
       id: StudentFee.idFor(code, year, semester),
       paymentNumber: code,
-      studentNumber: '',
+      admissionNumber: '',
       name: name,
       programType: ProgramType.diplomaDirectNursing,
       year: year,

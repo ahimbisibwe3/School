@@ -17,12 +17,12 @@ extension FeeStatusSync on FeeRepository {
   }
 
   /// The summary of each person among [records]: doc id (bio key of the
-  /// student number, else the payment code) and statuses.
+  /// admission number, else the payment code) and statuses.
   static Map<String, FeeSummary> summaries(List<StudentFee> records) {
     final statuses = <String, Map<String, String>>{};
     for (final fee in records) {
-      final key = fee.studentNumber.isNotEmpty
-          ? StudentNumber.bioKey(fee.studentNumber)
+      final key = fee.admissionNumber.isNotEmpty
+          ? AdmissionNumber.bioKey(fee.admissionNumber)
           : fee.paymentNumber;
       (statuses[key] ??= {})[semesterKey(fee.year, fee.semester)] =
           fee.status.name;

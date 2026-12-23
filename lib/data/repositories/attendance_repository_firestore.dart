@@ -7,8 +7,8 @@ extension AttendanceRepositoryFirestore on AttendanceRepository {
       _firestore.collection('student_attendance');
 
   /// One student's attendance, newest class first.
-  Stream<List<Attendance>> watch(String studentNumber) =>
-      _records.doc(StudentNumber.bioKey(studentNumber)).snapshots().map((snapshot) {
+  Stream<List<Attendance>> watch(String admissionNumber) =>
+      _records.doc(AdmissionNumber.bioKey(admissionNumber)).snapshots().map((snapshot) {
         final units = snapshot.data()?['units'] as Map? ?? const {};
         return Attendance.sorted([
           for (final e in units.entries)
@@ -16,7 +16,7 @@ extension AttendanceRepositoryFirestore on AttendanceRepository {
         ]);
       });
 
-  /// Everyone with attendance in a course unit, by student number. Staff only.
+  /// Everyone with attendance in a course unit, by admission number. Staff only.
   Future<Map<String, Attendance>> forSubject(String subjectId) async {
     try {
       final found = await _records
@@ -27,7 +27,7 @@ extension AttendanceRepositoryFirestore on AttendanceRepository {
           .get();
       return {
         for (final d in found.docs)
-          d.data()['studentNumber'] as String: Attendance.fromMap(
+          d.data()['admissionNumber'] as String: Attendance.fromMap(
             subjectId,
             (d.data()['units'] as Map)[subjectId] as Map,
           ),

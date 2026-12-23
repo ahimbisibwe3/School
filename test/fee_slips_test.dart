@@ -9,7 +9,7 @@ import 'package:school_app/data/models/student_fee.dart';
 const _fee = StudentFee(
   id: 'PN12345_Y1S1',
   paymentNumber: 'PN12345',
-  studentNumber: '',
+  admissionNumber: '',
   name: 'Mary Achieng',
   programType: ProgramType.certificateNursing,
   year: 1,

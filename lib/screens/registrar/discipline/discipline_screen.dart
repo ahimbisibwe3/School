@@ -20,7 +20,7 @@ class DisciplineScreen extends StatefulWidget {
 
 class _DisciplineScreenState extends State<DisciplineScreen> {
   final _repository = DisciplineRepository();
-  late final _cases = _repository.watch(widget.student.studentNumber);
+  late final _cases = _repository.watch(widget.student.admissionNumber);
 
   /// The dialog saves, so that nothing typed is lost if saving fails.
   Future<void> _edit([DisciplineCase? item]) async {
@@ -29,7 +29,7 @@ class _DisciplineScreenState extends State<DisciplineScreen> {
       barrierDismissible: false,
       builder: (_) => CaseDialog(
         repository: _repository,
-        studentNumber: widget.student.studentNumber,
+        admissionNumber: widget.student.admissionNumber,
         item: item,
       ),
     );
@@ -67,7 +67,7 @@ class _DisciplineScreenState extends State<DisciplineScreen> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
             children: [
               Text(
-                '${widget.student.name} · ${widget.student.studentNumber}',
+                '${widget.student.name} · ${widget.student.admissionNumber}',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 12),

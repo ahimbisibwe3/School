@@ -4,7 +4,7 @@ extension _StudentClaimViewStateSubmit on _StudentClaimViewState {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     await context.read<StudentProvider>().submitLink(
-      studentNumber: _number.text,
+      admissionNumber: _number.text,
       fullNames: _names.text,
       code: _code.text,
     );

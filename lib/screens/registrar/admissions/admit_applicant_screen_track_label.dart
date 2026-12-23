@@ -89,13 +89,13 @@ extension _AdmitApplicantScreenStateTrackLabel on _AdmitApplicantScreenState {
       // The class's own prefix first (from the students already in it); the
       // intake and track only start a class that has no students yet.
       final inClass = await _students.numbersInClass(intake.id, track);
-      final prefix = StudentNumberSuggester.classPrefix(inClass) ??
-          StudentNumberSuggester.prefixFor(intake: intake.label, track: track);
+      final prefix = AdmissionNumberSuggester.classPrefix(inClass) ??
+          AdmissionNumberSuggester.prefixFor(intake: intake.label, track: track);
       final existing = inClass.isNotEmpty
           ? inClass
           : await _students.numbersWithPrefix(prefix);
       if (mounted && track == _track) {
-        _number.text = StudentNumberSuggester.suggest(prefix, existing);
+        _number.text = AdmissionNumberSuggester.suggest(prefix, existing);
       }
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e);

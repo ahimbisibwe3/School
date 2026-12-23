@@ -11,8 +11,8 @@ extension _StudentAdmissionFieldsSuggestNumber on _AdminStudentsScreenState {
       // The prefix may have changed while waiting.
       if (!mounted || prefix != _prefixController.text.trim()) return;
       setState(() {
-        _studentNumberController.text =
-            StudentNumberSuggester.suggest(prefix, existing);
+        _admissionNumberController.text =
+            AdmissionNumberSuggester.suggest(prefix, existing);
       });
     } on AppFailure catch (e) {
       if (mounted) setState(() => _error = e);

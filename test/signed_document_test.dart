@@ -13,7 +13,7 @@ SignedDocument doc({
     SignedDocument(
       id: 'd1',
       kind: 'result_slip',
-      studentNumber: 'X',
+      admissionNumber: 'X',
       studentName: 'Student',
       title: 'Slip',
       content: '{}',

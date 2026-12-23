@@ -20,7 +20,7 @@ extension StudentReentryRepositoryLeave on StudentReentryRepository {
       status: status,
       personId: student.personKey,
       studentName: student.name,
-      fromNumber: student.studentNumber,
+      fromNumber: student.admissionNumber,
       fromSet: student.setNumber,
       transferLetter: transferLetter,
     );

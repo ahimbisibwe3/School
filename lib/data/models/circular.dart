@@ -41,7 +41,7 @@ class Circular {
 
   static const bioFields = {
     'name': 'Name',
-    'studentNumber': 'Admission number',
+    'admissionNumber': 'Admission number',
     'paymentCode': 'Payment code',
     'parent': 'Parent or guardian',
     'district': 'District',
@@ -51,7 +51,7 @@ class Circular {
   };
   static const defaultBio = {
     'name': true,
-    'studentNumber': true,
+    'admissionNumber': true,
     'paymentCode': true,
     'parent': true,
     'district': true,

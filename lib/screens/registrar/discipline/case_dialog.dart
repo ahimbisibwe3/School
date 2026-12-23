@@ -10,14 +10,14 @@ part 'case_dialog_save.dart';
 
 class CaseDialog extends StatefulWidget {
   final DisciplineRepository repository;
-  final String studentNumber;
+  final String admissionNumber;
 
   /// The case being changed, or null for a new one.
   final DisciplineCase? item;
 
   const CaseDialog({super.key, 
     required this.repository,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.item,
   });
 

@@ -57,7 +57,7 @@ export async function questionPhoto(request, env, tools, id) {
   if ((await tools.read(env, `tutors/${sub}`))?.status !== 'active') throw denied;
   const assignment = await tools.read(env, `tutor_assignments/${sub}_${question.subjectId}`);
   if (!assignment || !covers(assignment, question.topic)) throw denied;
-  const photo = (await tools.read(env, `student_profiles/${question.studentKey}`))?.photo;
+  const photo = (await tools.read(env, `student_profiles/${question.admissionKey}`))?.photo;
   if (!photo) throw new HttpError(404, 'No photo.');
   return new Response(photo, {
     headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store' },

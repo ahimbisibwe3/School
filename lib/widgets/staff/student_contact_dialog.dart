@@ -6,7 +6,7 @@ import '../../data/repositories/student_contact_repository.dart';
 import '../common/app_error_display.dart';
 import '../forms/app_text_field.dart';
 
-/// Loads what is on record for [sharedKey] (student number key or payment
+/// Loads what is on record for [sharedKey] (admission number key or payment
 /// code), then opens the editor. Used by the Registrar and the Bursar, who
 /// share these details; the other office is told about a change.
 Future<void> editStudentContact(

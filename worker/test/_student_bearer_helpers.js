@@ -48,7 +48,7 @@ const num = (n) => `JAN26/U028/CCN/${n}`;
 const key = (n) => `JAN26_U028_CCN_${n}`;
 
 const student = (n, status = 'active', programType = 'certificateNursing') =>
-  ({ studentNumber: num(n), status, programType });
+  ({ admissionNumber: num(n), status, programType });
 
 let docs;
 
@@ -58,13 +58,13 @@ let students;
  // id -> record
 let fees;
 
- // studentNumber -> rows
+ // admissionNumber -> rows
 let userTokenReads;
 
  // Firestore reads made with anything but the service account
 let attempts;
 
-const link = (id, n) => ({ studentId: id, studentNumber: num(n), studentKey: key(n) });
+const link = (id, n) => ({ studentId: id, admissionNumber: num(n), admissionKey: key(n) });
 
 async function outbound(request) {
   const url = new URL(request.url);
@@ -87,7 +87,7 @@ async function outbound(request) {
     const collection = q.from[0].collectionId;
     const wanted = q.where?.fieldFilter?.value?.stringValue;
     if (collection === 'students') {
-      const id = Object.keys(students).find((i) => students[i].studentNumber === wanted);
+      const id = Object.keys(students).find((i) => students[i].admissionNumber === wanted);
       return MfResponse.json(id ? [{ document: doc(students[id], `x/${id}`) }] : [{}]);
     }
     if (collection === 'payments') {
@@ -142,11 +142,11 @@ beforeEach(async () => {
     id6: student('006', 'graduated'),
   };
   fees = [
-    { paymentNumber: 'PN1001', studentNumber: num('001'), name: 'Mary Achieng',
+    { paymentNumber: 'PN1001', admissionNumber: num('001'), name: 'Mary Achieng',
       programType: 'certificateNursing', year: 1, semester: 1, tuition: 1000, paid: 1000 },
-    { paymentNumber: 'PN1002', studentNumber: num('002'), name: 'Ruth Akello',
+    { paymentNumber: 'PN1002', admissionNumber: num('002'), name: 'Ruth Akello',
       programType: 'certificateMidwifery', year: 1, semester: 1, tuition: 1000, paid: 1000 },
-    { paymentNumber: 'PN1006', studentNumber: num('006'), name: 'Grace Auma',
+    { paymentNumber: 'PN1006', admissionNumber: num('006'), name: 'Grace Auma',
       programType: 'certificateNursing', year: 1, semester: 1, tuition: 1000, paid: 200 },
   ];
   docs = {

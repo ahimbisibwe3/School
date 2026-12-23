@@ -15,7 +15,7 @@ StudentRecord _s(
 }) =>
     StudentRecord(
       id: id,
-      studentNumber: id,
+      admissionNumber: id,
       name: 'Student $id',
       programType: ProgramType.certificateNursing,
       year: 1,

@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/errors/app_failure.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/discipline_report.dart';
 import '../models/notice.dart';
 import '../models/pending_action.dart';
@@ -38,7 +38,7 @@ class DisciplineReportRepository {
       verify ? PendingType.disciplineVerify : PendingType.disciplineIgnore,
       target: 'discipline_reports/${report.id}',
       summary: '${verify ? 'Verify' : 'Ignore'} report on '
-          '${report.studentName} (${report.studentNumber})',
+          '${report.studentName} (${report.admissionNumber})',
       payload: () => {'reportId': report.id, 'outcome': outcome},
     );
     final batch = _firestore.batch();

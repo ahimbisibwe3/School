@@ -6,9 +6,9 @@ part of 'student_account_section.dart';
 /// message on the Registrar's phone. The code is not in the message: it is on
 /// the form behind the single-use link.
 class _ActivationCodeDialog extends StatefulWidget {
-  final String studentNumber;
+  final String admissionNumber;
   final ActivationIssued issued;
-  const _ActivationCodeDialog(this.studentNumber, this.issued);
+  const _ActivationCodeDialog(this.admissionNumber, this.issued);
 
   @override
   State<_ActivationCodeDialog> createState() => _ActivationCodeDialogState();
@@ -41,7 +41,7 @@ class _ActivationCodeDialogState extends State<_ActivationCodeDialog> {
     setState(() => _saving = true);
     try {
       final contacts = StudentContactRepository();
-      final key = StudentNumber.bioKey(widget.studentNumber);
+      final key = AdmissionNumber.bioKey(widget.admissionNumber);
       final before = await contacts.load(key);
       await contacts.save(
         key,
@@ -97,7 +97,7 @@ class _ActivationCodeDialogState extends State<_ActivationCodeDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Admission number: ${widget.studentNumber}'),
+            Text('Admission number: ${widget.admissionNumber}'),
             const SizedBox(height: 12),
             Center(
               child: SelectableText(

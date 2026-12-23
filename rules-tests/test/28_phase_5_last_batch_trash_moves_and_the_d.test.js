@@ -118,7 +118,7 @@ describe('Phase 2, student accounts: links, owners, PINs and attempt counters', 
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'student_links/stu-acct-1'), {
-        studentId: 's1', studentNumber: 'ADM-JULY26-DNE-024', studentKey: NUMBER_KEY, linkedAt: new Date(),
+        studentId: 's1', admissionNumber: 'ADM-JULY26-DNE-024', admissionKey: NUMBER_KEY, linkedAt: new Date(),
       });
       await setDoc(doc(db, `student_link_owners/${NUMBER_KEY}`), { uid: 'stu-acct-1', linkedAt: new Date() });
       await setDoc(doc(db, 'student_pins/stu-acct-1'), { hash: 'a'.repeat(64), setAt: new Date() });
@@ -163,9 +163,9 @@ describe('Phase 2, student accounts: links, owners, PINs and attempt counters', 
     for (const uid of ['stu-acct-1', 'stu-acct-2', 'registrar1', 'principal1', 'deputy1']) {
       const db = as(uid);
       await assertFails(setDoc(doc(db, `student_links/${uid}`), {
-        studentId: 's1', studentNumber: 'ADM-JULY26-DNE-024', studentKey: NUMBER_KEY, linkedAt: new Date(),
+        studentId: 's1', admissionNumber: 'ADM-JULY26-DNE-024', admissionKey: NUMBER_KEY, linkedAt: new Date(),
       }));
-      await assertFails(updateDoc(doc(db, 'student_links/stu-acct-1'), { studentKey: 'N_OTHER' }));
+      await assertFails(updateDoc(doc(db, 'student_links/stu-acct-1'), { admissionKey: 'N_OTHER' }));
       await assertFails(deleteDoc(doc(db, 'student_links/stu-acct-1')));
       await assertFails(setDoc(doc(db, 'student_link_owners/N_NEW'), { uid }));
       await assertFails(updateDoc(doc(db, `student_link_owners/${NUMBER_KEY}`), { uid }));

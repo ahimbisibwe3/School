@@ -17,13 +17,13 @@ describe('Registrar decisions', () => {
     w.call('POST', `/admissions/applications/${app.id}/decision`, { json, staff });
   // Admission needs a passed interview and the letter; the interview itself is
   // covered under "Interview and admission letter".
-  const admit = (w, app, studentNumber = 'ADM-1', staff = 'reg') => {
+  const admit = (w, app, admissionNumber = 'ADM-1', staff = 'reg') => {
     const row = w.store.get(`admission_applications/${app.id}`);
     if (row && !row.interview) row.interview = { result: 'passed' };
     return w.call('POST', `/admissions/applications/${app.id}/admitted`,
-      { json: { studentNumber, offer: letter }, staff });
+      { json: { admissionNumber, offer: letter }, staff });
   };
-  const withStudent = (w) => w.store.set('students/s1', { studentNumber: 'ADM-1' });
+  const withStudent = (w) => w.store.set('students/s1', { admissionNumber: 'ADM-1' });
 
   it('starts as new, and the Registrar’s office marks it contacted', async () => {
     const w = world();

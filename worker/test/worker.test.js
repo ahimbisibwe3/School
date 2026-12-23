@@ -5,7 +5,7 @@ import {
   token,
   send,
   as,
-  studentNumber,
+  admissionNumber,
   call,
   status,
 } from './_worker_helpers.js';
@@ -32,7 +32,7 @@ describe('upload', () => {
     assert.equal(await status('PUT', 'b.pdf', as('oldDeputy'), 'x'), 403);
     assert.equal(await status('PUT', 'b.pdf', as('t3'), 'x'), 403);
     assert.equal(await status('PUT', 'b.pdf', as('t1'), 'x', 'other-subject'), 403);
-    assert.equal(await status('PUT', 'b.pdf', studentNumber('001'), 'x'), 401);
+    assert.equal(await status('PUT', 'b.pdf', admissionNumber('001'), 'x'), 401);
   });
   it('refuses other file types and empty files', async () => {
     for (const name of ['v.mp4', 'p.exe', 'noext', 'x.constructor']) {
@@ -61,15 +61,15 @@ describe('sign-in tokens', () => {
 
 // Students use their own account (student_bearer.test.js). A bare number in
 // the old header opens nothing, whoever it names.
-describe('student number header', () => {
+describe('admission number header', () => {
   it('is not read: every request without a sign-in is refused', async () => {
     for (const n of ['001', '007', '009', '999']) {
-      assert.equal(await status('GET', 'a.docx', studentNumber(n)), 401, n);
+      assert.equal(await status('GET', 'a.docx', admissionNumber(n)), 401, n);
     }
-    assert.equal(await status('DELETE', 'a.docx', studentNumber('001')), 401);
+    assert.equal(await status('DELETE', 'a.docx', admissionNumber('001')), 401);
   });
   it('does not widen a sign-in: a staff token with the header is judged as staff', async () => {
-    assert.equal(await status('GET', 'a.docx', { ...as('money'), ...studentNumber('001') }), 403);
+    assert.equal(await status('GET', 'a.docx', { ...as('money'), ...admissionNumber('001') }), 403);
   });
 });
 

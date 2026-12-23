@@ -1,13 +1,13 @@
 import '../constants/academic_structure.dart';
-import 'student_number.dart';
+import 'admission_number.dart';
 
-/// Suggests the next student number for an intake and track. A number looks
+/// Suggests the next admission number for an intake and track. A number looks
 /// like `ADM-JULY26-DNE-024`: a prefix, then a running number. Nothing about
 /// the prefix is fixed: the Registrar can type any prefix, and the suggestion
 /// is the highest running number under it plus one. The Registrar can always
 /// overwrite the suggestion.
-class StudentNumberSuggester {
-  StudentNumberSuggester._();
+class AdmissionNumberSuggester {
+  AdmissionNumberSuggester._();
 
   /// Usual short codes for the tracks; only a starting point for the prefix.
   static const Map<ProgramType, String> trackCodes = {
@@ -38,8 +38,8 @@ class StudentNumberSuggester {
   /// The running number after [prefix] in [number]; null if [number] does not
   /// start with [prefix] or what follows is not all digits.
   static int? runningNumber(String number, String prefix) {
-    final value = StudentNumber.normalize(number);
-    final head = StudentNumber.normalize(prefix);
+    final value = AdmissionNumber.normalize(number);
+    final head = AdmissionNumber.normalize(prefix);
     if (!value.startsWith(head)) return null;
     final rest = value.substring(head.length);
     if (rest.isEmpty || !RegExp(r'^[0-9]+$').hasMatch(rest)) return null;
@@ -50,14 +50,14 @@ class StudentNumberSuggester {
   /// in [existing] under that prefix, or `001` for the first. The width of the
   /// running number follows the existing numbers (at least 3 digits).
   static String suggest(String prefix, Iterable<String> existing) {
-    final head = StudentNumber.normalize(prefix);
+    final head = AdmissionNumber.normalize(prefix);
     var highest = 0;
     var width = 3;
     for (final number in existing) {
       final n = runningNumber(number, head);
       if (n == null) continue;
       if (n > highest) highest = n;
-      final digits = StudentNumber.normalize(number).length - head.length;
+      final digits = AdmissionNumber.normalize(number).length - head.length;
       if (digits > width) width = digits;
     }
     return '$head${(highest + 1).toString().padLeft(width, '0')}';
@@ -66,7 +66,7 @@ class StudentNumberSuggester {
   /// A number without its running digits: `ADM-JULY26-DNE-` for
   /// `ADM-JULY26-DNE-024`.
   static String prefixOf(String number) =>
-      StudentNumber.normalize(number).replaceFirst(RegExp(r'[0-9]+$'), '');
+      AdmissionNumber.normalize(number).replaceFirst(RegExp(r'[0-9]+$'), '');
 
   /// The prefix the class already uses: the most common one among [numbers]
   /// (the later one on a tie). Null for an empty class, so the first student

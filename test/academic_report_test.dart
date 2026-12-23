@@ -7,7 +7,7 @@ import 'package:school_app/data/models/student_status.dart';
 StudentRecord _s(String id, ProgramType track, StudentStatus status) =>
     StudentRecord(
       id: id,
-      studentNumber: id,
+      admissionNumber: id,
       name: 'Student $id',
       programType: track,
       year: 1,

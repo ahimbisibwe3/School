@@ -14,7 +14,7 @@
 
 ## 2. What exists today
 
-- A student signs in with Google or email (Firebase), is linked to a student number (`student_links/{uid}`) and has a PIN. The Worker finds the student from that link, never from the request.
+- A student signs in with Google or email (Firebase), is linked to an admission number (`student_links/{uid}`) and has a PIN. The Worker finds the student from that link, never from the request.
 - Worker paths for fees, results (UHPAB), files and the circular check the person with `student_session.js`. It allows only `STUDYING` statuses (`active`, `retake`, `pushedBack`), so graduates are refused today.
 - The app lets only enrolled students into the student screens (`StudentStatus.isEnrolled`).
 - A student record has `intake` (such as `JULY26`), `setNumber`, `programType`, `admittedAt` and `status`. It has **no graduation date**.
@@ -72,12 +72,12 @@ chat_reports/{id}                           group, message, by, reason (staff on
 
 A button on every group screen opens a small form: **To** (a list of staff to choose from), **Message** (up to 1000 characters) and an optional tick, "Tell them which group I am writing from" (the group's **name only**, off by default). Send is one-way to one chosen person.
 
-**The information that goes with it.** The Worker adds this from his own record, never from what the app sends, so it cannot be faked: name, student number, payment code, program, set number and intake, year and semester or "Alumnus", and status (studying, graduated, completed).
+**The information that goes with it.** The Worker adds this from his own record, never from what the app sends, so it cannot be faked: name, admission number, payment code, program, set number and intake, year and semester or "Alumnus", and status (studying, graduated, completed).
 
 Data:
 
 ```
-staff_messages/{messageId}   toUid, fromUid, fromName, studentNumber, paymentNumber, programType, setNumber, intake, year, semester, status, groupName (only if ticked), text, createdAt, readAt, reply, repliedAt
+staff_messages/{messageId}   toUid, fromUid, fromName, admissionNumber, paymentNumber, programType, setNumber, intake, year, semester, status, groupName (only if ticked), text, createdAt, readAt, reply, repliedAt
 ```
 
 - **Who can be chosen: any staff member.** Every active staff account and every active tutor, shown as "Name, role", with no role left out. The Worker returns the list (`GET /chat/staff`) so the app never lists staff from the database. A suspended, terminated or removed person is not on it.
@@ -107,5 +107,5 @@ staff_messages/{messageId}   toUid, fromUid, fromName, studentNumber, paymentNum
 - **Nobody at the school can step in:** with staff shut out, abuse in a group is handled only by that group's admins. A bully who is the admin can only be left or blocked, not removed by the school. Tell members this plainly on the create screen.
 - Anyone who is being harmed in a group can use **Message the school** (section 6A), so staff can help without ever reading the group.
 - Names and class details are shown to group members, so only verified alumni get in.
-- Old graduates may have no Firebase account yet; they must first claim their student number like current students do.
+- Old graduates may have no Firebase account yet; they must first claim their admission number like current students do.
 - Alumni chat can raise the database bill; messages are small and read only by members.

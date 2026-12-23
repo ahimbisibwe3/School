@@ -86,9 +86,9 @@
       return amount is int && amount > 0 && amount <= 1000000000;
     }
 
-    function isStudentNumberOrEmpty(studentNumber) {
-      return studentNumber is string
-        && (studentNumber == ''
-            || studentNumber.matches('[A-Z0-9][A-Z0-9/.\\-]{2,29}'));
+    function isAdmissionNumberOrEmpty(admissionNumber) {
+      return admissionNumber is string
+        && (admissionNumber == ''
+            || admissionNumber.matches('[A-Z0-9][A-Z0-9/.\\-]{2,29}'));
     }
 

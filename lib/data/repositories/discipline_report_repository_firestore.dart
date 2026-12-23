@@ -30,7 +30,7 @@ extension DisciplineReportRepositoryFirestore on DisciplineReportRepository {
 
   /// [role] is the stored staff role, or 'tutor'.
   Future<void> submit({
-    required String studentNumber,
+    required String admissionNumber,
     required String studentName,
     required String date,
     required String offence,
@@ -39,7 +39,7 @@ extension DisciplineReportRepositoryFirestore on DisciplineReportRepository {
     required String role,
   }) =>
       _commit(() => _reports.add({
-            'studentNumber': studentNumber,
+            'admissionNumber': admissionNumber,
             'studentName': studentName,
             'date': date,
             'offence': offence,

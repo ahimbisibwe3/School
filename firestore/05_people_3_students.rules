@@ -8,7 +8,7 @@
       // on), to an open intake, or a re-entry of a held student into any
       // existing intake.
       allow create: if isRegistrarWriter()
-        && request.resource.data.studentNumber is string
+        && request.resource.data.admissionNumber is string
         && request.resource.data.name is string
         && isStudentStatus(request.resource.data.get('status', 'active'))
         && request.resource.data.get('intake', null) is string
@@ -30,9 +30,9 @@
       // is set only by closing a held record for a re-entry, and `reentryOf`
       // never changes after the record is made.
       //
-      // The student number never changes: student_numbers points at it.
+      // The admission number never changes: admission_numbers points at it.
       allow update: if resource.data.get('movedTo', null) == null
-        && request.resource.data.studentNumber == resource.data.studentNumber
+        && request.resource.data.admissionNumber == resource.data.admissionNumber
         && request.resource.data.get('reentryOf', null)
              == resource.data.get('reentryOf', null)
         && ((request.resource.data.get('movedTo', null) == null
@@ -76,5 +76,5 @@
       allow delete: if false;
     }
 
-    // --- student numbers ---
+    // --- admission numbers ---
 

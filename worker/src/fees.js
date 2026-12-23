@@ -25,7 +25,7 @@ export async function fees(request, env) {
       orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }],
     });
     out.push({
-      paymentNumber: code, studentNumber: r.studentNumber, name: r.name, programType: r.programType,
+      paymentNumber: code, admissionNumber: r.admissionNumber, name: r.name, programType: r.programType,
       year: r.year, semester: r.semester, tuition: r.tuition, broughtForward: r.broughtForward ?? 0, paid: r.paid,
       payments: await Promise.all(payments.map(async (p) => ({
         amount: p.amount, method: p.method, reference: p.reference, createdAt: p.createdAt,

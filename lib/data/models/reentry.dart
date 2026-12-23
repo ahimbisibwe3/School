@@ -8,7 +8,7 @@ part 'reentry_rules.dart';
 part 'reentry_status.dart';
 part 'reentry_movement_entry_to_map.dart';
 
-/// Why a student is re-entered under a new record and student number.
+/// Why a student is re-entered under a new record and admission number.
 enum ReentryKind {
   pushback('Pushback', 'pushback'),
   returnFromLeave('Return from leave', 'returnFromLeave');

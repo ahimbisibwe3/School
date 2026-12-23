@@ -1,4 +1,4 @@
-    // Bio data, private. ID: student number (/ as _) or payment code.
+    // Bio data, private. ID: admission number (/ as _) or payment code.
     match /student_bio/{key} {
       function bioShapeOk() {
         return request.resource.data.keys().hasOnly(
@@ -30,10 +30,10 @@
       allow read: if isRegistrarDuty() || isPrincipalLevel();
       allow create, update: if isRegistrarWriter()
         && request.resource.data.keys().hasOnly(
-             ['studentNumber', 'subjectId', 'subjectName', 'programType', 'year',
+             ['admissionNumber', 'subjectId', 'subjectName', 'programType', 'year',
               'semester', 'marks', 'published', 'pendingChanges',
               'updatedBy', 'updatedAt'])
-        && request.resource.data.studentNumber is string
+        && request.resource.data.admissionNumber is string
         && request.resource.data.subjectId is string
         && request.resource.data.published is bool
         && isCourseworkMarks(request.resource.data.marks)
@@ -43,11 +43,11 @@
 
     // Staff and the student's own linked account; not listable.
     match /student_results/{key} {
-      allow get: if isRecordsStaff() || viewsStudentKey(key);
+      allow get: if isRecordsStaff() || viewsAdmissionKey(key);
       allow create, update: if isRegistrarWriter()
         && request.resource.data.keys().hasOnly(
-             ['studentNumber', 'subjects', 'updatedBy', 'updatedAt'])
-        && request.resource.data.studentNumber is string
+             ['admissionNumber', 'subjects', 'updatedBy', 'updatedAt'])
+        && request.resource.data.admissionNumber is string
         && request.resource.data.get('subjects', {}) is map
         && isFeeStamp();
       allow delete: if false;
@@ -75,9 +75,9 @@
       allow read: if isRegistrarDuty() || isPrincipalLevel();
       allow create, update: if isRegistrarWriter()
         && request.resource.data.keys().hasOnly(
-             ['studentNumber', 'units', 'documents', 'publishedUnits',
+             ['admissionNumber', 'units', 'documents', 'publishedUnits',
               'updatedBy', 'updatedAt'])
-        && request.resource.data.studentNumber is string
+        && request.resource.data.admissionNumber is string
         && request.resource.data.get('units', {}) is map
         && request.resource.data.get('documents', {}) is map
         && publishedUnitsOk()
@@ -90,8 +90,8 @@
       allow read: if isBursarDuty() || isRegistrarDuty() || isPrincipalLevel();
       allow create, update: if isBursarWriter()
         && request.resource.data.keys().hasOnly(
-             ['studentNumber', 'allowed', 'updatedBy', 'updatedAt'])
-        && request.resource.data.studentNumber is string
+             ['admissionNumber', 'allowed', 'updatedBy', 'updatedAt'])
+        && request.resource.data.admissionNumber is string
         && request.resource.data.allowed is bool
         && isFeeStamp();
       allow delete: if false;

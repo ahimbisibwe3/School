@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// One-time backfill for student_numbers: one document per student number,
+// One-time backfill for admission_numbers: one document per admission number,
 // pointing at the student record that holds it. The app looks students up
 // through this index (so the students collection need not be listable by the
 // public) and it is the reservation that keeps numbers unique.
@@ -16,8 +16,8 @@
 //
 //   cd functions && npm install      (once, for firebase-admin)
 //   export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
-//   node tool/backfill_student_numbers.js --project <id>           # dry run
-//   node tool/backfill_student_numbers.js --project <id> --apply   # writes
+//   node tool/backfill_admission_numbers.js --project <id>           # dry run
+//   node tool/backfill_admission_numbers.js --project <id> --apply   # writes
 
 const path = require('path');
 
@@ -26,20 +26,20 @@ function arg(name) {
   return i === -1 ? null : (process.argv[i + 1] ?? true);
 }
 
-// Same key as the app's StudentNumber.bioKey and the rules' studentNumberKey.
+// Same key as the app's AdmissionNumber.bioKey and the rules' admissionNumberKey.
 const numberKey = (n) => (n.includes('/') ? n.replaceAll('/', '_') : `N_${n}`);
 
-// students: [{id, studentNumber}], existing: Map(key -> studentId).
+// students: [{id, admissionNumber}], existing: Map(key -> studentId).
 // Returns what to create, what is already right, and what needs a person.
 function plan(students, existing = new Map()) {
   const byKey = new Map();
   const noNumber = [];
   for (const s of students) {
-    const n = typeof s.studentNumber === 'string' ? s.studentNumber.trim() : '';
+    const n = typeof s.admissionNumber === 'string' ? s.admissionNumber.trim() : '';
     if (!n) { noNumber.push(s.id); continue; }
     const key = numberKey(n);
     if (!byKey.has(key)) byKey.set(key, []);
-    byKey.get(key).push({ id: s.id, studentNumber: n });
+    byKey.get(key).push({ id: s.id, admissionNumber: n });
   }
   const create = [];
   const present = [];
@@ -48,7 +48,7 @@ function plan(students, existing = new Map()) {
   for (const [key, list] of byKey) {
     if (list.length > 1) { duplicates.push({ key, ids: list.map((x) => x.id) }); continue; }
     const [only] = list;
-    if (!existing.has(key)) create.push({ key, studentNumber: only.studentNumber, studentId: only.id });
+    if (!existing.has(key)) create.push({ key, admissionNumber: only.admissionNumber, studentId: only.id });
     else if (existing.get(key) === only.id) present.push(key);
     else conflicts.push({ key, indexed: existing.get(key), record: only.id });
   }
@@ -59,7 +59,7 @@ async function main() {
   const project = arg('--project');
   const apply = process.argv.includes('--apply');
   if (!project || project === true) {
-    console.error('Usage: backfill_student_numbers.js --project <firebase project id> [--apply]');
+    console.error('Usage: backfill_admission_numbers.js --project <firebase project id> [--apply]');
     process.exit(2);
   }
   const admin = require(path.join(__dirname, '..', 'functions', 'node_modules', 'firebase-admin'));
@@ -67,8 +67,8 @@ async function main() {
   const db = admin.firestore();
 
   const students = (await db.collection('students').get()).docs
-    .map((d) => ({ id: d.id, studentNumber: d.get('studentNumber') }));
-  const existing = new Map((await db.collection('student_numbers').get()).docs
+    .map((d) => ({ id: d.id, admissionNumber: d.get('admissionNumber') }));
+  const existing = new Map((await db.collection('admission_numbers').get()).docs
     .map((d) => [d.id, d.get('studentId')]));
   const result = plan(students, existing);
 
@@ -79,8 +79,8 @@ async function main() {
   if (apply) {
     for (const c of result.create) {
       // create() fails if the entry appeared meanwhile, so nothing is overwritten.
-      await db.collection('student_numbers').doc(c.key)
-        .create({ studentNumber: c.studentNumber, studentId: c.studentId });
+      await db.collection('admission_numbers').doc(c.key)
+        .create({ admissionNumber: c.admissionNumber, studentId: c.studentId });
     }
   }
   console.log(

@@ -3,7 +3,7 @@ import '../../../data/models/attendance.dart';
 
 /// One student on the class list.
 class AttendanceRow {
-  final String studentNumber;
+  final String admissionNumber;
   final String name;
 
   /// What is in the database, null if nothing has been recorded.
@@ -11,7 +11,7 @@ class AttendanceRow {
 
   final TextEditingController field;
 
-  AttendanceRow(this.studentNumber, this.name, this.saved)
+  AttendanceRow(this.admissionNumber, this.name, this.saved)
       : field = TextEditingController(text: saved?.percentText ?? '');
 
   String? get error => Attendance.errorFor(field.text);

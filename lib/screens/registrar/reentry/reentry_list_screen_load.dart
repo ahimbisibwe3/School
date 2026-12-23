@@ -58,7 +58,7 @@ extension _ReentryListScreenStateLoad on _ReentryListScreenState {
 
   Widget _tile(StudentRecord s, ReentryStatus status) => Card(
         child: ListTile(
-          title: Text('${s.name} · ${s.studentNumber}'),
+          title: Text('${s.name} · ${s.admissionNumber}'),
           subtitle: Text(
             '${s.status.label}'
             '${s.setNumber == null ? '' : ' · Set ${Intake.formatSet(s.setNumber!)}'}'

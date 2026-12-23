@@ -5,7 +5,7 @@ import '../../../core/constants/academic_structure.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../providers/student_provider.dart';
 import '../../../widgets/common/app_error_display.dart';
 import 'settings_section_label.dart';
@@ -61,7 +61,7 @@ class StudentSettingsScreen extends StatelessWidget {
             )
           else
             StudentPhotoCard(
-              studentKey: StudentNumber.bioKey(student.studentNumber),
+              admissionKey: AdmissionNumber.bioKey(student.admissionNumber),
               name: student.name,
             ),
           const SizedBox(height: 16),

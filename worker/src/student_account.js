@@ -1,13 +1,13 @@
-// Student accounts: a Firebase sign-in tied to one student number by an
+// Student accounts: a Firebase sign-in tied to one admission number by an
 // activation code (see activation.js). Shared helpers for the student routes.
 //
 //   GET  /student/status    {linked}
 //   POST /student/signout   clears any leftover session claim
-//   POST /student/unlink    {studentNumber}  Registrar, Principal, Deputy
+//   POST /student/unlink    {admissionNumber}  Registrar, Principal, Deputy
 //
 // Collections, written and read by this Worker only:
-//   student_links/{uid}              studentId, studentNumber, studentKey
-//   student_link_owners/{studentKey} uid (one account per number)
+//   student_links/{uid}              studentId, admissionNumber, admissionKey
+//   student_link_owners/{admissionKey} uid (one account per number)
 //   claim_attempts/{key}_{window}    attempts, counted atomically per 15 minutes
 //
 // Secrets: STUDENT_PIN_KEY (`wrangler secret put STUDENT_PIN_KEY`) keys the
@@ -18,7 +18,7 @@ import { HttpError } from './common.js';
 
 const WINDOW_MS = 15 * 60 * 1000;
 
-export const NUMBER_LIMIT = 10; // claim attempts per student number per window
+export const NUMBER_LIMIT = 10; // claim attempts per admission number per window
 
 export const UNLINK_ROLES = ['registrar', 'principal', 'deputyPrincipal'];
 
@@ -35,8 +35,8 @@ export const words = (text) =>
   String(text ?? '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
     .split(/[^\p{L}\p{N}]+/u).filter(Boolean).sort().join(' ');
 
-// Same id as StudentNumber.bioKey in the app.
-export const studentKey = (number) =>
+// Same id as AdmissionNumber.bioKey in the app.
+export const admissionKey = (number) =>
   number.includes('/') ? number.replaceAll('/', '_') : `N_${number}`;
 
 const windowId = () => Math.floor(Date.now() / WINDOW_MS);
@@ -75,7 +75,7 @@ export async function findStudent(env, tools, number) {
     from: [{ collectionId: 'students' }],
     where: {
       fieldFilter: {
-        field: { fieldPath: 'studentNumber' }, op: 'EQUAL', value: { stringValue: number },
+        field: { fieldPath: 'admissionNumber' }, op: 'EQUAL', value: { stringValue: number },
       },
     },
     limit: 1,

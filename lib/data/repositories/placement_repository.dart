@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/app_failure.dart';
 import '../models/pending_action.dart';
 import '../services/verification_gate.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/placement.dart';
 import '../services/connectivity_guard.dart';
 
@@ -13,15 +13,15 @@ class PlacementRepository {
 
   FirebaseFirestore get _firestore => FirebaseFirestore.instance;
 
-  DocumentReference<Map<String, dynamic>> _doc(String studentNumber) => _firestore
+  DocumentReference<Map<String, dynamic>> _doc(String admissionNumber) => _firestore
       .collection('student_placements')
-      .doc(StudentNumber.bioKey(studentNumber));
+      .doc(AdmissionNumber.bioKey(admissionNumber));
 
   /// For a placement not yet saved.
   String newId() => _firestore.collection('student_placements').doc().id;
 
-  Stream<List<Placement>> watch(String studentNumber) =>
-      _doc(studentNumber).snapshots().map((snapshot) {
+  Stream<List<Placement>> watch(String admissionNumber) =>
+      _doc(admissionNumber).snapshots().map((snapshot) {
         final map = snapshot.data()?['placements'] as Map? ?? const {};
         return Placement.sorted([
           for (final e in map.entries)
@@ -29,48 +29,48 @@ class PlacementRepository {
         ]);
       });
 
-  Future<void> save(String studentNumber, Placement placement) async {
+  Future<void> save(String admissionNumber, Placement placement) async {
     await _gate.hold(
       PendingType.placementSave,
       target: 'student_placements',
-      summary: 'Placement at ${placement.hospital} for $studentNumber',
+      summary: 'Placement at ${placement.hospital} for $admissionNumber',
       payload: () => {
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'id': placement.id,
         'placement': placement.toMap(),
       },
     );
-    await _set(studentNumber, placement.id, placement.toMap());
+    await _set(admissionNumber, placement.id, placement.toMap());
   }
 
-  Future<void> delete(String studentNumber, String id) async {
+  Future<void> delete(String admissionNumber, String id) async {
     await _gate.hold(
       PendingType.placementDelete,
       target: 'student_placements',
-      summary: 'Remove a placement of $studentNumber',
-      payload: () => {'studentNumber': studentNumber, 'id': id},
+      summary: 'Remove a placement of $admissionNumber',
+      payload: () => {'admissionNumber': admissionNumber, 'id': id},
     );
-    await _set(studentNumber, id, FieldValue.delete());
+    await _set(admissionNumber, id, FieldValue.delete());
   }
 
   /// Writes one placement and leaves the others alone.
-  Future<void> _set(String studentNumber, String id, Object value) async {
+  Future<void> _set(String admissionNumber, String id, Object value) async {
     await ConnectivityGuard.requireOnline();
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       throw const UnauthorizedActionFailure('Please sign in again.');
     }
     try {
-      await _doc(studentNumber).set(
+      await _doc(admissionNumber).set(
         {
-          'studentNumber': studentNumber,
+          'admissionNumber': admissionNumber,
           'placements': {id: value},
           'updatedBy': uid,
           'updatedAt': FieldValue.serverTimestamp(),
         },
         SetOptions(
           mergeFields: [
-            'studentNumber',
+            'admissionNumber',
             FieldPath(['placements', id]),
             'updatedBy',
             'updatedAt',

@@ -1,4 +1,4 @@
-// POST /student/activate  {studentNumber, fullNames, code, password}
+// POST /student/activate  {admissionNumber, fullNames, code, password}
 // No sign-in needed: the code is the proof. If number, names and code all
 // match, a sign-in is created for the student, tied to the number, and the
 // code is used up. The app then signs in with the returned `email`.
@@ -50,7 +50,7 @@ export async function activate(request, env, tools) {
     throw new HttpError(409, 'This student already has an account. Contact the Registrar.');
   }
   await tools.writeDocument(env, `student_links/${uid}`, {
-    studentId: student.id, studentNumber: student.studentNumber, studentKey: key,
+    studentId: student.id, admissionNumber: student.admissionNumber, admissionKey: key,
     loginEmail: email, ...(email === registrar ? { registrarEmail: registrar } : {}),
     linkedAt: new Date(),
   });

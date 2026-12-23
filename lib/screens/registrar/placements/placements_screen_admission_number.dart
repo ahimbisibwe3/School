@@ -1,7 +1,7 @@
 part of 'placements_screen.dart';
 
-extension _PlacementsScreenStateStudentNumber on _PlacementsScreenState {
-  String get _studentNumber => widget.student.studentNumber;
+extension _PlacementsScreenStateAdmissionNumber on _PlacementsScreenState {
+  String get _admissionNumber => widget.student.admissionNumber;
 
   void _say(String message) => ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(message)));
@@ -13,7 +13,7 @@ extension _PlacementsScreenStateStudentNumber on _PlacementsScreenState {
       barrierDismissible: false,
       builder: (_) => PlacementDialog(
         repository: _repository,
-        studentNumber: _studentNumber,
+        admissionNumber: _admissionNumber,
         placement: placement,
       ),
     );
@@ -40,7 +40,7 @@ extension _PlacementsScreenStateStudentNumber on _PlacementsScreenState {
     );
     if (confirmed != true) return;
     try {
-      await _repository.delete(_studentNumber, placement.id);
+      await _repository.delete(_admissionNumber, placement.id);
     } on AppFailure catch (e) {
       if (mounted) _say(e.message);
     }

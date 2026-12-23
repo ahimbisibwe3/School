@@ -27,12 +27,12 @@ Future<void> askAboutFile(BuildContext context, ContentItem item) async {
 
 /// The student's questions in one subject, with the answers.
 class MyQuestionsScreen extends StatefulWidget {
-  final String studentKey;
+  final String admissionKey;
   final String subjectId;
 
   const MyQuestionsScreen({
     super.key,
-    required this.studentKey,
+    required this.admissionKey,
     required this.subjectId,
   });
 
@@ -42,7 +42,7 @@ class MyQuestionsScreen extends StatefulWidget {
 
 class _MyQuestionsScreenState extends State<MyQuestionsScreen> {
   late final _questions = QuestionRepository()
-      .watchMine(widget.studentKey)
+      .watchMine(widget.admissionKey)
       .map((all) =>
           all.where((q) => q.subjectId == widget.subjectId).toList());
 

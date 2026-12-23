@@ -21,7 +21,7 @@ extension UhpabAttemptAsPublished on UhpabAttempt {
   /// The entry's ID: `<subjectId>_<sitting>`. Matches the rules.
   String get id => '${subjectId}_$sitting';
 
-  /// What is stored, without the student number and the stamps.
+  /// What is stored, without the admission number and the stamps.
   Map<String, Object> toMap() => {
         'subjectId': subjectId,
         'subjectName': subjectName,

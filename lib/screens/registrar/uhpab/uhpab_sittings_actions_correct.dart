@@ -29,7 +29,7 @@ extension _SittingsActionsCorrect on _UhpabSittingsScreenState {
     await _run(
       () => _repository.correctSitting(
         personId: _person,
-        studentNumber: _number,
+        admissionNumber: _number,
         corrected: corrected,
         latest: latest.sitting == sitting.sitting,
         published: sitting.published,

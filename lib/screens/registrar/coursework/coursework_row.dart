@@ -3,7 +3,7 @@ import '../../../data/models/coursework.dart';
 
 /// One student on the class list.
 class CourseworkRow {
-  final String studentNumber;
+  final String admissionNumber;
   final String name;
 
   /// What is in the database, null if nothing has been saved.
@@ -11,7 +11,7 @@ class CourseworkRow {
 
   final Map<String, TextEditingController> fields;
 
-  CourseworkRow(this.studentNumber, this.name, this.saved)
+  CourseworkRow(this.admissionNumber, this.name, this.saved)
       : fields = {
           for (final part in kCourseworkParts)
             part.key: TextEditingController(

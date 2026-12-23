@@ -6,7 +6,7 @@ import 'package:school_app/data/models/student_status.dart';
 void main() {
   StudentRecord record({String id = 'rec2', String? personId}) => StudentRecord(
         id: id,
-        studentNumber: 'ADM-JULY26-CN-024',
+        admissionNumber: 'ADM-JULY26-CN-024',
         name: 'Mary Achieng',
         programType: ProgramType.certificateNursing,
         year: 1,

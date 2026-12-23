@@ -1,5 +1,5 @@
 import '../../core/constants/academic_structure.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import 'student_contact.dart';
 import 'student_fee.dart';
 import 'student_record.dart';
@@ -61,7 +61,7 @@ class StudentEntry {
   final String name;
 
   /// Blank until the student has one.
-  final String studentNumber;
+  final String admissionNumber;
 
   /// Blank when the student has no fee record (or the viewer cannot read it).
   final String paymentNumber;
@@ -77,7 +77,7 @@ class StudentEntry {
   const StudentEntry({
     required this.student,
     required this.name,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.paymentNumber,
     required this.contact,
     required this.fees,
@@ -148,14 +148,14 @@ class StudentEntry {
   }
 
   /// The key of this person's shared bio and contact records: the bio key of
-  /// the student number, else the payment code.
+  /// the admission number, else the payment code.
   String get sharedKey =>
-      studentNumber.isNotEmpty ? StudentNumber.bioKey(studentNumber) : paymentNumber;
+      admissionNumber.isNotEmpty ? AdmissionNumber.bioKey(admissionNumber) : paymentNumber;
 
-  /// Joins the collections. A fee record joins its student by student number;
+  /// Joins the collections. A fee record joins its student by admission number;
   /// a fee record with no student record stays as its own entry, so nothing
   /// disappears. [contacts] is keyed by
-  /// [sharedKey] or, before a student number exists, the payment code.
+  /// [sharedKey] or, before an admission number exists, the payment code.
   static List<StudentEntry> build({
     required List<StudentRecord> students,
     required List<StudentFee> fees,
@@ -165,8 +165,8 @@ class StudentEntry {
     final byNumber = <String, List<StudentFee>>{};
     final byPayment = <String, List<StudentFee>>{};
     for (final fee in fees) {
-      if (fee.studentNumber.isNotEmpty) {
-        (byNumber[fee.studentNumber] ??= []).add(fee);
+      if (fee.admissionNumber.isNotEmpty) {
+        (byNumber[fee.admissionNumber] ??= []).add(fee);
       } else {
         (byPayment[fee.paymentNumber] ??= []).add(fee);
       }
@@ -175,43 +175,43 @@ class StudentEntry {
     final entries = <StudentEntry>[];
     final used = <String>{};
     StudentContact contactFor(String number, String payment) =>
-        contacts[number.isEmpty ? payment : StudentNumber.bioKey(number)] ??
+        contacts[number.isEmpty ? payment : AdmissionNumber.bioKey(number)] ??
         contacts[payment] ??
         StudentContact.empty;
 
     for (final student in students) {
-      final own = byNumber[student.studentNumber] ?? const <StudentFee>[];
-      used.add(student.studentNumber);
+      final own = byNumber[student.admissionNumber] ?? const <StudentFee>[];
+      used.add(student.admissionNumber);
       final payment = own.isEmpty ? '' : own.first.paymentNumber;
-      final summary = feeStatuses[StudentNumber.bioKey(student.studentNumber)];
+      final summary = feeStatuses[AdmissionNumber.bioKey(student.admissionNumber)];
       entries.add(StudentEntry(
         student: student,
         name: student.name,
-        studentNumber: student.studentNumber,
+        admissionNumber: student.admissionNumber,
         paymentNumber: payment,
-        contact: contactFor(student.studentNumber, payment),
+        contact: contactFor(student.admissionNumber, payment),
         fees: own,
         statusSummary: summary?.statuses ?? const {},
       ));
     }
-    // Fee records whose student number matches no student record.
+    // Fee records whose admission number matches no student record.
     byNumber.forEach((number, own) {
       if (used.contains(number)) return;
       entries.add(StudentEntry(
         student: null,
         name: own.first.name,
-        studentNumber: number,
+        admissionNumber: number,
         paymentNumber: own.first.paymentNumber,
         contact: contactFor(number, own.first.paymentNumber),
         fees: own,
       ));
     });
-    // Fee records with no student number yet.
+    // Fee records with no admission number yet.
     byPayment.forEach((payment, own) {
       entries.add(StudentEntry(
         student: null,
         name: own.first.name,
-        studentNumber: '',
+        admissionNumber: '',
         paymentNumber: payment,
         contact: contactFor('', payment),
         fees: own,

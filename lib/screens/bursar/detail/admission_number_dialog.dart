@@ -1,28 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_failure.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../data/repositories/fee_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/forms/app_text_field.dart';
 
-class StudentNumberDialog extends StatefulWidget {
+class AdmissionNumberDialog extends StatefulWidget {
   final FeeRepository repository;
   final String paymentNumber;
-  const StudentNumberDialog({super.key, required this.repository, required this.paymentNumber});
+  const AdmissionNumberDialog({super.key, required this.repository, required this.paymentNumber});
 
   @override
-  State<StudentNumberDialog> createState() => _StudentNumberDialogState();
+  State<AdmissionNumberDialog> createState() => _AdmissionNumberDialogState();
 }
 
-class _StudentNumberDialogState extends State<StudentNumberDialog> {
+class _AdmissionNumberDialogState extends State<AdmissionNumberDialog> {
   final _formKey = GlobalKey<FormState>();
-  final _studentNumber = TextEditingController();
+  final _admissionNumber = TextEditingController();
   AppFailure? _error;
   bool _busy = false;
 
   @override
   void dispose() {
-    _studentNumber.dispose();
+    _admissionNumber.dispose();
     super.dispose();
   }
 
@@ -30,9 +30,9 @@ class _StudentNumberDialogState extends State<StudentNumberDialog> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      final mismatch = StudentNumber.basicError(_studentNumber.text);
+      final mismatch = AdmissionNumber.basicError(_admissionNumber.text);
       if (mismatch != null) throw UnknownFailure(mismatch);
-      await widget.repository.attachStudentNumber(widget.paymentNumber, _studentNumber.text);
+      await widget.repository.attachAdmissionNumber(widget.paymentNumber, _admissionNumber.text);
       if (mounted) Navigator.of(context).pop();
     } on SentForApproval catch (e) {
       // Queued, not an error: close, so it cannot be sent twice.
@@ -61,9 +61,9 @@ class _StudentNumberDialogState extends State<StudentNumberDialog> {
           children: [
             const Text('Check it carefully. It cannot be changed afterwards.'),
             AppTextField(
-              controller: _studentNumber,
+              controller: _admissionNumber,
               label: 'Admission number',
-              validator: (v) => StudentNumber.basicError(v ?? ''),
+              validator: (v) => AdmissionNumber.basicError(v ?? ''),
             ),
             if (_error != null) AppInlineError(failure: _error!),
           ],

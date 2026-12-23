@@ -2,10 +2,10 @@ part of 'fee_repository.dart';
 
 extension FeeNumbers on FeeRepository {
   /// The payment number already attached to this student, if any.
-  Future<String?> numberFor(String studentNumber) async {
-    if (studentNumber.trim().isEmpty) return null;
+  Future<String?> numberFor(String admissionNumber) async {
+    if (admissionNumber.trim().isEmpty) return null;
     final found = await _fees
-        .where('studentNumber', isEqualTo: StudentNumber.normalize(studentNumber))
+        .where('admissionNumber', isEqualTo: AdmissionNumber.normalize(admissionNumber))
         .limit(1)
         .get();
     return found.docs.isEmpty
@@ -13,10 +13,10 @@ extension FeeNumbers on FeeRepository {
         : StudentFee.fromFirestore(found.docs.first).paymentNumber;
   }
 
-  /// Attaches a new student number to all records under a payment number, once.
-  Future<void> attachStudentNumber(String paymentNumber, String studentNumber) async {
+  /// Attaches a new admission number to all records under a payment number, once.
+  Future<void> attachAdmissionNumber(String paymentNumber, String admissionNumber) async {
     await ConnectivityGuard.requireOnline();
-    final normalized = StudentNumber.normalize(studentNumber);
+    final normalized = AdmissionNumber.normalize(admissionNumber);
     final existing = await numberFor(normalized);
     // Already attached to this very code: nothing left to do.
     if (existing == paymentNumber) return;
@@ -24,10 +24,10 @@ extension FeeNumbers on FeeRepository {
       throw FeeFailure('That admission number already has payment code $existing.');
     }
     await FeeRepository._gate.hold(
-      PendingType.feeAttachStudentNumber,
+      PendingType.feeAttachAdmissionNumber,
       target: 'fee_numbers/$paymentNumber',
       summary: 'Attach $normalized to payment code $paymentNumber',
-      payload: () => {'paymentNumber': paymentNumber, 'studentNumber': normalized},
+      payload: () => {'paymentNumber': paymentNumber, 'admissionNumber': normalized},
     );
     await _run(() async {
       final records = await _fees
@@ -35,11 +35,11 @@ extension FeeNumbers on FeeRepository {
           .get(const GetOptions(source: Source.server));
       final batch = _firestore.batch()
         ..update(_numbers.doc(paymentNumber), {
-          'studentNumber': normalized,
+          'admissionNumber': normalized,
           ..._stamp(),
         });
       for (final doc in records.docs) {
-        batch.update(doc.reference, {'studentNumber': normalized, ..._stamp()});
+        batch.update(doc.reference, {'admissionNumber': normalized, ..._stamp()});
       }
       await batch.commit();
     });

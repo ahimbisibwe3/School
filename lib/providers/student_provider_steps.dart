@@ -1,7 +1,7 @@
 part of 'student_provider.dart';
 
 /// Where a student is in the sign-in steps. The account decides it, never a
-/// saved student number.
+/// saved admission number.
 enum StudentStage {
   /// Not signed in as a student.
   signedOut,
@@ -12,10 +12,10 @@ enum StudentStage {
   /// Email sign-in whose address is not verified yet.
   verifyEmail,
 
-  /// Signed in, no student number linked: "Welcome to configsch".
+  /// Signed in, no admission number linked: "Welcome to configsch".
   welcome,
 
-  /// The form: student number, full names and the activation code.
+  /// The form: admission number, full names and the activation code.
   claim,
 
   /// Linked: the dashboard.

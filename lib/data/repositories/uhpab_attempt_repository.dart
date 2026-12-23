@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/app_failure.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/pending_action.dart';
 import '../models/uhpab.dart';
 import '../models/uhpab_attempt.dart';
@@ -19,8 +19,8 @@ part 'uhpab_attempt_repository_corrections.dart';
 /// Registrar's alone. Read by staff only.
 ///
 /// The ledger is kept under the person's ID, so a pushback or a return from
-/// leave (a new student number) keeps the attempts already used. A
-/// registration belongs to one student number and one semester.
+/// leave (a new admission number) keeps the attempts already used. A
+/// registration belongs to one admission number and one semester.
 class UhpabAttemptRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -28,24 +28,24 @@ class UhpabAttemptRepository {
 
   /// Replaces the registration of the semester named in [registration].
   Future<void> saveRegistration(
-    String studentNumber,
+    String admissionNumber,
     UhpabRegistration registration,
   ) async {
     await _gate.hold(
       PendingType.uhpabRegistrationSave,
       target: 'uhpab_registration',
       summary: '${PendingType.uhpabRegistrationSave.label}: '
-          '${registration.papers.length} paper(s) for $studentNumber, '
+          '${registration.papers.length} paper(s) for $admissionNumber, '
           'semester ${registration.semesterKey}',
       payload: () => {
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'registration': registration.toMap(),
       },
     );
-    await _write((uid) => _registrations(studentNumber)
+    await _write((uid) => _registrations(admissionNumber)
             .doc(registration.semesterKey)
             .set({
-          'studentNumber': studentNumber,
+          'admissionNumber': admissionNumber,
           ...registration.toMap(),
           'updatedBy': uid,
           'updatedAt': FieldValue.serverTimestamp(),
@@ -61,23 +61,23 @@ class UhpabAttemptRepository {
   /// proposal can be approved after the same sitting was recorded.
   Future<void> recordSitting({
     required String personId,
-    required String studentNumber,
+    required String admissionNumber,
     required UhpabAttempt attempt,
   }) async {
     await _gate.hold(
       PendingType.uhpabSittingSave,
       target: 'uhpab_attempts',
       summary: '${PendingType.uhpabSittingSave.label}: '
-          '${attempt.subjectName} for $studentNumber (${attempt.summary})',
+          '${attempt.subjectName} for $admissionNumber (${attempt.summary})',
       payload: () => {
         'personId': personId,
-        'studentNumber': studentNumber,
+        'admissionNumber': admissionNumber,
         'attempt': attempt.toMap(),
       },
     );
     await _write((uid) {
       final ref = _sittings(personId).doc(attempt.id);
-      final draft = _draftMark(studentNumber, attempt, uid);
+      final draft = _draftMark(admissionNumber, attempt, uid);
       return _firestore.runTransaction((transaction) async {
         if ((await transaction.get(ref)).exists) {
           throw const CourseworkFailure(
@@ -87,7 +87,7 @@ class UhpabAttemptRepository {
         }
         transaction.set(ref, {
           'personId': personId,
-          'studentNumber': studentNumber,
+          'admissionNumber': admissionNumber,
           ...attempt.toMap(),
           'updatedBy': uid,
           'updatedAt': FieldValue.serverTimestamp(),

@@ -23,7 +23,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen> {
 
   Stream<List<Attendance>>? _open() {
     final student = context.read<StudentProvider>().currentStudent;
-    return student == null ? null : AttendanceRepository().watch(student.studentNumber);
+    return student == null ? null : AttendanceRepository().watch(student.admissionNumber);
   }
 
   @override

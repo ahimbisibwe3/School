@@ -2,7 +2,7 @@
 part of 'uhpab_sittings_screen.dart';
 
 extension _UhpabSittingsScreenStateNumber on _UhpabSittingsScreenState {
-  String get _number => widget.student.studentNumber;
+  String get _number => widget.student.admissionNumber;
 
   String get _person => widget.student.personKey;
 

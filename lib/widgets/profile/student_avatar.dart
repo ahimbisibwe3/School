@@ -8,13 +8,13 @@ import 'profile_avatar.dart';
 
 /// A student's round daily photo, or their initials.
 class StudentAvatar extends StatelessWidget {
-  final String studentKey;
+  final String admissionKey;
   final String name;
   final double radius;
 
   const StudentAvatar({
     super.key,
-    required this.studentKey,
+    required this.admissionKey,
     required this.name,
     this.radius = 20,
   });
@@ -23,7 +23,7 @@ class StudentAvatar extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
         valueListenable: ProfileRepository.changes,
         builder: (_, __, ___) => FutureBuilder<Uint8List?>(
-          future: StudentPhotoRepository().photoOf(studentKey),
+          future: StudentPhotoRepository().photoOf(admissionKey),
           builder: (_, snapshot) {
             final photo = snapshot.data;
             return CircleAvatar(

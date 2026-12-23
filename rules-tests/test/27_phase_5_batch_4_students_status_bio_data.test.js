@@ -31,18 +31,18 @@ describe('Phase 5, batch 4: students\' status, bio data and the Discipline inbox
       await setDoc(doc(ctx.firestore(), 'settings/autoVerify'), data);
     });
   };
-  const rec = { personId: 'st4', studentNumber: 'ADM-JULY26-CN-044', name: 'Stu', programType: 'certificateNursing', status: 'active', intake: 'JULY26', setNumber: 15 };
+  const rec = { personId: 'st4', admissionNumber: 'ADM-JULY26-CN-044', name: 'Stu', programType: 'certificateNursing', status: 'active', intake: 'JULY26', setNumber: 15 };
   const leaving = (uid, status) => {
     const db = as(uid);
     const batch = writeBatch(db);
     batch.update(doc(db, 'students/st4'), { status });
     batch.set(doc(db, 'student_movements/st4/events/e1'), {
-      kind: 'termination', personId: 'st4', studentName: 'Stu', fromNumber: rec.studentNumber,
+      kind: 'termination', personId: 'st4', studentName: 'Stu', fromNumber: rec.admissionNumber,
       reason: 'Course terminated.', createdBy: uid, createdAt: serverTimestamp(),
     });
     return batch.commit();
   };
-  const report = { studentNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
+  const report = { admissionNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
     reportedBy: 'tutor1', reportedByName: 'T', reportedByRole: 'tutor', createdAt: new Date(), state: 'pending',
     outcome: '', decidedBy: null, decidedAt: null };
   const verify = (uid, extra = {}) => {
@@ -50,7 +50,7 @@ describe('Phase 5, batch 4: students\' status, bio data and the Discipline inbox
     const batch = writeBatch(db);
     batch.update(doc(db, 'discipline_reports/r1'), { state: 'verified', outcome: 'Noted', decidedBy: uid, decidedAt: serverTimestamp() });
     batch.set(doc(db, 'discipline_cases/r1'), {
-      studentNumber: 'ABC/1', date: '2026-12-01', offence: 'Late', action: '', status: 'open',
+      admissionNumber: 'ABC/1', date: '2026-12-01', offence: 'Late', action: '', status: 'open',
       visible: true, ...stamp(uid),
     });
     batch.set(doc(db, 'notices/n1'), {

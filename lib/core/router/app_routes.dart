@@ -102,7 +102,7 @@ class AppRoutes {
   static const String studentStart = '/student/start';
   static const String studentDashboard = '/student/dashboard';
   static const String studentSubject = '/student/subject';
-  // Outside /student: parents need only the student number or the payment code.
+  // Outside /student: parents need only the admission number or the payment code.
   static const String studentFees = '/student/fees';
   static const String studentResults = '/student/results';
   static const String studentUhpab = '/student/uhpab';

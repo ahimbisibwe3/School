@@ -9,16 +9,16 @@ extension CourseworkRepositorySetResult on CourseworkRepository {
     Object value,
   ) {
     batch.set(
-      _results(entry.studentNumber),
+      _results(entry.admissionNumber),
       {
-        'studentNumber': entry.studentNumber,
+        'admissionNumber': entry.admissionNumber,
         'subjects': {entry.subjectId: value},
         'updatedBy': uid,
         'updatedAt': FieldValue.serverTimestamp(),
       },
       SetOptions(
         mergeFields: [
-          'studentNumber',
+          'admissionNumber',
           FieldPath(['subjects', entry.subjectId]),
           'updatedBy',
           'updatedAt',

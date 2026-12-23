@@ -15,7 +15,7 @@ extension _PlacementDialogStateSave on _PlacementDialogState {
     });
     try {
       await widget.repository.save(
-        widget.studentNumber,
+        widget.admissionNumber,
         Placement(
           id: _id,
           hospital: _hospital.text.trim(),

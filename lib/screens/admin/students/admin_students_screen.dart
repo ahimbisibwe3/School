@@ -5,9 +5,9 @@ import '../../../widgets/staff/staff_drawer.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/utils/student_number.dart';
-import '../../registrar/student_number_prefix_check.dart';
-import '../../../core/utils/student_number_suggester.dart';
+import '../../../core/utils/admission_number.dart';
+import '../../registrar/admission_number_prefix_check.dart';
+import '../../../core/utils/admission_number_suggester.dart';
 import '../../../data/models/intake.dart';
 import '../../../data/repositories/intake_repository.dart';
 import '../../../data/models/student_fee.dart';
@@ -50,7 +50,7 @@ class AdminStudentsScreen extends StatefulWidget {
 
 class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
   final _repository = StudentRepository();
-  final _studentNumberController = TextEditingController();
+  final _admissionNumberController = TextEditingController();
   final _nameController = TextEditingController();
   final _prefixController = TextEditingController();
   final _setController = TextEditingController();
@@ -79,7 +79,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
 
   @override
   void dispose() {
-    _studentNumberController.dispose();
+    _admissionNumberController.dispose();
     _nameController.dispose();
     _prefixController.dispose();
     _setController.dispose();

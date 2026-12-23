@@ -14,7 +14,7 @@ extension _StudentDashboardTopChildren on _StudentDashboardScreenState {
   List<Widget> _appBarActions(BuildContext context, StudentRecord student) {
     return [
       StudentNoticeBell(
-        key: ValueKey('notices ${student.studentNumber}'),
+        key: ValueKey('notices ${student.admissionNumber}'),
         student: student,
       ),
       IconButton(
@@ -58,16 +58,16 @@ extension _StudentDashboardTopChildren on _StudentDashboardScreenState {
       ),
 
       AttendanceTile(
-        key: ValueKey('attendance ${student.studentNumber}'),
-        studentNumber: student.studentNumber,
+        key: ValueKey('attendance ${student.admissionNumber}'),
+        admissionNumber: student.admissionNumber,
       ),
 
       PlacementTile(
-        key: ValueKey('placements ${student.studentNumber}'),
-        studentNumber: student.studentNumber,
+        key: ValueKey('placements ${student.admissionNumber}'),
+        admissionNumber: student.admissionNumber,
       ),
 
-      DisciplineTile(key: ValueKey(student.studentNumber), studentNumber: student.studentNumber),
+      DisciplineTile(key: ValueKey(student.admissionNumber), admissionNumber: student.admissionNumber),
 
       const Divider(height: 1),
     ];

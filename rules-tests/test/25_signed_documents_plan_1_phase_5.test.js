@@ -29,7 +29,7 @@ describe('signed documents (Plan 1, phase 5)', () => {
   const prep = (uid = 'registrar1') => stampOf(uid, { type: 'typed' });
   const mark = (uid = 'registrar1') => stampOf(uid, { mark: 'verified' });
   const fresh = (uid = 'registrar1', extra = {}) => ({
-    kind: 'result_slip', studentNumber: 'X', studentName: 'Student', title: 'Slip',
+    kind: 'result_slip', admissionNumber: 'X', studentName: 'Student', title: 'Slip',
     content: '{}', status: 'draft', createdBy: uid, createdByName: names[uid] ?? 'Someone',
     signerUid: null, signerName: null, signatures: [], preparedBy: prep(uid), returnReason: null,
     releasedAt: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
@@ -45,7 +45,7 @@ describe('signed documents (Plan 1, phase 5)', () => {
   const seed = async (data, id = 'd1') => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'signed_documents', id), {
-        kind: 'result_slip', studentNumber: 'X', studentName: 'Student', title: 'Slip',
+        kind: 'result_slip', admissionNumber: 'X', studentName: 'Student', title: 'Slip',
         content: '{}', status: 'draft', createdBy: 'registrar1', createdByName: 'Registrar',
         signerUid: null, signerName: null, signatures: [], returnReason: null,
         releasedAt: null, createdAt: new Date(), updatedAt: new Date(), ...data,

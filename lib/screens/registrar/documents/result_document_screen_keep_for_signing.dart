@@ -28,7 +28,7 @@ extension _ResultDocumentScreenStateKeepForSigning on _ResultDocumentScreenState
         final student = widget.student!;
         final id = await repository.create(
           kind: _only == null ? 'transcript' : 'result_slip',
-          studentNumber: student.studentNumber,
+          admissionNumber: student.admissionNumber,
           studentName: student.name,
           title: document.title,
           content: document.toJsonText(),

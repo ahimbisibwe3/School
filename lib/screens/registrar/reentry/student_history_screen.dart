@@ -10,7 +10,7 @@ import '../../../data/repositories/student_reentry_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 
-/// One person's history across student numbers: each record (old numbers lead
+/// One person's history across admission numbers: each record (old numbers lead
 /// to the new one) and each move, oldest first. The transcript button opens
 /// the printable transcript, which lists the same moves.
 class StudentHistoryScreen extends StatefulWidget {
@@ -70,7 +70,7 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
         for (final r in records)
           Card(
             child: ListTile(
-              title: Text(r.studentNumber),
+              title: Text(r.admissionNumber),
               subtitle: Text(
                 '${r.status.label}'
                 '${r.intake == null ? '' : ' · ${r.intake}'}'

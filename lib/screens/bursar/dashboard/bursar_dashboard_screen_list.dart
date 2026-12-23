@@ -7,7 +7,7 @@ extension _BursarFeeList on _BursarDashboardScreenState {
         .where((f) => _filter == null || f.status == _filter)
         .where((f) =>
             f.name.toLowerCase().contains(query) ||
-            f.studentNumber.toLowerCase().contains(query) ||
+            f.admissionNumber.toLowerCase().contains(query) ||
             f.paymentNumber.toLowerCase().contains(query))
         .toList();
     final collected = shown.fold<int>(0, (sum, f) => sum + f.paid);

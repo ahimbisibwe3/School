@@ -8,7 +8,7 @@ StudentFee _fee(int semester, int tuition, int paid,
     StudentFee(
       id: 'PN12345_Y${year}S$semester',
       paymentNumber: 'PN12345',
-      studentNumber: '',
+      admissionNumber: '',
       name: 'Mary Achieng',
       programType: ProgramType.values.first,
       year: year,

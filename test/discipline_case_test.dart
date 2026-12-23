@@ -3,7 +3,7 @@ import 'package:school_app/data/models/discipline_case.dart';
 
 void main() {
   DisciplineCase item(String id, String date) =>
-      DisciplineCase(id: id, studentNumber: 'A/1', date: date, offence: 'Late');
+      DisciplineCase(id: id, admissionNumber: 'A/1', date: date, offence: 'Late');
 
   test('the student copy leaves out the private flag', () {
     expect(item('a', '2026-01-01').toStudentMap().keys, [

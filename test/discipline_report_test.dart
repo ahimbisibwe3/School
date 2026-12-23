@@ -13,7 +13,7 @@ void main() {
 
   DisciplineReport read(String id, [Map<String, dynamic> extra = const {}]) =>
       DisciplineReport.fromMap(id, {
-        'studentNumber': 'A/1',
+        'admissionNumber': 'A/1',
         'date': '2026-12-01',
         'offence': 'Late',
         ...extra,

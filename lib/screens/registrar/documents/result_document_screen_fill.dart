@@ -36,14 +36,14 @@ extension _ResultDocumentScreenStateFill on _ResultDocumentScreenState {
         : _only == null
             ? 'transcript'
             : 'results_Y${_only!.$1}S${_only!.$2}';
-    final number = existing?.studentNumber ?? widget.student!.studentNumber;
+    final number = existing?.admissionNumber ?? widget.student!.admissionNumber;
     final logo = await rootBundle.load('assets/images/school_logo.jpg');
     final photo = await StudentBioRepository()
-        .officialPhoto(StudentNumber.bioKey(number));
+        .officialPhoto(AdmissionNumber.bioKey(number));
     if (!mounted) return;
     await saveToPhone(
       context,
-      '${kind}_${StudentNumber.bioKey(number)}.pdf',
+      '${kind}_${AdmissionNumber.bioKey(number)}.pdf',
       resultPdf(
         _document!,
         logo: logo.buffer.asUint8List(logo.offsetInBytes, logo.lengthInBytes),

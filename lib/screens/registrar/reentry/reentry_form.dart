@@ -55,7 +55,7 @@ class ReentryForm extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          '${student.name} · ${student.studentNumber}',
+          '${student.name} · ${student.admissionNumber}',
           style: Theme.of(context).textTheme.titleLarge,
         ),
         Text(

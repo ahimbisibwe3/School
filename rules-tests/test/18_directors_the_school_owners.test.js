@@ -223,7 +223,7 @@ describe('Directors (the school owners)', () => {
 
     it('cannot send a discipline report (the same report from the Principal works)', async () => {
       const report = (uid, name, role) => ({
-        studentNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
+        admissionNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
         reportedBy: uid, reportedByName: name, reportedByRole: role,
         createdAt: serverTimestamp(), state: 'pending', outcome: '',
         decidedBy: null, decidedAt: null,

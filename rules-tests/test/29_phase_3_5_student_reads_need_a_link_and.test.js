@@ -24,7 +24,7 @@ const {
 describe('Phase 3.5, student reads need a link (there is no PIN any more)', () => {
   const READ_PATHS = [
     'students/stu1',
-    'student_numbers/ABC_1',
+    'admission_numbers/ABC_1',
     'student_results/ABC_1',
     'student_discipline/ABC_1',
     'student_placements/ABC_1',
@@ -39,19 +39,19 @@ describe('Phase 3.5, student reads need a link (there is no PIN any more)', () =
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'students/stu2'), { studentNumber: 'OTHER/2', name: 'Other', status: 'active' });
+      await setDoc(doc(db, 'students/stu2'), { admissionNumber: 'OTHER/2', name: 'Other', status: 'active' });
       await setDoc(doc(db, 'student_links/lk1'), {
-        studentId: 'stu1', studentNumber: 'ABC/1', studentKey: 'ABC_1', linkedAt: new Date(),
+        studentId: 'stu1', admissionNumber: 'ABC/1', admissionKey: 'ABC_1', linkedAt: new Date(),
       });
       await setDoc(doc(db, 'student_links/lk2'), {
-        studentId: 'stu2', studentNumber: 'OTHER/2', studentKey: 'OTHER_2', linkedAt: new Date(),
+        studentId: 'stu2', admissionNumber: 'OTHER/2', admissionKey: 'OTHER_2', linkedAt: new Date(),
       });
       for (const [n, id] of [['ABC_1', 'stu1'], ['OTHER_2', 'stu2']]) {
-        await setDoc(doc(db, `student_numbers/${n}`), { studentNumber: n, studentId: id });
-        await setDoc(doc(db, `student_results/${n}`), { studentNumber: n, subjects: {} });
-        await setDoc(doc(db, `student_discipline/${n}`), { studentNumber: n, cases: {} });
-        await setDoc(doc(db, `student_placements/${n}`), { studentNumber: n, placements: {} });
-        await setDoc(doc(db, `student_attendance/${n}`), { studentNumber: n, units: {} });
+        await setDoc(doc(db, `admission_numbers/${n}`), { admissionNumber: n, studentId: id });
+        await setDoc(doc(db, `student_results/${n}`), { admissionNumber: n, subjects: {} });
+        await setDoc(doc(db, `student_discipline/${n}`), { admissionNumber: n, cases: {} });
+        await setDoc(doc(db, `student_placements/${n}`), { admissionNumber: n, placements: {} });
+        await setDoc(doc(db, `student_attendance/${n}`), { admissionNumber: n, units: {} });
       }
       await setDoc(doc(db, 'topic_progress/s1'), { subjectId: 's1', percent: 40 });
     });
@@ -102,7 +102,7 @@ describe('Phase 3.5, student reads need a link (there is no PIN any more)', () =
   });
 
   it('the Bursar side looks students up by number only', async () => {
-    const lookup = ['students/stu1', 'student_numbers/ABC_1', 'students/stu2'];
+    const lookup = ['students/stu1', 'admission_numbers/ABC_1', 'students/stu2'];
     for (const uid of ['bursar1', 'bursarasst1']) {
       for (const p of lookup) await assertSucceeds(get(as(uid), p));
       for (const p of ['student_results/ABC_1', 'student_discipline/ABC_1',
@@ -132,14 +132,14 @@ describe('Phase 3.5, student reads need a link (there is no PIN any more)', () =
 
   it('a student lists nothing and writes nothing', async () => {
     const db = student('lk1');
-    for (const c of ['students', 'student_numbers', 'student_results', 'student_attendance',
+    for (const c of ['students', 'admission_numbers', 'student_results', 'student_attendance',
       'student_discipline', 'student_placements']) {
       await assertFails(getDocs(collection(db, c)));
     }
     await assertFails(updateDoc(doc(db, 'students/stu1'), { name: 'Changed' }));
-    await assertFails(setDoc(doc(db, 'student_results/ABC_1'), { studentNumber: 'ABC/1', subjects: {}, updatedBy: 'lk1', updatedAt: serverTimestamp() }));
-    await assertFails(deleteDoc(doc(db, 'student_numbers/ABC_1')));
-    await assertFails(updateDoc(doc(db, 'student_links/lk1'), { studentKey: 'OTHER_2' }));
+    await assertFails(setDoc(doc(db, 'student_results/ABC_1'), { admissionNumber: 'ABC/1', subjects: {}, updatedBy: 'lk1', updatedAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(db, 'admission_numbers/ABC_1')));
+    await assertFails(updateDoc(doc(db, 'student_links/lk1'), { admissionKey: 'OTHER_2' }));
     await assertFails(setDoc(doc(db, 'subjects/new'), subject));
     await assertFails(setDoc(doc(db, 'topic_progress/s1'), { subjectId: 's1', percent: 100 }));
   });
@@ -234,8 +234,8 @@ describe('Phase 5, student photos', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'student_links/lk1'), { studentId: 'stu1', studentNumber: 'ABC/1', studentKey: KEY, linkedAt: new Date() });
-      await setDoc(doc(db, 'student_links/lk2'), { studentId: 'stu2', studentNumber: 'OTHER/2', studentKey: 'OTHER_2', linkedAt: new Date() });
+      await setDoc(doc(db, 'student_links/lk1'), { studentId: 'stu1', admissionNumber: 'ABC/1', admissionKey: KEY, linkedAt: new Date() });
+      await setDoc(doc(db, 'student_links/lk2'), { studentId: 'stu2', admissionNumber: 'OTHER/2', admissionKey: 'OTHER_2', linkedAt: new Date() });
     });
   });
 

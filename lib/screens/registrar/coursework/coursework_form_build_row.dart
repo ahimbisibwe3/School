@@ -9,7 +9,7 @@ extension _CourseworkFormBuildRow on _CourseworkScreenState {
         ? 'Not saved'
         : saved?.statusLabel ?? 'No marks yet';
     return Card(
-      key: ValueKey(row.studentNumber),
+      key: ValueKey(row.admissionNumber),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -25,7 +25,7 @@ extension _CourseworkFormBuildRow on _CourseworkScreenState {
                         row.name,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      Text('${row.studentNumber} · $status'),
+                      Text('${row.admissionNumber} · $status'),
                     ],
                   ),
                 ),

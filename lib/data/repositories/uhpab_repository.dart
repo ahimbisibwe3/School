@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/errors/app_failure.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/pending_action.dart';
 import '../models/uhpab.dart';
 import '../services/storage_service.dart';
@@ -17,27 +17,27 @@ class UhpabRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final StorageService _storage = StorageService();
 
-  static String pathOf(String studentNumber, UhpabDocument document) =>
-      'uhpab/${StudentNumber.bioKey(studentNumber)}/${document.id}/${document.name}';
+  static String pathOf(String admissionNumber, UhpabDocument document) =>
+      'uhpab/${AdmissionNumber.bioKey(admissionNumber)}/${document.id}/${document.name}';
 
   static const _gate = VerificationGate();
 
   Future<void> _hold(
     PendingType type,
-    String studentNumber,
+    String admissionNumber,
     String what,
     Map<String, Object?> details,
   ) =>
       _gate.hold(
         type,
         target: 'uhpab_results',
-        summary: '${type.label}: $what for $studentNumber',
-        payload: () => {'studentNumber': studentNumber, ...details},
+        summary: '${type.label}: $what for $admissionNumber',
+        payload: () => {'admissionNumber': admissionNumber, ...details},
       );
 
   /// Uploads [file] and lists it as a draft.
   Future<void> addDocument(
-    String studentNumber,
+    String admissionNumber,
     File file,
     String fileName,
   ) async {
@@ -46,23 +46,23 @@ class UhpabRepository {
       name: UhpabDocument.safeName(fileName),
       title: fileName,
     );
-    await _storage.uploadFile(file: file, storagePath: pathOf(studentNumber, document));
+    await _storage.uploadFile(file: file, storagePath: pathOf(admissionNumber, document));
     try {
-      await saveDocument(studentNumber, document);
+      await saveDocument(admissionNumber, document);
     } on AppFailure {
       // Not listed, so nothing would ever show or remove the file.
-      await _storage.deleteFile(pathOf(studentNumber, document)).catchError((_) {});
+      await _storage.deleteFile(pathOf(admissionNumber, document)).catchError((_) {});
       rethrow;
     }
   }
 
   /// Unlists first, so a failure can never leave a listed file missing.
-  Future<void> deleteDocument(String studentNumber, UhpabDocument document) async {
-    await _hold(PendingType.uhpabFileDelete, studentNumber, document.title, {
+  Future<void> deleteDocument(String admissionNumber, UhpabDocument document) async {
+    await _hold(PendingType.uhpabFileDelete, admissionNumber, document.title, {
       'id': document.id,
       'document': document.toMap(),
     });
-    await _set(studentNumber, 'documents', document.id, FieldValue.delete());
-    await _storage.deleteFile(pathOf(studentNumber, document));
+    await _set(admissionNumber, 'documents', document.id, FieldValue.delete());
+    await _storage.deleteFile(pathOf(admissionNumber, document));
   }
 }

@@ -8,7 +8,7 @@ import { offerFrom, tellApplicant } from './admissions_decision.js';
 export async function markAdmitted(request, env, tools, id) {
   const caller = await requireAdmissionsStaff(request, env, tools);
   const given = await body(request);
-  const number = cleanNumber(given.studentNumber);
+  const number = cleanNumber(given.admissionNumber);
   const record = await tools.read(env, `admission_applications/${id}`);
   if (record?.status !== 'submitted') throw new HttpError(404, 'Application not found.');
   if (record.interview?.result !== 'passed') {

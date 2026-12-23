@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/constants/academic_structure.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../models/intake.dart';
 import '../models/student_record.dart';
 import '../models/uhpab_attempt.dart';
@@ -77,7 +77,7 @@ class PublicResultStatsRepository {
   ) async {
     final registration = UhpabRegistration.fromRecord((await _firestore
             .collection('uhpab_registration')
-            .doc(StudentNumber.bioKey(s.studentNumber))
+            .doc(AdmissionNumber.bioKey(s.admissionNumber))
             .collection('semesters')
             .doc(semesterKey)
             .get())

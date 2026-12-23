@@ -93,7 +93,7 @@ beforeEach(async () => {
       fileUrl: 'https://example.com/a.pdf', storagePath: 'x/a.pdf',
       isArchived: false, uploadedByTutorId: 'tutor1',
     });
-    await setDoc(doc(db, 'students/stu1'), { studentNumber: 'X', name: 'Student', status: 'active' });
+    await setDoc(doc(db, 'students/stu1'), { admissionNumber: 'X', name: 'Student', status: 'active' });
     await setDoc(doc(db, 'intakes/JULY26'), { label: 'JULY26', admissionOpen: true, uhpabVerified: false, sets: {}, createdBy: 'registrar1', createdAt: new Date() });
     await setDoc(doc(db, 'intakes/JAN26'), { label: 'JAN26', admissionOpen: false, uhpabVerified: false, sets: {}, createdBy: 'registrar1', createdAt: new Date() });
     await setDoc(doc(db, 'intakes/JULY25'), { label: 'JULY25', admissionOpen: false, uhpabVerified: true, sets: {}, createdBy: 'registrar1', createdAt: new Date() });
@@ -164,8 +164,8 @@ const newPost = (authorId, authorName, authorRole, status, extra = {}) => ({
 // A student record belongs to a person; a new person's ID is the record's ID.
 const withPerson = (id, data) => ({ personId: id, ...data });
 
-// A student number's document in student_numbers; same key as the app's
-// StudentNumber.bioKey.
+// An admission number's document in admission_numbers; same key as the app's
+// AdmissionNumber.bioKey.
 const numberKey = (n) => (n.includes('/') ? n.replaceAll('/', '_') : `N_${n}`);
 
 // An admission is one batch: the student record and the reservation of its
@@ -174,9 +174,9 @@ const admitStudent = (ref, data) => {
   const db = ref.firestore;
   const batch = writeBatch(db);
   batch.set(ref, data);
-  if (typeof data.studentNumber === 'string') {
-    batch.set(doc(db, `student_numbers/${numberKey(data.studentNumber)}`),
-      { studentNumber: data.studentNumber, studentId: ref.id });
+  if (typeof data.admissionNumber === 'string') {
+    batch.set(doc(db, `admission_numbers/${numberKey(data.admissionNumber)}`),
+      { admissionNumber: data.admissionNumber, studentId: ref.id });
   }
   return batch.commit();
 };

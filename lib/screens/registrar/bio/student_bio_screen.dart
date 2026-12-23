@@ -7,7 +7,7 @@ import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/staff/student_contact_card.dart';
 import '../../../widgets/forms/app_text_field.dart';
 import '../../../widgets/forms/date_field.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../data/services/admission_api.dart';
 import '../admissions/admission_detail_screen.dart';
 import 'official_photo.dart';

@@ -99,7 +99,7 @@ beforeEach(async () => {
       fileUrl: 'https://example.com/a.pdf', storagePath: 'x/a.pdf',
       isArchived: false, uploadedByTutorId: 'tutor1',
     });
-    await setDoc(doc(db, 'students/stu1'), { studentNumber: 'X', name: 'Student', status: 'active' });
+    await setDoc(doc(db, 'students/stu1'), { admissionNumber: 'X', name: 'Student', status: 'active' });
     await setDoc(doc(db, 'intakes/JULY26'), { label: 'JULY26', admissionOpen: true, uhpabVerified: false, sets: {}, createdBy: 'registrar1', createdAt: new Date() });
     await setDoc(doc(db, 'intakes/JAN26'), { label: 'JAN26', admissionOpen: false, uhpabVerified: false, sets: {}, createdBy: 'registrar1', createdAt: new Date() });
     await setDoc(doc(db, 'intakes/JULY25'), { label: 'JULY25', admissionOpen: false, uhpabVerified: true, sets: {}, createdBy: 'registrar1', createdAt: new Date() });
@@ -165,8 +165,8 @@ const newPost = (authorId, authorName, authorRole, status, extra = {}) => ({
 // A student record belongs to a person; a new person's ID is the record's ID.
 const withPerson = (id, data) => ({ personId: id, ...data });
 
-// A student number's document in student_numbers; same key as the app's
-// StudentNumber.bioKey.
+// An admission number's document in admission_numbers; same key as the app's
+// AdmissionNumber.bioKey.
 const numberKey = (n) => (n.includes('/') ? n.replaceAll('/', '_') : `N_${n}`);
 
 // An admission is one batch: the student record and the reservation of its
@@ -175,9 +175,9 @@ const admitStudent = (ref, data) => {
   const db = ref.firestore;
   const batch = writeBatch(db);
   batch.set(ref, data);
-  if (typeof data.studentNumber === 'string') {
-    batch.set(doc(db, `student_numbers/${numberKey(data.studentNumber)}`),
-      { studentNumber: data.studentNumber, studentId: ref.id });
+  if (typeof data.admissionNumber === 'string') {
+    batch.set(doc(db, `admission_numbers/${numberKey(data.admissionNumber)}`),
+      { admissionNumber: data.admissionNumber, studentId: ref.id });
   }
   return batch.commit();
 };
@@ -739,14 +739,14 @@ describe('student fees', () => {
   const as = (uid) => env.authenticatedContext(uid).firestore();
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const record = (extra = {}) => ({
-    paymentNumber: 'PN12345', studentNumber: 'JAN26/U028/MCK/001', name: 'Mary Achieng',
+    paymentNumber: 'PN12345', admissionNumber: 'JAN26/U028/MCK/001', name: 'Mary Achieng',
     programType: 'certificateNursing', year: 1, semester: 1,
     tuition: 1000, paid: 0, ...stamp('bursar1'), ...extra,
   });
   const open = (extra = {}, owner = 'JAN26/U028/MCK/001') => {
     const db = as('bursar1');
     const batch = writeBatch(db);
-    batch.set(doc(db, 'fee_numbers/PN12345'), { studentNumber: owner, ...stamp('bursar1') });
+    batch.set(doc(db, 'fee_numbers/PN12345'), { admissionNumber: owner, ...stamp('bursar1') });
     batch.set(doc(db, feePath), record(extra));
     return batch.commit();
   };
@@ -846,9 +846,9 @@ describe('student fees', () => {
     const ids = Array.from({ length: 30 }, (_, i) => `CLS${100 + i}`);
     for (const code of ids) {
       const batch = writeBatch(db);
-      batch.set(doc(db, `fee_numbers/${code}`), { studentNumber: '', ...stamp('bursar1') });
+      batch.set(doc(db, `fee_numbers/${code}`), { admissionNumber: '', ...stamp('bursar1') });
       batch.set(doc(db, `student_fees/${code}_Y1S1`),
-        record({ paymentNumber: code, studentNumber: '' }));
+        record({ paymentNumber: code, admissionNumber: '' }));
       await assertSucceeds(batch.commit());
     }
     const bulk = writeBatch(db);
@@ -859,7 +859,7 @@ describe('student fees', () => {
     await assertSucceeds(bulk.commit());
   });
   it('lets only the registrar set, edit or delete the number format', async () => {
-    const path = 'settings/studentNumber';
+    const path = 'settings/admissionNumber';
     const set = (uid, formats = ['##-@@@']) =>
       setDoc(doc(as(uid), path), { formats, ...stamp(uid) });
     for (const uid of ['principal1', 'bursar1']) await assertFails(set(uid));
@@ -871,8 +871,8 @@ describe('student fees', () => {
     await assertFails(deleteDoc(doc(as('bursar1'), path)));
     await assertSucceeds(deleteDoc(doc(as('registrar1'), path)));
   });
-  it('accepts student numbers in any well-formed shape', async () => {
-    await assertSucceeds(open({ studentNumber: '26-0042' }, '26-0042'));
+  it('accepts admission numbers in any well-formed shape', async () => {
+    await assertSucceeds(open({ admissionNumber: '26-0042' }, '26-0042'));
   });
   it('never deletes', async () => {
     await assertSucceeds(open());
@@ -1115,14 +1115,14 @@ describe('coursework and published results', () => {
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const marks = { practical: 8, assignments: 4, tests: 4.5, clinical: 7, recordBook: 6 };
   const draft = (uid, extra = {}) => ({
-    studentNumber: 'ABC/1', subjectId: 's1', subjectName: 'CN 111 Anatomy', programType: 'certificateNursing',
+    admissionNumber: 'ABC/1', subjectId: 's1', subjectName: 'CN 111 Anatomy', programType: 'certificateNursing',
     year: 1, semester: 1, marks, published: false, pendingChanges: false, ...stamp(uid), ...extra,
   });
-  const result = (uid, subjects) => ({ studentNumber: 'ABC/1', subjects, ...stamp(uid) });
+  const result = (uid, subjects) => ({ admissionNumber: 'ABC/1', subjects, ...stamp(uid) });
   // What the app does: replace one course unit and keep the others.
   const setUnit = (db, id, value) =>
     setDoc(doc(db, 'student_results/ABC_1'), result('registrar1', { [id]: value }), {
-      mergeFields: ['studentNumber', `subjects.${id}`, 'updatedBy', 'updatedAt'],
+      mergeFields: ['admissionNumber', `subjects.${id}`, 'updatedBy', 'updatedAt'],
     });
 
   it('the registrar saves drafts, complete or not', async () => {
@@ -1152,7 +1152,7 @@ describe('coursework and published results', () => {
     await assertFails(getDoc(doc(anon(), 'coursework/s1_ABC_1')));
     await assertFails(getDoc(doc(as('tutor1'), 'coursework/s1_ABC_1')));
     await assertFails(getDoc(doc(as('bursar1'), 'coursework/s1_ABC_1')));
-    await assertFails(getDocs(query(collection(anon(), 'coursework'), where('studentNumber', '==', 'ABC/1'))));
+    await assertFails(getDocs(query(collection(anon(), 'coursework'), where('admissionNumber', '==', 'ABC/1'))));
   });
 
   it('staff open results by key but nobody lists them', async () => {
@@ -1183,8 +1183,8 @@ describe('coursework and published results', () => {
 
 describe('UHPAB results and the Bursar\'s permission', () => {
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
-  const results = (uid) => ({ studentNumber: 'ABC/1', units: {}, documents: {}, ...stamp(uid) });
-  const clearance = (uid, allowed = true) => ({ studentNumber: 'ABC/1', allowed, ...stamp(uid) });
+  const results = (uid) => ({ admissionNumber: 'ABC/1', units: {}, documents: {}, ...stamp(uid) });
+  const clearance = (uid, allowed = true) => ({ admissionNumber: 'ABC/1', allowed, ...stamp(uid) });
 
   it('the registrar writes results; principal level reads them', async () => {
     await assertSucceeds(setDoc(doc(as('registrar1'), 'uhpab_results/ABC_1'), results('registrar1')));
@@ -1244,7 +1244,7 @@ describe('UHPAB results and the Bursar\'s permission', () => {
 describe('disciplinary cases', () => {
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const fields = { date: '2026-11-28', offence: 'Late', action: '', status: 'open' };
-  const record = (uid, extra = {}) => ({ studentNumber: 'ABC/1', ...fields, visible: false, ...stamp(uid), ...extra });
+  const record = (uid, extra = {}) => ({ admissionNumber: 'ABC/1', ...fields, visible: false, ...stamp(uid), ...extra });
   // What the app does: one batch that saves the case and shows or hides it.
   const save = (uid, visible, id = 'c1') => {
     const db = as(uid);
@@ -1252,8 +1252,8 @@ describe('disciplinary cases', () => {
     batch.set(doc(db, `discipline_cases/${id}`), record(uid, { visible }));
     batch.set(
       doc(db, 'student_discipline/ABC_1'),
-      { studentNumber: 'ABC/1', cases: { [id]: visible ? fields : deleteField() }, ...stamp(uid) },
-      { mergeFields: ['studentNumber', `cases.${id}`, 'updatedBy', 'updatedAt'] },
+      { admissionNumber: 'ABC/1', cases: { [id]: visible ? fields : deleteField() }, ...stamp(uid) },
+      { mergeFields: ['admissionNumber', `cases.${id}`, 'updatedBy', 'updatedAt'] },
     );
     return batch.commit();
   };
@@ -1264,7 +1264,7 @@ describe('disciplinary cases', () => {
     await assertSucceeds(save('registrar1', false));
     for (const uid of ['principal1', 'deputy1']) {
       await assertFails(save(uid, false, uid));
-      await assertSucceeds(getDocs(query(collection(as(uid), 'discipline_cases'), where('studentNumber', '==', 'ABC/1'))));
+      await assertSucceeds(getDocs(query(collection(as(uid), 'discipline_cases'), where('admissionNumber', '==', 'ABC/1'))));
     }
   });
 
@@ -1275,7 +1275,7 @@ describe('disciplinary cases', () => {
       await assertFails(getDoc(doc(as(uid), 'discipline_cases/c1')));
     }
     await assertFails(getDoc(doc(anon(), 'discipline_cases/c1')));
-    await assertFails(setDoc(doc(anon(), 'student_discipline/ABC_1'), { studentNumber: 'ABC/1', cases: {}, ...stamp('x') }));
+    await assertFails(setDoc(doc(anon(), 'student_discipline/ABC_1'), { admissionNumber: 'ABC/1', cases: {}, ...stamp('x') }));
   });
 
   it('a student sees a case only while it is visible', async () => {
@@ -1291,7 +1291,7 @@ describe('disciplinary cases', () => {
     await assertSucceeds(save('registrar1', false));
     const write = (extra) => setDoc(doc(as('registrar1'), 'discipline_cases/c1'), record('registrar1', extra));
     for (const bad of [{ offence: '' }, { offence: 'x'.repeat(501) }, { status: 'gone' },
-      { date: 'yesterday' }, { studentNumber: 'OTHER/2' }, { extra: 1 }]) {
+      { date: 'yesterday' }, { admissionNumber: 'OTHER/2' }, { extra: 1 }]) {
       await assertFails(write(bad));
     }
     await assertFails(deleteDoc(doc(as('principal1'), 'discipline_cases/c1')));
@@ -1300,10 +1300,10 @@ describe('disciplinary cases', () => {
 });
 
 describe('clinical placements', () => {
-  const record = (uid, placements) => ({ studentNumber: 'ABC/1', placements, updatedBy: uid, updatedAt: serverTimestamp() });
+  const record = (uid, placements) => ({ admissionNumber: 'ABC/1', placements, updatedBy: uid, updatedAt: serverTimestamp() });
   const set = (uid, id, value) =>
     setDoc(doc(as(uid), 'student_placements/ABC_1'), record(uid, { [id]: value }), {
-      mergeFields: ['studentNumber', `placements.${id}`, 'updatedBy', 'updatedAt'],
+      mergeFields: ['admissionNumber', `placements.${id}`, 'updatedBy', 'updatedAt'],
     });
   const place = { hospital: 'Mulago', activities: 'Rounds', experience: 'Triage', startDate: '2026-12-01', endDate: '2026-12-14' };
 
@@ -1333,10 +1333,10 @@ describe('clinical placements', () => {
 });
 
 describe('attendance', () => {
-  const record = (uid, units) => ({ studentNumber: 'ABC/1', units, updatedBy: uid, updatedAt: serverTimestamp() });
+  const record = (uid, units) => ({ admissionNumber: 'ABC/1', units, updatedBy: uid, updatedAt: serverTimestamp() });
   const set = (uid, id, value) =>
     setDoc(doc(as(uid), 'student_attendance/ABC_1'), record(uid, { [id]: value }), {
-      mergeFields: ['studentNumber', `units.${id}`, 'updatedBy', 'updatedAt'],
+      mergeFields: ['admissionNumber', `units.${id}`, 'updatedBy', 'updatedAt'],
     });
   const unit = { subjectName: 'CN 111', year: 1, semester: 1, percent: 90 };
   // What the app asks for: everyone with a record in one course unit.
@@ -1512,8 +1512,8 @@ describe('Registrar assistant (day-to-day work only)', () => {
   const unit = { subjectName: 'CN 111', year: 1, semester: 1, percent: 90 };
   const attendance = (uid) =>
     setDoc(doc(as(uid), 'student_attendance/ABC_1'),
-      { studentNumber: 'ABC/1', units: { s1: unit }, updatedBy: uid, updatedAt: serverTimestamp() },
-      { mergeFields: ['studentNumber', 'units.s1', 'updatedBy', 'updatedAt'] });
+      { admissionNumber: 'ABC/1', units: { s1: unit }, updatedBy: uid, updatedAt: serverTimestamp() },
+      { mergeFields: ['admissionNumber', 'units.s1', 'updatedBy', 'updatedAt'] });
 
   it('records attendance and reads coursework', async () => {
     await assertSucceeds(attendance('regasst1'));
@@ -1592,7 +1592,7 @@ describe('Publisher role', () => {
 
 describe('Phase A: ownership split', () => {
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
-  const newStudent = (extra = {}) => ({ studentNumber: 'N1', name: 'New', status: 'active', intake: 'JULY26', ...extra });
+  const newStudent = (extra = {}) => ({ admissionNumber: 'N1', name: 'New', status: 'active', intake: 'JULY26', ...extra });
 
   it('the principal, deputy and registrar (or an assistant, see Phase 5) suspend tutors; nobody else does', async () => {
     await assertSucceeds(updateDoc(doc(as('principal1'), 'tutors/tutor1'), { status: 'suspended' }));
@@ -1696,7 +1696,7 @@ describe('Phase A: ownership split', () => {
 
   it('a record with the old "terminated" status can still be edited', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
-      await admitStudent(doc(ctx.firestore(), 'students/old1'), { studentNumber: 'O1', name: 'Old', status: 'terminated' });
+      await admitStudent(doc(ctx.firestore(), 'students/old1'), { admissionNumber: 'O1', name: 'Old', status: 'terminated' });
     });
     await assertSucceeds(updateDoc(doc(as('registrar1'), 'students/old1'), { name: 'Renamed' }));
     await assertFails(updateDoc(doc(as('registrar1'), 'students/stu1'), { status: 'terminated' }));
@@ -1841,7 +1841,7 @@ describe('Phase D: assistant verification', () => {
   };
   const attendance = (uid) =>
     setDoc(doc(as(uid), 'student_attendance/ABC_1'),
-      { studentNumber: 'ABC/1', units: {}, ...stamp(uid) });
+      { admissionNumber: 'ABC/1', units: {}, ...stamp(uid) });
   const guardians = (uid) =>
     setDoc(doc(as(uid), 'fee_guardians/PN12345'), { names: ['Parent'], ...stamp(uid) });
 
@@ -2606,7 +2606,7 @@ describe('Teaching progress: tutors mark topics 0 to 100', () => {
 
 describe('Discipline inbox: reports wait for the registrar', () => {
   const report = (uid, name, role, extra = {}) => ({
-    studentNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
+    admissionNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
     reportedBy: uid, reportedByName: name, reportedByRole: role,
     createdAt: serverTimestamp(), state: 'pending', outcome: '',
     decidedBy: null, decidedAt: null, ...extra,
@@ -2622,7 +2622,7 @@ describe('Discipline inbox: reports wait for the registrar', () => {
     const batch = writeBatch(db);
     batch.update(doc(db, 'discipline_reports/r1'), decide(uid, 'verified'));
     batch.set(doc(db, 'discipline_cases/r1'), {
-      studentNumber: 'ABC/1', date: '2026-12-01', offence: 'Late', action: '', status: 'open',
+      admissionNumber: 'ABC/1', date: '2026-12-01', offence: 'Late', action: '', status: 'open',
       visible: true, updatedBy: uid, updatedAt: serverTimestamp(),
     });
     return batch.commit();
@@ -2744,10 +2744,10 @@ describe('Phase T: Trash and the semester date', () => {
 
   it('students and other collections cannot be trashed', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
-      await admitStudent(doc(ctx.firestore(), 'students/st1'), { studentNumber: 'ABC/1', status: 'active' });
+      await admitStudent(doc(ctx.firestore(), 'students/st1'), { admissionNumber: 'ABC/1', status: 'active' });
     });
-    await assertFails(trash('registrar1', 'student', 'students/st1', { studentNumber: 'ABC/1' }));
-    await assertFails(trash('registrar1', 'subject', 'students/st1', { studentNumber: 'ABC/1' }));
+    await assertFails(trash('registrar1', 'student', 'students/st1', { admissionNumber: 'ABC/1' }));
+    await assertFails(trash('registrar1', 'subject', 'students/st1', { admissionNumber: 'ABC/1' }));
     await assertFails(trash('registrar1', 'subject', 'staff/registrar1', { name: 'R' }));
     await assertFails(trash('registrar1', 'subject', 'subjects/s1/x/y', subject));
     await assertFails(deleteDoc(doc(as('registrar1'), 'students/st1')));
@@ -2809,7 +2809,7 @@ describe('Phase T: Trash and the semester date', () => {
   describe('an ignored discipline report', () => {
     const when = Timestamp.fromDate(new Date('2026-12-01T08:00:00Z'));
     const stored = {
-      studentNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
+      admissionNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
       reportedBy: 'tutor1', reportedByName: 'T', reportedByRole: 'tutor',
       createdAt: when, state: 'pending', outcome: '', decidedBy: null, decidedAt: null,
     };
@@ -2967,7 +2967,7 @@ describe('Phase 2: intakes, admission and sets', () => {
     createdBy: 'registrar1', createdAt: serverTimestamp(), ...extra,
   });
   const admit = (extra = {}) => ({
-    studentNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
+    admissionNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
     intake: 'JULY26', setNumber: 15, ...extra,
   });
 
@@ -3036,9 +3036,9 @@ describe('Phase 2: intakes, admission and sets', () => {
     const r = as('registrar1');
     await assertSucceeds(admitStudent(doc(r, 'students/b1'), withPerson('b1', admit())));
     await updateDoc(doc(r, 'intakes/JULY26'), { admissionOpen: false, ...stamp('registrar1') });
-    await assertFails(admitStudent(doc(r, 'students/b2'), withPerson('b2', admit({ studentNumber: 'ADM-JULY26-DNE-025' }))));
+    await assertFails(admitStudent(doc(r, 'students/b2'), withPerson('b2', admit({ admissionNumber: 'ADM-JULY26-DNE-025' }))));
     await updateDoc(doc(r, 'intakes/JULY26'), { admissionOpen: true, ...stamp('registrar1') });
-    await assertSucceeds(admitStudent(doc(r, 'students/b2'), withPerson('b2', admit({ studentNumber: 'ADM-JULY26-DNE-025' }))));
+    await assertSucceeds(admitStudent(doc(r, 'students/b2'), withPerson('b2', admit({ admissionNumber: 'ADM-JULY26-DNE-025' }))));
   });
 
   it('the set and the HTIN are validated', async () => {
@@ -3071,7 +3071,7 @@ describe('Phase 3: UHPAB sittings and registration', () => {
   const regPath = (semester = semesterKey) => `uhpab_registration/${key}/semesters/${semester}`;
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const sitting = (extra = {}, uid = 'registrar1') => ({
-    personId: person, studentNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
+    personId: person, admissionNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
     year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
     outcome: 'fail', mark: 45, attempt: 1, ...stamp(uid), ...extra,
   });
@@ -3080,7 +3080,7 @@ describe('Phase 3: UHPAB sittings and registration', () => {
     return { ...rest, ...extra };
   };
   const registration = (extra = {}, uid = 'registrar1') => ({
-    studentNumber: key, semesterKey, sittingYear: 2, sittingSemester: 1,
+    admissionNumber: key, semesterKey, sittingYear: 2, sittingSemester: 1,
     papers: { anatomy: { subjectName: 'Anatomy', year: 1, semester: 1, retake: true } },
     ...stamp(uid), ...extra,
   });
@@ -3088,19 +3088,19 @@ describe('Phase 3: UHPAB sittings and registration', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, `students/${person}`), { personId: person, studentNumber: key, name: 'Stu', status: 'active' });
+      await setDoc(doc(db, `students/${person}`), { personId: person, admissionNumber: key, name: 'Stu', status: 'active' });
       await setDoc(doc(db, sittingPath('anatomy_1')), {
-        personId: person, studentNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
+        personId: person, admissionNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
         year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
         outcome: 'fail', mark: 45, attempt: 1, updatedBy: 'registrar1', updatedAt: new Date(),
       });
       await setDoc(doc(db, sittingPath('physio_1')), {
-        personId: person, studentNumber: key, subjectId: 'physio', subjectName: 'Physiology',
+        personId: person, admissionNumber: key, subjectId: 'physio', subjectName: 'Physiology',
         year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
         outcome: 'missed', updatedBy: 'registrar1', updatedAt: new Date(),
       });
       await setDoc(doc(db, regPath()), {
-        studentNumber: key, semesterKey, sittingYear: 1, sittingSemester: 1, papers: {},
+        admissionNumber: key, semesterKey, sittingYear: 1, sittingSemester: 1, papers: {},
         updatedBy: 'registrar1', updatedAt: new Date(),
       });
     });
@@ -3171,7 +3171,7 @@ describe('Phase 3: UHPAB sittings and registration', () => {
     await assertFails(setDoc(doc(r, sittingPath('anatomy_2')),
       sitting({ sitting: 2, sittingSemester: 0 })));
     await assertFails(setDoc(doc(r, sittingPath('anatomy_2')),
-      sitting({ sitting: 2, studentNumber: 7 })));
+      sitting({ sitting: 2, admissionNumber: 7 })));
     await assertFails(setDoc(doc(r, sittingPath('anatomy_2')),
       sitting({ sitting: 2, updatedBy: 'someoneelse' })));
     await assertFails(setDoc(doc(r, sittingPath('anatomy_2')),
@@ -3184,10 +3184,10 @@ describe('Phase 3: UHPAB sittings and registration', () => {
     batch.set(doc(r, sittingPath('anatomy_2')),
       sitting({ sitting: 2, attempt: 2, outcome: 'pass', mark: 62 }));
     batch.set(doc(r, `uhpab_results/${key}`), {
-      studentNumber: key,
+      admissionNumber: key,
       units: { anatomy: { subjectName: 'Anatomy', year: 1, semester: 1, mark: 62, published: false } },
       ...stamp('registrar1'),
-    }, { mergeFields: ['studentNumber', new FieldPath('units', 'anatomy'), 'updatedBy', 'updatedAt'] });
+    }, { mergeFields: ['admissionNumber', new FieldPath('units', 'anatomy'), 'updatedBy', 'updatedAt'] });
     await assertSucceeds(batch.commit());
   });
 
@@ -3295,7 +3295,7 @@ describe('Phase 3: UHPAB sittings and registration', () => {
     for (const type of ['uhpab.sittingSave', 'uhpab.sittingCorrect', 'uhpab.registrationSave']) {
       await assertSucceeds(setDoc(doc(as('regasst1'), `pending_actions/${type.replace('.', '-')}`), {
         senior: 'registrar', type, target: 'uhpab_attempts', summary: 'UHPAB sitting: Anatomy',
-        payload: { personId: 'pers1', studentNumber: key, attempt: { subjectId: 'anatomy' } },
+        payload: { personId: 'pers1', admissionNumber: key, attempt: { subjectId: 'anatomy' } },
         requestedBy: 'regasst1', requestedByName: 'RegAsst',
         status: 'pending', reason: '', createdAt: serverTimestamp(),
         decidedBy: null, decidedAt: null,
@@ -3341,7 +3341,7 @@ describe('Phase 3: UHPAB sittings and registration', () => {
 describe('Phase 3b: the person link', () => {
   const r = () => as('registrar1');
   const admit = (extra = {}) => ({
-    studentNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
+    admissionNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
     intake: 'JULY26', ...extra,
   });
 
@@ -3349,8 +3349,8 @@ describe('Phase 3b: the person link', () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'intakes/JULY26'), { label: 'JULY26', admissionOpen: true, uhpabVerified: false, sets: {} });
-      await setDoc(doc(db, 'students/p1'), { personId: 'p1', studentNumber: 'ADM-JULY25-DNE-001', name: 'Old', status: 'archived', intake: 'JULY26' });
-      await setDoc(doc(db, 'students/p2'), { personId: 'p1', studentNumber: 'ADM-JAN26-DNE-005', name: 'Old', status: 'active', intake: 'JULY26' });
+      await setDoc(doc(db, 'students/p1'), { personId: 'p1', admissionNumber: 'ADM-JULY25-DNE-001', name: 'Old', status: 'archived', intake: 'JULY26' });
+      await setDoc(doc(db, 'students/p2'), { personId: 'p1', admissionNumber: 'ADM-JAN26-DNE-005', name: 'Old', status: 'active', intake: 'JULY26' });
     });
   });
 
@@ -3389,17 +3389,17 @@ describe('Phase 4: publishing results', () => {
   const sittingPath = (id) => `uhpab_attempts/${person}/sittings/${id}`;
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const entry = (extra = {}, uid = 'registrar1') => ({
-    personId: person, studentNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
+    personId: person, admissionNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
     year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
     outcome: 'fail', mark: 45, attempt: 1, ...stamp(uid), ...extra,
   });
   const seeded = (extra = {}) => ({
-    personId: person, studentNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
+    personId: person, admissionNumber: key, subjectId: 'anatomy', subjectName: 'Anatomy',
     year: 1, semester: 1, sitting: 1, sittingYear: 1, sittingSemester: 1,
     outcome: 'fail', mark: 45, attempt: 1, updatedBy: 'registrar1', updatedAt: new Date(), ...extra,
   });
   const logEntry = (extra = {}, uid = 'registrar1') => ({
-    kind: 'pushback', personId: person, studentNumber: key, studentName: 'Stu',
+    kind: 'pushback', personId: person, admissionNumber: key, studentName: 'Stu',
     semesterKey, reason: '3 papers failed or missed in the semester.',
     createdBy: uid, createdAt: serverTimestamp(), ...extra,
   });
@@ -3417,7 +3417,7 @@ describe('Phase 4: publishing results', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, `students/${person}`), { personId: person, studentNumber: key, name: 'Stu', status: 'active' });
+      await setDoc(doc(db, `students/${person}`), { personId: person, admissionNumber: key, name: 'Stu', status: 'active' });
       await setDoc(doc(db, sittingPath('anatomy_1')), seeded());
       await setDoc(doc(db, sittingPath('physio_1')), seeded({ subjectId: 'physio', subjectName: 'Physiology', outcome: 'pass', mark: 70, published: true }));
     });
@@ -3534,7 +3534,7 @@ describe('Phase 4: publishing results', () => {
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ reason: '' })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ reason: 'x'.repeat(501) })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ semesterKey: 'July' })));
-    await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ studentNumber: 'ab' })));
+    await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ admissionNumber: 'ab' })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ extra: 1 })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ createdBy: 'someoneelse' })));
     await assertFails(setDoc(doc(r, 'lifecycle_log/l3'), logEntry({ createdAt: new Date() })));
@@ -3586,11 +3586,11 @@ describe('Phase 4: publishing results', () => {
     batch.set(doc(r, sittingPath('chem_1')), { ...missed, published: true });
     batch.update(doc(r, sittingPath('anatomy_1')), { published: true, ...stamp('registrar1') });
     batch.set(doc(r, `uhpab_results/${key}`), {
-      studentNumber: key,
+      admissionNumber: key,
       units: { anatomy: { published: true } },
       publishedUnits: arrayUnion('anatomy'),
       ...stamp('registrar1'),
-    }, { mergeFields: ['studentNumber', new FieldPath('units', 'anatomy', 'published'), 'publishedUnits', 'updatedBy', 'updatedAt'] });
+    }, { mergeFields: ['admissionNumber', new FieldPath('units', 'anatomy', 'published'), 'publishedUnits', 'updatedBy', 'updatedAt'] });
     batch.update(doc(r, `students/${person}`), { status: 'pushedBack' });
     batch.set(doc(r, 'lifecycle_log/b1'), logEntry());
     batch.set(doc(r, 'lifecycle_log/b2'), logEntry({ kind: 'missed', reason: 'Chemistry has no result.' }));
@@ -3627,7 +3627,7 @@ describe('Phase 5: re-entry and the movement history', () => {
     createdBy: uid, createdAt: serverTimestamp(), ...extra,
   });
   const reentry = (extra = {}) => ({
-    personId: person, reentryOf: person, studentNumber: 'ADM-JAN27-CN-004',
+    personId: person, reentryOf: person, admissionNumber: 'ADM-JAN27-CN-004',
     name: 'Stu', status: 'active', intake: 'JAN27', setNumber: 15.5,
     programType: 'certificateNursing', year: 1, semester: 1, ...extra,
   });
@@ -3639,9 +3639,9 @@ describe('Phase 5: re-entry and the movement history', () => {
   const reenterBatch = async (db, newId, newDoc, close = closing(), oldId = person, extraWrites = () => {}) => {
     const batch = writeBatch(db);
     batch.set(doc(db, `students/${newId}`), newDoc);
-    if (typeof newDoc.studentNumber === 'string') {
-      batch.set(doc(db, `student_numbers/${numberKey(newDoc.studentNumber)}`),
-        { studentNumber: newDoc.studentNumber, studentId: newId });
+    if (typeof newDoc.admissionNumber === 'string') {
+      batch.set(doc(db, `admission_numbers/${numberKey(newDoc.admissionNumber)}`),
+        { admissionNumber: newDoc.admissionNumber, studentId: newId });
     }
     // The closed record names the new one, unless a test says otherwise.
     if (close) batch.update(doc(db, `students/${oldId}`), { movedToId: newId, ...close });
@@ -3654,9 +3654,9 @@ describe('Phase 5: re-entry and the movement history', () => {
       const db = ctx.firestore();
       // The new intake is closed: a re-entry may still join it.
       await setDoc(doc(db, 'intakes/JAN27'), { label: 'JAN27', admissionOpen: false, uhpabVerified: true, sets: { certificate: 16 } });
-      await setDoc(doc(db, `students/${person}`), { personId: person, studentNumber: OLD_NUMBER, name: 'Stu', programType: 'certificateNursing', status: 'pushedBack', intake: 'JULY26', setNumber: 15 });
-      await setDoc(doc(db, 'students/other'), { personId: 'other', studentNumber: 'ADM-JULY26-CN-010', name: 'Other', programType: 'certificateNursing', status: 'active', intake: 'JULY26' });
-      await setDoc(doc(db, 'students/legacy'), { studentNumber: 'ADM-JULY25-CN-001', name: 'Legacy', programType: 'certificateNursing', status: 'onLeave', leaveReason: 'Illness', leaveSemesters: 1, intake: 'JULY25' });
+      await setDoc(doc(db, `students/${person}`), { personId: person, admissionNumber: OLD_NUMBER, name: 'Stu', programType: 'certificateNursing', status: 'pushedBack', intake: 'JULY26', setNumber: 15 });
+      await setDoc(doc(db, 'students/other'), { personId: 'other', admissionNumber: 'ADM-JULY26-CN-010', name: 'Other', programType: 'certificateNursing', status: 'active', intake: 'JULY26' });
+      await setDoc(doc(db, 'students/legacy'), { admissionNumber: 'ADM-JULY25-CN-001', name: 'Legacy', programType: 'certificateNursing', status: 'onLeave', leaveReason: 'Illness', leaveSemesters: 1, intake: 'JULY25' });
     });
   });
 
@@ -3680,12 +3680,12 @@ describe('Phase 5: re-entry and the movement history', () => {
 
   it('a record from before person links re-enters too', async () => {
     await assertSucceeds(reenterBatch(r(), 'n8',
-      reentry({ personId: 'legacy', reentryOf: 'legacy', name: 'Legacy', studentNumber: 'ADM-JAN27-CN-005' }),
+      reentry({ personId: 'legacy', reentryOf: 'legacy', name: 'Legacy', admissionNumber: 'ADM-JAN27-CN-005' }),
       closing({ movedTo: 'ADM-JAN27-CN-005' }), 'legacy'));
   });
 
   it('an ordinary admission to a closed intake is still refused', async () => {
-    const admit = { personId: 'n9', studentNumber: 'ADM-JAN27-CN-006', name: 'New', status: 'active', intake: 'JAN27' };
+    const admit = { personId: 'n9', admissionNumber: 'ADM-JAN27-CN-006', name: 'New', status: 'active', intake: 'JAN27' };
     await assertFails(admitStudent(doc(r(), 'students/n9'), admit));
   });
 
@@ -3705,14 +3705,14 @@ describe('Phase 5: re-entry and the movement history', () => {
 
   it('a held record is re-entered once only', async () => {
     await assertSucceeds(reenterBatch(r(), 'n1', reentry()));
-    await assertFails(reenterBatch(r(), 'n2', reentry({ studentNumber: 'ADM-JAN27-CN-007' }),
+    await assertFails(reenterBatch(r(), 'n2', reentry({ admissionNumber: 'ADM-JAN27-CN-007' }),
       closing({ movedTo: 'ADM-JAN27-CN-007' })));
   });
 
   it('the name and programme must match and the number must be new', async () => {
     await assertFails(reenterBatch(r(), 'n1', reentry({ name: 'Someone Else' })));
     await assertFails(reenterBatch(r(), 'n1', reentry({ programType: 'certificateMidwifery' })));
-    await assertFails(reenterBatch(r(), 'n1', reentry({ studentNumber: OLD_NUMBER }), closing({ movedTo: OLD_NUMBER })));
+    await assertFails(reenterBatch(r(), 'n1', reentry({ admissionNumber: OLD_NUMBER }), closing({ movedTo: OLD_NUMBER })));
     await assertSucceeds(reenterBatch(r(), 'n1', reentry()));
   });
 
@@ -3732,10 +3732,10 @@ describe('Phase 5: re-entry and the movement history', () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'intakes/OPEN1'), { label: 'OPEN1', admissionOpen: true, uhpabVerified: true, sets: { certificate: 17 } });
     });
-    const admit = { personId: 'a1', studentNumber: 'ADM-OPEN1-CN-001', name: 'New', status: 'active', intake: 'OPEN1' };
+    const admit = { personId: 'a1', admissionNumber: 'ADM-OPEN1-CN-001', name: 'New', status: 'active', intake: 'OPEN1' };
     await assertSucceeds(admitStudent(doc(r(), 'students/a1'), admit));
-    await assertFails(admitStudent(doc(r(), 'students/a2'), { ...admit, personId: 'a2', studentNumber: 'ADM-OPEN1-CN-002', reentryOf: person }));
-    await assertFails(admitStudent(doc(r(), 'students/a3'), { ...admit, personId: 'a3', studentNumber: 'ADM-OPEN1-CN-003', movedTo: 'ADM-OPEN1-CN-009' }));
+    await assertFails(admitStudent(doc(r(), 'students/a2'), { ...admit, personId: 'a2', admissionNumber: 'ADM-OPEN1-CN-002', reentryOf: person }));
+    await assertFails(admitStudent(doc(r(), 'students/a3'), { ...admit, personId: 'a3', admissionNumber: 'ADM-OPEN1-CN-003', movedTo: 'ADM-OPEN1-CN-009' }));
     // A re-entry's new record has no movedTo of its own.
     await assertFails(reenterBatch(r(), 'n1', reentry({ movedTo: 'ADM-JAN27-CN-050' })));
     // Neither can be set or changed later on a record that is not being closed.
@@ -3767,9 +3767,9 @@ describe('Phase 5: re-entry and the movement history', () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'intakes/OPEN1'), { label: 'OPEN1', admissionOpen: true, uhpabVerified: true, sets: { certificate: 17 } });
     });
-    const admit = { personId: 'a9', studentNumber: 'ADM-OPEN1-CN-009', name: 'New', status: 'active', intake: 'OPEN1' };
+    const admit = { personId: 'a9', admissionNumber: 'ADM-OPEN1-CN-009', name: 'New', status: 'active', intake: 'OPEN1' };
     // The same admission is fine without the field and refused with it.
-    await assertSucceeds(admitStudent(doc(r(), 'students/a8'), { ...admit, personId: 'a8', studentNumber: 'ADM-OPEN1-CN-008' }));
+    await assertSucceeds(admitStudent(doc(r(), 'students/a8'), { ...admit, personId: 'a8', admissionNumber: 'ADM-OPEN1-CN-008' }));
     await assertFails(admitStudent(doc(r(), 'students/a9'), { ...admit, movedToId: 'n1' }));
     await assertFails(reenterBatch(r(), 'n1', reentry({ movedToId: 'x' })));
   });
@@ -4039,7 +4039,7 @@ describe('Directors (the school owners)', () => {
 
     it('cannot send a discipline report (the same report from the Principal works)', async () => {
       const report = (uid, name, role) => ({
-        studentNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
+        admissionNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
         reportedBy: uid, reportedByName: name, reportedByRole: role,
         createdAt: serverTimestamp(), state: 'pending', outcome: '',
         decidedBy: null, decidedAt: null,
@@ -4798,21 +4798,21 @@ describe('narrower tutor and assignment reads', () => {
 });
 
 
-describe('Student numbers: the public way in, and no duplicates', () => {
+describe('Admission numbers: the public way in, and no duplicates', () => {
   const r = () => as('registrar1');
   const admit = (extra = {}) => ({
-    studentNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
+    admissionNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
     intake: 'JULY26', ...extra,
   });
-  const entry = (extra = {}) => ({ studentNumber: 'ADM-JULY26-DNE-024', studentId: 'n1', ...extra });
+  const entry = (extra = {}) => ({ admissionNumber: 'ADM-JULY26-DNE-024', studentId: 'n1', ...extra });
   const KEY = numberKey('ADM-JULY26-DNE-024');
 
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'intakes/JULY26'), { label: 'JULY26', admissionOpen: true, uhpabVerified: false, sets: {} });
-      await setDoc(doc(db, 'students/old1'), { personId: 'old1', studentNumber: 'ADM-JULY25-DNE-001', name: 'Old', status: 'active', intake: 'JULY26' });
-      await setDoc(doc(db, `student_numbers/${numberKey('ADM-JULY25-DNE-001')}`), { studentNumber: 'ADM-JULY25-DNE-001', studentId: 'old1' });
+      await setDoc(doc(db, 'students/old1'), { personId: 'old1', admissionNumber: 'ADM-JULY25-DNE-001', name: 'Old', status: 'active', intake: 'JULY26' });
+      await setDoc(doc(db, `admission_numbers/${numberKey('ADM-JULY25-DNE-001')}`), { admissionNumber: 'ADM-JULY25-DNE-001', studentId: 'old1' });
     });
   });
 
@@ -4831,33 +4831,33 @@ describe('Student numbers: the public way in, and no duplicates', () => {
     assert.strictEqual(saved, false);
     // A number from before the index is taken too, once it has been backfilled.
     await assertFails(admitStudent(doc(r(), 'students/n3'),
-      withPerson('n3', admit({ studentNumber: 'ADM-JULY25-DNE-001' }))));
+      withPerson('n3', admit({ admissionNumber: 'ADM-JULY25-DNE-001' }))));
   });
 
   it('a number with a slash reserves a safe key', async () => {
     await assertSucceeds(admitStudent(doc(r(), 'students/s1'),
-      withPerson('s1', admit({ studentNumber: 'N2026/0012' }))));
-    await assertSucceeds(getDoc(doc(r(), 'student_numbers/N2026_0012')));
+      withPerson('s1', admit({ admissionNumber: 'N2026/0012' }))));
+    await assertSucceeds(getDoc(doc(r(), 'admission_numbers/N2026_0012')));
   });
 
   it('the reservation must match its student, and cannot be made alone or by others', async () => {
     // Alone: no student record in the batch.
-    await assertFails(setDoc(doc(r(), `student_numbers/${KEY}`), entry()));
+    await assertFails(setDoc(doc(r(), `admission_numbers/${KEY}`), entry()));
     // Pointing at a record that has another number.
     const db = r();
     const wrong = writeBatch(db);
-    wrong.set(doc(db, 'students/n1'), withPerson('n1', admit({ studentNumber: 'ADM-JULY26-DNE-030' })));
-    wrong.set(doc(db, `student_numbers/${KEY}`), entry());
+    wrong.set(doc(db, 'students/n1'), withPerson('n1', admit({ admissionNumber: 'ADM-JULY26-DNE-030' })));
+    wrong.set(doc(db, `admission_numbers/${KEY}`), entry());
     await assertFails(wrong.commit());
     // Under a key that is not the number's.
     const odd = writeBatch(db);
     odd.set(doc(db, 'students/n1'), withPerson('n1', admit()));
-    odd.set(doc(db, 'student_numbers/N_OTHER'), entry());
+    odd.set(doc(db, 'admission_numbers/N_OTHER'), entry());
     await assertFails(odd.commit());
     // Extra fields.
     const extra = writeBatch(db);
     extra.set(doc(db, 'students/n1'), withPerson('n1', admit()));
-    extra.set(doc(db, `student_numbers/${KEY}`), entry({ note: 'x' }));
+    extra.set(doc(db, `admission_numbers/${KEY}`), entry({ note: 'x' }));
     await assertFails(extra.commit());
     // Assistants may reserve a number while the Registrar's Auto-verify is on
     // (see Phase 5, students); nobody else may.
@@ -4865,30 +4865,30 @@ describe('Student numbers: the public way in, and no duplicates', () => {
       const other = as(uid);
       const b = writeBatch(other);
       b.set(doc(other, 'students/n1'), withPerson('n1', admit()));
-      b.set(doc(other, `student_numbers/${KEY}`), entry());
+      b.set(doc(other, `admission_numbers/${KEY}`), entry());
       await assertFails(b.commit());
     }
   });
 
   it('a reservation is never changed or deleted', async () => {
-    const old = `student_numbers/${numberKey('ADM-JULY25-DNE-001')}`;
+    const old = `admission_numbers/${numberKey('ADM-JULY25-DNE-001')}`;
     await assertFails(updateDoc(doc(r(), old), { studentId: 'someone-else' }));
     await assertFails(deleteDoc(doc(r(), old)));
-    await assertFails(setDoc(doc(r(), old), { studentNumber: 'ADM-JULY25-DNE-001', studentId: 'old1' }));
+    await assertFails(setDoc(doc(r(), old), { admissionNumber: 'ADM-JULY25-DNE-001', studentId: 'old1' }));
   });
 
-  it('a student number never changes on its record', async () => {
-    await assertFails(updateDoc(doc(r(), 'students/old1'), { studentNumber: 'ADM-JULY25-DNE-999' }));
+  it('an admission number never changes on its record', async () => {
+    await assertFails(updateDoc(doc(r(), 'students/old1'), { admissionNumber: 'ADM-JULY25-DNE-999' }));
     await assertSucceeds(updateDoc(doc(r(), 'students/old1'), { status: 'suspended' }));
   });
 
   it('staff can get a number and a student by ID, but only staff can list', async () => {
-    const old = `student_numbers/${numberKey('ADM-JULY25-DNE-001')}`;
+    const old = `admission_numbers/${numberKey('ADM-JULY25-DNE-001')}`;
     const found = await assertSucceeds(getDoc(doc(r(), old)));
     assert.strictEqual(found.data().studentId, 'old1');
     await assertSucceeds(getDoc(doc(r(), 'students/old1')));
     // An unknown number is just empty, not an error.
-    const none = await assertSucceeds(getDoc(doc(r(), 'student_numbers/N_NOPE')));
+    const none = await assertSucceeds(getDoc(doc(r(), 'admission_numbers/N_NOPE')));
     assert.strictEqual(none.exists(), false);
     // Signed-out visitors and tutors read neither.
     for (const db of [anon(), as('tutor1')]) {
@@ -4898,12 +4898,12 @@ describe('Student numbers: the public way in, and no duplicates', () => {
 
     for (const db of [anon(), as('tutor1')]) {
       await assertFails(getDocs(collection(db, 'students')));
-      await assertFails(getDocs(collection(db, 'student_numbers')));
-      await assertFails(getDocs(query(collection(db, 'students'), where('studentNumber', '==', 'ADM-JULY25-DNE-001'))));
+      await assertFails(getDocs(collection(db, 'admission_numbers')));
+      await assertFails(getDocs(query(collection(db, 'students'), where('admissionNumber', '==', 'ADM-JULY25-DNE-001'))));
     }
     for (const uid of ['registrar1', 'principal1', 'deputy1', 'bursar1', 'regasst1']) {
       await assertSucceeds(getDocs(collection(as(uid), 'students')));
-      await assertSucceeds(getDocs(collection(as(uid), 'student_numbers')));
+      await assertSucceeds(getDocs(collection(as(uid), 'admission_numbers')));
     }
   });
 });
@@ -5103,7 +5103,7 @@ describe('signed documents (Plan 1, phase 5)', () => {
   const prep = (uid = 'registrar1') => stampOf(uid, { type: 'typed' });
   const mark = (uid = 'registrar1') => stampOf(uid, { mark: 'verified' });
   const fresh = (uid = 'registrar1', extra = {}) => ({
-    kind: 'result_slip', studentNumber: 'X', studentName: 'Student', title: 'Slip',
+    kind: 'result_slip', admissionNumber: 'X', studentName: 'Student', title: 'Slip',
     content: '{}', status: 'draft', createdBy: uid, createdByName: names[uid] ?? 'Someone',
     signerUid: null, signerName: null, signatures: [], preparedBy: prep(uid), returnReason: null,
     releasedAt: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
@@ -5119,7 +5119,7 @@ describe('signed documents (Plan 1, phase 5)', () => {
   const seed = async (data, id = 'd1') => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'signed_documents', id), {
-        kind: 'result_slip', studentNumber: 'X', studentName: 'Student', title: 'Slip',
+        kind: 'result_slip', admissionNumber: 'X', studentName: 'Student', title: 'Slip',
         content: '{}', status: 'draft', createdBy: 'registrar1', createdByName: 'Registrar',
         signerUid: null, signerName: null, signatures: [], returnReason: null,
         releasedAt: null, createdAt: new Date(), updatedAt: new Date(), ...data,
@@ -5472,11 +5472,11 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
     createdBy: 'regasst1', createdAt: serverTimestamp(),
   });
   const admit = (extra = {}) => ({
-    personId: 'a1', studentNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
+    personId: 'a1', admissionNumber: 'ADM-JULY26-DNE-024', name: 'New', status: 'active',
     intake: 'JULY26', setNumber: 15, ...extra,
   });
   const reentry = () => ({
-    personId: person, reentryOf: person, studentNumber: NEW_NUMBER,
+    personId: person, reentryOf: person, admissionNumber: NEW_NUMBER,
     name: 'Stu', status: 'active', intake: 'JAN27', setNumber: 15.5,
     programType: 'certificateNursing', year: 1, semester: 1,
   });
@@ -5494,20 +5494,20 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
     const db = as(uid);
     const batch = writeBatch(db);
     batch.set(doc(db, 'students/n1'), reentry());
-    batch.set(doc(db, `student_numbers/${numberKey(NEW_NUMBER)}`), { studentNumber: NEW_NUMBER, studentId: 'n1' });
+    batch.set(doc(db, `admission_numbers/${numberKey(NEW_NUMBER)}`), { admissionNumber: NEW_NUMBER, studentId: 'n1' });
     batch.set(doc(db, `student_bio/N_${NEW_NUMBER}`), bio(uid));
     batch.update(doc(db, `students/${person}`), { status: 'archived', movedTo: NEW_NUMBER, movedToId: 'n1' });
     batch.set(doc(db, `student_movements/${person}/events/m1`), movement(uid));
     return batch.commit();
   };
-  const formats = (uid) => setDoc(doc(as(uid), 'settings/studentNumber'), { formats: ['##-@@@'], ...stamp(uid) });
+  const formats = (uid) => setDoc(doc(as(uid), 'settings/admissionNumber'), { formats: ['##-@@@'], ...stamp(uid) });
 
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'intakes/JULY26'), { label: 'JULY26', admissionOpen: true, uhpabVerified: false, sets: {} });
       await setDoc(doc(db, 'intakes/JAN27'), { label: 'JAN27', admissionOpen: false, uhpabVerified: true, sets: { certificate: 16 } });
-      await setDoc(doc(db, `students/${person}`), { personId: person, studentNumber: OLD_NUMBER, name: 'Stu', programType: 'certificateNursing', status: 'pushedBack', intake: 'JULY26', setNumber: 15 });
+      await setDoc(doc(db, `students/${person}`), { personId: person, admissionNumber: OLD_NUMBER, name: 'Stu', programType: 'certificateNursing', status: 'pushedBack', intake: 'JULY26', setNumber: 15 });
     });
   });
 
@@ -5524,7 +5524,7 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
 
   it('an assistant admits a student while Auto-verify is on, to an open intake only', async () => {
     await assertSucceeds(admitStudent(doc(as('regasst1'), 'students/a1'), admit()));
-    await assertFails(admitStudent(doc(as('regasst1'), 'students/a2'), admit({ personId: 'a2', studentNumber: 'ADM-JULY26-DNE-025', intake: 'JAN27' })));
+    await assertFails(admitStudent(doc(as('regasst1'), 'students/a2'), admit({ personId: 'a2', admissionNumber: 'ADM-JULY26-DNE-025', intake: 'JAN27' })));
   });
 
   it('an assistant re-enters a held student in one batch, and only that closes the old record', async () => {
@@ -5534,10 +5534,10 @@ describe('Phase 5, students: the Registrar\'s assistants', () => {
     await assertFails(updateDoc(doc(a, 'students/n1'), { name: 'Renamed' }));
   });
 
-  it('an assistant sets the student number format but cannot delete it', async () => {
+  it('an assistant sets the admission number format but cannot delete it', async () => {
     await assertSucceeds(formats('regasst1'));
-    await assertFails(deleteDoc(doc(as('regasst1'), 'settings/studentNumber')));
-    await assertSucceeds(deleteDoc(doc(as('registrar1'), 'settings/studentNumber')));
+    await assertFails(deleteDoc(doc(as('regasst1'), 'settings/admissionNumber')));
+    await assertSucceeds(deleteDoc(doc(as('registrar1'), 'settings/admissionNumber')));
   });
 
   it('an assistant may create and edit a student bio', async () => {
@@ -5579,18 +5579,18 @@ describe('Phase 5, batch 4: students\' status, bio data and the Discipline inbox
       await setDoc(doc(ctx.firestore(), 'settings/autoVerify'), data);
     });
   };
-  const rec = { personId: 'st4', studentNumber: 'ADM-JULY26-CN-044', name: 'Stu', programType: 'certificateNursing', status: 'active', intake: 'JULY26', setNumber: 15 };
+  const rec = { personId: 'st4', admissionNumber: 'ADM-JULY26-CN-044', name: 'Stu', programType: 'certificateNursing', status: 'active', intake: 'JULY26', setNumber: 15 };
   const leaving = (uid, status) => {
     const db = as(uid);
     const batch = writeBatch(db);
     batch.update(doc(db, 'students/st4'), { status });
     batch.set(doc(db, 'student_movements/st4/events/e1'), {
-      kind: 'termination', personId: 'st4', studentName: 'Stu', fromNumber: rec.studentNumber,
+      kind: 'termination', personId: 'st4', studentName: 'Stu', fromNumber: rec.admissionNumber,
       reason: 'Course terminated.', createdBy: uid, createdAt: serverTimestamp(),
     });
     return batch.commit();
   };
-  const report = { studentNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
+  const report = { admissionNumber: 'ABC/1', studentName: 'Stu', date: '2026-12-01', offence: 'Late', action: '',
     reportedBy: 'tutor1', reportedByName: 'T', reportedByRole: 'tutor', createdAt: new Date(), state: 'pending',
     outcome: '', decidedBy: null, decidedAt: null };
   const verify = (uid, extra = {}) => {
@@ -5598,7 +5598,7 @@ describe('Phase 5, batch 4: students\' status, bio data and the Discipline inbox
     const batch = writeBatch(db);
     batch.update(doc(db, 'discipline_reports/r1'), { state: 'verified', outcome: 'Noted', decidedBy: uid, decidedAt: serverTimestamp() });
     batch.set(doc(db, 'discipline_cases/r1'), {
-      studentNumber: 'ABC/1', date: '2026-12-01', offence: 'Late', action: '', status: 'open',
+      admissionNumber: 'ABC/1', date: '2026-12-01', offence: 'Late', action: '', status: 'open',
       visible: true, ...stamp(uid),
     });
     batch.set(doc(db, 'notices/n1'), {
@@ -5856,7 +5856,7 @@ describe('Phase 2, student accounts: links, owners, PINs and attempt counters', 
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'student_links/stu-acct-1'), {
-        studentId: 's1', studentNumber: 'ADM-JULY26-DNE-024', studentKey: NUMBER_KEY, linkedAt: new Date(),
+        studentId: 's1', admissionNumber: 'ADM-JULY26-DNE-024', admissionKey: NUMBER_KEY, linkedAt: new Date(),
       });
       await setDoc(doc(db, `student_link_owners/${NUMBER_KEY}`), { uid: 'stu-acct-1', linkedAt: new Date() });
       await setDoc(doc(db, 'student_pins/stu-acct-1'), { hash: 'a'.repeat(64), setAt: new Date() });
@@ -5901,9 +5901,9 @@ describe('Phase 2, student accounts: links, owners, PINs and attempt counters', 
     for (const uid of ['stu-acct-1', 'stu-acct-2', 'registrar1', 'principal1', 'deputy1']) {
       const db = as(uid);
       await assertFails(setDoc(doc(db, `student_links/${uid}`), {
-        studentId: 's1', studentNumber: 'ADM-JULY26-DNE-024', studentKey: NUMBER_KEY, linkedAt: new Date(),
+        studentId: 's1', admissionNumber: 'ADM-JULY26-DNE-024', admissionKey: NUMBER_KEY, linkedAt: new Date(),
       }));
-      await assertFails(updateDoc(doc(db, 'student_links/stu-acct-1'), { studentKey: 'N_OTHER' }));
+      await assertFails(updateDoc(doc(db, 'student_links/stu-acct-1'), { admissionKey: 'N_OTHER' }));
       await assertFails(deleteDoc(doc(db, 'student_links/stu-acct-1')));
       await assertFails(setDoc(doc(db, 'student_link_owners/N_NEW'), { uid }));
       await assertFails(updateDoc(doc(db, `student_link_owners/${NUMBER_KEY}`), { uid }));
@@ -5928,7 +5928,7 @@ describe('Phase 2, student accounts: links, owners, PINs and attempt counters', 
 describe('Phase 3.5, student reads need a link and a live PIN session', () => {
   const READ_PATHS = [
     'students/stu1',
-    'student_numbers/ABC_1',
+    'admission_numbers/ABC_1',
     'student_results/ABC_1',
     'student_discipline/ABC_1',
     'student_placements/ABC_1',
@@ -5936,29 +5936,29 @@ describe('Phase 3.5, student reads need a link and a live PIN session', () => {
   ];
   const OTHER_PATHS = READ_PATHS.map((p) => p.replace('stu1', 'stu2').replace('ABC_1', 'OTHER_2'));
   // Open to staff, tutors and any student with a live PIN session.
-  const SHARED_PATHS = ['subjects/s1', 'content_items/existing1', 'topic_progress/s1', 'settings/studentNumber'];
+  const SHARED_PATHS = ['subjects/s1', 'content_items/existing1', 'topic_progress/s1', 'settings/admissionNumber'];
   const future = () => Math.floor(Date.now() / 1000) + 3600;
   const past = () => Math.floor(Date.now() / 1000) - 60;
 
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'students/stu2'), { studentNumber: 'OTHER/2', name: 'Other', status: 'active' });
+      await setDoc(doc(db, 'students/stu2'), { admissionNumber: 'OTHER/2', name: 'Other', status: 'active' });
       await setDoc(doc(db, 'student_links/lk1'), {
-        studentId: 'stu1', studentNumber: 'ABC/1', studentKey: 'ABC_1', linkedAt: new Date(),
+        studentId: 'stu1', admissionNumber: 'ABC/1', admissionKey: 'ABC_1', linkedAt: new Date(),
       });
       await setDoc(doc(db, 'student_links/lk2'), {
-        studentId: 'stu2', studentNumber: 'OTHER/2', studentKey: 'OTHER_2', linkedAt: new Date(),
+        studentId: 'stu2', admissionNumber: 'OTHER/2', admissionKey: 'OTHER_2', linkedAt: new Date(),
       });
       for (const [n, id] of [['ABC_1', 'stu1'], ['OTHER_2', 'stu2']]) {
-        await setDoc(doc(db, `student_numbers/${n}`), { studentNumber: n, studentId: id });
-        await setDoc(doc(db, `student_results/${n}`), { studentNumber: n, subjects: {} });
-        await setDoc(doc(db, `student_discipline/${n}`), { studentNumber: n, cases: {} });
-        await setDoc(doc(db, `student_placements/${n}`), { studentNumber: n, placements: {} });
-        await setDoc(doc(db, `student_attendance/${n}`), { studentNumber: n, units: {} });
+        await setDoc(doc(db, `admission_numbers/${n}`), { admissionNumber: n, studentId: id });
+        await setDoc(doc(db, `student_results/${n}`), { admissionNumber: n, subjects: {} });
+        await setDoc(doc(db, `student_discipline/${n}`), { admissionNumber: n, cases: {} });
+        await setDoc(doc(db, `student_placements/${n}`), { admissionNumber: n, placements: {} });
+        await setDoc(doc(db, `student_attendance/${n}`), { admissionNumber: n, units: {} });
       }
       await setDoc(doc(db, 'topic_progress/s1'), { subjectId: 's1', percent: 40 });
-      await setDoc(doc(db, 'settings/studentNumber'), { formats: [{ pattern: 'N#' }] });
+      await setDoc(doc(db, 'settings/admissionNumber'), { formats: [{ pattern: 'N#' }] });
     });
   });
 
@@ -6019,14 +6019,14 @@ describe('Phase 3.5, student reads need a link and a live PIN session', () => {
 
   it('a student lists nothing and writes nothing', async () => {
     const db = student('lk1');
-    for (const c of ['students', 'student_numbers', 'student_results', 'student_attendance',
+    for (const c of ['students', 'admission_numbers', 'student_results', 'student_attendance',
       'student_discipline', 'student_placements']) {
       await assertFails(getDocs(collection(db, c)));
     }
     await assertFails(updateDoc(doc(db, 'students/stu1'), { name: 'Changed' }));
-    await assertFails(setDoc(doc(db, 'student_results/ABC_1'), { studentNumber: 'ABC/1', subjects: {}, updatedBy: 'lk1', updatedAt: serverTimestamp() }));
-    await assertFails(deleteDoc(doc(db, 'student_numbers/ABC_1')));
-    await assertFails(updateDoc(doc(db, 'student_links/lk1'), { studentKey: 'OTHER_2' }));
+    await assertFails(setDoc(doc(db, 'student_results/ABC_1'), { admissionNumber: 'ABC/1', subjects: {}, updatedBy: 'lk1', updatedAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(db, 'admission_numbers/ABC_1')));
+    await assertFails(updateDoc(doc(db, 'student_links/lk1'), { admissionKey: 'OTHER_2' }));
     await assertFails(setDoc(doc(db, 'subjects/new'), subject));
     await assertFails(setDoc(doc(db, 'topic_progress/s1'), { subjectId: 's1', percent: 100 }));
   });
@@ -6120,8 +6120,8 @@ describe('Phase 5, student photos', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'student_links/lk1'), { studentId: 'stu1', studentNumber: 'ABC/1', studentKey: KEY, linkedAt: new Date() });
-      await setDoc(doc(db, 'student_links/lk2'), { studentId: 'stu2', studentNumber: 'OTHER/2', studentKey: 'OTHER_2', linkedAt: new Date() });
+      await setDoc(doc(db, 'student_links/lk1'), { studentId: 'stu1', admissionNumber: 'ABC/1', admissionKey: KEY, linkedAt: new Date() });
+      await setDoc(doc(db, 'student_links/lk2'), { studentId: 'stu2', admissionNumber: 'OTHER/2', admissionKey: 'OTHER_2', linkedAt: new Date() });
     });
   });
 
@@ -6170,7 +6170,7 @@ describe('Phase 5, student photos', () => {
 describe('Phase 6, student questions', () => {
   const KEY = 'ABC_1';
   const question = (extra = {}) => ({
-    studentKey: KEY, studentName: 'Student', subjectId: 's1', topic: '', itemId: 'existing1',
+    admissionKey: KEY, studentName: 'Student', subjectId: 's1', topic: '', itemId: 'existing1',
     itemName: 'a.pdf', text: 'Why?', createdAt: new Date(), status: 'open', removed: false, ...extra,
   });
   const at = (db, id = 'q1') => doc(db, `student_questions/${id}`);
@@ -6184,8 +6184,8 @@ describe('Phase 6, student questions', () => {
   beforeEach(async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
-      await setDoc(doc(db, 'student_links/lk1'), { studentId: 'stu1', studentNumber: 'ABC/1', studentKey: KEY, linkedAt: new Date() });
-      await setDoc(doc(db, 'student_links/lk2'), { studentId: 'stu2', studentNumber: 'OTHER/2', studentKey: 'OTHER_2', linkedAt: new Date() });
+      await setDoc(doc(db, 'student_links/lk1'), { studentId: 'stu1', admissionNumber: 'ABC/1', admissionKey: KEY, linkedAt: new Date() });
+      await setDoc(doc(db, 'student_links/lk2'), { studentId: 'stu2', admissionNumber: 'OTHER/2', admissionKey: 'OTHER_2', linkedAt: new Date() });
       await setDoc(at(db), question());
       await setDoc(at(db, 'gone'), question({ removed: true }));
     });
@@ -6206,10 +6206,10 @@ describe('Phase 6, student questions', () => {
   });
 
   it('can be listed with the filters the app uses', async () => {
-    await assertSucceeds(list(student('lk1'), where('studentKey', '==', KEY), visible));
+    await assertSucceeds(list(student('lk1'), where('admissionKey', '==', KEY), visible));
     await assertSucceeds(list(as('tutor1'), where('subjectId', '==', 's1'), visible));
     await assertSucceeds(list(as('registrar1')));
-    await assertFails(list(student('lk2'), where('studentKey', '==', KEY), visible));
+    await assertFails(list(student('lk2'), where('admissionKey', '==', KEY), visible));
     await assertFails(list(as('tutor1'), where('subjectId', '==', 's1')));
     await assertFails(list(as('tutor3'), where('subjectId', '==', 's1'), visible));
   });

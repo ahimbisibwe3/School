@@ -1,5 +1,5 @@
     // Contact details of a student and parent, shared by the Registrar and
-    // the Bursar so both offices hold the same ones. ID: student number
+    // the Bursar so both offices hold the same ones. ID: admission number
     // (/ as _) or payment code, as in student_bio. Either office may write
     // (an assistant waits for approval while Auto-verify is off); the other
     // office is told through office_alerts.

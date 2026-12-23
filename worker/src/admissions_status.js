@@ -24,9 +24,9 @@ export async function status(request, env, tools) {
     interview: record.interview
       ? { result: record.interview.result, note: record.interview.note, date: record.interview.date }
       : null,
-    // The student number and letter only once admitted.
+    // The admission number and letter only once admitted.
     admission: record.admittedNumber && record.offer
-      ? { studentNumber: record.admittedNumber, ...record.offer }
+      ? { admissionNumber: record.admittedNumber, ...record.offer }
       : null,
   });
 }

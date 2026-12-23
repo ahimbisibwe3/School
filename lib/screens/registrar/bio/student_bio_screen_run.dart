@@ -57,7 +57,7 @@ extension _StudentBioScreenStateRun on _StudentBioScreenState {
       final found = all
           .where((a) =>
               a.admittedNumber.isNotEmpty &&
-              StudentNumber.bioKey(a.admittedNumber) == widget.bioKey)
+              AdmissionNumber.bioKey(a.admittedNumber) == widget.bioKey)
           .toList();
       if (!mounted) return;
       if (found.isEmpty) {

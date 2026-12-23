@@ -29,7 +29,7 @@ class StudentBioRepository {
     'secondarySchool',
   ];
 
-  /// What a re-entry copies to the new student number: the saved text fields,
+  /// What a re-entry copies to the new admission number: the saved text fields,
   /// or null if there is no usable bio record (the rules need a date of
   /// birth in the form 2001-03-27 on every saved record).
   static Map<String, String>? copyable(Map<String, dynamic>? data) {

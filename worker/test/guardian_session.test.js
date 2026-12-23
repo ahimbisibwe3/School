@@ -8,7 +8,7 @@ import { KEY, NUMBER, env, failsWith, post, world } from './_student_account_hel
 function setup() {
   const w = world();
   w.store.set(`student_link_owners/${KEY}`, { uid: 'u-1' });
-  w.store.set('student_links/u-1', { studentId: 's1', studentKey: KEY, loginEmail: 'adm@students.school.invalid' });
+  w.store.set('student_links/u-1', { studentId: 's1', admissionKey: KEY, loginEmail: 'adm@students.school.invalid' });
   w.tools.verifyPassword = async (_e, email, password) =>
     email === 'adm@students.school.invalid' && password === 'right-pass';
   w.tools.customToken = async (_e, uid, claims) => JSON.stringify({ uid, claims });
@@ -16,7 +16,7 @@ function setup() {
 }
 
 const enter = (w, over = {}) => guardianSession(post({
-  studentNumber: NUMBER, fullNames: 'Banda  mary ANNE', password: 'right-pass', ...over,
+  admissionNumber: NUMBER, fullNames: 'Banda  mary ANNE', password: 'right-pass', ...over,
 }), env, w.tools);
 
 test('right number, names and password give a read-only guardian session', async () => {
@@ -37,7 +37,7 @@ test('the parent name the office saved goes into the session', async () => {
 test('every failure is the same refusal', async () => {
   const w = setup();
   const results = [];
-  for (const over of [{ password: 'wrong' }, { fullNames: 'Mary Banda' }, { studentNumber: 'NOPE-1' }]) {
+  for (const over of [{ password: 'wrong' }, { fullNames: 'Mary Banda' }, { admissionNumber: 'NOPE-1' }]) {
     try { await enter(w, over); } catch (e) { results.push([e.status, e.message]); }
   }
   assert.equal(results.length, 3);

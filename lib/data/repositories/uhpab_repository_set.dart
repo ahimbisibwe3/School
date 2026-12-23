@@ -4,16 +4,16 @@ extension UhpabRepositorySet on UhpabRepository {
   /// Writes one course unit or document and leaves the others alone. With
   /// [unpublish], that subject also comes off `publishedUnits`.
   Future<void> _set(
-    String studentNumber,
+    String admissionNumber,
     String map,
     String id,
     Object value, {
     String? unpublish,
   }) =>
       _write((uid) {
-        return _doc(studentNumber).set(
+        return _doc(admissionNumber).set(
           {
-            'studentNumber': studentNumber,
+            'admissionNumber': admissionNumber,
             map: {id: value},
             if (unpublish != null)
               'publishedUnits': FieldValue.arrayRemove([unpublish]),
@@ -22,7 +22,7 @@ extension UhpabRepositorySet on UhpabRepository {
           },
           SetOptions(
             mergeFields: [
-              'studentNumber',
+              'admissionNumber',
               FieldPath([map, id]),
               if (unpublish != null) 'publishedUnits',
               'updatedBy',

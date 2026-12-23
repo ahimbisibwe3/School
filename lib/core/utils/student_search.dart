@@ -2,7 +2,7 @@ import '../../data/models/student_entry.dart';
 import '../constants/academic_structure.dart';
 
 /// One search box for every credential of a student. Each word typed must
-/// match somewhere (name, student number, payment code, parent names, phone
+/// match somewhere (name, admission number, payment code, parent names, phone
 /// numbers, email, course, set, year or semester, status), in any order.
 class StudentSearch {
   StudentSearch._();
@@ -44,7 +44,7 @@ class StudentSearch {
     final type = e.programType;
     return [
       _plain(e.name),
-      _plain(e.studentNumber),
+      _plain(e.admissionNumber),
       _plain(e.paymentNumber),
       _plain(e.contact.phone),
       _plain(e.contact.email),

@@ -1,8 +1,8 @@
 // ignore_for_file: invalid_use_of_protected_member
 part of 'uhpab_screen.dart';
 
-extension _UhpabScreenStateStudentNumber on _UhpabScreenState {
-  String get _studentNumber => widget.student.studentNumber;
+extension _UhpabScreenStateAdmissionNumber on _UhpabScreenState {
+  String get _admissionNumber => widget.student.admissionNumber;
 
   void _say(String message) {
     if (!mounted) return;

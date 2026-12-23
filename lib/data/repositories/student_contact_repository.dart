@@ -26,7 +26,7 @@ class StudentContactRepository {
   CollectionReference<Map<String, dynamic>> get _alerts =>
       _firestore.collection('office_alerts');
 
-  /// Every saved contact, by key (student number or payment code). Used by
+  /// Every saved contact, by key (admission number or payment code). Used by
   /// the shared student search.
   Stream<Map<String, StudentContact>> watchAll() => _contacts.snapshots().map(
         (snap) => {

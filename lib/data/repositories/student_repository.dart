@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/student_record.dart';
 import '../models/student_status.dart';
 import '../../core/constants/academic_structure.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../../core/errors/app_failure.dart';
 import '../models/pending_action.dart';
 import '../services/connectivity_guard.dart';
@@ -12,7 +12,7 @@ import '../services/verification_gate.dart';
 part 'student_repository_admit.dart';
 part 'student_repository_updates.dart';
 
-/// Admission and lookup. Check the number with StudentNumber.basicError before [findByStudentNumber].
+/// Admission and lookup. Check the number with AdmissionNumber.basicError before [findByAdmissionNumber].
 class StudentRepository {
   static const _gate = VerificationGate();
 
@@ -24,14 +24,14 @@ class StudentRepository {
   CollectionReference<Map<String, dynamic>> get _students =>
       _firestore.collection('students');
 
-  /// One document per student number: the public way in, and the reservation
-  /// that keeps numbers unique (see the `student_numbers` rules).
+  /// One document per admission number: the public way in, and the reservation
+  /// that keeps numbers unique (see the `admission_numbers` rules).
   CollectionReference<Map<String, dynamic>> get _numbers =>
-      _firestore.collection('student_numbers');
+      _firestore.collection('admission_numbers');
 
-  /// The number's document in `student_numbers`, for a normalized number.
+  /// The number's document in `admission_numbers`, for a normalized number.
   DocumentReference<Map<String, dynamic>> numberRef(String normalized) =>
-      _numbers.doc(StudentNumber.bioKey(normalized));
+      _numbers.doc(AdmissionNumber.bioKey(normalized));
 
   /// One record by its ID; null if there is none.
   Future<StudentRecord?> getById(String id) async {
@@ -47,8 +47,8 @@ class StudentRepository {
 
   /// Exact lookup; null if not found. Reads the number's document, then the
   /// student it points at, so it needs no permission to list students.
-  Future<StudentRecord?> findByStudentNumber(String studentNumber) async {
-    final normalized = StudentNumber.normalize(studentNumber);
+  Future<StudentRecord?> findByAdmissionNumber(String admissionNumber) async {
+    final normalized = AdmissionNumber.normalize(admissionNumber);
     final entry = await numberRef(normalized).get();
     final studentId = entry.data()?['studentId'];
     if (studentId is! String || studentId.isEmpty) return null;
@@ -58,17 +58,17 @@ class StudentRepository {
     return StudentRecord.fromFirestore(snapshot);
   }
 
-  /// Student numbers that start with [prefix], for suggesting the next one.
+  /// Admission numbers that start with [prefix], for suggesting the next one.
   /// Staff only: listing students is not open to the public.
   Future<List<String>> numbersWithPrefix(String prefix) async {
-    final head = StudentNumber.normalize(prefix);
+    final head = AdmissionNumber.normalize(prefix);
     try {
       final query = await _students
-          .where('studentNumber', isGreaterThanOrEqualTo: head)
-          .where('studentNumber', isLessThan: '$head\uf8ff')
+          .where('admissionNumber', isGreaterThanOrEqualTo: head)
+          .where('admissionNumber', isLessThan: '$head\uf8ff')
           .get();
       return [
-        for (final doc in query.docs) doc.data()['studentNumber'] as String,
+        for (final doc in query.docs) doc.data()['admissionNumber'] as String,
       ];
     } on FirebaseException {
       throw const UnknownFailure(
@@ -77,7 +77,7 @@ class StudentRepository {
     }
   }
 
-  /// The student numbers already in one class (an intake and a track), so the
+  /// The admission numbers already in one class (an intake and a track), so the
   /// next student follows them. Staff only.
   Future<List<String>> numbersInClass(String intake, ProgramType track) async {
     try {
@@ -86,7 +86,7 @@ class StudentRepository {
           .where('programType', isEqualTo: track.name)
           .get();
       return [
-        for (final doc in query.docs) doc.data()['studentNumber'] as String,
+        for (final doc in query.docs) doc.data()['admissionNumber'] as String,
       ];
     } on FirebaseException {
       throw const UnknownFailure(

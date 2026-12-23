@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/errors/app_failure.dart';
-import '../../core/utils/student_number.dart';
+import '../../core/utils/admission_number.dart';
 import '../../data/models/discipline_case.dart';
 import '../../data/models/student_record.dart';
 import '../../data/repositories/discipline_report_repository.dart';
@@ -51,7 +51,7 @@ class _ReportDialogState extends State<ReportDialog> {
     _numberFocus.addListener(() {
       if (_numberFocus.hasFocus || _busy || _student != null) return;
       final typed = _number.text.trim();
-      if (typed.isNotEmpty && StudentNumber.basicError(typed) == null) _find();
+      if (typed.isNotEmpty && AdmissionNumber.basicError(typed) == null) _find();
     });
   }
 

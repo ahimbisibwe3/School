@@ -19,6 +19,6 @@ export const same = (given, stored) => words(stored) !== '' && words(given) === 
 export const kampalaDay = (now = Date.now()) =>
   new Date(now + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-// Same id as StudentNumber.bioKey in the app.
+// Same id as AdmissionNumber.bioKey in the app.
 export const bioKey = (number) =>
   number.includes('/') ? number.replaceAll('/', '_') : `N_${number}`;

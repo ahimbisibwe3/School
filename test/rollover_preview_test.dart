@@ -13,7 +13,7 @@ StudentRecord student(
 }) =>
     StudentRecord(
       id: id,
-      studentNumber: 'ADM-JAN26-CN-$id',
+      admissionNumber: 'ADM-JAN26-CN-$id',
       name: 'Student $id',
       programType: type,
       year: year,

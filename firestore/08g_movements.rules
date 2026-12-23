@@ -1,4 +1,4 @@
-    // --- Movement history --- Where a person went between student numbers
+    // --- Movement history --- Where a person went between admission numbers
     // and out of the school: a pushback or a return from leave (written with
     // the new record), a transfer out (with the UHPAB letter reference) or a
     // termination. Kept under the person's ID. Written once by the Registrar

@@ -9,14 +9,14 @@ part 'placement_dialog_save.dart';
 
 class PlacementDialog extends StatefulWidget {
   final PlacementRepository repository;
-  final String studentNumber;
+  final String admissionNumber;
 
   /// The placement being changed, or null for a new one.
   final Placement? placement;
 
   const PlacementDialog({super.key, 
     required this.repository,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.placement,
   });
 

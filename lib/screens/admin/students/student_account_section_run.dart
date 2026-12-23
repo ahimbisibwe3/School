@@ -46,7 +46,7 @@ extension StudentAccountSectionRun on StudentAccountSection {
     await _run(
       context,
       'Account moved.',
-      (api) => api.relink(studentNumber, number.trim()),
+      (api) => api.relink(admissionNumber, number.trim()),
     );
   }
 }

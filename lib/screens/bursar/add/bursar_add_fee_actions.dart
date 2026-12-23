@@ -29,22 +29,22 @@ extension _BursarAddFeeActions on _BursarAddFeeScreenState {
     }
   }
 
-  /// A typed student number that looks right is looked up once; typing a
+  /// A typed admission number that looks right is looked up once; typing a
   /// different one looks that one up. What it fills stays editable.
   void _lookUpTyped() {
-    final typed = _studentNumber.text.trim();
+    final typed = _admissionNumber.text.trim();
     if (_busy ||
         typed.isEmpty ||
         typed == _lookedUp ||
-        StudentNumber.basicError(typed) != null) {
+        AdmissionNumber.basicError(typed) != null) {
       return;
     }
     _find();
   }
 
   Future<void> _find() async {
-    _lookedUp = _studentNumber.text.trim();
-    final problem = StudentNumber.basicError(_studentNumber.text);
+    _lookedUp = _admissionNumber.text.trim();
+    final problem = AdmissionNumber.basicError(_admissionNumber.text);
     if (problem != null) {
       setState(() => _error = UnknownFailure(problem));
       return;
@@ -55,8 +55,8 @@ extension _BursarAddFeeActions on _BursarAddFeeScreenState {
       _lookupNote = null;
     });
     try {
-      final student = await StudentRepository().findByStudentNumber(_studentNumber.text);
-      final number = await FeeRepository().numberFor(_studentNumber.text);
+      final student = await StudentRepository().findByAdmissionNumber(_admissionNumber.text);
+      final number = await FeeRepository().numberFor(_admissionNumber.text);
       if (!mounted) return;
       setState(() {
         if (number != null) _number.text = number;
@@ -76,7 +76,7 @@ extension _BursarAddFeeActions on _BursarAddFeeScreenState {
           _lookupNote = 'Admission record found.';
         }
       });
-      if (student != null) _loadProfile(_studentNumber.text);
+      if (student != null) _loadProfile(_admissionNumber.text);
       _fillTuition();
       if (StudentFee.numberError(_number.text) == null) await _loadBalance();
     } catch (_) {

@@ -12,7 +12,7 @@ extension _CaseDialogStateSave on _CaseDialogState {
       await widget.repository.save(
         DisciplineCase(
           id: _id,
-          studentNumber: widget.studentNumber,
+          admissionNumber: widget.admissionNumber,
           date: _date.text,
           offence: _offence.text.trim(),
           action: _action.text.trim(),

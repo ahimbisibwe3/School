@@ -1,5 +1,5 @@
 import '../../../core/errors/app_failure.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../data/models/student_fee.dart';
 import '../../../data/repositories/student_bio_repository.dart';
 import '../../../data/repositories/student_contact_repository.dart';
@@ -8,8 +8,8 @@ import '../../../data/repositories/student_contact_repository.dart';
 /// `Circular.bioFields`, read from the Registrar's records (or what this
 /// phone kept of them when offline). A detail that cannot be read is empty.
 Future<Map<String, String>> loadStudentBioValues(StudentFee fee) async {
-  final key = fee.studentNumber.isNotEmpty
-      ? StudentNumber.bioKey(fee.studentNumber)
+  final key = fee.admissionNumber.isNotEmpty
+      ? AdmissionNumber.bioKey(fee.admissionNumber)
       : fee.paymentNumber;
   var bio = <String, String>{};
   var parent = '';
@@ -24,7 +24,7 @@ Future<Map<String, String>> loadStudentBioValues(StudentFee fee) async {
   }
   return {
     'name': fee.name,
-    'studentNumber': fee.studentNumber,
+    'admissionNumber': fee.admissionNumber,
     'paymentCode': fee.paymentNumber,
     'parent': parent,
     'district': bio['district'] ?? '',

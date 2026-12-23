@@ -1,19 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_app/core/constants/academic_structure.dart';
-import 'package:school_app/core/utils/student_number_suggester.dart';
+import 'package:school_app/core/utils/admission_number_suggester.dart';
 import 'package:school_app/data/models/intake.dart';
 
 void main() {
-  group('StudentNumberSuggester', () {
+  group('AdmissionNumberSuggester', () {
     const prefix = 'ADM-JAN26-CN-';
 
     test('suggests the number after the highest under the prefix', () {
       expect(
-        StudentNumberSuggester.suggest(prefix, ['ADM-JAN26-CN-009']),
+        AdmissionNumberSuggester.suggest(prefix, ['ADM-JAN26-CN-009']),
         'ADM-JAN26-CN-010',
       );
       expect(
-        StudentNumberSuggester.suggest(prefix, [
+        AdmissionNumberSuggester.suggest(prefix, [
           'ADM-JAN26-CN-002',
           'ADM-JAN26-CN-009',
           'ADM-JAN26-CN-004',
@@ -23,9 +23,9 @@ void main() {
     });
 
     test('the first in a new intake or track is 001', () {
-      expect(StudentNumberSuggester.suggest(prefix, const []), 'ADM-JAN26-CN-001');
+      expect(AdmissionNumberSuggester.suggest(prefix, const []), 'ADM-JAN26-CN-001');
       expect(
-        StudentNumberSuggester.suggest(
+        AdmissionNumberSuggester.suggest(
           'ADM-JULY26-CN-',
           ['ADM-JAN26-CN-009', 'ADM-JULY26-DNE-030'],
         ),
@@ -35,7 +35,7 @@ void main() {
 
     test('ignores numbers whose end is not a running number', () {
       expect(
-        StudentNumberSuggester.suggest(prefix, [
+        AdmissionNumberSuggester.suggest(prefix, [
           'ADM-JAN26-CN-007',
           'ADM-JAN26-CN-X1',
           'ADM-JAN26-CN-',
@@ -46,29 +46,29 @@ void main() {
 
     test('is not case sensitive and keeps the width of the numbers', () {
       expect(
-        StudentNumberSuggester.suggest('adm-jan26-cn-', ['ADM-JAN26-CN-0099']),
+        AdmissionNumberSuggester.suggest('adm-jan26-cn-', ['ADM-JAN26-CN-0099']),
         'ADM-JAN26-CN-0100',
       );
       expect(
-        StudentNumberSuggester.suggest(prefix, ['ADM-JAN26-CN-999']),
+        AdmissionNumberSuggester.suggest(prefix, ['ADM-JAN26-CN-999']),
         'ADM-JAN26-CN-1000',
       );
     });
 
     test('works with any prefix, since no part is fixed', () {
-      expect(StudentNumberSuggester.suggest('X/2027/', ['X/2027/041']), 'X/2027/042');
+      expect(AdmissionNumberSuggester.suggest('X/2027/', ['X/2027/041']), 'X/2027/042');
     });
 
     test('builds the usual prefix from the intake and track', () {
       expect(
-        StudentNumberSuggester.prefixFor(
+        AdmissionNumberSuggester.prefixFor(
           intake: 'JULY26',
           track: ProgramType.diplomaExtensionNursing,
         ),
         'ADM-JULY26-DNE-',
       );
       expect(
-        StudentNumberSuggester.prefixFor(
+        AdmissionNumberSuggester.prefixFor(
           intake: 'july26',
           track: ProgramType.certificateMidwifery,
           lead: 'xyz',
@@ -79,7 +79,7 @@ void main() {
 
     test('every track has a code', () {
       for (final track in ProgramType.values) {
-        expect(StudentNumberSuggester.trackCodes[track], isNotEmpty);
+        expect(AdmissionNumberSuggester.trackCodes[track], isNotEmpty);
       }
     });
   });

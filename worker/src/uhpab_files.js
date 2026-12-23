@@ -40,9 +40,9 @@ export async function uhpabFile(request, env, pathname, tools) {
     // below, which a student's token is not allowed to make.
     if (await studentLink(env, uid)) {
       if (request.method !== 'GET') throw denied;
-      const { studentNumber, studentKey: key } =
+      const { admissionNumber, admissionKey: key } =
         await activeAccount(env, token, 'You do not have access to this file.');
-      return studentDownload(env, tools, file, studentNumber, key);
+      return studentDownload(env, tools, file, admissionNumber, key);
     }
     const fields = (await tools.getDocument(env, `staff/${uid}`, token))?.fields;
     const role = fields?.status?.stringValue === 'active' ? fields.role?.stringValue : null;
@@ -62,14 +62,14 @@ export async function uhpabFile(request, env, pathname, tools) {
 }
 
 // A student's own published document, once their fees allow it.
-async function studentDownload(env, tools, file, studentNumber, key) {
+async function studentDownload(env, tools, file, admissionNumber, key) {
   if (key !== file.owner) throw new HttpError(403, 'You do not have access to this file.');
   const record = await read(env, `uhpab_results/${file.owner}`);
   const listed = record?.documents?.[file.docId];
   if (listed?.published !== true || listed.name !== file.name) {
     throw new HttpError(404, 'File not found.');
   }
-  if (await isBlocked(env, studentNumber)) {
+  if (await isBlocked(env, admissionNumber)) {
     throw new HttpError(403, 'Your results are held until your fees are cleared. See the Bursar.');
   }
   return tools.download(env, file);

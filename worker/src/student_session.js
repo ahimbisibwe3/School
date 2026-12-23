@@ -1,7 +1,7 @@
 // A signed-in student for the Worker's file, UHPAB and fee paths.
 //
 // The student signs in with Google or email, so the caller is known by token.
-// The student number comes from the link the Worker wrote when the student
+// The admission number comes from the link the Worker wrote when the student
 // claimed it (student_links/{uid}), never from the request. Access also needs
 // nothing more: there is no PIN, and a Registrar reset or block deletes the
 // link (and with it a guardian's session, which is keyed to the owner record).
@@ -25,19 +25,19 @@ export async function studentLink(env, uid, readDoc = read) {
 }
 
 // Returns the student the link points to:
-// { uid, studentNumber, studentKey, student }.
+// { uid, admissionNumber, admissionKey, student }.
 export async function studentSession(env, claims, link, readDoc = read) {
   if (claims.email_verified === false) throw new HttpError(403, 'Verify your email first.');
   const student = typeof link?.studentId === 'string' && link.studentId
     ? await readDoc(env, `students/${link.studentId}`)
     : null;
-  if (!student || typeof link.studentNumber !== 'string' || typeof link.studentKey !== 'string') {
+  if (!student || typeof link.admissionNumber !== 'string' || typeof link.admissionKey !== 'string') {
     throw new HttpError(403, 'You do not have access.');
   }
   return {
     uid: claims.sub,
-    studentNumber: link.studentNumber,
-    studentKey: link.studentKey,
+    admissionNumber: link.admissionNumber,
+    admissionKey: link.admissionKey,
     student,
   };
 }
@@ -50,11 +50,11 @@ export async function guardianStudent(env, claims, readDoc = read) {
     ? await readDoc(env, `student_link_owners/${key}`) : null;
   const student = owner && typeof claims.guardianOfId === 'string' && claims.guardianOfId
     ? await readDoc(env, `students/${claims.guardianOfId}`) : null;
-  if (!student || typeof student.studentNumber !== 'string') {
+  if (!student || typeof student.admissionNumber !== 'string') {
     throw new HttpError(403, 'You do not have access.');
   }
   return {
-    uid: claims.sub, studentNumber: student.studentNumber, studentKey: key,
+    uid: claims.sub, admissionNumber: student.admissionNumber, admissionKey: key,
     student, guardian: true,
   };
 }

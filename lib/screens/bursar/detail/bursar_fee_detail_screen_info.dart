@@ -7,18 +7,18 @@ extension _FeeDetailInfo on _BursarFeeDetailScreenState {
       builder: (context, snapshot) {
         final fee = snapshot.data;
         if (fee == null) return const SizedBox.shrink();
-        final hasStudentNumber = fee.studentNumber.isNotEmpty;
+        final hasAdmissionNumber = fee.admissionNumber.isNotEmpty;
         return IconButton(
           icon: const Icon(Icons.badge_outlined),
           tooltip: 'Personal info',
           onPressed: () => context.push(
             AppRoutes.registrarStudentBio,
             extra: (
-              bioKey: hasStudentNumber
-                  ? StudentNumber.bioKey(fee.studentNumber)
+              bioKey: hasAdmissionNumber
+                  ? AdmissionNumber.bioKey(fee.admissionNumber)
                   : fee.paymentNumber,
-              label: hasStudentNumber
-                  ? fee.studentNumber
+              label: hasAdmissionNumber
+                  ? fee.admissionNumber
                   : 'Payment code ${fee.paymentNumber}',
             ),
           ),
@@ -30,14 +30,14 @@ extension _FeeDetailInfo on _BursarFeeDetailScreenState {
   List<Widget> _identity(BuildContext context, StudentFee fee) {
     return [
       Text(fee.name, style: Theme.of(context).textTheme.headlineSmall),
-      Text(fee.studentNumber.isEmpty ? 'No admission number yet' : fee.studentNumber),
+      Text(fee.admissionNumber.isEmpty ? 'No admission number yet' : fee.admissionNumber),
       Text('Payment code: ${fee.paymentNumber}'),
-      if (fee.studentNumber.isEmpty && !widget.readOnly)
+      if (fee.admissionNumber.isEmpty && !widget.readOnly)
         TextButton(
           onPressed: () => showDialog<void>(
             context: context,
             barrierDismissible: false,
-            builder: (_) => StudentNumberDialog(
+            builder: (_) => AdmissionNumberDialog(
               repository: _repository,
               paymentNumber: fee.paymentNumber,
             ),

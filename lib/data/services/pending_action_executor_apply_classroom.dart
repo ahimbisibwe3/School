@@ -16,7 +16,7 @@ extension PendingActionExecutorClassroom on PendingActionExecutor {
         final subjectId = text('subjectId');
         return AttendanceRepository().save(subjectId, {
           for (final s in p['students'] as List)
-            (s as Map)['studentNumber'] as String: s['attendance'] == null
+            (s as Map)['admissionNumber'] as String: s['attendance'] == null
                 ? null
                 : Attendance.fromMap(subjectId, s['attendance'] as Map),
         });
@@ -32,14 +32,14 @@ extension PendingActionExecutorClassroom on PendingActionExecutor {
         return CourseworkRepository().recall(entries());
       case PendingType.disciplineSave:
         return DisciplineRepository()
-            .save(DisciplineCase.fromMap(text('id'), text('studentNumber'), p));
+            .save(DisciplineCase.fromMap(text('id'), text('admissionNumber'), p));
       case PendingType.placementSave:
         return PlacementRepository().save(
-          text('studentNumber'),
+          text('admissionNumber'),
           Placement.fromMap(text('id'), p['placement'] as Map),
         );
       case PendingType.placementDelete:
-        return PlacementRepository().delete(text('studentNumber'), text('id'));
+        return PlacementRepository().delete(text('admissionNumber'), text('id'));
       default:
         return null;
     }

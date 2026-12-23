@@ -4,7 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/models/student_record.dart';
 
-/// Student identity card (student number truncated).
+/// Student identity card (admission number truncated).
 class StudentInfoCard extends StatelessWidget {
   final StudentRecord student;
 
@@ -37,7 +37,7 @@ class StudentInfoCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Admission number: ${_maskNumber(student.studentNumber)}',
+            'Admission number: ${_maskNumber(student.admissionNumber)}',
             style: AppTypography.caption(context).copyWith(
               fontFamily: 'monospace',
               letterSpacing: 0.5,
@@ -48,7 +48,7 @@ class StudentInfoCard extends StatelessWidget {
     );
   }
 
-  /// Hides the last three characters of the student number on the dashboard.
+  /// Hides the last three characters of the admission number on the dashboard.
   static String _maskNumber(String number) => number.length <= 3
       ? '•••'
       : '${number.substring(0, number.length - 3)}•••';

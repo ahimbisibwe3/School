@@ -2,7 +2,7 @@ import '../../core/constants/academic_structure.dart';
 import 'student_fee.dart';
 
 /// The figures of a financial report. Totals and counts only: no names, no
-/// student numbers and no payment codes leave the Bursar's records.
+/// admission numbers and no payment codes leave the Bursar's records.
 class FinancialFigures {
   FinancialFigures._();
 

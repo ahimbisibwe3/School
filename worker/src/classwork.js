@@ -34,7 +34,7 @@ async function roster(env, tools, subject) {
   return rows
     .filter((s) => Number(s.year) === Number(subject.year) &&
       Number(s.semester) === Number(subject.semester) && STUDYING.includes(s.status || 'active'))
-    .map((s) => ({ number: s.studentNumber, name: s.name }))
+    .map((s) => ({ number: s.admissionNumber, name: s.name }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -169,7 +169,7 @@ async function mine(request, env, tools) {
     if (!link) throw new HttpError(403, 'Link your admission number first.');
     session = await studentSession(env, claims, link, tools.read);
   }
-  const { student, studentNumber } = session;
+  const { student, admissionNumber } = session;
   const rows = await tools.query(env, '', where('classwork', 'programType', student.programType));
   return json({
     items: rows
@@ -179,7 +179,7 @@ async function mine(request, env, tools) {
       .map((i) => ({
         ...summary(i),
         tutorName: i.tutorName,
-        mark: i.published ? (i.marks?.[studentNumber] ?? null) : null,
+        mark: i.published ? (i.marks?.[admissionNumber] ?? null) : null,
         performance: i.published && i.share ? performance(i) : null,
       })),
   });

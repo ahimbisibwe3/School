@@ -2,9 +2,9 @@ part of 'student_repository.dart';
 
 extension StudentAdmit on StudentRepository {
   /// The Registrar's, or an assistant's (it waits for approval while the
-  /// Registrar's Auto-verify is off). [studentNumber] stored as typed.
+  /// Registrar's Auto-verify is off). [admissionNumber] stored as typed.
   Future<StudentRecord> createStudentRecord({
-    required String studentNumber,
+    required String admissionNumber,
     required String name,
     required ProgramType programType,
     required int year,
@@ -13,10 +13,10 @@ extension StudentAdmit on StudentRepository {
     num? setNumber,
   }) async {
     await ConnectivityGuard.requireOnline();
-    final normalized = StudentNumber.normalize(studentNumber);
+    final normalized = AdmissionNumber.normalize(admissionNumber);
 
     // No duplicate numbers.
-    final existing = await findByStudentNumber(normalized);
+    final existing = await findByAdmissionNumber(normalized);
     if (existing != null) {
       throw UnknownFailure(
         'A student record already exists for number $normalized.',
@@ -28,7 +28,7 @@ extension StudentAdmit on StudentRepository {
       target: 'students',
       summary: 'Register $name as $normalized (intake $intake)',
       payload: () => {
-        'studentNumber': normalized,
+        'admissionNumber': normalized,
         'name': name,
         'programType': programType.name,
         'year': year,
@@ -40,7 +40,7 @@ extension StudentAdmit on StudentRepository {
 
     final record = StudentRecord(
       id: '',
-      studentNumber: normalized,
+      admissionNumber: normalized,
       name: name,
       programType: programType,
       year: year,
@@ -59,7 +59,7 @@ extension StudentAdmit on StudentRepository {
       final batch = _firestore.batch();
       batch.set(docRef, {...record.toFirestore(), 'personId': docRef.id});
       batch.set(numberRef(normalized), {
-        'studentNumber': normalized,
+        'admissionNumber': normalized,
         'studentId': docRef.id,
       });
       await batch.commit();

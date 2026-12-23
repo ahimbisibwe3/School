@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/errors/app_failure.dart';
-import '../../../core/utils/student_number.dart';
+import '../../../core/utils/admission_number.dart';
 import '../../../data/services/student_account_api.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../widgets/common/auth_scaffold.dart';
@@ -50,7 +50,7 @@ class _StudentActivateViewState extends State<StudentActivateView> {
     });
     try {
       final email = await api.activate(
-        studentNumber: _number.text.trim(),
+        admissionNumber: _number.text.trim(),
         fullNames: _names.text.trim(),
         code: _code.text.trim(),
         password: _password.text,
@@ -90,7 +90,7 @@ class _StudentActivateViewState extends State<StudentActivateView> {
             AppTextField(
               controller: _number,
               label: 'Admission number',
-              validator: (v) => StudentNumber.basicError(v ?? ''),
+              validator: (v) => AdmissionNumber.basicError(v ?? ''),
             ),
             const SizedBox(height: 16),
             AppTextField(

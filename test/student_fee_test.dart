@@ -4,7 +4,7 @@ import 'package:school_app/data/models/student_fee.dart';
 
 StudentFee fee(int tuition, int paid) => StudentFee.fromMap('id', {
       'paymentNumber': 'PN12345',
-      'studentNumber': 'JAN26/U028/MCK/001',
+      'admissionNumber': 'JAN26/U028/MCK/001',
       'name': 'Mary',
       'programType': 'certificateNursing',
       'year': 1,

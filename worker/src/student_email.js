@@ -9,15 +9,15 @@
 //        username, phone}: the student's login details (never a password or code)
 //   POST /student/email/add      signed in {email}
 //   POST /student/email/remove   signed in
-//   POST /student/email/sync     Registrar level {studentNumber}: after the
+//   POST /student/email/sync     Registrar level {admissionNumber}: after the
 //        Registrar corrected the email on the record, the account follows it
 //
 // Collection (this Worker only):
-//   student_email_aliases/{keyed hash of the email}  studentKey, uid
+//   student_email_aliases/{keyed hash of the email}  admissionKey, uid
 
 import { HttpError } from './common.js';
 import { jsonBody } from './device_common.js';
-import { hmac, json, signedIn, studentKey, cleanNumber } from './student_account.js';
+import { hmac, json, signedIn, admissionKey, cleanNumber } from './student_account.js';
 import { requireLinkAdmin } from './student_unlink.js';
 import { setEmail } from './auth_admin.js';
 
@@ -41,7 +41,7 @@ async function myLink(request, env, tools) {
 
 export async function ownEmails(request, env, tools) {
   const { link } = await myLink(request, env, tools);
-  const contact = (await tools.read(env, `student_contacts/${link.studentKey}`)) ?? {};
+  const contact = (await tools.read(env, `student_contacts/${link.admissionKey}`)) ?? {};
   return json({
     registrarEmail: link.registrarEmail ?? '', aliasEmail: link.aliasEmail ?? '',
     username: link.username ?? '', phone: contact.phone ?? '',
@@ -61,12 +61,12 @@ export async function addEmail(request, env, tools) {
     where: { fieldFilter: { field: { fieldPath: 'email' }, op: 'EQUAL', value: { stringValue: email } } },
     limit: 1,
   });
-  if (held.length && held[0].id !== link.studentKey) {
+  if (held.length && held[0].id !== link.admissionKey) {
     throw new HttpError(409, 'That email belongs to another student. Use a different one.');
   }
   const id = await aliasId(env, email);
   const taken = await tools.createDocument(env, 'student_email_aliases', id, {
-    studentKey: link.studentKey, uid: sub,
+    admissionKey: link.admissionKey, uid: sub,
   });
   if (!taken) throw new HttpError(409, 'That email is already in use. Use a different one.');
   if (link.aliasEmail) {
@@ -88,9 +88,9 @@ export async function removeEmail(request, env, tools) {
 
 export async function syncRegistrarEmail(request, env, tools) {
   const admin = await requireLinkAdmin(request, env, tools);
-  const number = cleanNumber((await jsonBody(request)).studentNumber);
+  const number = cleanNumber((await jsonBody(request)).admissionNumber);
   if (!number) throw new HttpError(400, 'Enter the admission number.');
-  const key = studentKey(number);
+  const key = admissionKey(number);
   const owner = await tools.read(env, `student_link_owners/${key}`);
   const link = owner?.uid ? await tools.read(env, `student_links/${owner.uid}`) : null;
   if (!link) throw new HttpError(404, 'That student has no account.');

@@ -10,9 +10,9 @@ extension _BursarAddFeeProfile on _BursarAddFeeScreenState {
   /// Reads bio and contacts for [number]. A read is kept in the device's
   /// offline store, so the same student opens again without a connection.
   Future<void> _loadProfile(String number) async {
-    final normalized = StudentNumber.normalize(number);
+    final normalized = AdmissionNumber.normalize(number);
     if (normalized.isEmpty) return;
-    final key = StudentNumber.bioKey(normalized);
+    final key = AdmissionNumber.bioKey(normalized);
     try {
       final bio = await StudentBioRepository().load(key);
       final contact = await StudentContactRepository().load(key);

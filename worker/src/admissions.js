@@ -17,7 +17,7 @@
 //   POST   /admissions/applications/{id}/submit          (X-Application-Token)
 //   POST   /admissions/status            {reference, phone} -> {status, ...}
 //   POST   /admissions/photo             {reference, phone} -> the applicant's own photo
-//   POST   /admissions/applications/{id}/admitted {studentNumber}  Registrar's office
+//   POST   /admissions/applications/{id}/admitted {admissionNumber}  Registrar's office
 //   Payment endpoints: see admissions_payment.js.
 //   GET    /admissions/applications                      Registrar and assistants
 //   GET    /admissions/applications/{id}/files           Registrar and assistants

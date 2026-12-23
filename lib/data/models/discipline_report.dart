@@ -14,7 +14,7 @@ enum ReportState {
 /// A case someone logged, awaiting or holding the Registrar's decision.
 class DisciplineReport {
   final String id;
-  final String studentNumber;
+  final String admissionNumber;
   final String studentName;
 
   /// YYYY-MM-DD.
@@ -31,7 +31,7 @@ class DisciplineReport {
 
   const DisciplineReport({
     required this.id,
-    required this.studentNumber,
+    required this.admissionNumber,
     required this.studentName,
     required this.date,
     required this.offence,
@@ -49,7 +49,7 @@ class DisciplineReport {
   factory DisciplineReport.fromMap(String id, Map<String, dynamic> data) =>
       DisciplineReport(
         id: id,
-        studentNumber: data['studentNumber'] as String? ?? '',
+        admissionNumber: data['admissionNumber'] as String? ?? '',
         studentName: data['studentName'] as String? ?? '',
         date: data['date'] as String? ?? '',
         offence: data['offence'] as String? ?? '',
@@ -67,7 +67,7 @@ class DisciplineReport {
   /// The live case a verified report becomes; the student can see it.
   DisciplineCase toCase() => DisciplineCase(
         id: id,
-        studentNumber: studentNumber,
+        admissionNumber: admissionNumber,
         date: date,
         offence: offence,
         action: action,

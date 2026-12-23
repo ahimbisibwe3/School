@@ -2,7 +2,7 @@
 // student's full names and the student's password. The student gives them
 // these (and a new password if they change it).
 //
-//   POST /student/guardian/session  {studentNumber, fullNames, password}
+//   POST /student/guardian/session  {admissionNumber, fullNames, password}
 //        -> {token}   a Firebase custom token for a READ-ONLY session
 //
 // The session carries `guardianOf` (student key) and `guardianOfId` (students
@@ -12,17 +12,17 @@
 
 import { HttpError } from './common.js';
 import { jsonBody } from './device_common.js';
-import { NO_MATCH, NUMBER_LIMIT, cleanNumber, countAttempt, findStudent, json, studentKey, words } from './student_account.js';
+import { NO_MATCH, NUMBER_LIMIT, cleanNumber, countAttempt, findStudent, json, admissionKey, words } from './student_account.js';
 import { createCustomToken } from './custom_token.js';
 import { verifyPassword } from './auth_admin.js';
 
 export async function guardianSession(request, env, tools) {
   const body = await jsonBody(request);
-  const number = cleanNumber(body.studentNumber);
+  const number = cleanNumber(body.admissionNumber);
   if (!number || number.length > 80) throw new HttpError(400, 'Enter the admission number.');
   const password = typeof body.password === 'string' ? body.password : '';
   if (!password || password.length > 100) throw new HttpError(400, 'Enter the student\u2019s password.');
-  const key = studentKey(number);
+  const key = admissionKey(number);
   await countAttempt(env, tools, `guard_${key}`, NUMBER_LIMIT);
 
   const student = await findStudent(env, tools, number);

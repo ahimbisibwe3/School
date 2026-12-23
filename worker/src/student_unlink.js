@@ -1,6 +1,6 @@
 import { HttpError } from './common.js';
 import { jsonBody } from './device_common.js';
-import { UNLINK_ROLES, cleanNumber, json, signedIn, studentKey } from './student_account.js';
+import { UNLINK_ROLES, cleanNumber, json, signedIn, admissionKey } from './student_account.js';
 
 // ---------------------------------------------------------------- Sign-out
 
@@ -25,18 +25,18 @@ export async function requireLinkAdmin(request, env, tools) {
 export async function unlink(request, env, tools) {
   const sub = await requireLinkAdmin(request, env, tools);
   const body = await jsonBody(request);
-  const number = cleanNumber(body.studentNumber);
+  const number = cleanNumber(body.admissionNumber);
   if (!number) throw new HttpError(400, 'Enter the admission number.');
-  const key = studentKey(number);
+  const key = admissionKey(number);
   const owner = await tools.read(env, `student_link_owners/${key}`);
   if (!owner?.uid) throw new HttpError(404, 'That admission number is not linked.');
   // After a re-entry the link may point at a newer number: free that too.
   const link = await tools.read(env, `student_links/${owner.uid}`);
-  if (link?.studentKey && link.studentKey !== key) {
-    await tools.deleteDocument(env, `student_link_owners/${link.studentKey}`);
+  if (link?.admissionKey && link.admissionKey !== key) {
+    await tools.deleteDocument(env, `student_link_owners/${link.admissionKey}`);
   }
   // A wrong claimant's photo must not stay on the record.
-  for (const used of new Set([key, link?.studentKey ?? key])) {
+  for (const used of new Set([key, link?.admissionKey ?? key])) {
     await tools.deleteDocument(env, `student_profiles/${used}`);
   }
   await tools.deleteDocument(env, `student_links/${owner.uid}`);

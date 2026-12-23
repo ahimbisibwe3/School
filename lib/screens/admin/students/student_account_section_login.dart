@@ -9,11 +9,11 @@ extension StudentAccountSectionLogin on StudentAccountSection {
     try {
       ActivationIssued issued;
       try {
-        issued = await api.issueActivationCode(studentNumber);
+        issued = await api.issueActivationCode(admissionNumber);
       } on StudentAccountFailure catch (e) {
         if (e.status != 409) rethrow;
         if (!context.mounted || !await _confirmReset(context)) return;
-        issued = await api.issueActivationCode(studentNumber, reset: true);
+        issued = await api.issueActivationCode(admissionNumber, reset: true);
       }
       if (context.mounted) await _showCode(context, issued);
     } on AppFailure catch (e) {
@@ -53,7 +53,7 @@ extension StudentAccountSectionLogin on StudentAccountSection {
   Future<void> _syncEmail(BuildContext context) => _run(
     context,
     'The sign-in email now matches the email on the student\u2019s record.',
-    (api) => api.syncRegistrarEmail(studentNumber),
+    (api) => api.syncRegistrarEmail(admissionNumber),
   );
 
   Future<void> _block(BuildContext context) async {
@@ -81,7 +81,7 @@ extension StudentAccountSectionLogin on StudentAccountSection {
     await _run(
       context,
       'Account blocked.',
-      (api) => api.blockAccount(studentNumber),
+      (api) => api.blockAccount(admissionNumber),
     );
   }
 
@@ -92,7 +92,7 @@ extension StudentAccountSectionLogin on StudentAccountSection {
       barrierDismissible: false,
       builder: (ctx) => PopScope(
         canPop: false,
-        child: _ActivationCodeDialog(studentNumber, issued),
+        child: _ActivationCodeDialog(admissionNumber, issued),
       ),
     );
   }

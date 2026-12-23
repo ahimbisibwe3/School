@@ -23,7 +23,7 @@ class _StudentPlacementsScreenState extends State<StudentPlacementsScreen> {
 
   Stream<List<Placement>>? _open() {
     final student = context.read<StudentProvider>().currentStudent;
-    return student == null ? null : PlacementRepository().watch(student.studentNumber);
+    return student == null ? null : PlacementRepository().watch(student.admissionNumber);
   }
 
   @override

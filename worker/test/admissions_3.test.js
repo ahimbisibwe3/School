@@ -16,7 +16,7 @@ describe('Interview and admission letter', () => {
     const app = await draft(w);
     await attach(w, app);
     const { reference } = await (await submit(w, app)).json();
-    w.store.set('students/s1', { studentNumber: 'ADM-1' });
+    w.store.set('students/s1', { admissionNumber: 'ADM-1' });
     return { app, reference, base: `/admissions/applications/${app.id}` };
   };
   const status = async (w, reference) => (await w.call('POST', '/admissions/status',
@@ -40,7 +40,7 @@ describe('Interview and admission letter', () => {
   it('refuses to admit before a passed interview, then keeps the letter', async () => {
     const w = world();
     const { app, base, reference } = await ready(w);
-    const admit = (json = { studentNumber: 'ADM-1', offer: letter }) =>
+    const admit = (json = { admissionNumber: 'ADM-1', offer: letter }) =>
       w.call('POST', `${base}/admitted`, { json, staff: 'reg' });
     await assert.rejects(admit(), fails(409));
     await w.call('POST', `${base}/interview`,
@@ -48,14 +48,14 @@ describe('Interview and admission letter', () => {
     await assert.rejects(admit(), fails(409));
     assert.equal((await status(w, reference)).admission, null);
     await w.call('POST', `${base}/interview`, { json: { result: 'passed' }, staff: 'reg' });
-    await assert.rejects(admit({ studentNumber: 'ADM-1' }), fails(400)); // no letter
-    await assert.rejects(admit({ studentNumber: 'ADM-1', offer: { ...letter, subjects: [] } }),
+    await assert.rejects(admit({ admissionNumber: 'ADM-1' }), fails(400)); // no letter
+    await assert.rejects(admit({ admissionNumber: 'ADM-1', offer: { ...letter, subjects: [] } }),
       fails(400));
     await admit();
-    await admit({ studentNumber: 'ADM-1' }); // a retry keeps the saved letter
+    await admit({ admissionNumber: 'ADM-1' }); // a retry keeps the saved letter
     const seen = await status(w, reference);
     assert.equal(seen.interview.result, 'passed');
-    assert.equal(seen.admission.studentNumber, 'ADM-1');
+    assert.equal(seen.admission.admissionNumber, 'ADM-1');
     assert.equal(seen.admission.className, 'Year 1 Direct Nursing');
     assert.deepEqual(seen.admission.subjects, ['Anatomy', 'Nursing fundamentals']);
     assert.equal(w.store.get(`admission_applications/${app.id}`).offer.startDate, '2027-08-02');
@@ -80,7 +80,7 @@ describe('Interview and admission letter', () => {
     assert.equal(w.pushes[0].notice.sensitive, true);
     assert.doesNotMatch(JSON.stringify(w.pushes[0].notice), /passed|admitted/i);
     await w.call('POST', `${base}/admitted`,
-      { json: { studentNumber: 'ADM-1', offer: letter }, staff: 'reg' });
+      { json: { admissionNumber: 'ADM-1', offer: letter }, staff: 'reg' });
     assert.equal(w.pushes.length, 2);
   });
 

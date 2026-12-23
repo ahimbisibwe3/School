@@ -36,15 +36,15 @@ export const block = (label, total) => ({
 });
 
 export const RECORD = {
-  paymentNumber: 'PN12345', studentNumber: 'JAN26/U028/MCK/001', name: 'Mary Achieng',
+  paymentNumber: 'PN12345', admissionNumber: 'JAN26/U028/MCK/001', name: 'Mary Achieng',
   programType: 'certificateNursing', year: 1, semester: 1, tuition: 1000, paid: 400,
 };
 const BASE = {
   // The signed-in student (uid `stu`) and the records behind the link.
   'student_links/stu': {
-    studentId: 's1', studentNumber: 'JAN26/U028/MCK/001', studentKey: 'JAN26_U028_MCK_001',
+    studentId: 's1', admissionNumber: 'JAN26/U028/MCK/001', admissionKey: 'JAN26_U028_MCK_001',
   },
-  'students/s1': { studentNumber: 'JAN26/U028/MCK/001', name: 'Mary Achieng', status: 'active' },
+  'students/s1': { admissionNumber: 'JAN26/U028/MCK/001', name: 'Mary Achieng', status: 'active' },
   'student_bio/JAN26_U028_MCK_001': {
     dateOfBirth: '2006-03-14', district: 'Gulu', village: 'Pece',
     primarySchool: 'Pece Primary School', secondarySchool: '',
@@ -97,7 +97,7 @@ async function outbound(request) {
         .map(([path, d]) => ({ document: doc(d, path) })));
     }
     const code = q.where.fieldFilter.value.stringValue;
-    return MfResponse.json(code === 'PN12345' || code === RECORD.studentNumber ? [{ document: doc(RECORD, 'a/PN12345_Y1S1') }] : [{}]);
+    return MfResponse.json(code === 'PN12345' || code === RECORD.admissionNumber ? [{ document: doc(RECORD, 'a/PN12345_Y1S1') }] : [{}]);
   }
   const head = path.slice(1).match(/^circulars\/([^/]+)$/);
   if (head) {

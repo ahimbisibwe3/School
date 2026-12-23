@@ -6,8 +6,8 @@ extension StudentReentryRepositoryStudents on StudentReentryRepository {
 
   DocumentReference<Map<String, dynamic>> _numberRef(String number) =>
       _firestore
-          .collection('student_numbers')
-          .doc(StudentNumber.bioKey(number));
+          .collection('admission_numbers')
+          .doc(AdmissionNumber.bioKey(number));
 
   CollectionReference<Map<String, dynamic>> _events(String personId) =>
       _firestore
@@ -15,10 +15,10 @@ extension StudentReentryRepositoryStudents on StudentReentryRepository {
           .doc(personId)
           .collection('events');
 
-  DocumentReference<Map<String, dynamic>> _bio(String studentNumber) =>
+  DocumentReference<Map<String, dynamic>> _bio(String admissionNumber) =>
       _firestore
           .collection('student_bio')
-          .doc(StudentNumber.bioKey(studentNumber));
+          .doc(AdmissionNumber.bioKey(admissionNumber));
 
   /// Students who wait to be re-entered: pushed back or on leave, and not
   /// already replaced. Only these are read, not every student.

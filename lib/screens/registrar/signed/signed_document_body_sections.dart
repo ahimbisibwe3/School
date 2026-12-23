@@ -3,7 +3,7 @@ part of 'signed_document_screen.dart';
 extension _SignedDocumentSections on _SignedDocumentScreenState {
   List<Widget> _summary(SignedDocument d, TextTheme style) {
     return [
-      Text('${d.studentName} (${d.studentNumber})', style: style.titleMedium),
+      Text('${d.studentName} (${d.admissionNumber})', style: style.titleMedium),
       const SizedBox(height: 4),
       Text('Status: ${d.status.label}'),
       if (d.signerName != null) Text('Second signer: ${d.signerName}'),

@@ -17,7 +17,7 @@ function setup() {
 }
 
 const issue = async (w) =>
-  (await issueActivation(post({ studentNumber: NUMBER }), env, w.tools)).json();
+  (await issueActivation(post({ admissionNumber: NUMBER }), env, w.tools)).json();
 const redeem = (w, link) =>
   redeemForm(post({ token: link.split('#')[1] }), env, w.tools);
 
@@ -37,7 +37,7 @@ test('the link shows the form once: name, number, code, contacts', async () => {
   const out = await issue(w);
   const d = await (await redeem(w, out.link)).json();
   assert.equal(d.code, out.code);
-  assert.equal(d.studentNumber, NUMBER);
+  assert.equal(d.admissionNumber, NUMBER);
   assert.equal(d.name, 'Mary Anne Banda');
   assert.equal(d.email, 'mary@mail.com');
   assert.equal(d.phone, '0771234567');
@@ -71,17 +71,17 @@ test('a new code replaces the old link; activation and block leave none behind',
 
   const third = await issue(w);
   await activate(post({
-    studentNumber: NUMBER, fullNames: 'Mary Anne Banda', code: third.code, password: 'longenough1',
+    admissionNumber: NUMBER, fullNames: 'Mary Anne Banda', code: third.code, password: 'longenough1',
   }), env, w.tools);
   await failsWith(redeem(w, third.link), 410);
 
-  const again = await (await issueActivation(post({ studentNumber: NUMBER, reset: true }), env, w.tools)).json();
+  const again = await (await issueActivation(post({ admissionNumber: NUMBER, reset: true }), env, w.tools)).json();
   await failsWith(redeem(w, third.link), 410);
   await activate(post({
-    studentNumber: NUMBER, fullNames: 'Mary Anne Banda', code: again.code, password: 'longenough1',
+    admissionNumber: NUMBER, fullNames: 'Mary Anne Banda', code: again.code, password: 'longenough1',
   }), env, w.tools);
   // A block leaves no link behind either.
-  await blockAccount(post({ studentNumber: NUMBER }), env, w.tools);
+  await blockAccount(post({ admissionNumber: NUMBER }), env, w.tools);
   const left = [...w.store.keys()].filter(
     (k) => k.startsWith('admission_form_links/') || k.startsWith('admission_form_latest/'));
   assert.deepEqual(left, []);

@@ -8,7 +8,7 @@ async function moveQuestions(env, tools, from, to) {
     from: [{ collectionId: 'student_questions' }],
     where: {
       fieldFilter: {
-        field: { fieldPath: 'studentKey' }, op: 'EQUAL', value: { stringValue: from },
+        field: { fieldPath: 'admissionKey' }, op: 'EQUAL', value: { stringValue: from },
       },
     },
     limit: QUESTION_BATCH,
@@ -16,7 +16,7 @@ async function moveQuestions(env, tools, from, to) {
   for (const { id, ...question } of rows) {
     await tools.writeDocument(env, `student_questions/${id}`, {
       ...question,
-      studentKey: to,
+      admissionKey: to,
       // The query returns times as text.
       ...Object.fromEntries(['createdAt', 'answeredAt', 'removedAt']
         .filter((f) => question[f])

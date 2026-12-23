@@ -57,7 +57,7 @@ class _DocumentList extends StatelessWidget {
                 ),
                 title: Text('${d.title}: ${d.studentName}'),
                 subtitle: Text(
-                  '${d.studentNumber} · ${d.status.label}'
+                  '${d.admissionNumber} · ${d.status.label}'
                   '${d.signerName == null ? '' : ' · for ${d.signerName}'}'
                   '${d.signedBy(me ?? '') ? ' · you signed' : ''}'
                   '${d.updatedAt == null ? '' : ' · ${DateFormat('d MMM').format(d.updatedAt!)}'}',

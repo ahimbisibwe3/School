@@ -1,5 +1,5 @@
 // UHPAB for students, with fee block. POST /uhpab: a signed-in student sends
-// no number (it comes from the account's link); a bare number is refused. Files at /files/uhpab/{studentKey}/{docId}/{name}. Registrar
+// no number (it comes from the account's link); a bare number is refused. Files at /files/uhpab/{admissionKey}/{docId}/{name}. Registrar
 // uploads and deletes; Registrar and Principal level download; a student
 // downloads only their own published documents.
 
@@ -9,19 +9,19 @@ import { accountStudent } from './student_session.js';
 
 export const READERS = ['principal', 'deputyPrincipal', 'registrar'];
 
-// Same id as StudentNumber.bioKey in the app.
-export const studentKey = (studentNumber) =>
-  studentNumber.includes('/') ? studentNumber.replaceAll('/', '_') : `N_${studentNumber}`;
+// Same id as AdmissionNumber.bioKey in the app.
+export const admissionKey = (admissionNumber) =>
+  admissionNumber.includes('/') ? admissionNumber.replaceAll('/', '_') : `N_${admissionNumber}`;
 
 // Open only if all fees paid or Bursar allows; no record = blocked.
-export async function isBlocked(env, studentNumber) {
-  if ((await read(env, `result_clearance/${studentKey(studentNumber)}`))?.allowed === true) {
+export async function isBlocked(env, admissionNumber) {
+  if ((await read(env, `result_clearance/${admissionKey(admissionNumber)}`))?.allowed === true) {
     return false;
   }
   const records = await query(env, '', {
     from: [{ collectionId: 'student_fees' }],
     where: { fieldFilter: {
-      field: { fieldPath: 'studentNumber' }, op: 'EQUAL', value: { stringValue: studentNumber },
+      field: { fieldPath: 'admissionNumber' }, op: 'EQUAL', value: { stringValue: admissionNumber },
     } },
   });
   return !records.length ||
@@ -60,16 +60,16 @@ export async function uhpabResults(request, env) {
   if (!auth.startsWith('Bearer ')) throw new HttpError(401, 'Sign in to see your results.');
   // The number comes from the account's link, never from the request.
   const denied = 'You do not have access to these results.';
-  const { studentNumber } = await activeAccount(env, auth.slice(7), denied);
-  if (!/^[A-Z0-9][A-Z0-9/.\-]{2,29}$/.test(studentNumber)) {
+  const { admissionNumber } = await activeAccount(env, auth.slice(7), denied);
+  if (!/^[A-Z0-9][A-Z0-9/.\-]{2,29}$/.test(admissionNumber)) {
     throw new HttpError(403, denied);
   }
 
-  const record = await read(env, `uhpab_results/${studentKey(studentNumber)}`);
+  const record = await read(env, `uhpab_results/${admissionKey(admissionNumber)}`);
   const units = publishedMarks(record);
   const documents = published(record?.documents);
   // Nothing about the results is sent while they are blocked.
-  const blocked = units.length + documents.length > 0 && (await isBlocked(env, studentNumber));
+  const blocked = units.length + documents.length > 0 && (await isBlocked(env, admissionNumber));
   return Response.json({
     blocked,
     units: blocked ? [] : units.map(([subjectId, u]) => ({

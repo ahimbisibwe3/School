@@ -1,19 +1,19 @@
 // Activation codes: the one-time code on a student's admission form.
 //
-//   POST /student/activation/issue  {studentNumber, reset?}
+//   POST /student/activation/issue  {admissionNumber, reset?}
 //        Registrar, Principal, Deputy -> {code, expiresAt}. Shown once.
 //        `reset` first cuts off the student's current account (lost device,
 //        forgotten password, unauthorised access), then issues a new code.
-//   POST /student/activation/block  {studentNumber}   same people: cuts the
+//   POST /student/activation/block  {admissionNumber}   same people: cuts the
 //        account off and issues no code.
 //
 // Collection (this Worker only):
-//   activation_codes/{studentKey}  hash, expiresAt, used, issuedBy
+//   activation_codes/{admissionKey}  hash, expiresAt, used, issuedBy
 // The code is stored hashed, lasts 24 hours and works once.
 
 import { HttpError } from './common.js';
 import { jsonBody } from './device_common.js';
-import { cleanNumber, findStudent, hmac, json, studentKey } from './student_account.js';
+import { cleanNumber, findStudent, hmac, json, admissionKey } from './student_account.js';
 import { requireLinkAdmin } from './student_unlink.js';
 import { cutOff } from './activation_cut_off.js';
 import { createFormLink } from './form_link.js';
@@ -35,11 +35,11 @@ export const codeHash = (env, key, code) => hmac(env, `activation:${key}`, code)
 export async function issueActivation(request, env, tools) {
   const admin = await requireLinkAdmin(request, env, tools);
   const body = await jsonBody(request);
-  const number = cleanNumber(body.studentNumber);
+  const number = cleanNumber(body.admissionNumber);
   if (!number) throw new HttpError(400, 'Enter the admission number.');
   const student = await findStudent(env, tools, number);
   if (!student || student.movedToId) throw new HttpError(404, 'No such student.');
-  const key = studentKey(number);
+  const key = admissionKey(number);
 
   const owner = await tools.read(env, `student_link_owners/${key}`);
   if (owner && body.reset !== true) {
@@ -60,7 +60,7 @@ export async function issueActivation(request, env, tools) {
   const link = await createFormLink(env, tools, {
     key, expiresAt, origin: new URL(request.url).origin,
     details: {
-      name: student.name, studentNumber: student.studentNumber, code,
+      name: student.name, admissionNumber: student.admissionNumber, code,
       email: contact.email ?? '', phone: contact.phone ?? '',
     },
   });
@@ -69,9 +69,9 @@ export async function issueActivation(request, env, tools) {
 
 export async function blockAccount(request, env, tools) {
   const admin = await requireLinkAdmin(request, env, tools);
-  const number = cleanNumber((await jsonBody(request)).studentNumber);
+  const number = cleanNumber((await jsonBody(request)).admissionNumber);
   if (!number) throw new HttpError(400, 'Enter the admission number.');
-  const key = studentKey(number);
+  const key = admissionKey(number);
   if (!(await tools.read(env, `student_link_owners/${key}`))) {
     throw new HttpError(404, 'That student has no account.');
   }

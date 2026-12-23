@@ -15,15 +15,15 @@ test('all 28 classes of the six tracks exist', () => {
   assert.strictEqual(Object.keys(TRACKS).length, 6);
 });
 
-test('student numbers are valid and their reservations point back', () => {
+test('admission numbers are valid and their reservations point back', () => {
   const byPath = new Map(school.docs.map((d) => [d.path, d.data]));
   for (const st of school.students) {
     assert.match(st.number, /^ADM-(JAN26|JULY26)-(CN|CM|DND|DMD|DNE|DME)-\d{3,}$/);
     assert.match(st.number, /^[A-Z0-9][A-Z0-9/.\-]{2,29}$/);
     const rec = byPath.get(`students/${st.id}`);
-    assert.strictEqual(rec.studentNumber, st.number);
-    const reserved = byPath.get(`student_numbers/${st.number.replaceAll('/', '_')}`);
-    assert.deepStrictEqual(reserved, { studentNumber: st.number, studentId: st.id });
+    assert.strictEqual(rec.admissionNumber, st.number);
+    const reserved = byPath.get(`admission_numbers/${st.number.replaceAll('/', '_')}`);
+    assert.deepStrictEqual(reserved, { admissionNumber: st.number, studentId: st.id });
   }
 });
 
@@ -62,7 +62,7 @@ test('the first student of every class has an activated sign-in the Worker can r
     const owner = byPath.get(`student_link_owners/${key}`);
     const link = byPath.get(`student_links/${owner.uid}`);
     assert.strictEqual(link.studentId, st.id);
-    assert.strictEqual(link.studentKey, key);
+    assert.strictEqual(link.admissionKey, key);
     const user = school.users.find((u) => u.uid === owner.uid);
     assert.strictEqual(user.email, link.loginEmail);
     assert.match(link.loginEmail, /^[a-z0-9_-]+@students\.school\.invalid$/);

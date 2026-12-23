@@ -25,7 +25,7 @@ class _StudentResultsScreenState extends State<StudentResultsScreen> {
     final student = context.read<StudentProvider>().currentStudent;
     return student == null
         ? null
-        : CourseworkRepository().watchPublished(student.studentNumber);
+        : CourseworkRepository().watchPublished(student.admissionNumber);
   }
 
   @override

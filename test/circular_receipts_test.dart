@@ -9,7 +9,7 @@ import 'circular_fixtures.dart';
 StudentFee fee(String code, String name, int year, int semester) => StudentFee(
       id: StudentFee.idFor(code, year, semester),
       paymentNumber: code,
-      studentNumber: '',
+      admissionNumber: '',
       name: name,
       programType: ProgramType.diplomaExtensionNursing,
       year: year,
