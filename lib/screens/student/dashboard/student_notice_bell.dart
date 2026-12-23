@@ -23,6 +23,20 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
   List<Map<String, dynamic>> _notices = const [];
   Set<String> _seen = {};
 
+  /// A notice about a date that has not passed yet.
+  bool _isUpcoming(Map<String, dynamic> n) {
+    final date = DateTime.tryParse('${n['eventDate'] ?? ''}');
+    final now = DateTime.now();
+    return date != null && !date.isBefore(DateTime(now.year, now.month, now.day));
+  }
+
+  /// Coming up first (soonest first), then the rest, newest first.
+  List<Map<String, dynamic>> get _ordered {
+    final upcoming = _notices.where(_isUpcoming).toList()
+      ..sort((a, b) => '${a['eventDate']}'.compareTo('${b['eventDate']}'));
+    return [...upcoming, ..._notices.where((n) => !_isUpcoming(n))];
+  }
+
   String get _seenKey => 'seen_notices_${widget.student.studentNumber}';
 
   @override
@@ -102,8 +116,9 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
               ? const Center(child: Text('No notices'))
               : ListView(
                   children: [
-                    for (final n in _notices)
+                    for (final n in _ordered)
                       ListTile(
+                        leading: _isUpcoming(n) ? const Icon(Icons.event) : null,
                         title: Text('${n['title']}'),
                         subtitle: Text(
                             '${n['eventDate'] == null ? '' : 'Date: ${n['eventDate']}\n'}'

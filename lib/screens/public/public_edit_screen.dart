@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/errors/app_failure.dart';
+import '../../core/utils/staff_access.dart';
+import '../../data/services/student_name_guard.dart';
 import '../../data/models/public_post.dart';
 import '../../data/repositories/public_post_history.dart';
 import '../../widgets/common/app_error_display.dart';

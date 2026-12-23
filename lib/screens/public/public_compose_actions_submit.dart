@@ -39,6 +39,24 @@ extension _PublicComposeActionsSubmit on _PublicComposeScreenState {
     });
     final messenger = ScaffoldMessenger.of(context);
 
+    // The Nurse knows who is ill: nothing she posts to the public may name a
+    // student. The names come from the same list she sends notices with.
+    if (staff != null &&
+        StaffAccess(auth.resolvedRole, roles: staff.roles).isNurse) {
+      final problem = await studentNamedBy(
+        '${_titleController.text} ${_bodyController.text}',
+      );
+      if (problem != null) {
+        if (mounted) {
+          setState(() {
+            _error = UnknownFailure(problem);
+            _submitting = false;
+          });
+        }
+        return;
+      }
+    }
+
     try {
       await _repository.create(
         category: _category,

@@ -29,6 +29,19 @@ extension _PublicEditScreenStatePickDate on _PublicEditScreenState {
       _error = null;
     });
     try {
+      // The Nurse's posts must not name a student, edits included.
+      if (StaffAccess.of(context).isNurse) {
+        final problem = await studentNamedBy('${_title.text} ${_body.text}');
+        if (problem != null) {
+          if (mounted) {
+            setState(() {
+              _error = UnknownFailure(problem);
+              _busy = false;
+            });
+          }
+          return;
+        }
+      }
       await PublicPostHistoryRepository().edit(
         widget.post,
         title: _title.text.trim(),
