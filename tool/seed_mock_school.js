@@ -30,6 +30,9 @@
 //   - student 001 of every class (28) with a sign-in already activated: sign
 //     in with the admission number (e.g. ADM-JULY26-CN-001) and the mock password.
 //     The other 11 of each class are left for the Registrar to activate.
+//   - a Nurse (Hellen Namuli), a Clinical Instructor and a Sports Master, and
+//     the Nurse's drug stock: 12 drugs (one out, one low, one expiring soon,
+//     one expired) with their history and the alerts the office received
 //   - public posts, pending staff applications, public admission applications
 //
 // Not made: files (content uploads, photos, PDFs live in Storage and the
@@ -397,6 +400,65 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
     put(`admission_references/${reference}`, { applicationId: id });
     put(`admission_submissions/${id}`, { reference });
   }
+
+  // --- positions without a role, and the Nurse with her drug stock ---
+  // Drawn from a generator of their own, so the people above keep their names
+  // and emails whenever this part changes.
+  const rand2 = rng(2027);
+  const extraPerson = (first, last) => {
+    let email = `${slug(first)}.${slug(last)}@mock.school.test`;
+    let n = 1;
+    while (emails.has(email)) email = `${slug(first)}.${slug(last)}${++n}@mock.school.test`;
+    emails.add(email);
+    return { name: `${first} ${last}`, email, phone: `+2567${pad(Math.floor(rand2() * 100000000), 8)}` };
+  };
+  addStaff('mock_nurse', extraPerson('Hellen', 'Namuli'), 'staffMember', { position: 'Nurse', fields: { position: 'Nurse', roles: ['nurse'] } });
+  addStaff('mock_clinical_instructor', extraPerson('Charles', 'Mwesigwa'), 'staffMember', { position: 'Clinical Instructor', fields: { position: 'Clinical Instructor', roles: [] } });
+  addStaff('mock_sports_master', extraPerson('Denis', 'Olanya'), 'staffMember', { position: 'Sports Master', fields: { position: 'Sports Master', roles: [] } });
+
+  // [name, unit, quantity now, re-order level, expiry in days (or null), dispensed since opening]
+  const drugs = [
+    ['Paracetamol 500 mg', 'tablets', 480, 100, 420, 120],
+    ['Amoxicillin 250 mg', 'capsules', 90, 60, 300, 110],
+    ['Oral rehydration salts', 'sachets', 12, 20, 240, 38],
+    ['Artemether-lumefantrine', 'tablets', 0, 24, 180, 72],
+    ['Normal saline 500 ml', 'bottles', 40, 15, 200, 20],
+    ['Gauze rolls', 'rolls', 25, 10, null, 15],
+    ['Disposable gloves', 'boxes', 8, 5, 500, 6],
+    ['Syringes 5 ml', 'boxes', 14, 6, 600, 4],
+    ['Ibuprofen 400 mg', 'tablets', 200, 50, 25, 60],
+    ['Chlorhexidine 5%', 'bottles', 6, 3, -20, 2],
+    ['Oxytocin 10 IU', 'ampoules', 30, 20, 90, 10],
+    ['Cotrimoxazole 480 mg', 'tablets', 150, 50, 350, 50],
+  ];
+  const alertTo = [['mock_principal', 'Principal'], ['mock_deputy', 'Deputy'], ['mock_bursar', 'Bursar']];
+  drugs.forEach(([name, unit, quantity, reorderLevel, expiresIn, dispensed], i) => {
+    const id = `mock_stock_${pad(i + 1, 2)}`;
+    put(`drug_stock/${id}`, {
+      name, unit, quantity, reorderLevel,
+      expiryDate: expiresIn === null ? null : day(addDays(now, expiresIn)),
+      updatedBy: 'mock_nurse', updatedByName: 'Hellen Namuli', updatedAt: addDays(now, -10),
+    });
+    const line = (suffix, change, after, reason, at) => put(`drug_stock_log/${id}_${suffix}`, {
+      itemId: id, itemName: name, change, quantityAfter: after, reason,
+      byUid: 'mock_nurse', byName: 'Hellen Namuli', at,
+    });
+    line('a', quantity + dispensed, quantity + dispensed, 'Opening stock', addDays(now, -80));
+    line('b', -dispensed, quantity, 'Dispensed to students and staff', addDays(now, -10));
+    const out = quantity === 0;
+    const low = !out && reorderLevel > 0 && quantity <= reorderLevel;
+    if (out || low) {
+      for (const [uid, who] of alertTo) {
+        put(`notices/mock_stock_alert_${i + 1}_${slug(who)}`, {
+          toUid: uid, kind: 'stock_alert', sensitive: true,
+          title: out ? 'Drug stock-out' : 'Drug stock low',
+          body: out ? `${name} is out of stock.` : `${name} is running low: ${quantity} ${unit} left (re-order level ${reorderLevel}).`,
+          fromUid: 'mock_nurse', fromName: 'Hellen Namuli', ref: { type: 'drug_stock', id },
+          createdAt: addDays(now, -10), readAt: null,
+        });
+      }
+    }
+  });
 
   // --- optional: confirmed access codes, so mock staff can use a new device ---
   const accessCodes = [];

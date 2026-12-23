@@ -59,6 +59,12 @@ export async function uploadStaffNoticeFile(request, env, tools, requestId, name
   return upload(request, env, { key: noticeFileKey(requestId, name), name }, { uid });
 }
 
+function validDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
 export async function sendStaffNotice(request, env, tools) {
   const { uid, staff } = await customStaff(request, env, tools);
   const input = await jsonBody(request);
@@ -66,6 +72,11 @@ export async function sendStaffNotice(request, env, tools) {
   let body = typeof input.body === 'string' ? input.body.trim() : '';
   const fileName = typeof input.fileName === 'string' ? input.fileName : '';
   const audience = scopeAudience(input.scope);
+  // An optional date the notice is about: a placement, a match, an event.
+  const eventDate = input.eventDate ?? null;
+  if (eventDate !== null && !validDay(eventDate)) {
+    throw new HttpError(400, 'Choose a real date, or leave it out.');
+  }
   if (!title || title.length > 100 || body.length > 1000 || (!body && !fileName) ||
       !audience || typeof input.requestId !== 'string' ||
       !REQUEST_ID.test(input.requestId)) {
@@ -91,6 +102,7 @@ export async function sendStaffNotice(request, env, tools) {
   const created = await tools.createDocument(env, 'student_notices', input.requestId, {
     title, body, audience: [audience], fromUid: uid, fromName,
     createdAt: new Date(), ...(file ? { file } : {}),
+    ...(eventDate ? { eventDate } : {}),
   });
   if (!created) throw new HttpError(409, 'This notice was already sent.');
   let failed = 0;
@@ -138,6 +150,7 @@ export async function studentDocuments(request, env, tools, studentId) {
       .slice(0, 50)
       .map((n) => ({
         id: n.id, title: n.title, fromName: n.fromName, createdAt: n.createdAt,
+        ...(n.eventDate ? { eventDate: n.eventDate } : {}),
         fileName: n.file.name,
         audience: n.audience.find((key) => mine.has(key)),
       })),

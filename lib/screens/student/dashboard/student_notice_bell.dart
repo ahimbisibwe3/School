@@ -105,7 +105,9 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
                     for (final n in _notices)
                       ListTile(
                         title: Text('${n['title']}'),
-                        subtitle: Text('${n['body']}\n${n['fromName']}'),
+                        subtitle: Text(
+                            '${n['eventDate'] == null ? '' : 'Date: ${n['eventDate']}\n'}'
+                            '${n['body']}\n${n['fromName']}'),
                         trailing: n['fileName'] == null
                             ? null
                             : IconButton(

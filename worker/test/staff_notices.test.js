@@ -60,6 +60,19 @@ describe('custom staff notices', () => {
     assert.equal(t.calls.created[0].doc.fromName, 'Rev. Sam, Chaplain');
   });
 
+  it('keeps a date the notice is about, and refuses an impossible one', async () => {
+    const t = tools();
+    await sendStaffNotice(post({ requestId: ID, title: 'Match', body: 'Netball final', scope: classScope, eventDate: '2027-02-20' }), {}, t);
+    assert.equal(t.calls.created[0].doc.eventDate, '2027-02-20');
+    const none = tools();
+    await sendStaffNotice(post({ requestId: ID, title: 'Match', body: 'No date', scope: classScope }), {}, none);
+    assert.equal('eventDate' in none.calls.created[0].doc, false);
+    await assert.rejects(
+      sendStaffNotice(post({ requestId: ID, title: 'Match', body: 'x', scope: classScope, eventDate: '2027-02-30' }), {}, tools()),
+      (e) => e.status === 400,
+    );
+  });
+
   it('needs typed text or a file, and a real scope', async () => {
     await assert.rejects(sendStaffNotice(post({ requestId: ID, title: 'T', scope: classScope }), {}, tools()));
     await assert.rejects(sendStaffNotice(post({ requestId: ID, title: 'T', body: 'B' }), {}, tools()));

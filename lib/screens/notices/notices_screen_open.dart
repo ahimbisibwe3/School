@@ -10,6 +10,7 @@ extension _NoticesScreenStateOpen on _NoticesScreenState {
       }
     }
     if (!mounted) return;
+    final screen = context;
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -30,6 +31,15 @@ extension _NoticesScreenStateOpen on _NoticesScreenState {
           ),
         ),
         actions: [
+          // A stock alert goes straight to the stock.
+          if (notice.ref?.type == 'drug_stock')
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                screen.push(AppRoutes.drugStock);
+              },
+              child: const Text('Open drug stock'),
+            ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('Close'),

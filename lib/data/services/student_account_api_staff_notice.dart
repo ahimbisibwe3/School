@@ -57,6 +57,7 @@ extension StudentAccountStaffNoticeCalls on StudentAccountApi {
     required String body,
     required NoticeScope scope,
     String? fileName,
+    String? eventDate,
   }) async {
     await _send('POST', '/student/notices', body: {
       'requestId': requestId,
@@ -64,6 +65,7 @@ extension StudentAccountStaffNoticeCalls on StudentAccountApi {
       'body': body,
       'scope': scope.toJson(),
       if (fileName != null) 'fileName': fileName,
+      if (eventDate != null) 'eventDate': eventDate,
     });
   }
 

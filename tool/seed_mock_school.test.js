@@ -84,3 +84,29 @@ test('there is exactly one Leading Director, a Principal, a Deputy, a Registrar 
   }
   assert.strictEqual(staff.filter((s) => s.role === 'director').length, 3);
 });
+
+test('the Nurse has the nurse role and a drug stock whose log adds up', () => {
+  const byPath = new Map(school.docs.map((d) => [d.path, d.data]));
+  const nurse = byPath.get('staff/mock_nurse');
+  assert.deepStrictEqual(nurse.roles, ['nurse']);
+  assert.strictEqual(nurse.role, 'staffMember');
+  const items = school.docs.filter((d) => /^drug_stock\/[^/]+$/.test(d.path));
+  assert.ok(items.length >= 10);
+  for (const item of items) {
+    const id = item.path.split('/')[1];
+    const total = school.docs
+      .filter((d) => d.path.startsWith(`drug_stock_log/${id}_`))
+      .reduce((n, d) => n + d.data.change, 0);
+    assert.strictEqual(total, item.data.quantity, id);
+  }
+  assert.ok(items.some((i) => i.data.quantity === 0));
+  assert.ok(items.some((i) => i.data.quantity > 0 && i.data.quantity <= i.data.reorderLevel));
+  const alerts = school.docs.filter((d) => d.data.kind === 'stock_alert');
+  assert.deepStrictEqual([...new Set(alerts.map((a) => a.data.toUid))].sort(), ['mock_bursar', 'mock_deputy', 'mock_principal']);
+});
+
+test('adding the extra staff did not change anyone else', () => {
+  const emails = school.users.map((u) => u.email);
+  assert.ok(emails.includes('betty.ssemakula@mock.school.test'));
+  assert.ok(emails.includes('joseph.mutabazi@mock.school.test'));
+});

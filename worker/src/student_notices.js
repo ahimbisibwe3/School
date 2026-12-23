@@ -76,6 +76,7 @@ export async function studentNotices(request, env, tools) {
       .map((n) => ({
         id: n.id, title: n.title, body: n.body,
         fromName: n.fromName, createdAt: n.createdAt,
+        ...(n.eventDate ? { eventDate: n.eventDate } : {}),
         ...(n.file ? { fileName: n.file.name } : {}),
       })),
   });
