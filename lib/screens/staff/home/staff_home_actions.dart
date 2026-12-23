@@ -4,7 +4,8 @@ part of 'staff_home_screen.dart';
 
 extension _StaffHomeActions on _StaffHomeScreenState {
   Future<_Unfinished> _load() async {
-    final access = StaffAccess(context.read<AuthProvider>().resolvedRole);
+    final role = context.read<AuthProvider>().resolvedRole;
+    final access = StaffAccess(role);
     var drafts = <Timetable>[];
     var pending = 0;
 
@@ -13,6 +14,9 @@ extension _StaffHomeActions on _StaffHomeScreenState {
       try {
         drafts = await TimetableRepository().fetchDrafts(limit: 5);
       } catch (_) {}
+    }
+    // Reviewing tutor posts belongs to the Principal and Deputy only.
+    if (role != null && role.canModeratePublic) {
       try {
         pending = await PublicPostRepository().countPending();
       } catch (_) {}
