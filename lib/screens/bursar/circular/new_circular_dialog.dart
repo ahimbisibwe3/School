@@ -4,6 +4,8 @@ import '../../../core/constants/academic_structure.dart';
 import '../../../data/models/circular.dart';
 import '../../../data/models/circular_class.dart';
 import '../../../data/models/student_entry.dart';
+import '../../../data/models/circular_semester_dates.dart';
+import '../../../data/repositories/semester_calendar_repository.dart';
 import '../../../data/repositories/student_repository.dart';
 import '../directory/bursar_students_screen.dart';
 import '../../../widgets/forms/academic_structure_picker.dart';
@@ -26,8 +28,9 @@ Future<NewCircular?> showNewCircularDialog(
 }) async {
   // The sets the Registrar holds, offered as choices; a number can still be typed.
   final sets = await _registrarSets();
+  final suggestedTitle = await _suggestedTitle();
   if (!context.mounted) return null;
-  final title = TextEditingController();
+  final title = TextEditingController(text: suggestedTitle);
   final setNumber = TextEditingController();
   StudentEntry? student;
   var scope = CircularScope.schoolClass;
@@ -199,5 +202,20 @@ Future<List<int>> _registrarSets() async {
     return sets;
   } catch (_) {
     return const [];
+  }
+}
+
+/// "Fees circular 2026/27", from the Registrar's calendar: the academic year
+/// of the semester this circular is for. Empty when there is no calendar.
+Future<String> _suggestedTitle() async {
+  try {
+    final calendar = await SemesterCalendarRepository()
+        .watch()
+        .first
+        .timeout(const Duration(seconds: 3));
+    final dates = circularSemesterDates(calendar, DateTime.now());
+    return dates == null ? '' : 'Fees circular ${academicYearFor(dates.start)}';
+  } catch (_) {
+    return '';
   }
 }

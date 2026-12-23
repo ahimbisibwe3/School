@@ -40,6 +40,8 @@ extension _FeeDetailInfo on _BursarFeeDetailScreenState {
             builder: (_) => AdmissionNumberDialog(
               repository: _repository,
               paymentNumber: fee.paymentNumber,
+              studentName: fee.name,
+              programme: fee.programType,
             ),
           ),
           child: const Text('Add admission number'),

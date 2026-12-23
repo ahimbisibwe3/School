@@ -48,6 +48,7 @@ class Circular {
     'dateOfBirth': 'Date of birth',
     'phone': 'Student phone',
     'schools': 'Schools attended',
+    'setNumber': 'Set',
   };
   static const defaultBio = {
     'name': true,
@@ -58,6 +59,7 @@ class Circular {
     'dateOfBirth': false,
     'phone': false,
     'schools': false,
+    'setNumber': false,
   };
   static const sections = {
     'before': 'From before',

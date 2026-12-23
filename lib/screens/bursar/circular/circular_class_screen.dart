@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/utils/money.dart';
 import '../../../data/models/circular_class.dart';
+import '../../../data/models/circular_class_suggestion.dart';
+import '../../../data/repositories/student_repository.dart';
 import '../../../data/models/circular_semester_dates.dart';
 import '../../../data/repositories/semester_calendar_repository.dart';
 import '../../../data/repositories/circular_repository.dart';
@@ -53,6 +55,9 @@ class _CircularClassScreenState extends State<CircularClassScreen> {
   /// calendar; the date pickers open there.
   DateTime? _semesterStart;
 
+  /// Bumped when the picker is given a class to start at.
+  int _pickerGen = 0;
+
   bool get _isNew => widget.args.block == null;
   bool get _canEdit => widget.args.editable && !_busy;
 
@@ -60,6 +65,30 @@ class _CircularClassScreenState extends State<CircularClassScreen> {
   void initState() {
     super.initState();
     _suggestDates();
+    if (_isNew) _suggestClass();
+  }
+
+  /// A new block starts at the first class the Registrar has students in
+  /// that has no block in this circular yet. The Bursar may pick another.
+  Future<void> _suggestClass() async {
+    try {
+      final students = await StudentRepository()
+          .watchAllStudents()
+          .first
+          .timeout(const Duration(seconds: 4));
+      final next = nextClassWithoutBlock(students, widget.args.all);
+      if (next == null || !mounted || _type != null) return;
+      setState(() {
+        _type = next.type;
+        _year = next.year;
+        _semester = next.semester;
+        _draft.label.text =
+            CircularClass.defaultLabel(next.type, next.year, next.semester);
+        _pickerGen++;
+      });
+    } catch (_) {
+      // The students cannot be read now: the Bursar picks the class.
+    }
   }
 
   /// A new class block starts with "Clear the rest by" set to the end of the

@@ -4,6 +4,10 @@ part of 'circular_class_screen.dart';
 extension _CircularClassChooser on _CircularClassScreenState {
   List<Widget> _chooser() => [
     AcademicStructurePicker(
+      key: ValueKey(_pickerGen),
+      initialTrack: _type,
+      initialYear: _year,
+      initialSemester: _semester,
       onChanged: (type, year, semester) => setState(() {
         _type = type;
         _year = year;

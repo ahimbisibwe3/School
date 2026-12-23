@@ -60,7 +60,7 @@
         && isCircularText(d.target, 60)
         && d.get('bio', {}) is map
         && d.get('bio', {}).keys().hasOnly(['name', 'admissionNumber', 'paymentCode',
-             'parent', 'district', 'dateOfBirth', 'phone', 'schools'])
+             'parent', 'district', 'dateOfBirth', 'phone', 'schools', 'setNumber'])
         && d.get('hide', []) is list && d.get('hide', []).size() <= 3
         && d.semester == circularId
         && isCircularText(d.title, 120)

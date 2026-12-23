@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_failure.dart';
+import '../../../core/constants/academic_structure.dart';
 import '../../../core/utils/admission_number.dart';
+import '../../../core/utils/admission_number_suggestion.dart';
+import '../../../data/repositories/student_repository.dart';
 import '../../../data/repositories/fee_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/forms/app_text_field.dart';
@@ -8,7 +11,17 @@ import '../../../widgets/forms/app_text_field.dart';
 class AdmissionNumberDialog extends StatefulWidget {
   final FeeRepository repository;
   final String paymentNumber;
-  const AdmissionNumberDialog({super.key, required this.repository, required this.paymentNumber});
+
+  /// Who it is for, so the Registrar's number for them can be offered.
+  final String? studentName;
+  final ProgramType? programme;
+  const AdmissionNumberDialog({
+    super.key,
+    required this.repository,
+    required this.paymentNumber,
+    this.studentName,
+    this.programme,
+  });
 
   @override
   State<AdmissionNumberDialog> createState() => _AdmissionNumberDialogState();
@@ -19,6 +32,36 @@ class _AdmissionNumberDialogState extends State<AdmissionNumberDialog> {
   final _admissionNumber = TextEditingController();
   AppFailure? _error;
   bool _busy = false;
+  bool _suggested = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _suggest();
+  }
+
+  /// The Registrar's number for this name and programme, when only one
+  /// student matches. Checked before saving, and still editable.
+  Future<void> _suggest() async {
+    final name = widget.studentName;
+    final programme = widget.programme;
+    if (name == null || programme == null) return;
+    try {
+      final students = await StudentRepository()
+          .watchAllStudents()
+          .first
+          .timeout(const Duration(seconds: 4));
+      final found = suggestAdmissionNumber(name, programme, students);
+      if (found != null && mounted && _admissionNumber.text.isEmpty) {
+        setState(() {
+          _admissionNumber.text = found;
+          _suggested = true;
+        });
+      }
+    } catch (_) {
+      // Not readable now: the number is typed.
+    }
+  }
 
   @override
   void dispose() {
@@ -59,7 +102,9 @@ class _AdmissionNumberDialogState extends State<AdmissionNumberDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Check it carefully. It cannot be changed afterwards.'),
+            Text(_suggested
+                ? "Taken from the Registrar's record. Check it carefully. It cannot be changed afterwards."
+                : 'Check it carefully. It cannot be changed afterwards.'),
             AppTextField(
               controller: _admissionNumber,
               label: 'Admission number',

@@ -36,7 +36,7 @@ describe('circular for a class, a set or one student', () => {
   it('a student circular may carry the chosen detail rows and left-out parts', async () => {
     const db = as('bursar1');
     await assertSucceeds(setDoc(doc(db, `circulars/${STUDENT_ID}`), studentDoc('bursar1', {
-      bio: { name: true, dateOfBirth: false }, hide: ['reporting'],
+      bio: { name: true, dateOfBirth: false, setNumber: false }, hide: ['reporting'],
     })));
     await assertFails(setDoc(doc(db, `circulars/${STUDENT_ID}`), studentDoc('bursar1', {
       bio: { passwordHint: true },
