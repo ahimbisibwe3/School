@@ -9,7 +9,7 @@ List<RouteBase> _registrarMainRoutes() => [
   GoRoute(path: AppRoutes.registrarAdmissions, builder: (_, __) => const AdmissionsScreen()),
   // Registrar (work screens are still the original Admin screens)
   GoRoute(path: AppRoutes.registrarDashboard, builder: (_, __) => const StaffHomeScreen()),
-  GoRoute(path: AppRoutes.registrarStructure, builder: (_, __) => const AdminStructureScreen()),
+  GoRoute(path: AppRoutes.registrarStructure, builder: (_, __) => const ClassesScreen()),
   GoRoute(path: AppRoutes.registrarDepartedTutors, builder: (_, __) => const DepartedTutorsScreen()),
   GoRoute(path: AppRoutes.registrarTutors, builder: (_, __) => const AdminTutorsScreen()),
   GoRoute(path: AppRoutes.registrarStudents, builder: (_, __) => const AdminStudentsScreen()),

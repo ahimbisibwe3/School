@@ -15,6 +15,7 @@ import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/staff/section_drawers.dart';
 import '../../../widgets/staff/staff_drawer.dart';
+import 'class_screen.dart';
 
 /// The Registrar's overview of every class: found from the sets and students,
 /// sorted three ways, searchable, each with whether its tutors are in order.
@@ -155,6 +156,9 @@ class _ClassesScreenState extends State<ClassesScreen> {
           '${c.studentCount} student${c.studentCount == 1 ? '' : 's'}',
         ),
         trailing: _StatusChip(subjectCount: count, toFix: fix),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => ClassScreen(group: c)),
+        ),
       );
     }
 
