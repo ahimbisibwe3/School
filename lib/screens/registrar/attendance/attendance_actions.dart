@@ -21,7 +21,8 @@ extension _AttendanceActions on _AttendanceScreenState {
         final inClass = student.programType == subject.programType &&
             student.year == subject.year &&
             student.semester == subject.semester &&
-            student.isEnrolled;
+            student.isEnrolled &&
+            attendsWithSet(student.setNumber, widget.setNumber);
         // Students with a record stay listed, so it can be corrected.
         if (inClass || saved != null) {
           rows.add(AttendanceRow(student.admissionNumber, student.name, saved));

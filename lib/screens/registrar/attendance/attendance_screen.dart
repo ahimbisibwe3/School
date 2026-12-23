@@ -10,7 +10,8 @@ import '../../../data/repositories/structure_repository.dart';
 import '../../../data/repositories/student_repository.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/enrolled_students_provider.dart';
-import '../../../core/utils/class_catalogue.dart' show courseOf;
+import '../../../core/utils/class_catalogue.dart'
+    show attendsWithSet, courseOf;
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/forms/academic_structure_picker.dart';
@@ -28,7 +29,11 @@ class AttendanceScreen extends StatefulWidget {
   /// screen shows the class picker as before.
   final Subject? unit;
 
-  const AttendanceScreen({super.key, this.unit});
+  /// The set whose class was chosen. Only that set (and retake students who
+  /// attend with it) is listed; null lists every set in the class.
+  final num? setNumber;
+
+  const AttendanceScreen({super.key, this.unit, this.setNumber});
 
   @override
   State<AttendanceScreen> createState() => _AttendanceScreenState();

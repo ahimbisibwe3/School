@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../core/utils/class_catalogue.dart';
-import '../../core/utils/course_class.dart';
 import '../../data/models/student_record.dart';
 import '../../data/models/student_status.dart';
 import '../../data/models/subject.dart';
@@ -13,14 +12,14 @@ import '../../widgets/common/app_empty_state.dart';
 import '../../widgets/common/app_error_display.dart';
 import '../../widgets/common/app_loading_indicator.dart';
 
-/// The classes that exist now, found from the students and never picked:
-/// programme, year and semester, the sets in it, how many students and how
-/// many units it has. The same list serves every screen that works on one
+/// The classes that exist now, found from the students and never picked: a
+/// programme, a set and where that set is now, how many students and how many
+/// units it has, in the same format as Academic Structure. The same list serves every screen that works on one
 /// class; [onOpen] says what a tap does. The students come from the shared
 /// [EnrolledStudentsProvider], so opening this loads nobody again.
 class ClassListScreen extends StatefulWidget {
   final String title;
-  final void Function(BuildContext context, CourseClass course) onOpen;
+  final void Function(BuildContext context, ClassGroup group) onOpen;
 
   const ClassListScreen({super.key, required this.title, required this.onOpen});
 
@@ -70,9 +69,9 @@ class _ClassListScreenState extends State<ClassListScreen> {
             semester: r.semester,
           ),
     ];
-    final classes = courseClasses(deriveClasses(studying), sort: _sort);
+    final classes = deriveClasses(studying);
 
-    List<Subject> unitsOf(CourseClass c) => [
+    List<Subject> unitsOf(ClassGroup c) => [
           for (final s in subjects)
             if (s.programType == c.programType &&
                 s.year == c.year &&
@@ -80,30 +79,27 @@ class _ClassListScreenState extends State<ClassListScreen> {
               s,
         ];
 
-    bool matches(CourseClass c) {
+    bool matches(ClassGroup c) {
       final q = _query.trim().toLowerCase();
       if (q.isEmpty) return true;
-      if ('${c.title} ${c.when} ${c.setsTitle}'.toLowerCase().contains(q)) {
-        return true;
-      }
+      if ('${c.title} ${c.setTitle}'.toLowerCase().contains(q)) return true;
       return unitsOf(c).any((s) => s.name.toLowerCase().contains(q));
     }
 
+    final shown = sortClasses([for (final c in classes) if (matches(c)) c], _sort);
     final children = <Widget>[];
     String? heading;
-    for (final c in classes.where(matches)) {
-      if (_sort == ClassSort.byCourse && c.series.label != heading) {
-        heading = c.series.label;
-        children.add(_Heading(heading));
+    for (final c in shown) {
+      final next = c.headingFor(_sort);
+      if (next != null && next != heading) {
+        heading = next;
+        children.add(_Heading(next));
       }
       final units = unitsOf(c).length;
       children.add(
         ListTile(
-          title: Text(_sort == ClassSort.byCourse ? c.course : c.title),
-          subtitle: Text(
-            '${c.when} · ${c.setsTitle} · '
-            '${c.studentCount} student${c.studentCount == 1 ? '' : 's'}',
-          ),
+          title: Text(c.rowTitle(_sort)),
+          subtitle: Text(c.rowSubtitle(_sort, units)),
           trailing: _UnitsChip(units),
           onTap: () => widget.onOpen(context, c),
         ),
@@ -139,6 +135,7 @@ class _ClassListScreenState extends State<ClassListScreen> {
             showSelectedIcon: false,
             segments: const [
               ButtonSegment(value: ClassSort.byDefault, label: Text('Default')),
+              ButtonSegment(value: ClassSort.bySet, label: Text('By set')),
               ButtonSegment(value: ClassSort.byCourse, label: Text('By course')),
             ],
             selected: {_sort},

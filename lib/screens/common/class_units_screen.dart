@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/errors/app_failure.dart';
-import '../../core/utils/course_class.dart';
+import '../../core/utils/class_catalogue.dart';
 import '../../data/models/subject.dart';
 import '../../data/repositories/structure_repository.dart';
 import '../../widgets/common/app_empty_state.dart';
@@ -12,13 +12,13 @@ import '../../widgets/common/app_loading_indicator.dart';
 /// tap does.
 class ClassUnitsScreen extends StatelessWidget {
   final String title;
-  final CourseClass course;
+  final ClassGroup group;
   final void Function(BuildContext context, Subject unit) onOpen;
 
   const ClassUnitsScreen({
     super.key,
     required this.title,
-    required this.course,
+    required this.group,
     required this.onOpen,
   });
 
@@ -38,19 +38,20 @@ class ClassUnitsScreen extends StatelessWidget {
           if (all == null) return const AppLoadingIndicator();
           final units = [
             for (final s in all)
-              if (s.programType == course.programType &&
-                  s.year == course.year &&
-                  s.semester == course.semester)
+              if (s.programType == group.programType &&
+                  s.year == group.year &&
+                  s.semester == group.semester)
                 s,
           ]..sort((a, b) => a.name.compareTo(b.name));
           return ListView(
             children: [
               ListTile(
-                title: Text(course.title,
+                title: Text(group.title,
                     style: Theme.of(context).textTheme.titleMedium),
                 subtitle: Text(
-                  '${course.when} · ${course.setsTitle} · '
-                  '${course.studentCount} student${course.studentCount == 1 ? '' : 's'}',
+                  'Year ${group.year} Semester ${group.semester} · '
+                  'Set ${setLabel(group.setNumber)} · '
+                  '${group.studentCount} student${group.studentCount == 1 ? '' : 's'}',
                 ),
               ),
               const Divider(height: 1),

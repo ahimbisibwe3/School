@@ -13,14 +13,14 @@ class AttendanceClassesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClassListScreen(
       title: 'Attendance',
-      onOpen: (context, course) => Navigator.of(context).push(
+      onOpen: (context, group) => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => ClassUnitsScreen(
             title: 'Attendance',
-            course: course,
+            group: group,
             onOpen: (context, unit) => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => AttendanceScreen(unit: unit),
+                builder: (_) => AttendanceScreen(unit: unit, setNumber: group.setNumber),
               ),
             ),
           ),

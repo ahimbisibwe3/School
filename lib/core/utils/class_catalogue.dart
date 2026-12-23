@@ -122,6 +122,40 @@ List<({CourseSeries series, num setNumber, int studentCount})> retakeSetsOf(
 
 enum ClassSort { byDefault, bySet, byCourse }
 
+/// How a class reads in every class list, so Academic Structure, Attendance
+/// and any later screen show it the same way.
+extension ClassGroupRow on ClassGroup {
+  String rowTitle(ClassSort sort) => switch (sort) {
+        ClassSort.bySet => course,
+        ClassSort.byCourse =>
+          'Set ${setLabel(setNumber)} · Year $year Semester $semester',
+        ClassSort.byDefault => title,
+      };
+
+  /// [subjectCount] is the units the class has.
+  String rowSubtitle(ClassSort sort, int subjectCount) =>
+      '${sort == ClassSort.byDefault ? 'Year $year Semester $semester · ' : ''}'
+      'Set ${setLabel(setNumber)} · '
+      '$subjectCount subject${subjectCount == 1 ? '' : 's'} · '
+      '$studentCount student${studentCount == 1 ? '' : 's'}';
+
+  /// The heading a row sits under, or null when [sort] has none.
+  String? headingFor(ClassSort sort) => switch (sort) {
+        ClassSort.byDefault => null,
+        ClassSort.bySet => setTitle,
+        ClassSort.byCourse => series.label,
+      };
+}
+
+/// Whether a student belongs on the list for the class of [classSet]. A
+/// retake set (24.5) has no class of its own: its students attend with the
+/// juniors in the class that teaches the failed subject, so they are listed
+/// with every set of that class. With no [classSet] everyone is listed.
+bool attendsWithSet(num? studentSet, num? classSet) =>
+    classSet == null ||
+    studentSet == classSet ||
+    (studentSet != null && isRetakeSet(studentSet));
+
 /// Series order, then the newest set first, then year and semester.
 int compareClasses(ClassGroup a, ClassGroup b) {
   final series = a.series.index - b.series.index;

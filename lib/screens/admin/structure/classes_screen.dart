@@ -143,19 +143,8 @@ class _ClassesScreenState extends State<ClassesScreen> {
       final count = subjectsOf(c).length;
       final fix = toFix(c);
       return ListTile(
-        title: Text(
-          _sort == ClassSort.bySet
-              ? c.course
-              : _sort == ClassSort.byCourse
-                  ? 'Set ${setLabel(c.setNumber)} · Year ${c.year} Semester ${c.semester}'
-                  : c.title,
-        ),
-        subtitle: Text(
-          '${_sort == ClassSort.byDefault ? 'Year ${c.year} Semester ${c.semester} · ' : ''}'
-          'Set ${setLabel(c.setNumber)} · '
-          '$count subject${count == 1 ? '' : 's'} · '
-          '${c.studentCount} student${c.studentCount == 1 ? '' : 's'}',
-        ),
+        title: Text(c.rowTitle(_sort)),
+        subtitle: Text(c.rowSubtitle(_sort, count)),
         trailing: _StatusChip(subjectCount: count, toFix: fix),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => ClassScreen(group: c)),
@@ -166,11 +155,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
     final children = <Widget>[];
     String? heading;
     for (final c in shown) {
-      final next = switch (_sort) {
-        ClassSort.byDefault => null,
-        ClassSort.bySet => c.setTitle,
-        ClassSort.byCourse => c.series.label,
-      };
+      final next = c.headingFor(_sort);
       if (next != null && next != heading) {
         heading = next;
         children.add(_Heading(next));
