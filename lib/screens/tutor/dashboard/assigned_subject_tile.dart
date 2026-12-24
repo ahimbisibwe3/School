@@ -5,6 +5,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../data/models/subject.dart';
 import '../../../data/models/tutor_assignment.dart';
 import '../../classwork/subject_classwork_screen.dart';
+import '../coursework/tutor_coursework_screen.dart';
 
 /// One assigned subject. The list loads every subject together, so a row
 /// never reads on its own.
@@ -63,6 +64,15 @@ class AssignedSubjectTile extends StatelessWidget {
                       subjectId: subject.id,
                       subjectName: subject.name,
                     ),
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.edit_note),
+                tooltip: 'Coursework marks',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const TutorCourseworkScreen(),
                   ),
                 ),
               ),

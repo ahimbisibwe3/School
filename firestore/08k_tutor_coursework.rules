@@ -1,0 +1,98 @@
+    // --- coursework_sheets: one per subject and set, built by the Registrar's
+    // app. It holds the student list, because tutors may not read the students
+    // collection. An assigned tutor reads only the sheets of their subjects. ---
+
+    match /coursework_sheets/{sheetId} {
+      allow get, list: if isRecordsStaff()
+        || (isActiveTutor()
+            && isAssignedToSubject(request.auth.uid, resource.data.subjectId));
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['subjectId', 'subjectName', 'programType', 'year', 'semester',
+              'setNumber', 'roster', 'admissionNumbers', 'components',
+              'updatedBy', 'updatedAt'])
+        && request.resource.data.subjectId is string
+        && sheetId == request.resource.data.subjectId + '_'
+             + string(request.resource.data.setNumber).replace('.', '_')
+        && request.resource.data.roster is list
+        && request.resource.data.roster.size() <= 400
+        && request.resource.data.admissionNumbers is list
+        && request.resource.data.admissionNumbers.size() <= 400
+        && request.resource.data.components is list
+        && request.resource.data.components.size() >= 1
+        && request.resource.data.components.size() <= 10
+        && isFeeStamp();
+      allow delete: if isRegistrarWriter();
+    }
+
+    // --- tutor_marks: the marks a tutor enters for one student in one subject.
+    // ID `{subjectId}_{admission key}`. A tutor writes only for their own
+    // subjects and for students on the sheet, and only while the marks are a
+    // draft or sent back; submitting hands them to the Registrar. The part
+    // names and maximums are checked by the app and again by the Registrar
+    // before publishing: rules cannot loop over a map. ---
+
+    match /tutor_marks/{markId} {
+      function tutorShapeOk() {
+        return request.resource.data.keys().hasOnly(
+               ['admissionNumber', 'subjectId', 'sheet', 'tutorId', 'marks',
+                'status', 'note', 'updatedBy', 'updatedAt'])
+          && request.resource.data.admissionNumber is string
+          && request.resource.data.subjectId is string
+          && request.resource.data.sheet is string
+          && request.resource.data.marks is map
+          && request.resource.data.marks.size() <= 10
+          && request.resource.data.get('note', '') is string
+          && request.resource.data.get('note', '').size() <= 300
+          && isFeeStamp();
+      }
+      function onSheet() {
+        return exists(/databases/$(database)/documents/coursework_sheets/$(request.resource.data.sheet))
+          && get(/databases/$(database)/documents/coursework_sheets/$(request.resource.data.sheet))
+               .data.subjectId == request.resource.data.subjectId
+          && request.resource.data.admissionNumber in get(/databases/$(database)/documents/coursework_sheets/$(request.resource.data.sheet))
+               .data.admissionNumbers;
+      }
+
+      allow get, list: if isRecordsStaff()
+        || (isActiveTutor()
+            && isAssignedToSubject(request.auth.uid, resource.data.subjectId));
+
+      allow create: if isActiveTutor()
+        && isAssignedToSubject(request.auth.uid, request.resource.data.subjectId)
+        && request.resource.data.tutorId == request.auth.uid
+        && request.resource.data.status in ['draft', 'submitted']
+        && request.resource.data.get('note', '') == ''
+        && tutorShapeOk() && onSheet();
+      allow update: if isActiveTutor()
+        && isAssignedToSubject(request.auth.uid, resource.data.subjectId)
+        && resource.data.status in ['draft', 'returned']
+        && request.resource.data.status in ['draft', 'submitted']
+        && request.resource.data.subjectId == resource.data.subjectId
+        && request.resource.data.admissionNumber == resource.data.admissionNumber
+        && request.resource.data.sheet == resource.data.sheet
+        && request.resource.data.tutorId == request.auth.uid
+        && request.resource.data.get('note', '') == resource.data.get('note', '')
+        && tutorShapeOk();
+
+      // The Registrar corrects the marks, or sends them back with a note.
+      // Every correction is logged in `edits`.
+      allow update: if isRegistrarWriter()
+        && request.resource.data.status in ['draft', 'submitted', 'returned', 'accepted']
+        && request.resource.data.subjectId == resource.data.subjectId
+        && request.resource.data.admissionNumber == resource.data.admissionNumber
+        && tutorShapeOk();
+      allow delete: if false;
+
+      match /edits/{editId} {
+        allow read: if isRecordsStaff();
+        allow create: if isRegistrarWriter()
+          && request.resource.data.keys().hasOnly(
+               ['before', 'after', 'reason', 'updatedBy', 'updatedAt'])
+          && request.resource.data.reason is string
+          && request.resource.data.reason.size() >= 3
+          && request.resource.data.reason.size() <= 300
+          && isFeeStamp();
+        allow update, delete: if false;
+      }
+    }
