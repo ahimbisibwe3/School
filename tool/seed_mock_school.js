@@ -607,7 +607,9 @@ async function main() {
 
   console.log('\nMock logins (email / password ' + password + '):');
   for (const l of school.logins.filter((x) => !/^Tutor|applicant|^Student/i.test(x.role))) console.log(`  ${l.role.padEnd(22)} ${l.email}   ${l.name}`);
-  console.log('  Students: sign in with the admission number, e.g. ' + school.logins.find((l) => l.role === 'Student').email + ' (the first of every class)');
+  const firstStudent = school.logins.find((l) => l.role === 'Student');
+  if (firstStudent) console.log('  Students: sign in with the admission number, e.g. ' + firstStudent.email + ' (the first of every class)');
+  else console.log('  No mock students: add them yourself.');
   console.log('  Tutors: mock tutor emails are in Authentication; first tutor: ' + school.logins.find((l) => l.role === 'Tutor').email);
   if (school.accessCodes.length) {
     console.log('\nAccess codes (staff and tutors, confirmed):');
