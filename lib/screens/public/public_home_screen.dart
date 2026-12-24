@@ -88,12 +88,7 @@ class _PublicHomeScreenState extends State<PublicHomeScreen> {
                 icon: const Icon(Icons.add),
                 label: const Text('New post'),
               )
-            // Visitors apply from here; staff and tutors have New post.
-            : FloatingActionButton.extended(
-                onPressed: () => context.push(AppRoutes.publicApply),
-                icon: const Icon(Icons.school),
-                label: const Text('Apply for admission'),
-              ),
+            : null,
         body: TabBarView(
           children: [
             for (final t in _tabs)

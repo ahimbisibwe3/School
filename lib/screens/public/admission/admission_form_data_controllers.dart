@@ -32,10 +32,10 @@ extension AdmissionFormDataControllers on AdmissionFormData {
         if (dateOfBirth == null) return 'Choose your date of birth.';
         if (!isValidPhone(phone.text)) return 'Check your phone number.';
         if (sponsorName.text.trim().length < 2) {
-          return "Enter your sponsor's name.";
+          return "Enter your parent or guardian's name.";
         }
         if (!isValidPhone(sponsorPhone.text)) {
-          return "Check your sponsor's phone number.";
+          return "Check your parent or guardian's phone number.";
         }
       case 2:
         if (previousSchool.text.trim().length < 2) {

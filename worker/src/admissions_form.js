@@ -94,8 +94,8 @@ export function applicationFrom(body, now = new Date()) {
     email,
     nationalId: body.nationalId
       ? text(body.nationalId, 'NIN or birth certificate number', 4, 40) : '',
-    sponsorName: text(body.sponsorName, 'sponsor name', 2, 200),
-    sponsorPhone: phone(body.sponsorPhone, 'sponsor phone number'),
+    sponsorName: text(body.sponsorName, 'parent or guardian name', 2, 200),
+    sponsorPhone: phone(body.sponsorPhone, 'parent or guardian phone number'),
     previousSchool: text(body.previousSchool, 'previous school', 2, 200),
     indexNumber: text(body.indexNumber, 'UNEB index number', 4, 30).toUpperCase(),
     grades: grades(body.grades),

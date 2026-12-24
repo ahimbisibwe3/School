@@ -68,7 +68,7 @@ export async function findByReference(env, tools, given) {
   const reference = typeof given.reference === 'string'
     ? given.reference.trim().toUpperCase() : '';
   const number = phone(given.phone);
-  const missing = new HttpError(404, 'No application matches those details.');
+  const missing = new HttpError(404, 'Check the phone number or reference number.');
   if (!/^CONFIGSCH-\d{4}-\d{6}$/.test(reference)) throw missing;
   const pointer = await tools.read(env, `admission_references/${reference}`);
   const record = pointer &&

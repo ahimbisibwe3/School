@@ -47,7 +47,7 @@ List<(String, String)> applicationPdfRows({
       ('Date of birth', dateOfBirth),
       ('Phone', phone),
       if (email.isNotEmpty) ('Email', email),
-      ('Sponsor', '$sponsorName, $sponsorPhone'),
+      ('Parent or guardian', '$sponsorName, $sponsorPhone'),
       ('Education', ''),
       ('Previous school', previousSchool),
       ('UNEB index number', indexNumber),

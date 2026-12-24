@@ -87,7 +87,7 @@ extension _ApplyFirstSteps on _ApplyScreenState {
         _field(_form.email, 'Email (optional)',
             type: TextInputType.emailAddress),
         _field(_form.nationalId, 'NIN or birth certificate number (optional)'),
-        _heading('Parent, guardian or sponsor'),
+        _heading('Parent or guardian'),
         _field(_form.sponsorName, 'Name'),
         _field(_form.sponsorPhone, 'Phone', type: TextInputType.phone),
       ];
