@@ -1,11 +1,3 @@
-    /// May publish to the Public Space directly.
-    function isPostingStaff() {
-      return (isStaff()
-        && get(/databases/$(database)/documents/staff/$(request.auth.uid))
-             .data.role in ['principal', 'deputyPrincipal', 'registrar', 'bursar'])
-        || hasAssignedRole('publisher');
-    }
-
     /// Owners: Principal level: staff, tutors, Public
     /// Space removal. Registrar: academics and students. Bursar: fees.
 

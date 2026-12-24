@@ -11,6 +11,34 @@ extension _PublicPostDetailScreenStateEdit on _PublicPostDetailScreenState {
     if (saved == true && mounted) context.pop(true);
   }
 
+  Future<void> _withdraw() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Withdraw this post?'),
+        content: const Text(
+          'It will no longer be shown in the public space, but you can still '
+          'see it marked as withdrawn. It cannot be posted again.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Withdraw'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    await _change(
+      () => _repository.withdraw(widget.post.id),
+      'Post withdrawn.',
+    );
+  }
+
   Future<void> _delete() async {
     final confirmed = await showDialog<bool>(
       context: context,

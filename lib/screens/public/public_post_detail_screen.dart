@@ -78,6 +78,12 @@ class _PublicPostDetailScreenState extends State<PublicPostDetailScreen> {
                 tooltip: 'Edit post',
                 onPressed: _edit,
               ),
+            if (isOwner && live)
+              IconButton(
+                icon: const Icon(Icons.archive_outlined),
+                tooltip: 'Withdraw post',
+                onPressed: _withdraw,
+              ),
             if (canDelete)
               IconButton(
                 icon: const Icon(Icons.delete_outline),

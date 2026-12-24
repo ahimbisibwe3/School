@@ -42,30 +42,6 @@ extension LeadershipRepositoryStaff on LeadershipRepository {
         await batch.commit();
       });
 
-  /// The Leading Director removes another Director.
-  Future<void> removeDirector(String uid, Termination termination) =>
-      _guard(() async {
-        // The rules need the Director on the roster to take them off it.
-        await PrincipalActionRepository(firestore: _firestore, auth: _auth)
-            .syncRoster();
-        final batch = _firestore.batch()
-          ..update(
-            _staff.doc(uid),
-            _stamp({
-              'status': 'terminated',
-              'terminatedAt': FieldValue.serverTimestamp(),
-              'terminatedBy': _uid,
-              'terminationReason': termination.reason.name,
-              if (termination.note.isNotEmpty)
-                'terminationNote': termination.note,
-            }),
-          )
-          ..update(_roster, {
-            'uids': FieldValue.arrayRemove([uid]),
-          });
-        await batch.commit();
-      });
-
   /// The Leading Director brings a removed Director back.
   Future<void> reinstateDirector(String uid) => _guard(() async {
         // Creates the roster if this is somehow the first change to it.

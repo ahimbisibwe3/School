@@ -7,9 +7,6 @@
     // verification mark. ---
 
     match /directorReports/{reportId} {
-      function sameKeys(d, keys) {
-        return d.keys().hasAll(keys) && d.keys().hasOnly(keys);
-      }
       /// A version number as text (1 to 30), without type conversion.
       function vnum(n) {
         return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',

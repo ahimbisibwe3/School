@@ -65,31 +65,6 @@ extension AuthProviderReapply on AuthProvider {
     }
   }
 
-  /// A student's new email sign-in, with a verification link. Nothing is
-  /// linked to an admission number yet: the student steps follow. A failed
-  /// verification email is not fatal; the verify screen can send it again.
-  Future<void> registerStudentAccount({
-    required String email,
-    required String password,
-  }) async {
-    _lastError = null;
-    _errorAfterSignOut = null;
-    _selectedDoor = LoginDoor.student;
-    _viaGoogle = false;
-    try {
-      await _accountLock.check('student');
-      await _authService.registerWithEmail(email: email, password: password);
-    } on AppFailure catch (e) {
-      _selectedDoor = null;
-      _lastError = e;
-      notifyListeners();
-      rethrow;
-    }
-    try {
-      await _authService.sendEmailVerification();
-    } catch (_) {}
-  }
-
   /// A Director who registered himself with email and password must confirm
   /// the emailed link first (setup may have been interrupted). Sends a fresh
   /// link and signs him out until it is used.

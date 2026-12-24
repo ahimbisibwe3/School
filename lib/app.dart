@@ -7,7 +7,6 @@ import 'providers/auth_provider.dart';
 import 'providers/setup_provider.dart';
 import 'providers/student_provider.dart';
 import 'providers/enrolled_students_provider.dart';
-import 'providers/structure_provider.dart';
 import 'providers/tutor_provider.dart';
 import 'providers/content_provider.dart';
 import 'widgets/common/desktop_frame.dart';
@@ -30,7 +29,6 @@ class SchoolApp extends StatelessWidget {
           create: (context) =>
               StudentProvider()..bindTo(context.read<AuthProvider>()),
         ),
-        ChangeNotifierProvider(create: (_) => StructureProvider()),
         // The students in a class, loaded once and shared by the class lists.
         ChangeNotifierProvider(
           create: (context) => EnrolledStudentsProvider()
