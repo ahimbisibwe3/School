@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/user_role.dart';
-import '../../core/router/app_routes.dart';
 import '../../data/models/public_post.dart';
 import '../../providers/auth_provider.dart';
 import '../registrar/timetables/timetable_list_screen.dart';
