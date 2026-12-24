@@ -101,9 +101,10 @@ extension _AdmitApplicantScreenStateAdmit on _AdmitApplicantScreenState {
     } on AppFailure {
       _missed.add('contact details');
     }
-    if (widget.photo == null) return;
+    final photo = widget.photo;
+    if (photo == null) return;
     try {
-      await bio.saveOfficialPhoto(key, widget.photo);
+      await bio.saveOfficialPhoto(key, photo);
     } on AppFailure {
       _missed.add('photo');
     }
