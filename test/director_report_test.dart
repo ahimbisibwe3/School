@@ -59,6 +59,29 @@ void main() {
     );
   });
 
+  test('periods named by month or quarter are checked too', () {
+    expect(
+      DirectorReport.missingPeriods(['2026-05', '2026-08']),
+      ['2026-06', '2026-07'],
+    );
+    expect(
+      DirectorReport.missingPeriods(['2026-11', '2027-02']),
+      ['2026-12', '2027-01'],
+    );
+    expect(
+      DirectorReport.missingPeriods(['2026-Q1', '2026-Q3']),
+      ['2026-Q2'],
+    );
+  });
+
+  test('one naming form does not make the other look missing', () {
+    expect(
+      DirectorReport.missingPeriods(['2025-S2', '2026-S1', '2026-07']),
+      isEmpty,
+    );
+    expect(DirectorReport.missingPeriods(['Term-1', 'Term-3']), isEmpty);
+  });
+
   test('one release, or none, has nothing missing', () {
     expect(DirectorReport.missingPeriods(['2026-S1']), isEmpty);
     expect(DirectorReport.missingPeriods(const []), isEmpty);

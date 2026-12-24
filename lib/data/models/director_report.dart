@@ -100,39 +100,61 @@ class DirectorReport {
   }
 
   /// Periods between the first and last released one that have no release.
-  /// Periods look like `2026-S1`: a year, then a part of the year. A part
-  /// is `S1`, `S2`, ... (semesters); [partsPerYear] says how many there are.
+  /// A period is a year, then a part of the year, in one of three forms:
+  /// `2026-S1` (semesters; [partsPerYear] says how many), `2026-Q1` (quarters)
+  /// or `2026-07` (months). Each form is checked on its own, so a school that
+  /// changes how it names periods is not told every period is missing. Any
+  /// other wording is left out of the check.
   static List<String> missingPeriods(
     Iterable<String> released, {
     int partsPerYear = 2,
   }) {
     final have = <String>{...released};
-    final parsed = <(int, int)>[];
-    for (final p in have) {
-      final v = _parse(p);
-      if (v != null && v.$2 >= 1 && v.$2 <= partsPerYear) parsed.add(v);
-    }
-    parsed.sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
-    if (parsed.length < 2) return const [];
     final missing = <String>[];
-    var year = parsed.first.$1;
-    var part = parsed.first.$2;
-    final last = parsed.last;
-    while (year < last.$1 || (year == last.$1 && part < last.$2)) {
-      final label = '$year-S$part';
-      if (!have.contains(label)) missing.add(label);
-      part++;
-      if (part > partsPerYear) {
-        part = 1;
-        year++;
+    for (final form in _forms(partsPerYear)) {
+      final parsed = <(int, int)>[];
+      for (final p in have) {
+        final m = form.pattern.firstMatch(p);
+        if (m == null) continue;
+        final part = int.parse(m.group(2)!);
+        if (part >= 1 && part <= form.parts) {
+          parsed.add((int.parse(m.group(1)!), part));
+        }
+      }
+      parsed.sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
+      if (parsed.length < 2) continue;
+      var year = parsed.first.$1;
+      var part = parsed.first.$2;
+      final last = parsed.last;
+      while (year < last.$1 || (year == last.$1 && part < last.$2)) {
+        final label = form.label(year, part);
+        if (!have.contains(label)) missing.add(label);
+        part++;
+        if (part > form.parts) {
+          part = 1;
+          year++;
+        }
       }
     }
     return missing;
   }
 
-  static (int, int)? _parse(String period) {
-    final m = RegExp(r'^(\d{4})-S(\d)$').firstMatch(period);
-    if (m == null) return null;
-    return (int.parse(m.group(1)!), int.parse(m.group(2)!));
-  }
+  static List<({RegExp pattern, int parts, String Function(int, int) label})>
+      _forms(int partsPerYear) => [
+            (
+              pattern: RegExp(r'^(\d{4})-S(\d)$'),
+              parts: partsPerYear,
+              label: (y, p) => '$y-S$p',
+            ),
+            (
+              pattern: RegExp(r'^(\d{4})-Q(\d)$'),
+              parts: 4,
+              label: (y, p) => '$y-Q$p',
+            ),
+            (
+              pattern: RegExp(r'^(\d{4})-(\d{2})$'),
+              parts: 12,
+              label: (y, p) => '$y-${p.toString().padLeft(2, '0')}',
+            ),
+          ];
 }
