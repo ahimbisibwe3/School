@@ -46,6 +46,14 @@ extension CircularClassCheck on CircularClass {
         break;
       }
     }
+    for (var k = 1; k < plan.instalments.length; k++) {
+      final before = plan.instalments[k - 1].due;
+      final after = plan.instalments[k].due;
+      if (isRealDay(before) && isRealDay(after) && after.compareTo(before) <= 0) {
+        found.add('Each instalment date must come after the one before it.');
+        break;
+      }
+    }
     if (plan.scheduled > total) {
       found.add('The minimum and instalments add up to more than the total.');
     }

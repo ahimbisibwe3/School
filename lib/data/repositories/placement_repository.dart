@@ -30,6 +30,9 @@ class PlacementRepository {
       });
 
   Future<void> save(String admissionNumber, Placement placement) async {
+    // Checked here too, so a request approved later cannot slip through.
+    final dates = Placement.dateError(placement.startDate, placement.endDate);
+    if (dates != null) throw CourseworkFailure(dates);
     await _gate.hold(
       PendingType.placementSave,
       target: 'student_placements',

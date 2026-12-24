@@ -9,14 +9,25 @@ String _isoDay(DateTime d) =>
 extension _ReportFigures on _ReleaseReportScreenState {
   Future<void> _pickDate({required bool start}) async {
     final now = DateTime.now();
-    final current = (start ? _from : _to) ?? now;
+    // The last day cannot be chosen before the first day.
+    final floor = start ? DateTime(2000) : (_from ?? DateTime(2000));
+    var current = (start ? _from : _to) ?? now;
+    if (current.isBefore(floor)) current = floor;
     final picked = await showDatePicker(
       context: context,
       initialDate: current,
-      firstDate: DateTime(2000),
+      firstDate: floor,
       lastDate: DateTime(now.year + 5),
     );
     if (picked == null || !mounted) return;
+    if (start && _to != null && picked.isAfter(_to!)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('The first day must be on or before the last day (${_isoDay(_to!)}).'),
+        ),
+      );
+      return;
+    }
     setState(() {
       if (start) {
         _from = picked;

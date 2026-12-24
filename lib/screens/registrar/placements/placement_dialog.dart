@@ -68,7 +68,7 @@ class _PlacementDialogState extends State<PlacementDialog> {
             ),
             _dateField(_start, 'Start date'),
             const SizedBox(height: 12),
-            _dateField(_end, 'End date'),
+            _dateField(_end, 'End date', isEnd: true),
             const SizedBox(height: 12),
             _text(
               _activities,

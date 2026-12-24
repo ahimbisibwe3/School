@@ -268,6 +268,23 @@ describe('Phase T: Trash and the semester date', () => {
       }
     });
 
+    it('never has an end before its start, or a next semester before this one ends', async () => {
+      const ok = { startsOn: '2026-08-03', endsOn: '2026-12-18',
+        nextStartsOn: '2027-01-11', nextEndsOn: '2027-05-28' };
+      await assertSucceeds(set('registrar1', stamped('registrar1', ok)));
+      for (const bad of [
+        { endsOn: '2026-07-30' },          // ends before it starts
+        { endsOn: '2026-08-03' },          // ends the day it starts
+        { nextEndsOn: '2027-01-05' },      // next ends before it starts
+        { nextStartsOn: '2026-12-18' },    // next starts the day this one ends
+        { nextStartsOn: '2026-12-01' },    // next starts before this one ends
+        { startsOn: '2026-12-19' },        // this one starts after it ends
+      ]) {
+        await assertFails(updateDoc(doc(as('registrar1'), 'settings/semester'),
+          stamped('registrar1', bad)));
+      }
+    });
+
     it('is not created empty', async () => {
       await assertFails(set('registrar1', stamped('registrar1', {})));
     });

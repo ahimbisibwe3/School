@@ -51,7 +51,11 @@ extension _PlacementDialogStateSave on _PlacementDialogState {
         validator: (v) => (v ?? '').trim().isEmpty ? missing : null,
       );
 
-  Widget _dateField(TextEditingController controller, String label) {
+  Widget _dateField(
+    TextEditingController controller,
+    String label, {
+    bool isEnd = false,
+  }) {
     final now = DateTime.now();
     return DateField(
       controller: controller,
@@ -59,6 +63,15 @@ extension _PlacementDialogStateSave on _PlacementDialogState {
       initialDate: now,
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 5, 12, 31),
+      // The end date cannot be chosen before the start date.
+      notBefore: isEnd ? () => DateTime.tryParse(_start.text) : null,
+      checker: isEnd ? (v) => Placement.dateError(_start.text, v) : null,
+      onPicked: () => setState(() {
+        // A new start after the end leaves the end to be chosen again.
+        if (!isEnd && Placement.dateError(_start.text, _end.text) != null) {
+          _end.clear();
+        }
+      }),
     );
   }
 }

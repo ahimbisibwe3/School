@@ -11,6 +11,16 @@ class DateField extends StatelessWidget {
   final DateTime? firstDate;
   final DateTime? lastDate;
 
+  /// The earliest day that can be chosen right now, when it depends on
+  /// another field (an end date cannot come before its start date).
+  final DateTime? Function()? notBefore;
+
+  /// Another check on the chosen day; the message shows under the field.
+  final String? Function(String value)? checker;
+
+  /// Called after a day is chosen, so the form can react.
+  final VoidCallback? onPicked;
+
   const DateField({
     super.key,
     required this.controller,
@@ -18,21 +28,32 @@ class DateField extends StatelessWidget {
     this.initialDate,
     this.firstDate,
     this.lastDate,
+    this.notBefore,
+    this.checker,
+    this.onPicked,
   });
 
   Future<void> _pick(BuildContext context) async {
+    var first = firstDate ?? DateTime(1940);
+    final floor = notBefore?.call();
+    if (floor != null && floor.isAfter(first)) first = floor;
+    final last = lastDate ?? DateTime.now();
+    var initial = DateTime.tryParse(controller.text) ??
+        initialDate ??
+        DateTime(2005);
+    if (initial.isBefore(first)) initial = first;
+    if (initial.isAfter(last)) initial = last;
     final picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.tryParse(controller.text) ??
-          initialDate ??
-          DateTime(2005),
-      firstDate: firstDate ?? DateTime(1940),
-      lastDate: lastDate ?? DateTime.now(),
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
       // Typing is quicker than scrolling back many years.
       initialEntryMode: DatePickerEntryMode.input,
     );
     if (picked != null) {
       controller.text = DateFormat('yyyy-MM-dd').format(picked);
+      onPicked?.call();
     }
   }
 
@@ -41,7 +62,8 @@ class DateField extends StatelessWidget {
         controller: controller,
         readOnly: true,
         onTap: () => _pick(context),
-        validator: (v) => (v ?? '').isEmpty ? 'Choose the date' : null,
+        validator: (v) =>
+            (v ?? '').isEmpty ? 'Choose the date' : checker?.call(v!),
         decoration: InputDecoration(
           labelText: label,
           suffixIcon: const Icon(Icons.calendar_today),

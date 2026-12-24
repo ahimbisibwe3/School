@@ -57,9 +57,18 @@
           || (v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'));
       }
 
+      // Either date missing, or the first is before the second (YYYY-MM-DD
+      // sorts as text).
+      function inOrder(first, second) {
+        return first == null || second == null || first < second;
+      }
+
       function isSemesterEdit() {
         let d = request.resource.data;
-        return isDayOrNull(d.get('startsOn', null))
+        return inOrder(d.get('startsOn', null), d.get('endsOn', null))
+          && inOrder(d.get('nextStartsOn', null), d.get('nextEndsOn', null))
+          && inOrder(d.get('endsOn', null), d.get('nextStartsOn', null))
+          && isDayOrNull(d.get('startsOn', null))
           && isDayOrNull(d.get('endsOn', null))
           && isDayOrNull(d.get('nextStartsOn', null))
           && isDayOrNull(d.get('nextEndsOn', null))
