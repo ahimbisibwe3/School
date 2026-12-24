@@ -107,8 +107,11 @@ test('the Nurse has the nurse role and a drug stock whose log adds up', () => {
 
 test('adding the extra staff did not change anyone else', () => {
   const emails = school.users.map((u) => u.email);
-  assert.ok(emails.includes('betty.ssemakula@mock.school.test'));
-  assert.ok(emails.includes('joseph.mutabazi@mock.school.test'));
+  assert.ok(emails.includes('principal@mock.principal.test'));
+  assert.ok(emails.includes('leading-director@mock.leading-director.test'));
+  assert.ok(emails.includes('director2@mock.director.test'));
+  assert.ok(emails.includes('registrar-assistant@mock.registrar-assistant.test'));
+  assert.ok(emails.includes('tutor1@mock.tutor.test'));
 });
 
 test('a bigger school: 43 a class makes 1,204 students with no clash of names, numbers or paths', () => {

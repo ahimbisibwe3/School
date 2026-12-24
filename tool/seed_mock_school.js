@@ -19,7 +19,7 @@
 //                                   device at once. Without it, issue codes
 //                                   in the app as usual.
 //
-// What it makes (all of it recognisable: emails end in @mock.school.test):
+// What it makes (all of it recognisable: staff and tutor emails are named for the position, like principal@mock.principal.test; the rest end in @mock.school.test):
 //   - the school's identity, setup marker, semester dates, intakes
 //   - Leading Director + 2 Directors, Principal, Deputy, Registrar, Bursar,
 //     a Librarian, a Registrar assistant and a Bursar assistant
@@ -132,6 +132,16 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
     const phone = `+2567${pad(Math.floor(rand() * 100000000), 8)}`;
     return { name: `${first} ${last}`, email, phone, tag };
   };
+  // A position's account is named for the position: the Principal is
+  // principal@mock.principal.test, the second Director director2@mock.director.test.
+  // People who are not a position (students) keep name-based addresses.
+  const asPosition = (p, label, n = '') => {
+    emails.delete(p.email);
+    const s = slug(label);
+    p.email = `${s}${n}@mock.${s}.test`;
+    emails.add(p.email);
+    return p;
+  };
   const uniquePerson = (tag) => {
     for (let tries = 0; ; tries++) {
       // 40 first names and 30 last names make 1,200 combinations. A bigger
@@ -191,27 +201,29 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
     staff.push({ uid, role, name: p.name });
   };
   const directors = [leadUid, 'mock_director_2', 'mock_director_3'];
-  addStaff(leadUid, person('Joseph', 'Mutabazi'), 'director', { position: 'Leading Director', fields: { leading: true } });
-  addStaff('mock_director_2', person('Rebecca', 'Nankya'), 'director', { position: 'Director' });
-  addStaff('mock_director_3', person('Patrick', 'Kiiza'), 'director', { position: 'Director' });
+  addStaff(leadUid, asPosition(person('Joseph', 'Mutabazi'), 'Leading Director'), 'director', { position: 'Leading Director', fields: { leading: true } });
+  addStaff('mock_director_2', asPosition(person('Rebecca', 'Nankya'), 'Director', 1), 'director', { position: 'Director' });
+  addStaff('mock_director_3', asPosition(person('Patrick', 'Kiiza'), 'Director', 2), 'director', { position: 'Director' });
   put('director_roster/current', { uids: directors });
   for (const uid of directors) {
     put(`director_profiles/${uid}`, { phone: '+256700000001', address: 'Mbarara', updatedAt: addDays(now, -300) });
   }
-  addStaff('mock_principal', person('Dorothy', 'Tumwesigye'), 'principal');
-  addStaff('mock_deputy', person('Samuel', 'Bagonza'), 'deputyPrincipal');
-  addStaff('mock_registrar', person('Annet', 'Nabukenya'), 'registrar');
-  addStaff('mock_bursar', person('Moses', 'Rwakaikara'), 'bursar');
-  addStaff('mock_librarian', person('Lilian', 'Kobusingye'), 'staffMember', { position: 'Librarian', fields: { position: 'Librarian', roles: [] } });
-  addStaff('mock_secretary', person('Brian', 'Ssebunya'), 'staffMember', { position: 'Registrar assistant', fields: { position: 'Secretary', roles: ['registrarAssistant'] } });
-  addStaff('mock_accounts_clerk', person('Prossy', 'Namatovu'), 'staffMember', { position: 'Bursar assistant', fields: { position: 'Accounts clerk', roles: ['bursarAssistant'] } });
+  addStaff('mock_principal', asPosition(person('Dorothy', 'Tumwesigye'), 'Principal'), 'principal');
+  addStaff('mock_deputy', asPosition(person('Samuel', 'Bagonza'), 'Deputy Principal'), 'deputyPrincipal');
+  addStaff('mock_registrar', asPosition(person('Annet', 'Nabukenya'), 'Registrar'), 'registrar');
+  addStaff('mock_bursar', asPosition(person('Moses', 'Rwakaikara'), 'Bursar'), 'bursar');
+  addStaff('mock_librarian', asPosition(person('Lilian', 'Kobusingye'), 'Librarian'), 'staffMember', { position: 'Librarian', fields: { position: 'Librarian', roles: [] } });
+  addStaff('mock_secretary', asPosition(person('Brian', 'Ssebunya'), 'Registrar Assistant'), 'staffMember', { position: 'Registrar assistant', fields: { position: 'Secretary', roles: ['registrarAssistant'] } });
+  addStaff('mock_accounts_clerk', asPosition(person('Prossy', 'Namatovu'), 'Bursar Assistant'), 'staffMember', { position: 'Bursar assistant', fields: { position: 'Accounts clerk', roles: ['bursarAssistant'] } });
 
   // --- tutors ---
   const tutors = [];
   for (let i = 1; i <= TUTOR_COUNT + 3; i++) {
-    const p = uniquePerson('tutor');
-    const uid = `mock_tutor_${pad(i, 2)}`;
     const pending = i > TUTOR_COUNT;
+    const p = pending
+      ? asPosition(uniquePerson('tutor'), 'Pending Tutor', i - TUTOR_COUNT)
+      : asPosition(uniquePerson('tutor'), 'Tutor', i);
+    const uid = `mock_tutor_${pad(i, 2)}`;
     account(uid, p, pending ? 'Tutor (waiting for approval)' : 'Tutor');
     if (pending) noCode.add(uid);
     put(`tutors/${uid}`, {
@@ -372,7 +384,7 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
     ['Security guard', 'Retired army, night shift', true],
   ];
   applicants.forEach(([position, description, isOther], i) => {
-    const p = uniquePerson('applicant');
+    const p = asPosition(uniquePerson('applicant'), 'Staff Applicant', i + 1);
     const uid = `mock_applicant_${pad(i + 1, 2)}`;
     account(uid, p, 'Staff applicant (waiting for approval)');
     noCode.add(uid);
@@ -420,9 +432,9 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
     emails.add(email);
     return { name: `${first} ${last}`, email, phone: `+2567${pad(Math.floor(rand2() * 100000000), 8)}` };
   };
-  addStaff('mock_nurse', extraPerson('Hellen', 'Namuli'), 'staffMember', { position: 'Nurse', fields: { position: 'Nurse', roles: ['nurse'] } });
-  addStaff('mock_clinical_instructor', extraPerson('Charles', 'Mwesigwa'), 'staffMember', { position: 'Clinical Instructor', fields: { position: 'Clinical Instructor', roles: [] } });
-  addStaff('mock_sports_master', extraPerson('Denis', 'Olanya'), 'staffMember', { position: 'Sports Master', fields: { position: 'Sports Master', roles: [] } });
+  addStaff('mock_nurse', asPosition(extraPerson('Hellen', 'Namuli'), 'Nurse'), 'staffMember', { position: 'Nurse', fields: { position: 'Nurse', roles: ['nurse'] } });
+  addStaff('mock_clinical_instructor', asPosition(extraPerson('Charles', 'Mwesigwa'), 'Clinical Instructor'), 'staffMember', { position: 'Clinical Instructor', fields: { position: 'Clinical Instructor', roles: [] } });
+  addStaff('mock_sports_master', asPosition(extraPerson('Denis', 'Olanya'), 'Sports Master'), 'staffMember', { position: 'Sports Master', fields: { position: 'Sports Master', roles: [] } });
 
   // [name, unit, quantity now, re-order level, expiry in days (or null), dispensed since opening]
   const drugs = [

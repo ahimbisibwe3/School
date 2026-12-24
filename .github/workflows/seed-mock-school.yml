@@ -6,7 +6,9 @@ name: Seed mock school
 # tutors, fees, public posts, and applications from the public. Run it after
 # "Reset Firebase data" (or on an empty project). To remove it all again, run
 # "Reset Firebase data". It does not touch Storage or the R2 bucket.
-# Every mock account has an email ending @mock.school.test and the password
+# Every staff and tutor account is named for its position (principal@mock.principal.test,
+# tutor1@mock.tutor.test); students and applicants keep name-based @mock.school.test
+# addresses. All use the password
 # below. Use a password that is not used anywhere else.
 on:
   workflow_dispatch:
