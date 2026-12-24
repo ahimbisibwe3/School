@@ -85,7 +85,11 @@ extension _CircularIssueActions on _CircularIssueScreenState {
   }
 
   /// A frozen copy of the circular for this student as it stands now.
-  Future<CircularIssue> _built(StudentFee fee, CircularClass block) async {
+  Future<CircularIssue> _built(
+    StudentFee fee,
+    CircularClass block, {
+    CarriedBalance? balance,
+  }) async {
     final circular = await _repository.watchCircular(widget.semester).first;
     final dates = await _repository.watchDates(widget.semester).first;
     final balances = await _repository.watchBalances(widget.semester).first;
@@ -94,7 +98,7 @@ extension _CircularIssueActions on _CircularIssueScreenState {
       block,
       fee.paymentNumber,
       dates: dates[block.classKey],
-      balance: balances[fee.paymentNumber],
+      balance: balance ?? balances[fee.paymentNumber],
       bio: await _bioRows(circular, fee),
     );
   }
@@ -220,15 +224,47 @@ extension _CircularIssueActions on _CircularIssueScreenState {
   Future<void> _giveAll(
     List<StudentFee> waiting,
     List<CircularClass> classes,
+    List<StudentFee> allFees,
   ) async {
+    setState(() => _busy = true);
+    GivePreview preview;
+    Circular? circular;
+    try {
+      circular = await _repository.watchCircular(widget.semester).first;
+      final saved = await _repository.watchBalances(widget.semester).first;
+      var earlier = <String, List<EarlierCircular>>{};
+      try {
+        earlier = await loadEarlierCirculars(_repository, widget.semester);
+      } on AppFailure {
+        // The suggestions simply have less to go on.
+      }
+      preview = GivePreview.build(
+        waiting: waiting,
+        blockFor: (f) => _blockFor(f, classes),
+        semester: widget.semester,
+        saved: saved,
+        allFees: allFees,
+        earlier: earlier,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (circular == null || !mounted) return;
+    final go = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) =>
+            CircularGiveCheckScreen(circular: circular!, preview: preview),
+      ),
+    );
+    if (go != true || !mounted) return;
     setState(() => _busy = true);
     var given = 0;
     var failed = 0;
-    for (final fee in waiting) {
-      final block = _blockFor(fee, classes);
-      if (block == null) continue;
+    for (final row in preview.rows) {
       try {
-        await _repository.issue(await _built(fee, block));
+        await _repository.issue(
+          await _built(row.fee, row.block, balance: row.balance),
+        );
         given++;
       } on SentForApproval {
         given++; // queued for the senior; the rest are queued the same way

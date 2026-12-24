@@ -9,7 +9,9 @@ import '../../../data/models/balance_suggestion.dart';
 import '../../../data/models/circular.dart';
 import '../../../data/models/circular_class.dart';
 import '../../../data/models/circular_class_for.dart';
+import '../../../data/models/carried_balance.dart';
 import '../../../data/models/circular_issue.dart';
+import '../../../data/models/give_preview.dart';
 import '../../../data/models/student_draft.dart';
 import '../../../data/models/student_fee.dart';
 import '../../../data/repositories/circular_earlier.dart';
@@ -18,6 +20,7 @@ import '../../../data/repositories/fee_repository.dart';
 import '../../../data/services/circular_file_service.dart';
 import 'circular_action.dart';
 import 'circular_class_choice.dart';
+import 'circular_give_check_screen.dart';
 import 'circular_issue_row.dart';
 import 'circular_reason_dialog.dart';
 import 'student_bio_values.dart';
@@ -126,7 +129,7 @@ class _CircularIssueScreenState extends State<CircularIssueScreen> {
               FilledButton.icon(
                 onPressed: _busy || waiting.isEmpty
                     ? null
-                    : () => _giveAll(waiting, classes),
+                    : () => _giveAll(waiting, classes, fees),
                 icon: const Icon(Icons.send),
                 label: const Text('Give all who have not got it'),
               ),
