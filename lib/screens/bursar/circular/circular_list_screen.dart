@@ -6,6 +6,7 @@ import '../../../data/models/circular.dart';
 import '../../../data/repositories/circular_repository.dart';
 import 'circular_action.dart';
 import 'new_circular_dialog.dart';
+import 'set_circular_prefill.dart';
 
 /// Every semester's circular, newest first. Published ones are kept for good.
 class CircularListScreen extends StatefulWidget {
@@ -47,6 +48,25 @@ class _CircularListScreenState extends State<CircularListScreen> {
       done: 'Draft created.',
     );
     if (saved && mounted) {
+      final set = int.tryParse(choice.target);
+      if (from == null && choice.scope == CircularScope.classSet && set != null) {
+        final result = await prefillSetCircular(context, choice.id, set);
+        if (!mounted) return;
+        final note = [
+          if (result.made > 0)
+            '${result.made} class ${result.made == 1 ? 'block' : 'blocks'} '
+                'filled in from the set.',
+          if (result.byHand.isNotEmpty)
+            'No saved tuition for ${result.byHand.join(', ')}: add '
+                '${result.byHand.length == 1 ? 'it' : 'them'} by hand.',
+        ].join(' ');
+        if (note.isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(note)),
+          );
+        }
+      }
+      if (!mounted) return;
       context.push(AppRoutes.bursarCircularEdit, extra: choice.id);
     }
   }

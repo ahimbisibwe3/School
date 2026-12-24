@@ -27,3 +27,22 @@ import 'student_record.dart';
   }
   return null;
 }
+
+/// The classes a set has students in now, in track, year then semester order.
+/// A retake set (such as 24.5) has none of its own, so it gives none.
+List<({ProgramType type, int year, int semester})> classesOfSet(
+  Iterable<StudentRecord> students,
+  int setNumber,
+) {
+  final found = <({ProgramType type, int year, int semester})>{
+    for (final s in students)
+      if (s.movedTo == null && s.status.isEnrolled && s.setNumber == setNumber)
+        (type: s.programType, year: s.year, semester: s.semester),
+  }.toList()
+    ..sort((a, b) {
+      if (a.type != b.type) return a.type.index.compareTo(b.type.index);
+      if (a.year != b.year) return a.year.compareTo(b.year);
+      return a.semester.compareTo(b.semester);
+    });
+  return found;
+}
