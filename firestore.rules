@@ -2508,16 +2508,34 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Staff and the student's own linked account; not listable.
+    // One document per placement under the student's key, so the rules can
+    // check each one's dates. Staff and the student's own linked account read;
+    // only the Registrar writes. The old `placements` map on the key document
+    // is read-only history: nothing writes it any more.
     match /student_placements/{key} {
       allow get: if isRecordsStaff() || viewsAdmissionKey(key);
-      allow create, update: if isRegistrarWriter()
-        && request.resource.data.keys().hasOnly(
-             ['admissionNumber', 'placements', 'updatedBy', 'updatedAt'])
-        && request.resource.data.admissionNumber is string
-        && request.resource.data.get('placements', {}) is map
-        && isFeeStamp();
-      allow delete: if false;
+      allow write: if false;
+
+      match /items/{id} {
+        allow get, list: if isRecordsStaff() || viewsAdmissionKey(key);
+        allow create, update: if isRegistrarWriter()
+          && request.resource.data.keys().hasOnly(
+               ['admissionNumber', 'hospital', 'activities', 'experience',
+                'startDate', 'endDate', 'updatedBy', 'updatedAt'])
+          && request.resource.data.admissionNumber is string
+          && request.resource.data.hospital is string
+          && request.resource.data.hospital.size() > 0
+          && request.resource.data.hospital.size() <= 200
+          && request.resource.data.get('activities', '') is string
+          && request.resource.data.get('experience', '') is string
+          && request.resource.data.startDate is string
+          && request.resource.data.startDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && request.resource.data.endDate is string
+          && request.resource.data.endDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && request.resource.data.endDate >= request.resource.data.startDate
+          && isFeeStamp();
+        allow delete: if isRegistrarWriter();
+      }
     }
 
     // Staff and the student's own linked account; only staff search.

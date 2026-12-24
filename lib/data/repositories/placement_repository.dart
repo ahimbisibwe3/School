@@ -7,7 +7,8 @@ import '../../core/utils/admission_number.dart';
 import '../models/placement.dart';
 import '../services/connectivity_guard.dart';
 
-/// One doc per student; opened by number, not listed.
+/// One document per placement, under the student's key, so the rules can
+/// check each one's dates.
 class PlacementRepository {
   static const _gate = VerificationGate();
 
@@ -20,14 +21,15 @@ class PlacementRepository {
   /// For a placement not yet saved.
   String newId() => _firestore.collection('student_placements').doc().id;
 
+  CollectionReference<Map<String, dynamic>> _items(String admissionNumber) =>
+      _doc(admissionNumber).collection('items');
+
   Stream<List<Placement>> watch(String admissionNumber) =>
-      _doc(admissionNumber).snapshots().map((snapshot) {
-        final map = snapshot.data()?['placements'] as Map? ?? const {};
-        return Placement.sorted([
-          for (final e in map.entries)
-            Placement.fromMap(e.key as String, e.value as Map),
-        ]);
-      });
+      _items(admissionNumber).snapshots().map(
+            (snapshot) => Placement.sorted([
+              for (final d in snapshot.docs) Placement.fromMap(d.id, d.data()),
+            ]),
+          );
 
   Future<void> save(String admissionNumber, Placement placement) async {
     // Checked here too, so a request approved later cannot slip through.
@@ -43,7 +45,7 @@ class PlacementRepository {
         'placement': placement.toMap(),
       },
     );
-    await _set(admissionNumber, placement.id, placement.toMap());
+    await _write(admissionNumber, placement.id, placement.toMap());
   }
 
   Future<void> delete(String admissionNumber, String id) async {
@@ -53,33 +55,32 @@ class PlacementRepository {
       summary: 'Remove a placement of $admissionNumber',
       payload: () => {'admissionNumber': admissionNumber, 'id': id},
     );
-    await _set(admissionNumber, id, FieldValue.delete());
+    await _write(admissionNumber, id, null);
   }
 
-  /// Writes one placement and leaves the others alone.
-  Future<void> _set(String admissionNumber, String id, Object value) async {
+  /// Writes one placement, or removes it when [value] is null.
+  Future<void> _write(
+    String admissionNumber,
+    String id,
+    Map<String, Object>? value,
+  ) async {
     await ConnectivityGuard.requireOnline();
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       throw const UnauthorizedActionFailure('Please sign in again.');
     }
+    final item = _items(admissionNumber).doc(id);
     try {
-      await _doc(admissionNumber).set(
-        {
+      if (value == null) {
+        await item.delete();
+      } else {
+        await item.set({
           'admissionNumber': admissionNumber,
-          'placements': {id: value},
+          ...value,
           'updatedBy': uid,
           'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(
-          mergeFields: [
-            'admissionNumber',
-            FieldPath(['placements', id]),
-            'updatedBy',
-            'updatedAt',
-          ],
-        ),
-      );
+        });
+      }
     } on FirebaseException {
       throw const CourseworkFailure(
         'Could not save. Check your connection and permissions.',
