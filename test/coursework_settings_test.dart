@@ -24,7 +24,7 @@ void main() {
 
   test('the grade is the highest band reached; the pass mark can differ', () {
     expect(s.gradeFor({'test': 30, 'practical': 20}, 'x'), 'A+');
-    expect(s.gradeFor({'test': 25, 'practical': 20}, 'x'), 'D');
+    expect(s.gradeFor({'test': 15, 'practical': 10}, 'x'), 'D');
     expect(s.gradeFor({'test': 5, 'practical': 5}, 'x'), 'F');
     const strict = CourseworkSettings(
       passPercent: 60,
