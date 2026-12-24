@@ -55,16 +55,6 @@ class DisciplineCase {
         'status': status.name,
       };
 
-  DisciplineCase withVisible(bool value) => DisciplineCase(
-        id: id,
-        admissionNumber: admissionNumber,
-        date: date,
-        offence: offence,
-        action: action,
-        status: status,
-        visible: value,
-      );
-
   /// Newest first.
   static List<DisciplineCase> sorted(List<DisciplineCase> cases) =>
       [...cases]..sort((a, b) {

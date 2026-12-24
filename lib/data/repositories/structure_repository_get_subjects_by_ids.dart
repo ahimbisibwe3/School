@@ -18,12 +18,6 @@ extension StructureRepositoryGetSubjectsByIds on StructureRepository {
     return found;
   }
 
-  Future<Subject?> getSubjectById(String subjectId) async {
-    final doc = await _subjects.doc(subjectId).get();
-    if (!doc.exists) return null;
-    return Subject.fromFirestore(doc);
-  }
-
   /// Adds catalogue units in one write; pass only missing ones.
   Future<void> addStandardSubjects({
     required ProgramType programType,

@@ -13,10 +13,6 @@ extension TutorProviderLastError on TutorProvider {
     return _repository.watchAssignmentsForTutor(tutorId);
   }
 
-  Future<List<Subject>> getOwnAssignedSubjects(String tutorId) {
-    return _repository.getAssignedSubjects(tutorId);
-  }
-
   /// Self-termination.
   Future<void> selfTerminate(String tutorId) async {
     _isProcessing = true;

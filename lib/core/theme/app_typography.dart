@@ -7,13 +7,6 @@ const String kAppFontFamily = 'Roboto';
 class AppTypography {
   AppTypography._();
 
-  static TextStyle heading1(BuildContext context) => TextStyle(
-        fontFamily: kAppFontFamily,
-        fontSize: 28,
-        fontWeight: FontWeight.bold,
-        color: Theme.of(context).colorScheme.primary,
-      );
-
   static TextStyle heading2(BuildContext context) => TextStyle(
         fontFamily: kAppFontFamily,
         fontSize: 22,
@@ -64,22 +57,6 @@ class AppTypography {
         fontWeight: FontWeight.w600,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
         letterSpacing: 0.8,
-      );
-
-  /// Heading for a form in a card.
-  static TextStyle cardTitle(BuildContext context) => TextStyle(
-        fontFamily: kAppFontFamily,
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: Theme.of(context).colorScheme.onSurface,
-      );
-
-  /// Full-screen intro heading (e.g. "Create your tutor account").
-  static TextStyle screenTitle(BuildContext context) => TextStyle(
-        fontFamily: kAppFontFamily,
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-        color: Theme.of(context).colorScheme.onSurface,
       );
 
   /// Welcome screen tagline. No context: its background is always dark.

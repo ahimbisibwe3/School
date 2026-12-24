@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import '../data/repositories/tutor_repository.dart';
 import '../data/models/tutor_account.dart';
 import '../data/models/tutor_assignment.dart';
-import '../data/models/subject.dart';
 import '../core/errors/app_failure.dart';
 import '../data/services/access_cleanup.dart';
 
