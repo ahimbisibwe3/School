@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/models/public_post.dart';
 import '../../data/repositories/public_post_history.dart';
+import '../../data/repositories/public_post_repository.dart';
 import '../../providers/auth_provider.dart';
 import 'post_attachments.dart';
 import 'post_status_note.dart';
@@ -30,6 +31,7 @@ class PublicPostDetailScreen extends StatefulWidget {
 
 class _PublicPostDetailScreenState extends State<PublicPostDetailScreen> {
   final _repository = PublicPostHistoryRepository();
+  final _posts = PublicPostRepository();
   bool _busy = false;
 
   @override

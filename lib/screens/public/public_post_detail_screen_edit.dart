@@ -34,7 +34,7 @@ extension _PublicPostDetailScreenStateEdit on _PublicPostDetailScreenState {
     );
     if (!mounted || confirmed != true) return;
     await _change(
-      () => _repository.withdraw(widget.post.id),
+      () => _posts.withdraw(widget.post.id),
       'Post withdrawn.',
     );
   }
