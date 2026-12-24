@@ -37,10 +37,6 @@ export async function disableUser(env, uid, disabled) {
   await call(env, '/accounts:update', { localId: uid, disableUser: disabled });
 }
 
-export async function setPassword(env, uid, password) {
-  await call(env, '/accounts:update', { localId: uid, password });
-}
-
 // True when the email and password are right. Needs FIREBASE_API_KEY, the
 // app's public web API key (the same one that is in the app's config).
 export async function verifyPassword(env, email, password) {

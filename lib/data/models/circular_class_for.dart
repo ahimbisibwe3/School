@@ -3,8 +3,8 @@ import 'circular_class.dart';
 
 /// The class blocks that can apply to a student, best first. A circular
 /// announces the next semester, so the class he moves up to comes first; a
-/// student in the last semester falls back to the class he is in. Same rule
-/// as the Worker's `candidateKeys`.
+/// student in the last semester falls back to the class he is in. The Worker
+/// does not repeat this: it reads the class key stored on the issued copy.
 List<String> circularKeysFor(ProgramType type, int year, int semester) {
   final track = kTrackDefinitions[type];
   final counts = track?.semestersPerYear;
