@@ -398,7 +398,8 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
   const programmeSets = [['certificateNursing', 'certificateMidwifery'], ['diplomaDirectNursing'], ['diplomaExtensionMidwifery', 'diplomaExtensionNursing'], ['diplomaDirectMidwifery', 'diplomaDirectNursing'], ['certificateMidwifery']];
   const grades = ['D1', 'D2', 'C3', 'C4', 'C5', 'C6'];
   const tokenHash = crypto.createHash('sha256').update('mock-application').digest('hex');
-  for (let i = 1; i <= 8; i++) {
+  // No students means no mock applicants either: the Registrar adds them.
+  for (let i = 1; i <= (perClass > 0 ? 8 : 0); i++) {
     const first = pick(FIRST), last = pick(LAST);
     const id = `mockapplication${pad(i, 2)}`;
     const reference = `CONFIGSCH-2026-${pad(900000 + i, 6)}`;
@@ -504,6 +505,7 @@ function checkSchool(s) {
     perClass.set(k, (perClass.get(k) || 0) + 1);
   }
   for (const c of s.classes) {
+    if (s.students.length === 0) break; // a staff-only school has none by design
     const k = `${c.programType}_Y${c.year}S${c.semester}`;
     if ((perClass.get(k) || 0) < 10) problems.push(`${k} has fewer than 10 students`);
   }
@@ -588,8 +590,9 @@ async function main() {
   const key = process.env.ACCESS_CODE_KEY || '';
   // --per-class=43 makes about 1,200 students, to try the app at a real school's size.
   const perClassArg = args.find((a) => a.startsWith('--per-class='));
-  const perClass = perClassArg ? Number(perClassArg.split('=')[1]) : STUDENTS_PER_CLASS;
-  if (!Number.isInteger(perClass) || perClass < 10 || perClass > 120) { console.error('--per-class must be a whole number from 10 to 120.'); process.exit(1); }
+  // --no-students: staff, tutors, classes and subjects only, so students can be added by hand.
+  const perClass = args.includes('--no-students') ? 0 : perClassArg ? Number(perClassArg.split('=')[1]) : STUDENTS_PER_CLASS;
+  if (!Number.isInteger(perClass) || (perClass !== 0 && perClass < 10) || perClass > 120) { console.error('--per-class must be a whole number from 10 to 120 (or use --no-students).'); process.exit(1); }
   const school = buildMockSchool({ password, codes: Boolean(key), perClass });
   const problems = checkSchool(school);
   if (problems.length) { console.error('The mock school is not whole:\n' + problems.join('\n')); process.exit(1); }

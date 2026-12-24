@@ -22,6 +22,10 @@ on:
         required: true
         default: "MockSchool#2027"
         type: string
+      no_students:
+        description: "Staff only: no mock students or applicants, so you add them yourself"
+        type: boolean
+        default: false
       issue_access_codes:
         description: "Also give each staff member and tutor a confirmed access code (uses the ACCESS_CODE_KEY secret; the codes are printed in the log)"
         type: boolean
@@ -44,7 +48,7 @@ jobs:
       - name: Check the mock school builds whole
         run: |
           node --test tool/seed_mock_school.test.js
-          node tool/seed_mock_school.js --dry-run
+          node tool/seed_mock_school.js --dry-run ${{ github.event.inputs.no_students == 'true' && '--no-students' || '' }}
 
       - name: Write service account credentials
         env:
@@ -62,7 +66,7 @@ jobs:
           ACCESS_CODE_KEY: ${{ github.event.inputs.issue_access_codes == 'true' && secrets.ACCESS_CODE_KEY || '' }}
         run: |
           npm install -g firebase-admin
-          node tool/seed_mock_school.js "$PROJECT" --yes
+          node tool/seed_mock_school.js "$PROJECT" --yes ${{ github.event.inputs.no_students == 'true' && '--no-students' || '' }}
 
       - name: Remove credentials
         if: always()

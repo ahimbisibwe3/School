@@ -121,3 +121,13 @@ test('a bigger school: 43 a class makes 1,204 students with no clash of names, n
   assert.equal(new Set(school.students.map((s) => s.number)).size, school.students.length);
   assert.equal(new Set(school.students.map((s) => s.name)).size, school.students.length);
 });
+
+test('a staff-only school has all the staff, tutors and classes but no students or applicants', () => {
+  const s = buildMockSchool({ password: 'MockSchool#2027', perClass: 0 });
+  assert.equal(s.students.length, 0);
+  assert.deepEqual(checkSchool(s), []);
+  assert.equal(s.docs.filter((d) => d.path.startsWith('admission_applications/')).length, 0);
+  assert.equal(s.docs.filter((d) => d.path.startsWith('student')).length, 0);
+  assert.ok(s.users.some((u) => u.email === 'principal@mock.principal.test'));
+  assert.equal(s.users.filter((u) => u.email.endsWith('@mock.tutor.test')).length, 30);
+});
