@@ -1448,6 +1448,44 @@ describe('programme codes for the HTIN', () => {
   });
 });
 
+describe('coursework settings', () => {
+  const path = 'settings/coursework';
+  const saved = (uid, extra = {}) => ({
+    passPercent: 50,
+    bands: [{ grade: 'F', min: 0 }, { grade: 'A+', min: 90 }],
+    defaultComponents: [{ key: 'coursework', label: 'Coursework', max: 100 }],
+    subjectComponents: {},
+    updatedBy: uid, updatedAt: serverTimestamp(), ...extra,
+  });
+
+  it('the registrar edits them; records staff and active tutors read them', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), path), saved('registrar1')));
+    await assertSucceeds(setDoc(doc(as('registrar1'), path), saved('registrar1', { passPercent: 55 })));
+    await assertSucceeds(getDoc(doc(as('registrar1'), path)));
+    await assertSucceeds(getDoc(doc(as('principal1'), path)));
+    await assertSucceeds(getDoc(doc(as('tutor1'), path)));
+  });
+
+  it('nobody else edits them, and strangers do not read them', async () => {
+    for (const uid of ['principal1', 'bursar1', 'tutor1']) {
+      await assertFails(setDoc(doc(as(uid), path), saved(uid)));
+    }
+    await assertFails(getDoc(doc(as('bursar1'), path)));
+    await assertFails(getDoc(doc(anon(), path)));
+  });
+
+  it('rejects a bad pass mark, empty parts, extra fields and deletion', async () => {
+    const write = (extra) => setDoc(doc(as('registrar1'), path), saved('registrar1', extra));
+    await assertFails(write({ passPercent: 0 }));
+    await assertFails(write({ passPercent: 101 }));
+    await assertFails(write({ bands: [] }));
+    await assertFails(write({ defaultComponents: [] }));
+    await assertFails(write({ extra: 1 }));
+    await assertSucceeds(write({}));
+    await assertFails(deleteDoc(doc(as('registrar1'), path)));
+  });
+});
+
 describe('saved class tuition', () => {
   const saved = (uid, extra = {}) => ({
     programType: 'certificateNursing', year: 1, semester: 2, tuition: 1500000,

@@ -24,11 +24,15 @@ class ClassListScreen extends StatefulWidget {
   /// A drawer, for a screen that is a section of its own (Teaching progress).
   final Widget? drawer;
 
+  /// Buttons in the app bar.
+  final List<Widget>? actions;
+
   const ClassListScreen({
     super.key,
     required this.title,
     required this.onOpen,
     this.drawer,
+    this.actions,
   });
 
   @override
@@ -44,7 +48,7 @@ class _ClassListScreenState extends State<ClassListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: Text(widget.title), actions: widget.actions),
       drawer: widget.drawer,
       body: StreamBuilder<List<StudentRecord>>(
         stream: _students,
