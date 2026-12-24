@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -113,10 +114,18 @@ class StudentBioRepository {
     }
   }
 
+  /// The most the rules accept for the official photo.
+  static const maxPhotoBytes = 204800;
+
+  /// Saves the bio data, and with it the official photo when one is given
+  /// ([photo]) or taken off ([removePhoto]), in one write, so a first save
+  /// needs no earlier step. The Bursar's save never touches the photo.
   Future<void> save(
     String key,
     Map<String, String> values, {
     Office office = Office.registrar,
+    Uint8List? photo,
+    bool removePhoto = false,
   }) async {
     await ConnectivityGuard.requireOnline();
     final uid = _auth.currentUser?.uid;
@@ -124,27 +133,39 @@ class StudentBioRepository {
       throw const UnauthorizedActionFailure('Please sign in again.');
     }
     if (office == Office.bursar) return _saveAsBursar(key, values, uid);
+    if (photo != null && photo.length > maxPhotoBytes) {
+      throw const FeeFailure(
+        'That photo is too large. Choose one under 200 KB.',
+      );
+    }
+    final withPhoto = photo != null || removePhoto;
     // The Registrar's, or an assistant's (it waits for approval while the
-    // Registrar's Auto-verify is off).
+    // Registrar's Auto-verify is off, photo included).
     await _gate.hold(
       PendingType.studentBio,
       target: 'student_bio/$key',
-      summary: 'Edit bio data ($key)',
+      summary: withPhoto ? 'Edit bio data and photo ($key)' : 'Edit bio data ($key)',
       payload: () => {
         'key': key,
         'values': {for (final f in fields) f: values[f]!.trim()},
+        if (photo != null) 'photo': base64Encode(photo),
+        if (removePhoto) 'removePhoto': true,
       },
     );
     try {
       await _doc(key).set({
         for (final f in fields) f: values[f]!.trim(),
+        if (photo != null) 'officialPhoto': Blob(photo),
+        if (photo == null && removePhoto) 'officialPhoto': FieldValue.delete(),
         'updatedBy': uid,
         'updatedAt': FieldValue.serverTimestamp(),
-        // Merged: the official photo stays.
+        // Merged: without a photo change, the photo stays.
       }, SetOptions(merge: true));
-    } on FirebaseException {
-      throw const FeeFailure(
-        'Could not save. Check your connection and permissions.',
+    } on FirebaseException catch (e) {
+      throw FeeFailure(
+        e.code == 'permission-denied'
+            ? 'Not saved. Check the date of birth, and that you may edit bio data.'
+            : 'Could not save. Check your connection and permissions.',
       );
     }
   }

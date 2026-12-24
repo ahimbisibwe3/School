@@ -6184,6 +6184,8 @@ describe('Phase 5, student photos', () => {
     await assertSucceeds(bio('registrar1', 10));
     await assertFails(bio('registrar1', 204801));
     await assertFails(bio('bursar1', 10));
+    await assertFails(setDoc(doc(as('registrar1'), `student_bio/${KEY}`),
+      { officialPhoto: photo(10), updatedBy: 'registrar1', updatedAt: serverTimestamp() }, { merge: true }));
     await assertFails(setDoc(doc(student('lk1'), `student_bio/${KEY}`), { officialPhoto: photo() }));
   });
 });

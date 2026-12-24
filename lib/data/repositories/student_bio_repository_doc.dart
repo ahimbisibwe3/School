@@ -15,29 +15,4 @@ extension StudentBioRepositoryDoc on StudentBioRepository {
       return null;
     }
   }
-
-  /// Null removes it. The bio data must have been saved first.
-  Future<void> saveOfficialPhoto(String key, Uint8List? photo) async {
-    await ConnectivityGuard.requireOnline();
-    final uid = _auth.currentUser?.uid;
-    if (uid == null) {
-      throw const UnauthorizedActionFailure('Please sign in again.');
-    }
-    try {
-      await _doc(key).update({
-        'officialPhoto': photo == null ? FieldValue.delete() : Blob(photo),
-        'updatedBy': uid,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    } on FirebaseException catch (e) {
-      throw FeeFailure(
-        e.code == 'not-found'
-            ? 'Save the bio data first, then add the photo.'
-            : e.code == 'permission-denied'
-                ? 'Not saved. Save the bio data first; only the Registrar '
-                    'sets this photo.'
-                : 'Could not save the photo. Check your connection.',
-      );
-    }
-  }
 }

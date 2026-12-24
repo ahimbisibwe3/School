@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/staff_access.dart';
@@ -54,6 +56,10 @@ class _StudentBioScreenState extends State<StudentBioScreen> {
   AppFailure? _error;
   bool _busy = false;
   bool _findingApplication = false;
+
+  /// A photo picked, or taken off, and held until Save.
+  Uint8List? _photo;
+  bool _photoRemoved = false;
 
   @override
   void initState() {

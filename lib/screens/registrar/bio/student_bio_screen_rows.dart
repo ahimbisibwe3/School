@@ -40,6 +40,12 @@ extension _StudentBioRows on _StudentBioScreenState {
           bioKey: widget.bioKey,
           name: widget.label,
           canEdit: canEdit && StaffAccess.of(context).isRegistrarDuty,
+          pending: _photo,
+          removed: _photoRemoved,
+          onChanged: (bytes) => setState(() {
+            _photo = bytes;
+            _photoRemoved = bytes == null;
+          }),
         ),
         const SizedBox(height: 16),
         AbsorbPointer(

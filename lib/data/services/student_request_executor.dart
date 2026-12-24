@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/errors/app_failure.dart';
@@ -51,6 +52,8 @@ class StudentRequestExecutor {
         await StudentBioRepository().save(
           text('key'),
           Map<String, String>.from(p['values'] as Map),
+          photo: p['photo'] is String ? base64Decode(p['photo'] as String) : null,
+          removePhoto: p['removePhoto'] == true,
         );
       case PendingType.disciplineVerify:
         final uid = FirebaseAuth.instance.currentUser?.uid;

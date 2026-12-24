@@ -31,6 +31,10 @@ extension _StudentBioScreenStateRun on _StudentBioScreenState {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_fields['dateOfBirth']!.text.trim().isEmpty) {
+      setState(() => _error = const FeeFailure('Enter the date of birth to save.'));
+      return;
+    }
     await _run(() async {
       await _repository.save(
         widget.bioKey,
@@ -38,6 +42,8 @@ extension _StudentBioScreenStateRun on _StudentBioScreenState {
         office: StaffAccess.of(context).isRegistrarDuty
             ? Office.registrar
             : Office.bursar,
+        photo: _photo,
+        removePhoto: _photoRemoved,
       );
       _note = 'Saved.';
     });
