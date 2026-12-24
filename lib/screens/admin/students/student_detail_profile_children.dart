@@ -102,7 +102,11 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
         key: ValueKey(_bio),
         bioKey: _bioKey,
         name: _student.name,
-        canEdit: StaffAccess.of(context).canEditStudentBio,
+        // Shown here only; it is changed, with the rest, under Edit bio data.
+        canEdit: false,
+        pending: null,
+        removed: false,
+        onChanged: (_) {},
       ),
     ],
     ];

@@ -15,4 +15,23 @@ extension StudentBioRepositoryDoc on StudentBioRepository {
       return null;
     }
   }
+
+  /// For the admission step, which has just saved the bio data: sets the photo
+  /// on that record. The bio screen saves its photo with the form instead.
+  Future<void> saveOfficialPhoto(String key, Uint8List photo) async {
+    await ConnectivityGuard.requireOnline();
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) {
+      throw const UnauthorizedActionFailure('Please sign in again.');
+    }
+    try {
+      await _doc(key).update({
+        'officialPhoto': Blob(photo),
+        'updatedBy': uid,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } on FirebaseException {
+      throw const FeeFailure('Could not save the photo. Check your connection.');
+    }
+  }
 }
