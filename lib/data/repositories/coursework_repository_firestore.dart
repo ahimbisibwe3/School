@@ -52,6 +52,10 @@ extension CourseworkRepositoryFirestore on CourseworkRepository {
         'year': entry.year,
         'semester': entry.semester,
         'marks': entry.marks.values,
+        'components': [for (final c in entry.marks.parts) c.toMap()],
+        'passPercent': entry.marks.passPercent,
+        'percent': entry.marks.percent,
+        if (entry.grade != null) 'grade': entry.grade!,
       });
     });
   }
@@ -81,6 +85,10 @@ extension CourseworkRepositoryFirestore on CourseworkRepository {
         'marks': entry.marks.values,
         'published': entry.published,
         'pendingChanges': entry.pendingChanges,
+        'components': [for (final c in entry.marks.parts) c.toMap()],
+        'passPercent': entry.marks.passPercent,
+        'percent': entry.marks.percent,
+        if (entry.grade != null) 'grade': entry.grade,
         'updatedBy': uid,
         'updatedAt': FieldValue.serverTimestamp(),
       },

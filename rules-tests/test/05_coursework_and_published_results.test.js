@@ -47,6 +47,15 @@ describe('coursework and published results', () => {
     await assertSucceeds(getDoc(doc(as('deputy1'), 'coursework/s1_ABC_1')));
   });
 
+  it('a record with the Registrar\'s own parts is accepted and checked for shape', async () => {
+    const own = { components: [{ key: 'test', label: 'Test', max: 100 }], passPercent: 55, percent: 61.5, grade: 'C' };
+    const db = as('registrar1');
+    await assertSucceeds(setDoc(doc(db, 'coursework/s1_ABC_1'), draft('registrar1', { marks: { test: 61.5 }, ...own })));
+    await assertFails(setDoc(doc(db, 'coursework/s1_ABC_1'), draft('registrar1', { marks: { test: 61.5 }, ...own, passPercent: 0 })));
+    await assertFails(setDoc(doc(db, 'coursework/s1_ABC_1'), draft('registrar1', { marks: { test: 61.5 }, ...own, components: [] })));
+    await assertFails(setDoc(doc(db, 'coursework/s1_ABC_1'), draft('registrar1', { marks: { test: 61.5 }, ...own, grade: 5 })));
+  });
+
   it('marks outside their weight are rejected', async () => {
     for (const bad of [{ tests: 6 }, { practical: 11 }, { clinical: -1 }, { recordBook: '5' }, { exam: 3 }]) {
       await assertFails(setDoc(doc(as('registrar1'), 'coursework/s1_ABC_1'), draft('registrar1', { marks: bad })));

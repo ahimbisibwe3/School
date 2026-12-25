@@ -134,7 +134,11 @@ class CourseworkSettings {
   /// The highest band reached; null until every part is marked.
   String? gradeFor(Map<String, double> marks, String subjectId) {
     if (!isComplete(marks, subjectId)) return null;
-    final p = percentOf(marks, subjectId);
+    return gradeForPercent(percentOf(marks, subjectId));
+  }
+
+  /// The highest band a percentage reaches.
+  String gradeForPercent(double p) {
     var grade = bands.first.grade;
     for (final b in bands) {
       if (p >= b.min) grade = b.grade;

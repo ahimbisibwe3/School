@@ -48,6 +48,21 @@ service cloud.firestore {
       return !(part in marks)
         || (marks[part] is number && marks[part] >= 0 && marks[part] <= max);
     }
+    /// A coursework record. One saved with its own `components` (the
+    /// Registrar's parts) is checked for shape here and against each maximum
+    /// by the app, since rules cannot loop over a map; one without them keeps
+    /// the original five parts and their maximums.
+    function isCourseworkMarksOf(data) {
+      return 'components' in data
+        ? (data.marks is map && data.marks.size() <= 10
+           && data.components is list && data.components.size() >= 1
+           && data.components.size() <= 10
+           && data.get('passPercent', 50) is number
+           && data.get('passPercent', 50) > 0 && data.get('passPercent', 50) <= 100
+           && data.get('percent', 0) is number
+           && data.get('grade', '') is string && data.get('grade', '').size() <= 10)
+        : isCourseworkMarks(data.marks);
+    }
     function isCourseworkMarks(marks) {
       return marks is map
         && marks.keys().hasOnly(

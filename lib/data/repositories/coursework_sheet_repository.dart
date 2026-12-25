@@ -161,4 +161,80 @@ class CourseworkSheetRepository {
     });
     await batch.commit();
   }
+
+  /// Registrar side: everything the tutors entered for one subject, by
+  /// admission number.
+  Future<Map<String, TutorMark>> marksForSubject(String subjectId) async {
+    final snap = await _marks.where('subjectId', isEqualTo: subjectId).get();
+    return {
+      for (final d in snap.docs)
+        d.data()['admissionNumber'] as String: TutorMark.fromMap(d.data()),
+    };
+  }
+
+  /// The Registrar sends a tutor's marks back with a note; the tutor can then
+  /// change and send them again.
+  Future<void> sendBack(TutorMark mark, String note) async {
+    await ConnectivityGuard.requireOnline();
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    await _marks
+        .doc(CourseworkSheet.markId(mark.subjectId, mark.admissionNumber))
+        .set({
+      ...TutorMark(
+        admissionNumber: mark.admissionNumber,
+        subjectId: mark.subjectId,
+        sheet: mark.sheet,
+        marks: mark.marks,
+        status: MarkStatus.returned,
+        note: note.trim(),
+        tutorId: mark.tutorId,
+      ).toMap(),
+      'updatedBy': uid,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Marks the tutor's submission as taken into Coursework. When the
+  /// Registrar changed any mark ([final] differs from what the tutor sent),
+  /// the tutor's record keeps the corrected marks and an edit is logged with
+  /// the before, the after and [reason].
+  Future<void> take(
+    TutorMark mark,
+    Map<String, double> finalMarks,
+    String? reason,
+  ) async {
+    await ConnectivityGuard.requireOnline();
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final ref = _marks
+        .doc(CourseworkSheet.markId(mark.subjectId, mark.admissionNumber));
+    final changed = !_same(mark.marks, finalMarks);
+    final batch = _firestore.batch();
+    batch.set(ref, {
+      ...TutorMark(
+        admissionNumber: mark.admissionNumber,
+        subjectId: mark.subjectId,
+        sheet: mark.sheet,
+        marks: finalMarks,
+        status: MarkStatus.accepted,
+        tutorId: mark.tutorId,
+      ).toMap(),
+      'updatedBy': uid,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    if (changed) {
+      batch.set(ref.collection('edits').doc(), {
+        'before': mark.marks,
+        'after': finalMarks,
+        'reason': (reason ?? '').trim(),
+        'updatedBy': uid,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  }
+
+  static bool _same(Map<String, double> a, Map<String, double> b) =>
+      a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
 }

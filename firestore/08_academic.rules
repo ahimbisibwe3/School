@@ -32,11 +32,12 @@
         && request.resource.data.keys().hasOnly(
              ['admissionNumber', 'subjectId', 'subjectName', 'programType', 'year',
               'semester', 'marks', 'published', 'pendingChanges',
+              'components', 'passPercent', 'percent', 'grade',
               'updatedBy', 'updatedAt'])
         && request.resource.data.admissionNumber is string
         && request.resource.data.subjectId is string
         && request.resource.data.published is bool
-        && isCourseworkMarks(request.resource.data.marks)
+        && isCourseworkMarksOf(request.resource.data)
         && isFeeStamp();
       allow delete: if false;
     }

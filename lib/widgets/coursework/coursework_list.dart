@@ -52,7 +52,7 @@ class CourseworkList extends StatelessWidget {
             ),
             if (showStatus) Text(entry.statusLabel),
             const SizedBox(height: 8),
-            for (final part in kCourseworkParts)
+            for (final part in marks.parts)
               Row(
                 children: [
                   Expanded(child: Text(part.label)),
@@ -60,7 +60,7 @@ class CourseworkList extends StatelessWidget {
                     marks.values[part.key] == null
                         ? '-'
                         : '${CourseworkMarks.format(marks.values[part.key]!)}'
-                            ' / ${part.max}',
+                            ' / ${CourseworkMarks.format(part.max)}',
                   ),
                 ],
               ),
@@ -74,11 +74,14 @@ class CourseworkList extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${CourseworkMarks.format(marks.total)} / $kCourseworkMax',
+                  '${CourseworkMarks.format(marks.total)} / ${CourseworkMarks.format(marks.max)}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],
             ),
+            if (entry.grade != null)
+              Text('Grade ${entry.grade}',
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
             if (marks.isRetake)
               Text(
                 'Retake',

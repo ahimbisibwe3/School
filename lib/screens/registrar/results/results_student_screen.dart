@@ -91,7 +91,7 @@ class _ResultsStudentScreenState extends State<ResultsStudentScreen> {
     if (entry == null || entry.marks.isEmpty) return 'No coursework yet';
     final marks = entry.marks;
     return [
-      'Coursework ${CourseworkMarks.format(marks.total)}/$kCourseworkMax',
+      'Coursework ${CourseworkMarks.format(marks.total)}/${CourseworkMarks.format(marks.max)}',
       if (!marks.isComplete) 'incomplete',
       if (marks.isRetake) 'retake',
       entry.statusLabel,
