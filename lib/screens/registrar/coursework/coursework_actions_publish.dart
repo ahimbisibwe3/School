@@ -21,7 +21,7 @@ extension _CourseworkActionsPublish on _CourseworkScreenState {
     }
     if (ready.isEmpty) {
       _say(
-        'Nothing to publish. A student needs all five marks, and published '
+        'Nothing to publish. A student needs every part marked, and published '
         'marks must have changed.',
       );
       return;
@@ -35,6 +35,8 @@ extension _CourseworkActionsPublish on _CourseworkScreenState {
       'Publish',
     );
     if (!confirmed || !mounted) return;
+    final reason = await _reasonForCorrections([...ready.keys, ...unfinished.keys]);
+    if (reason == null || !mounted) return;
     await _write(
       () async {
         if (unfinished.isNotEmpty) {
@@ -49,6 +51,7 @@ extension _CourseworkActionsPublish on _CourseworkScreenState {
       {...unfinished, ...ready},
       'Published ${ready.length} result(s).',
       leave: true,
+      after: () => _takeTutorMarks([...ready.keys, ...unfinished.keys], reason),
     );
   }
 

@@ -47,6 +47,15 @@ describe('coursework and published results', () => {
     await assertSucceeds(getDoc(doc(as('deputy1'), 'coursework/s1_ABC_1')));
   });
 
+  it('a record with the Registrar\'s own parts is accepted and checked for shape', async () => {
+    const own = { components: [{ key: 'test', label: 'Test', max: 100 }], passPercent: 55, percent: 61.5, grade: 'C' };
+    const db = as('registrar1');
+    await assertSucceeds(setDoc(doc(db, 'coursework/s1_ABC_1'), draft('registrar1', { marks: { test: 61.5 }, ...own })));
+    await assertFails(setDoc(doc(db, 'coursework/s1_ABC_1'), draft('registrar1', { marks: { test: 61.5 }, ...own, passPercent: 0 })));
+    await assertFails(setDoc(doc(db, 'coursework/s1_ABC_1'), draft('registrar1', { marks: { test: 61.5 }, ...own, components: [] })));
+    await assertFails(setDoc(doc(db, 'coursework/s1_ABC_1'), draft('registrar1', { marks: { test: 61.5 }, ...own, grade: 5 })));
+  });
+
   it('marks outside their weight are rejected', async () => {
     for (const bad of [{ tests: 6 }, { practical: 11 }, { clinical: -1 }, { recordBook: '5' }, { exam: 3 }]) {
       await assertFails(setDoc(doc(as('registrar1'), 'coursework/s1_ABC_1'), draft('registrar1', { marks: bad })));
@@ -272,5 +281,126 @@ describe('clinical placements', () => {
     await assertSucceeds(getDoc(doc(as('principal1'), path('p1'))));
     await assertFails(getDocs(collection(anon(), 'student_placements/ABC_1/items')));
     await assertFails(getDocs(collection(anon(), 'student_placements')));
+  });
+});
+
+describe('coursework settings', () => {
+  const path = 'settings/coursework';
+  const saved = (uid, extra = {}) => ({
+    passPercent: 50,
+    bands: [{ grade: 'F', min: 0 }, { grade: 'A+', min: 90 }],
+    defaultComponents: [{ key: 'coursework', label: 'Coursework', max: 100 }],
+    subjectComponents: {},
+    updatedBy: uid, updatedAt: serverTimestamp(), ...extra,
+  });
+
+  it('the registrar edits them; records staff and active tutors read them', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), path), saved('registrar1')));
+    await assertSucceeds(setDoc(doc(as('registrar1'), path), saved('registrar1', { passPercent: 55 })));
+    await assertSucceeds(getDoc(doc(as('registrar1'), path)));
+    await assertSucceeds(getDoc(doc(as('principal1'), path)));
+    await assertSucceeds(getDoc(doc(as('tutor1'), path)));
+  });
+
+  it('nobody else edits them, and strangers do not read them', async () => {
+    for (const uid of ['principal1', 'bursar1', 'tutor1']) {
+      await assertFails(setDoc(doc(as(uid), path), saved(uid)));
+    }
+    await assertFails(getDoc(doc(as('bursar1'), path)));
+    await assertFails(getDoc(doc(anon(), path)));
+  });
+
+  it('rejects a bad pass mark, empty parts, extra fields and deletion', async () => {
+    const write = (extra) => setDoc(doc(as('registrar1'), path), saved('registrar1', extra));
+    await assertFails(write({ passPercent: 0 }));
+    await assertFails(write({ passPercent: 101 }));
+    await assertFails(write({ bands: [] }));
+    await assertFails(write({ defaultComponents: [] }));
+    await assertFails(write({ extra: 1 }));
+    await assertSucceeds(write({}));
+    await assertFails(deleteDoc(doc(as('registrar1'), path)));
+  });
+});
+
+describe('tutor coursework marks', () => {
+  const sheetPath = 'coursework_sheets/s1_34';
+  const markPath = 'tutor_marks/s1_KSNM_2026_001';
+  const sheet = (uid, extra = {}) => ({
+    subjectId: 's1', subjectName: 'Anatomy', programType: 'certificateNursing',
+    year: 1, semester: 1, setNumber: 34, setKey: '34',
+    roster: [{ admissionNumber: 'KSNM/2026/001', name: 'A' }],
+    admissionNumbers: ['KSNM/2026/001'],
+    components: [{ key: 'test', label: 'Test', max: 100 }],
+    updatedBy: uid, updatedAt: serverTimestamp(), ...extra,
+  });
+  const mark = (uid, extra = {}) => ({
+    admissionNumber: 'KSNM/2026/001', subjectId: 's1', sheet: 's1_34',
+    tutorId: uid, marks: { test: 60 }, status: 'draft', note: '',
+    updatedBy: uid, updatedAt: serverTimestamp(), ...extra,
+  });
+  const seed = async (status, note = '') => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, sheetPath), sheet('registrar1', { updatedAt: new Date() }));
+      if (status) {
+        await setDoc(doc(db, markPath), mark('tutor1', { status, note, updatedAt: new Date() }));
+      }
+    });
+  };
+
+  it('the registrar builds a sheet; others cannot, and the id must match', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar1'), sheetPath), sheet('registrar1')));
+    await assertFails(setDoc(doc(as('registrar1'), 'coursework_sheets/wrong'), sheet('registrar1')));
+    await assertFails(setDoc(doc(as('tutor1'), sheetPath), sheet('tutor1')));
+    await assertSucceeds(getDoc(doc(as('principal1'), sheetPath)));
+  });
+
+  it('only a tutor assigned to the subject reads its sheet', async () => {
+    await seed(null);
+    await assertSucceeds(getDoc(doc(as('tutor1'), sheetPath)));
+    await assertFails(getDoc(doc(as('tutor3'), sheetPath)));
+    await assertFails(getDoc(doc(as('bursar1'), sheetPath)));
+  });
+
+  it('an assigned tutor saves a draft for a student on the sheet', async () => {
+    await seed(null);
+    await assertSucceeds(setDoc(doc(as('tutor1'), markPath), mark('tutor1')));
+    await assertSucceeds(setDoc(doc(as('tutor1'), markPath), mark('tutor1', { status: 'submitted' })));
+  });
+
+  it('a tutor cannot mark another subject, an unlisted student or in another name', async () => {
+    await seed(null);
+    await assertFails(setDoc(doc(as('tutor3'), markPath), mark('tutor3')));
+    await assertFails(setDoc(doc(as('tutor1'), markPath), mark('tutor2')));
+    await assertFails(setDoc(doc(as('tutor1'), 'tutor_marks/s1_KSNM_2026_999'),
+      mark('tutor1', { admissionNumber: 'KSNM/2026/999' })));
+    await assertFails(setDoc(doc(as('tutor1'), markPath), mark('tutor1', { status: 'accepted' })));
+  });
+
+  it('a submitted mark is locked for the tutor until it is sent back', async () => {
+    await seed('submitted');
+    await assertFails(setDoc(doc(as('tutor1'), markPath), mark('tutor1', { marks: { test: 99 } })));
+    await seed('returned', 'Recheck');
+    await assertFails(setDoc(doc(as('tutor1'), markPath), mark('tutor1', { note: '' })));
+    await assertSucceeds(setDoc(doc(as('tutor1'), markPath),
+      mark('tutor1', { marks: { test: 70 }, status: 'submitted', note: 'Recheck' })));
+  });
+
+  it('the registrar sends marks back with a note, corrects them and logs the edit', async () => {
+    await seed('submitted');
+    await assertSucceeds(setDoc(doc(as('registrar1'), markPath),
+      mark('registrar1', { tutorId: 'tutor1', status: 'returned', note: 'Recheck' })));
+    await assertSucceeds(setDoc(doc(as('registrar1'), `${markPath}/edits/e1`), {
+      before: { test: 60 }, after: { test: 65 }, reason: 'Added up wrongly',
+      updatedBy: 'registrar1', updatedAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(as('registrar1'), `${markPath}/edits/e2`), {
+      before: {}, after: {}, reason: '', updatedBy: 'registrar1', updatedAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(as('tutor1'), `${markPath}/edits/e3`), {
+      before: {}, after: {}, reason: 'Because', updatedBy: 'tutor1', updatedAt: serverTimestamp(),
+    }));
+    await assertSucceeds(getDoc(doc(as('principal1'), `${markPath}/edits/e1`)));
+    await assertFails(deleteDoc(doc(as('registrar1'), markPath)));
   });
 });

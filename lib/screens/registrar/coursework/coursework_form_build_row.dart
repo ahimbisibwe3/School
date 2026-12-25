@@ -5,7 +5,9 @@ extension _CourseworkFormBuildRow on _CourseworkScreenState {
   Widget _buildRow(CourseworkRow row) {
     final marks = row.marks;
     final saved = row.saved;
-    final status = row.isChanged
+    final status = row.fromTutor
+        ? 'From the tutor, not yet taken'
+        : row.isChanged
         ? 'Not saved'
         : saved?.statusLabel ?? 'No marks yet';
     return Card(
@@ -29,6 +31,12 @@ extension _CourseworkFormBuildRow on _CourseworkScreenState {
                     ],
                   ),
                 ),
+                if (_canEdit && row.fromTutor)
+                  IconButton(
+                    icon: const Icon(Icons.reply),
+                    tooltip: 'Send back to the tutor',
+                    onPressed: _busy ? null : () => _sendBack(row),
+                  ),
                 if (_canEdit && (saved?.published ?? false))
                   IconButton(
                     icon: const Icon(Icons.undo),
@@ -43,7 +51,7 @@ extension _CourseworkFormBuildRow on _CourseworkScreenState {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final part in kCourseworkParts)
+                  for (final part in row.parts)
                     SizedBox(
                       // Two fields across on a phone, more on wider screens.
                       width: constraints.maxWidth < 480
@@ -57,7 +65,7 @@ extension _CourseworkFormBuildRow on _CourseworkScreenState {
                         ),
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
-                          labelText: '${part.shortLabel} /${part.max}',
+                          labelText: '${part.label} /${CourseworkMarks.format(part.max)}',
                           errorText: row.errorFor(part),
                         ),
                         onChanged: (_) => setState(() {}),
@@ -68,7 +76,8 @@ extension _CourseworkFormBuildRow on _CourseworkScreenState {
             ),
             const SizedBox(height: 8),
             Text(
-              'Total ${CourseworkMarks.format(marks.total)} / $kCourseworkMax'
+              'Total ${CourseworkMarks.format(marks.total)} / ${CourseworkMarks.format(marks.max)}'
+              '${marks.isComplete ? ' · ${CourseworkMarks.format(marks.percent)}% · ${_settings.gradeForPercent(marks.percent)}' : ''}'
               '${marks.isRetake ? ' · Retake' : ''}',
               style: TextStyle(
                 fontWeight: FontWeight.bold,

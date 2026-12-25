@@ -13,6 +13,28 @@ extension _CourseworkLoading on _CourseworkScreenState {
       final entries = {
         for (final e in await _repository.forSubject(subject.id)) e.admissionNumber: e,
       };
+      _settings = await CourseworkSettingsRepository().load();
+      final parts = _settings.componentsFor(subject.id);
+      var tutorMarks = <String, TutorMark>{};
+      try {
+        tutorMarks = await _sheets.marksForSubject(subject.id);
+      } catch (_) {
+        // The coursework still opens without the tutors' marks.
+      }
+      CourseworkRow newRow(String number, String name, CourseworkEntry? entry) {
+        // A published result keeps the parts and pass mark it was given; a
+        // draft follows the Registrar's current settings.
+        final fixed = entry != null && entry.published;
+        return CourseworkRow(
+          number,
+          name,
+          entry,
+          fixed ? entry.marks.parts : parts,
+          fixed ? entry.marks.passPercent : _settings.passPercent,
+          tutor: tutorMarks[number],
+        );
+      }
+
       final List<StudentRecord> students =
           await context.read<EnrolledStudentsProvider>().watch().first;
       final rows = <CourseworkRow>[];
@@ -25,7 +47,7 @@ extension _CourseworkLoading on _CourseworkScreenState {
             attendsWithSet(student.setNumber, widget.setNumber);
         // Keep students with marks listed after they move on.
         if (inClass || entry != null) {
-          rows.add(CourseworkRow(student.admissionNumber, student.name, entry));
+          rows.add(newRow(student.admissionNumber, student.name, entry));
         }
       }
       // Marks of someone no longer in a class (graduated, left): their name is
@@ -36,7 +58,7 @@ extension _CourseworkLoading on _CourseworkScreenState {
             s.admissionNumber: s.name,
         };
         for (final entry in entries.values) {
-          rows.add(CourseworkRow(entry.admissionNumber,
+          rows.add(newRow(entry.admissionNumber,
               names[entry.admissionNumber] ?? entry.admissionNumber, entry));
         }
       }

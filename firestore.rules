@@ -48,6 +48,21 @@ service cloud.firestore {
       return !(part in marks)
         || (marks[part] is number && marks[part] >= 0 && marks[part] <= max);
     }
+    /// A coursework record. One saved with its own `components` (the
+    /// Registrar's parts) is checked for shape here and against each maximum
+    /// by the app, since rules cannot loop over a map; one without them keeps
+    /// the original five parts and their maximums.
+    function isCourseworkMarksOf(data) {
+      return 'components' in data
+        ? (data.marks is map && data.marks.size() <= 10
+           && data.components is list && data.components.size() >= 1
+           && data.components.size() <= 10
+           && data.get('passPercent', 50) is number
+           && data.get('passPercent', 50) > 0 && data.get('passPercent', 50) <= 100
+           && data.get('percent', 0) is number
+           && data.get('grade', '') is string && data.get('grade', '').size() <= 10)
+        : isCourseworkMarks(data.marks);
+    }
     function isCourseworkMarks(marks) {
       return marks is map
         && marks.keys().hasOnly(
@@ -2409,11 +2424,12 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(
              ['admissionNumber', 'subjectId', 'subjectName', 'programType', 'year',
               'semester', 'marks', 'published', 'pendingChanges',
+              'components', 'passPercent', 'percent', 'grade',
               'updatedBy', 'updatedAt'])
         && request.resource.data.admissionNumber is string
         && request.resource.data.subjectId is string
         && request.resource.data.published is bool
-        && isCourseworkMarks(request.resource.data.marks)
+        && isCourseworkMarksOf(request.resource.data)
         && isFeeStamp();
       allow delete: if false;
     }
@@ -3412,6 +3428,30 @@ service cloud.firestore {
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt == request.time;
     }
+    // --- settings/coursework: the pass mark, the grade bands and the parts a
+    // subject is marked in. Records staff and tutors read them (tutors need the
+    // parts and maximums); only the Registrar edits. ---
+
+    match /settings/coursework {
+      allow get: if isRecordsStaff() || isActiveTutor();
+      allow create, update: if isRegistrar()
+        && request.resource.data.keys().hasOnly(
+             ['passPercent', 'bands', 'defaultComponents',
+              'subjectComponents', 'updatedBy', 'updatedAt'])
+        && request.resource.data.passPercent is number
+        && request.resource.data.passPercent > 0
+        && request.resource.data.passPercent <= 100
+        && request.resource.data.bands is list
+        && request.resource.data.bands.size() >= 1
+        && request.resource.data.bands.size() <= 15
+        && request.resource.data.defaultComponents is list
+        && request.resource.data.defaultComponents.size() >= 1
+        && request.resource.data.defaultComponents.size() <= 10
+        && request.resource.data.subjectComponents is map
+        && request.resource.data.subjectComponents.size() <= 200
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
     // --- directorReports: what the Principal (or Deputy) releases to the
     // Directors. Directors read only these, never the raw school records.
     // A released report is immutable; a change is the next version. The
@@ -3581,6 +3621,104 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // --- coursework_sheets: one per subject and set, built by the Registrar's
+    // app. It holds the student list, because tutors may not read the students
+    // collection. An assigned tutor reads only the sheets of their subjects. ---
+
+    match /coursework_sheets/{sheetId} {
+      allow get, list: if isRecordsStaff()
+        || (isActiveTutor()
+            && isAssignedToSubject(request.auth.uid, resource.data.subjectId));
+      allow create, update: if isRegistrarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['subjectId', 'subjectName', 'programType', 'year', 'semester',
+              'setNumber', 'setKey', 'roster', 'admissionNumbers', 'components',
+              'updatedBy', 'updatedAt'])
+        && request.resource.data.subjectId is string
+        && request.resource.data.setKey is string
+        && sheetId == request.resource.data.subjectId + '_' + request.resource.data.setKey
+        && request.resource.data.roster is list
+        && request.resource.data.roster.size() <= 400
+        && request.resource.data.admissionNumbers is list
+        && request.resource.data.admissionNumbers.size() <= 400
+        && request.resource.data.components is list
+        && request.resource.data.components.size() >= 1
+        && request.resource.data.components.size() <= 10
+        && isFeeStamp();
+      allow delete: if isRegistrarWriter();
+    }
+
+    // --- tutor_marks: the marks a tutor enters for one student in one subject.
+    // ID `{subjectId}_{admission key}`. A tutor writes only for their own
+    // subjects and for students on the sheet, and only while the marks are a
+    // draft or sent back; submitting hands them to the Registrar. The part
+    // names and maximums are checked by the app and again by the Registrar
+    // before publishing: rules cannot loop over a map. ---
+
+    match /tutor_marks/{markId} {
+      function tutorShapeOk() {
+        return request.resource.data.keys().hasOnly(
+               ['admissionNumber', 'subjectId', 'sheet', 'tutorId', 'marks',
+                'status', 'note', 'updatedBy', 'updatedAt'])
+          && request.resource.data.admissionNumber is string
+          && request.resource.data.subjectId is string
+          && request.resource.data.sheet is string
+          && request.resource.data.marks is map
+          && request.resource.data.marks.size() <= 10
+          && request.resource.data.get('note', '') is string
+          && request.resource.data.get('note', '').size() <= 300
+          && isFeeStamp();
+      }
+      function onSheet() {
+        return exists(/databases/$(database)/documents/coursework_sheets/$(request.resource.data.sheet))
+          && get(/databases/$(database)/documents/coursework_sheets/$(request.resource.data.sheet))
+               .data.subjectId == request.resource.data.subjectId
+          && request.resource.data.admissionNumber in get(/databases/$(database)/documents/coursework_sheets/$(request.resource.data.sheet))
+               .data.admissionNumbers;
+      }
+
+      allow get, list: if isRecordsStaff()
+        || (isActiveTutor()
+            && isAssignedToSubject(request.auth.uid, resource.data.subjectId));
+
+      allow create: if isActiveTutor()
+        && isAssignedToSubject(request.auth.uid, request.resource.data.subjectId)
+        && request.resource.data.tutorId == request.auth.uid
+        && request.resource.data.status in ['draft', 'submitted']
+        && request.resource.data.get('note', '') == ''
+        && tutorShapeOk() && onSheet();
+      allow update: if isActiveTutor()
+        && isAssignedToSubject(request.auth.uid, resource.data.subjectId)
+        && resource.data.status in ['draft', 'returned']
+        && request.resource.data.status in ['draft', 'submitted']
+        && request.resource.data.subjectId == resource.data.subjectId
+        && request.resource.data.admissionNumber == resource.data.admissionNumber
+        && request.resource.data.sheet == resource.data.sheet
+        && request.resource.data.tutorId == request.auth.uid
+        && request.resource.data.get('note', '') == resource.data.get('note', '')
+        && tutorShapeOk();
+
+      // The Registrar corrects the marks, or sends them back with a note.
+      // Every correction is logged in `edits`.
+      allow update: if isRegistrarWriter()
+        && request.resource.data.status in ['draft', 'submitted', 'returned', 'accepted']
+        && request.resource.data.subjectId == resource.data.subjectId
+        && request.resource.data.admissionNumber == resource.data.admissionNumber
+        && tutorShapeOk();
+      allow delete: if false;
+
+      match /edits/{editId} {
+        allow read: if isRecordsStaff();
+        allow create: if isRegistrarWriter()
+          && request.resource.data.keys().hasOnly(
+               ['before', 'after', 'reason', 'updatedBy', 'updatedAt'])
+          && request.resource.data.reason is string
+          && request.resource.data.reason.size() >= 3
+          && request.resource.data.reason.size() <= 300
+          && isFeeStamp();
+        allow update, delete: if false;
+      }
+    }
     // --- signed_documents (Plan 1, phase 5) --- Result slips and transcripts
     // that are stored so they can be signed. The Registrar's side prepares,
     // edits, signs and releases; the chosen signer (Principal or Deputy)

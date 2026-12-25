@@ -3,6 +3,10 @@ import 'package:provider/provider.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/class_catalogue.dart' show attendsWithSet;
 import '../../../data/models/coursework.dart';
+import '../../../data/models/coursework_settings.dart';
+import '../../../data/models/coursework_sheet.dart';
+import '../../../data/repositories/coursework_settings_repository.dart';
+import '../../../data/repositories/coursework_sheet_repository.dart';
 import '../../../data/models/student_record.dart';
 import '../../../data/models/subject.dart';
 import '../../../data/repositories/coursework_repository.dart';
@@ -45,6 +49,8 @@ class CourseworkScreen extends StatefulWidget {
 
 class _CourseworkScreenState extends State<CourseworkScreen> {
   final _repository = CourseworkRepository();
+  final _sheets = CourseworkSheetRepository();
+  CourseworkSettings _settings = CourseworkSettings.defaults;
 
   /// Principal level may look; only the Registrar and assistants change.
   late final bool _canEdit = context.read<AuthProvider>().hasRegistrarDuty;
