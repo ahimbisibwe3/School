@@ -79,14 +79,4 @@ extension TrashRepositoryTrash on TrashRepository {
   Stream<SemesterEnd> watchSemester() => _semester
       .snapshots()
       .map((snap) => SemesterEnd.fromMap(snap.data()));
-
-  /// Sets the date. The Worker's own markers on the document are not touched.
-  Future<void> setSemesterEnd(DateTime date) => _run(
-        () => _semester.set({
-          'endsOn': SemesterEnd.format(date),
-          'updatedBy': _uid,
-          'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true)),
-        'Could not save the date. Check your connection and permissions.',
-      );
 }
