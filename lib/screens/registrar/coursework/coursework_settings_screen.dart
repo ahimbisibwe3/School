@@ -133,6 +133,8 @@ class _CourseworkSettingsScreenState extends State<CourseworkSettingsScreen> {
       setState(() => _error = problem);
       return;
     }
+    if (!await _confirmChange()) return;
+    if (!mounted) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -151,6 +153,26 @@ class _CourseworkSettingsScreenState extends State<CourseworkSettingsScreen> {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  Future<bool> _confirmChange() async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Save these changes?'),
+          content: const Text('Marks not yet published follow the new '
+              'settings. Published results keep the parts, pass mark and '
+              'grade they were given.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Save')),
+          ],
+        ),
+      ) ??
+      false;
 
   @override
   Widget build(BuildContext context) {

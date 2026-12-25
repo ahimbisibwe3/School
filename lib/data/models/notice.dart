@@ -19,7 +19,8 @@ enum NoticeKind {
   staffApplication('staff_application', 'Staff application'),
   admissionApplication('admission_application', 'Admission application'),
   studentClaim('student_claim', 'Student account'),
-  stockAlert('stock_alert', 'Drug stock');
+  stockAlert('stock_alert', 'Drug stock'),
+  marksReturned('marks_returned', 'Marks sent back');
 
   final String wire;
   final String label;

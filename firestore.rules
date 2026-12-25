@@ -2696,6 +2696,7 @@ service cloud.firestore {
         return (kind == 'discipline_outcome' && isRegistrarWriter())
           || (kind == 'verification_result' && (isRegistrar() || isBursar() || isPrincipal()))
           || (kind == 'post_removed' && isPrincipalWriter())
+          || (kind == 'marks_returned' && isRegistrarWriter())
           || (kind == 'signature_request' && isRegistrar())
           || (kind == 'document_returned' && isPrincipalLevel());
       }

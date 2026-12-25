@@ -1559,6 +1559,16 @@ describe('tutor coursework marks', () => {
       mark('tutor1', { marks: { test: 70 }, status: 'submitted', note: 'Recheck' })));
   });
 
+  it('the registrar tells a tutor marks were sent back; a tutor cannot', async () => {
+    const notice = (uid, to) => ({
+      toUid: to, kind: 'marks_returned', title: 'Marks sent back', body: 'Recheck',
+      fromUid: uid, fromName: 'R', sensitive: false, createdAt: serverTimestamp(), readAt: null,
+    });
+    await assertSucceeds(setDoc(doc(as('registrar1'), 'notices/mr1'), notice('registrar1', 'tutor1')));
+    await assertFails(setDoc(doc(as('tutor1'), 'notices/mr2'), notice('tutor1', 'registrar1')));
+    await assertFails(setDoc(doc(as('principal1'), 'notices/mr3'), notice('principal1', 'tutor1')));
+  });
+
   it('the registrar sends marks back with a note, corrects them and logs the edit', async () => {
     await seed('submitted');
     await assertSucceeds(setDoc(doc(as('registrar1'), markPath),
