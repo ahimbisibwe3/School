@@ -2688,8 +2688,8 @@ service cloud.firestore {
       allow delete: if isTrashed();
     }
 
-    // --- notices (one recipient) --- Recipient reads and marks read once.
-    // Senders limited by kind; no edits or deletes. Worker-only kinds are not
+    // --- notices (one recipient) --- Recipient reads, marks read/unread, archives and deletes their own.
+    // Senders limited by kind; no edits. Worker-only kinds are not
     // creatable here.
     match /notices/{noticeId} {
       function canSendNotice(kind) {
@@ -2730,13 +2730,21 @@ service cloud.firestore {
 
       allow create: if isNewNotice();
 
+      // The recipient manages their own copy: read or unread, archived or
+      // not. Nothing else about the notice can change.
       allow update: if request.auth != null
         && resource.data.toUid == request.auth.uid
-        && resource.data.readAt == null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
-        && request.resource.data.readAt == request.time;
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['readAt', 'archivedAt'])
+        && (request.resource.data.readAt == null
+            || request.resource.data.readAt == request.time
+            || request.resource.data.readAt == resource.data.get('readAt', null))
+        && (request.resource.data.get('archivedAt', null) == null
+            || request.resource.data.archivedAt == request.time
+            || request.resource.data.archivedAt == resource.data.get('archivedAt', null));
 
-      allow delete: if false;
+      allow delete: if request.auth != null
+        && resource.data.toUid == request.auth.uid;
     }
 
     // --- Auto-verify and pending actions ---
@@ -4239,6 +4247,34 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen'])
         && request.resource.data.seen == true;
       allow delete: if false;
+    }
+
+    // --- suggestions: the suggestion box. A student or parent writes to the
+    // Registrar, the Principal, the Deputy or a tutor of the class. Only the
+    // Worker creates, answers and changes them. The app may only read, and only
+    // the person it was written to (the Registrar's desk is shared with an
+    // assistant while the Registrar's Auto-verify is on). Directors, the
+    // Bursar and every other position read nothing here. ---
+
+    function suggestionIsMine(d) {
+      return request.auth != null
+        && ((d.toRole == 'registrar'
+              && (isRegistrar()
+                  || (hasAssignedRole('registrarAssistant') && autoVerify('registrar'))))
+            || (d.toRole == 'principal' && d.toUid == request.auth.uid && isPrincipal())
+            || (d.toRole == 'deputyPrincipal' && d.toUid == request.auth.uid && isDeputy())
+            || (d.toRole == 'tutor' && d.toUid == request.auth.uid && isActiveTutor()));
+    }
+
+    match /suggestions/{suggestionId} {
+      allow read: if suggestionIsMine(resource.data);
+      allow write: if false;
+
+      match /replies/{replyId} {
+        allow read: if suggestionIsMine(
+          get(/databases/$(database)/documents/suggestions/$(suggestionId)).data);
+        allow write: if false;
+      }
     }
 
     // --- drug stock --- The Nurse's list of drugs and the log of every

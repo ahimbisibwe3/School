@@ -47,6 +47,8 @@ class AppRoutes {
 
   // Notices: any signed-in staff member or tutor.
   static const String notices = '/notices';
+  static const String suggestionBox = '/suggestions';
+  static const String studentSuggestions = '/student/suggestions';
   static const String notificationCompose = '/notifications/compose';
 
   // Director: the school's owners; reports only.

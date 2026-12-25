@@ -19,6 +19,10 @@ import { redeemForm } from './form_link.js';
 import { formPage } from './form_page.js';
 import { addEmail, ownEmails, removeEmail, syncRegistrarEmail } from './student_email.js';
 import { guardianSession } from './guardian_session.js';
+import {
+  mySuggestions, sendSuggestion, complainantAct,
+  staffReply, setStatus, suggestionRecipients,
+} from './suggestions.js';
 
 // Custom-position staff send by scope; the Principal and Directors by group.
 async function postNotice(request, env) {
@@ -126,6 +130,25 @@ export function studentRoute(request, env, pathname) {
   if (pathname === '/student/unlink') {
     only('POST');
     return unlink(request, env, studentTools);
+  }
+  const sugTools = { ...studentTools, sendPush };
+  if (pathname === '/suggestions/recipients') {
+    only('GET');
+    return suggestionRecipients(request, env, sugTools);
+  }
+  if (pathname === '/suggestions') {
+    if (request.method === 'GET') return mySuggestions(request, env, sugTools);
+    only('POST');
+    return sendSuggestion(request, env, sugTools);
+  }
+  const suggestionAct = pathname.match(
+    /^\/suggestions\/([A-Za-z0-9_-]{1,128})\/(reply|withdraw|seen|staff-reply|status)$/);
+  if (suggestionAct) {
+    only('POST');
+    const [, id, act] = suggestionAct;
+    if (act === 'staff-reply') return staffReply(request, env, sugTools, id);
+    if (act === 'status') return setStatus(request, env, sugTools, id);
+    return complainantAct(request, env, sugTools, id, act);
   }
   const questionTools = { ...studentTools, sendPush };
   if (pathname === '/questions') {

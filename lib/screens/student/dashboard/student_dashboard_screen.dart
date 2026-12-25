@@ -20,6 +20,7 @@ import '../../../data/models/student_record.dart';
 import 'guardian_notice.dart';
 import 'student_info_card.dart';
 import 'student_notice_bell.dart';
+import 'suggestion_box_tile.dart';
 import 'student_subject_tile.dart';
 
 part 'student_dashboard_screen_top_children.dart';
@@ -63,6 +64,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
           children: [
             if (context.read<StudentProvider>().isGuardian)
               GuardianNotice(studentName: student.name),
+            const SuggestionBoxTile(),
             ..._linkChildren(context, student),
             ..._subjectChildren(context, student),
           ],

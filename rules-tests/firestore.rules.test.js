@@ -1972,7 +1972,7 @@ describe('Phase N: notices', () => {
     await assertFails(getDocs(collection(as('registrar1'), 'notices')));
   });
 
-  it('the recipient can mark a notice read, once, and change nothing else', async () => {
+  it('the recipient can mark read or unread and archive, and change nothing else', async () => {
     await seed();
     const mark = (uid, extra = {}) =>
       updateDoc(doc(as(uid), 'notices/n1'), { readAt: serverTimestamp(), ...extra });
@@ -1982,14 +1982,19 @@ describe('Phase N: notices', () => {
     await assertFails(updateDoc(doc(as('tutor1'), 'notices/n1'), { body: 'Edited' }));
     await assertFails(updateDoc(doc(as('tutor1'), 'notices/n1'), { readAt: new Date(0) }));
     await assertSucceeds(mark('tutor1'));
-    await assertFails(mark('tutor1'));
+    await assertSucceeds(updateDoc(doc(as('tutor1'), 'notices/n1'), { readAt: null }));
+    await assertSucceeds(updateDoc(doc(as('tutor1'), 'notices/n1'), { archivedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as('tutor1'), 'notices/n1'), { archivedAt: null }));
+    await assertFails(updateDoc(doc(as('tutor1'), 'notices/n1'), { archivedAt: new Date(0) }));
+    await assertFails(updateDoc(doc(as('registrar1'), 'notices/n1'), { archivedAt: serverTimestamp() }));
   });
 
-  it('nobody can delete a notice', async () => {
+  it('only the recipient can delete a notice', async () => {
     await seed();
-    for (const uid of ['tutor1', 'registrar1', 'principal1']) {
+    for (const uid of ['tutor3', 'registrar1', 'principal1']) {
       await assertFails(deleteDoc(doc(as(uid), 'notices/n1')));
     }
+    await assertSucceeds(deleteDoc(doc(as('tutor1'), 'notices/n1')));
   });
 });
 

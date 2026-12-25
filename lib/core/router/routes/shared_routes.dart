@@ -10,6 +10,7 @@ import '../../../screens/public/public_post_detail_screen.dart';
 import '../../../screens/public/public_compose_screen.dart';
 import '../../../screens/public/public_review_screen.dart';
 import '../../../screens/notices/notices_screen.dart';
+import '../../../screens/suggestions/suggestion_inbox_screen.dart';
 import '../../../screens/notices/notification_compose_screen.dart';
 import '../../../screens/public/public_edit_screen.dart';
 import '../../../screens/public/public_history_screen.dart';
@@ -28,6 +29,17 @@ List<RouteBase> sharedRoutes() => [
 
   // Notices (staff and tutors)
   GoRoute(path: AppRoutes.notices, builder: (_, __) => const NoticesScreen()),
+  // The suggestion box: the Registrar, Principal, Deputy and tutors. A message
+  // id travels as `extra` to open one straight away.
+  GoRoute(
+    path: AppRoutes.suggestionBox,
+    builder: (_, state) {
+      final extra = state.extra;
+      return extra is String
+          ? SuggestionThreadScreen(id: extra)
+          : const SuggestionInboxScreen();
+    },
+  ),
   GoRoute(
     path: AppRoutes.notificationCompose,
     builder: (_, __) => const NotificationComposeScreen(),

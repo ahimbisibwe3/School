@@ -5,6 +5,8 @@ import '../../../core/utils/class_catalogue.dart' show attendsWithSet;
 import '../../../data/models/coursework.dart';
 import '../../../data/models/coursework_settings.dart';
 import '../../../data/models/coursework_sheet.dart';
+import '../../../data/models/notice.dart';
+import '../../../data/repositories/notice_repository.dart';
 import '../../../data/repositories/coursework_settings_repository.dart';
 import '../../../data/repositories/coursework_sheet_repository.dart';
 import '../../../data/models/student_record.dart';

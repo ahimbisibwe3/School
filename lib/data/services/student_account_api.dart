@@ -8,12 +8,14 @@ import 'package:http/http.dart' as http;
 import '../../core/constants/storage_config.dart';
 import '../../core/errors/app_failure.dart';
 import '../models/notice_target.dart';
+import '../models/suggestion.dart';
 
 part 'student_account_api_types.dart';
 part 'student_account_api_staff.dart';
 part 'student_account_api_staff_notice.dart';
 part 'student_account_api_classwork.dart';
 part 'student_account_api_extra.dart';
+part 'student_account_api_suggestions.dart';
 part 'student_account_api_activation.dart';
 
 /// Client for the Worker's /student endpoints.

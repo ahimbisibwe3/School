@@ -32,6 +32,7 @@ export const studentTools = {
 
 export const notificationTools = {
   verifyIdToken,
+  verifyIdTokenClaims,
   read,
   query,
   createDocument,

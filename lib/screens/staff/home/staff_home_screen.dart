@@ -15,6 +15,7 @@ import '../../../data/repositories/public_post_repository.dart';
 import '../../../data/repositories/timetable_repository.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../data/services/notification_service.dart';
+import '../../notices/notice_push_open.dart';
 import '../../../widgets/staff/section_drawers.dart';
 import '../../../widgets/staff/staff_drawer.dart';
 import '../../public/public_post_widgets.dart';
@@ -59,7 +60,7 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
     _foregroundMessages =
         _notificationService.onForegroundMessage.listen(_showPushAlert);
     _openedMessages = _notificationService.onMessageOpenedApp.listen(
-      (_) => _openNotices(),
+      _openNotices,
     );
     unawaited(_openInitialNotification());
   }

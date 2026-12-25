@@ -20,7 +20,9 @@ enum NoticeKind {
   admissionApplication('admission_application', 'Admission application'),
   studentClaim('student_claim', 'Student account'),
   stockAlert('stock_alert', 'Drug stock'),
-  marksReturned('marks_returned', 'Marks sent back');
+  marksReturned('marks_returned', 'Marks sent back'),
+  disciplineReportFiled('discipline_report_filed', 'Discipline report'),
+  suggestionReceived('suggestion_received', 'Suggestion box');
 
   final String wire;
   final String label;
@@ -53,6 +55,9 @@ class Notice {
   /// Null until the recipient has read it.
   final DateTime? readAt;
 
+  /// Null unless the recipient filed it away; archived notices leave the inbox.
+  final DateTime? archivedAt;
+
   /// What the notice is about, so a screen can link to it later.
   final ({String type, String id})? ref;
 
@@ -66,10 +71,13 @@ class Notice {
     required this.createdAt,
     this.sensitive = false,
     this.readAt,
+    this.archivedAt,
     this.ref,
   });
 
   bool get isRead => readAt != null;
+
+  bool get isArchived => archivedAt != null;
 
   String get kindLabel => NoticeKind.labelFor(kind);
 
@@ -86,6 +94,7 @@ class Notice {
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       sensitive: data['sensitive'] == true,
       readAt: (data['readAt'] as Timestamp?)?.toDate(),
+      archivedAt: (data['archivedAt'] as Timestamp?)?.toDate(),
       ref: ref is Map && ref['type'] is String && ref['id'] is String
           ? (type: ref['type'] as String, id: ref['id'] as String)
           : null,

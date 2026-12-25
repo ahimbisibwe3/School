@@ -30,7 +30,7 @@ extension _ReportDialogStateRun on _ReportDialogState {
     final student = _student;
     if (student == null || !_form.currentState!.validate()) return;
     await _run(() async {
-      await widget.repository.submit(
+      final id = await widget.repository.submit(
         admissionNumber: student.admissionNumber,
         studentName: student.name,
         date: _date.text,
@@ -39,6 +39,8 @@ extension _ReportDialogStateRun on _ReportDialogState {
         name: widget.name,
         role: widget.role,
       );
+      // Best effort: the report is saved whether or not the alert goes out.
+      unawaited(announceApproval('discipline_report', id));
       if (mounted) Navigator.pop(context, true);
     });
   }

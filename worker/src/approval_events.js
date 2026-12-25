@@ -38,6 +38,20 @@ export async function approvalEvent(request, env, tools) {
         ref: { type: 'staff_application', id },
       });
     }
+  } else if (event === 'discipline_report') {
+    const report = await tools.read(env, `discipline_reports/${id}`);
+    if (report?.reportedBy !== uid || report.state !== 'pending') throw nothing();
+    const who = report.reportedByName || 'Staff member';
+    for (const person of await activeStaff(env, tools, ['registrar'])) {
+      if (person.id === uid) continue;
+      await tell(`report_${id}_${person.id}`, {
+        toUid: person.id, kind: 'discipline_report_filed',
+        title: 'New discipline report',
+        body: `${who} reported ${report.studentName || 'a student'}.`,
+        sensitive: true, fromUid: uid, fromName: who,
+        ref: { type: 'discipline_report', id },
+      });
+    }
   } else if (event === 'requested' || event === 'decided') {
     const action = await tools.read(env, `pending_actions/${id}`);
     if (!action || !SENIORS.includes(action.senior)) throw nothing();
