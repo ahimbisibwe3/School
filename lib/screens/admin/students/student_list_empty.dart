@@ -9,7 +9,7 @@ extension _StudentListEmpty on _AdminStudentsScreenState {
         children: [
           const ListTile(title: Text('No registered student matches.')),
           ListTile(
-            leading: const Icon(Icons.badge),
+            leading: const AppIcon(AppIcons.identificationCard),
             title: Text('Bio data for payment code $code'),
             subtitle: const Text(
               'For a student with no admission number yet',

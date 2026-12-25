@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/money.dart';
 import '../../../data/models/student_fee.dart';
@@ -49,7 +50,7 @@ class _ResultAccessScreenState extends State<ResultAccessScreen> {
             child: TextField(
               decoration: const InputDecoration(
                 labelText: 'Search name or admission number',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
               ),
               onChanged: (value) => setState(() => _search = value),
             ),

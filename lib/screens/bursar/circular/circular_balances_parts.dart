@@ -28,7 +28,7 @@ extension _CircularBalancesParts on _CircularBalancesScreenState {
               TextField(
                 decoration: const InputDecoration(
                   labelText: 'Search name or payment code',
-                  prefixIcon: Icon(Icons.search),
+                  prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),

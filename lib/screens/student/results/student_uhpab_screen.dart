@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/uhpab.dart';
@@ -87,7 +88,7 @@ class _StudentUhpabScreenState extends State<StudentUhpabScreen> {
               for (final document in results.documents)
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.description),
+                    leading: const AppIcon(AppIcons.pageFacingUp),
                     title: Text(document.title),
                     trailing: const Icon(Icons.download),
                     onTap: () =>

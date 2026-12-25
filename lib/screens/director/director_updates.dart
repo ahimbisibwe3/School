@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/models/director_report.dart';
@@ -56,7 +57,7 @@ class _DirectorUpdatesState extends State<DirectorUpdates> {
                   for (final g in groups)
                     Card(
                       child: ListTile(
-                        leading: const Icon(Icons.description_outlined),
+                        leading: const AppIcon(AppIcons.pageFacingUp),
                         title: Text(g.first.title),
                         subtitle: Text(
                           '${g.first.period} \u00b7 version ${g.first.version}',

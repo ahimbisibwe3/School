@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../data/models/semester_end.dart';
 
@@ -59,7 +60,7 @@ class PairRow extends StatelessWidget {
                 suffixIcon: secondIsDate && enabled
                     ? IconButton(
                         tooltip: 'Pick a date',
-                        icon: const Icon(Icons.event),
+                        icon: const AppIcon(AppIcons.spiralCalendar),
                         onPressed: () => _pickDate(context),
                       )
                     : null,

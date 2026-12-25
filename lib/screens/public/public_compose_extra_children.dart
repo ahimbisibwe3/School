@@ -8,7 +8,7 @@ extension _PublicComposeExtraChildren on _PublicComposeScreenState {
       const SizedBox(height: 12),
       OutlinedButton.icon(
         onPressed: _submitting ? null : _pickFiles,
-        icon: const Icon(Icons.attach_file),
+        icon: const AppIcon(AppIcons.paperclip),
         label: const Text('Add pictures or documents'),
       ),
       for (final f in _files)
@@ -20,7 +20,7 @@ extension _PublicComposeExtraChildren on _PublicComposeScreenState {
                   height: 48,
                   fit: BoxFit.cover,
                   cacheWidth: 144)
-              : const Icon(Icons.description),
+              : const AppIcon(AppIcons.pageFacingUp),
           title: Text(f.name,
               maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: IconButton(

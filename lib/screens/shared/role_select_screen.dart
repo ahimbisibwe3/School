@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/app_routes.dart';
@@ -68,7 +69,7 @@ class RoleSelectScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   onPressed: () => context.push(AppRoutes.publicHome),
-                  icon: const Icon(Icons.public),
+                  icon: const AppIcon(AppIcons.globeShowingEuropeAfrica),
                   label: Text(
                     'Public',
                     style: AppTypography.button(context).copyWith(
@@ -88,7 +89,7 @@ class RoleSelectScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   onPressed: () => context.push(AppRoutes.publicApply),
-                  icon: const Icon(Icons.school),
+                  icon: const AppIcon(AppIcons.graduationCap),
                   label: Text(
                     'Admission',
                     style: AppTypography.button(context).copyWith(

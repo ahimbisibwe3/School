@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/constants/position_suggestions.dart';
 import '../../../widgets/common/auth_scaffold.dart';
 
@@ -61,7 +62,7 @@ class _PositionPickerState extends State<PositionPicker> {
           controller: _search,
           decoration: const InputDecoration(
             labelText: 'Search positions',
-            prefixIcon: Icon(Icons.search),
+            prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
           ),
           onChanged: (_) => setState(() {}),
         ),

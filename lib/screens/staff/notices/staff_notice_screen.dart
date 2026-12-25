@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/constants/upload_rules.dart';
@@ -249,7 +250,7 @@ class _StaffNoticeScreenState extends State<StaffNoticeScreen> {
                 if (_withFile) ...[
                   OutlinedButton.icon(
                     onPressed: _busy ? null : _pickFile,
-                    icon: const Icon(Icons.attach_file),
+                    icon: const AppIcon(AppIcons.paperclip),
                     label: Text(_file?.name ?? 'Choose a picture or document'),
                   ),
                   TextField(
@@ -356,7 +357,7 @@ class _StaffNoticeScreenState extends State<StaffNoticeScreen> {
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               labelText: 'Search a name',
-              prefixIcon: Icon(Icons.search),
+              prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
             ),
           ),
           for (final t in matches)

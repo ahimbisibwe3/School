@@ -6,7 +6,7 @@ extension _PaymentDialogDate on _PaymentDialogState {
         contentPadding: EdgeInsets.zero,
         title: const Text('Date and time paid'),
         subtitle: Text(DateFormat('d MMM yyyy, HH:mm').format(_paidAt)),
-        trailing: const Icon(Icons.edit_calendar),
+        trailing: const AppIcon(AppIcons.spiralCalendar),
         onTap: _pickPaidAt,
       );
 

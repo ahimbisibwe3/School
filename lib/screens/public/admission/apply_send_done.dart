@@ -4,7 +4,7 @@ extension _ApplySendDone on _ApplyScreenState {
   Widget _done() => ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const Icon(Icons.check_circle, size: 56, color: AppColors.success),
+          const AppIcon(AppIcons.checkMarkButton, size: 56, color: AppColors.success),
           const SizedBox(height: 12),
           const Text('Application submitted', textAlign: TextAlign.center),
           const SizedBox(height: 12),
@@ -33,7 +33,7 @@ extension _ApplySendDone on _ApplyScreenState {
           OutlinedButton.icon(
             onPressed: () =>
                 openToPrint(context, 'Application $_reference.pdf', _pdf()),
-            icon: const Icon(Icons.print),
+            icon: const AppIcon(AppIcons.print),
             label: const Text('Open to print'),
           ),
           const Text(

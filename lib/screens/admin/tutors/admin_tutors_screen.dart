@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/staff_access.dart';
 import '../../../widgets/staff/section_drawers.dart';
@@ -34,7 +35,7 @@ class _AdminTutorsScreenState extends State<AdminTutorsScreen> {
         actions: [
           if (access.canAssignTutors)
             IconButton(
-              icon: const Icon(Icons.fact_check_outlined),
+              icon: const AppIcon(AppIcons.checkBoxWithCheck),
               tooltip: 'Departed tutors',
               onPressed: () =>
                   context.push(AppRoutes.registrarDepartedTutors),

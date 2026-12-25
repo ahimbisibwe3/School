@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/academic_structure.dart';

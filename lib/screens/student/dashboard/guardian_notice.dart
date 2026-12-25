@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 /// Shown at the top of a parent or guardian's view, so it feels like a
 /// parent looking at their child's school data, not the student's own page.
@@ -17,7 +18,7 @@ class GuardianNotice extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.shield_outlined, color: scheme.onSecondaryContainer),
+            AppIcon(AppIcons.shield, color: scheme.onSecondaryContainer),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

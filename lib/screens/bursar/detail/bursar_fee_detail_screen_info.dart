@@ -9,7 +9,7 @@ extension _FeeDetailInfo on _BursarFeeDetailScreenState {
         if (fee == null) return const SizedBox.shrink();
         final hasAdmissionNumber = fee.admissionNumber.isNotEmpty;
         return IconButton(
-          icon: const Icon(Icons.badge_outlined),
+          icon: const AppIcon(AppIcons.identificationCard),
           tooltip: 'Personal info',
           onPressed: () => context.push(
             AppRoutes.registrarStudentBio,

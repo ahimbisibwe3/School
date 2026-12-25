@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
@@ -24,7 +25,7 @@ class _PlacementTileState extends State<PlacementTile> {
       builder: (context, snapshot) {
         if (snapshot.data?.isEmpty ?? true) return const SizedBox.shrink();
         return ListTile(
-          leading: const Icon(Icons.local_hospital, color: AppColors.primary),
+          leading: const AppIcon(AppIcons.hospital, color: AppColors.primary),
           title: const Text('My clinical placements'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(AppRoutes.studentPlacements),

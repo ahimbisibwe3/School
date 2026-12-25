@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -30,12 +31,12 @@ class StudentAccountSection extends StatelessWidget {
     children: [
       FilledButton.icon(
         onPressed: () => _issueCode(context),
-        icon: const Icon(Icons.vpn_key_outlined),
+        icon: const AppIcon(AppIcons.key),
         label: const Text('Activation code'),
       ),
       OutlinedButton.icon(
         onPressed: () => _block(context),
-        icon: const Icon(Icons.block),
+        icon: const AppIcon(AppIcons.prohibited),
         label: const Text('Block account'),
       ),
       OutlinedButton.icon(

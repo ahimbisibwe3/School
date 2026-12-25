@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
@@ -70,8 +71,7 @@ class _DirectorHomeScreenState extends State<DirectorHomeScreen> {
               child: Image.asset(
                 'assets/icons/app_icon.png',
                 height: 120,
-                errorBuilder: (_, __, ___) => const Icon(
-                  Icons.local_hospital,
+                errorBuilder: (_, __, ___) => const AppIcon(AppIcons.hospital,
                   size: 96,
                   color: AppColors.primary,
                 ),

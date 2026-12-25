@@ -8,7 +8,7 @@ extension _BursarFeeParts on _BursarDashboardScreenState {
       child: TextField(
         decoration: const InputDecoration(
           labelText: 'Search name, admission number or payment code',
-          prefixIcon: Icon(Icons.search),
+          prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
         ),
         onChanged: (value) => setState(() => _search = value),
       ),

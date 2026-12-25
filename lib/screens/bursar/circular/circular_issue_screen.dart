@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/circular_issue_pdf.dart';
@@ -136,7 +137,7 @@ class _CircularIssueScreenState extends State<CircularIssueScreen> {
               TextField(
                 decoration: const InputDecoration(
                   labelText: 'Search name or payment code',
-                  prefixIcon: Icon(Icons.search),
+                  prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),

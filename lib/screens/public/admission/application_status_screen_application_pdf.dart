@@ -60,7 +60,7 @@ extension _ApplicationStatusScreenStateApplicationPdf on _ApplicationStatusScree
           final pdf = await _pdfWithPhoto(state);
           if (pdf != null && mounted) await openToPrint(context, name, pdf);
         },
-        icon: const Icon(Icons.print),
+        icon: const AppIcon(AppIcons.print),
         label: const Text('Open to print'),
       ),
     ];

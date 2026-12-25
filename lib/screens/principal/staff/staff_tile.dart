@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/constants/user_role.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/staff_account.dart';
@@ -48,7 +49,7 @@ class StaffTile extends StatelessWidget {
       isThreeLine: true,
       leading: staff.isActive
           ? ProfileAvatar(uid: staff.id, name: staff.name)
-          : const Icon(Icons.block, color: AppColors.error),
+          : const AppIcon(AppIcons.prohibited, color: AppColors.error),
       trailing: busy
           ? const SizedBox(
               width: 24,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../core/utils/class_catalogue.dart';
 import '../../../data/models/subject.dart';
@@ -82,7 +83,7 @@ class ClassSubjectTile extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
-            leading: const Icon(Icons.person_outline),
+            leading: const AppIcon(AppIcons.businessman),
             title: Text(_name(a)),
             subtitle: Text(
               a.coversWholeSubject ? 'Whole subject' : a.topics.join(', '),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 
 import '../../data/models/topic_progress.dart';
 
@@ -31,7 +32,7 @@ class ProgressRow extends StatelessWidget {
       trailing: onEdit == null
           ? null
           : IconButton(
-              icon: const Icon(Icons.edit),
+              icon: const AppIcon(AppIcons.pencil),
               tooltip: 'Mark progress',
               onPressed: onEdit,
             ),

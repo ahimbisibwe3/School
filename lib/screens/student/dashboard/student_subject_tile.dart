@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -17,7 +18,7 @@ class SubjectTile extends StatelessWidget {
         subject.programType.name;
 
     return ListTile(
-      leading: const Icon(Icons.book_outlined, color: AppColors.primary),
+      leading: const AppIcon(AppIcons.openBook, color: AppColors.primary),
       title: Text(subject.name, style: AppTypography.body(context)),
       subtitle: Text(
         '$trackLabel · Year ${subject.year}, Sem ${subject.semester}',

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
@@ -25,7 +26,7 @@ class _DisciplineTileState extends State<DisciplineTile> {
         final count = snapshot.data?.length ?? 0;
         if (count == 0) return const SizedBox.shrink();
         return ListTile(
-          leading: const Icon(Icons.gavel, color: AppColors.primary),
+          leading: const AppIcon(AppIcons.balanceScale, color: AppColors.primary),
           title: Text('My disciplinary cases ($count)'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(AppRoutes.studentDiscipline),

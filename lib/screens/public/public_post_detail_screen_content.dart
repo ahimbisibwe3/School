@@ -26,7 +26,7 @@ extension _PostDetailContent on _PublicPostDetailScreenState {
             const SizedBox(height: 14),
             Row(
               children: [
-                const Icon(Icons.event,
+                const AppIcon(AppIcons.spiralCalendar,
                     size: 20, color: AppColors.primary),
                 const SizedBox(width: 8),
                 Text(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/utils/fee_slip_pdf.dart';
 import '../../../core/utils/fee_slips.dart';
 import '../../../core/utils/save_file.dart';
@@ -40,7 +41,7 @@ class FeeSlipButtons extends StatelessWidget {
       spacing: 8,
       children: [
         OutlinedButton.icon(
-          icon: const Icon(Icons.picture_as_pdf),
+          icon: const AppIcon(AppIcons.pageFacingUp),
           label: const Text('Statement'),
           onPressed: () => _saveSlip(context, 'statement-${_base(view)}.pdf',
               (bio) => statementLines(view, bio, now)),

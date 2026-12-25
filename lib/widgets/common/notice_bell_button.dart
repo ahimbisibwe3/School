@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'app_icon.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/app_routes.dart';
 import '../../data/models/notice.dart';
@@ -28,7 +29,7 @@ class _NoticeBellButtonState extends State<NoticeBellButton> {
           icon: Badge(
             isLabelVisible: unread > 0,
             label: Text('$unread'),
-            child: const Icon(Icons.notifications_outlined),
+            child: const AppIcon(AppIcons.bell),
           ),
           onPressed: () => context.push(AppRoutes.notices),
         );

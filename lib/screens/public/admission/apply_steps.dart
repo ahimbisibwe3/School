@@ -59,7 +59,7 @@ extension _ApplyFirstSteps on _ApplyScreenState {
                 setState(() => _form.photo = photo);
               }
             },
-            icon: const Icon(Icons.photo_camera),
+            icon: const AppIcon(AppIcons.camera),
             label: Text(_form.photo == null ? 'Add photo' : 'Change photo'),
           ),
         ),
@@ -76,7 +76,7 @@ extension _ApplyFirstSteps on _ApplyScreenState {
         const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: _pickBirthDate,
-          icon: const Icon(Icons.cake),
+          icon: const AppIcon(AppIcons.birthdayCake),
           label: Text(_form.dateOfBirth == null
               ? 'Date of birth'
               : 'Date of birth: ${isoDate(_form.dateOfBirth!)}'),

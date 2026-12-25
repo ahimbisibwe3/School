@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 import 'package:intl/intl.dart';
 import '../../data/models/discipline_case.dart';
 
@@ -35,7 +36,7 @@ class CaseCard extends StatelessWidget {
                   : 'Hidden from the student',
           ].join('\n'),
         ),
-        trailing: onTap == null ? null : const Icon(Icons.edit),
+        trailing: onTap == null ? null : const AppIcon(AppIcons.pencil),
       ),
     );
   }

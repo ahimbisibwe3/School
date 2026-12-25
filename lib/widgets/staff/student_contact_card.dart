@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 import '../../data/models/office_alert.dart';
 import '../../data/models/student_contact.dart';
 import '../../data/repositories/student_contact_repository.dart';
@@ -59,7 +60,7 @@ class _StudentContactCardState extends State<StudentContactCard> {
                         name: widget.name,
                         office: widget.office!,
                       ),
-                      icon: const Icon(Icons.edit),
+                      icon: const AppIcon(AppIcons.pencil),
                       label: const Text('Edit'),
                     ),
                   ),

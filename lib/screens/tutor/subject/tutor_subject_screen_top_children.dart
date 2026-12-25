@@ -6,7 +6,7 @@ extension _TutorSubjectTopChildren on _TutorSubjectScreenState {
   List<Widget> _appBarActions(BuildContext context, Subject subject) {
     return [
       IconButton(
-        icon: const Icon(Icons.forum),
+        icon: const AppIcon(AppIcons.comments),
         tooltip: 'Student questions',
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute<void>(

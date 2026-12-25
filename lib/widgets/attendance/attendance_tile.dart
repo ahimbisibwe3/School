@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
@@ -26,7 +27,7 @@ class _AttendanceTileState extends State<AttendanceTile> {
         if (items.isEmpty) return const SizedBox.shrink();
         final low = items.where((a) => a.isLow).length;
         return ListTile(
-          leading: const Icon(Icons.event_available, color: AppColors.primary),
+          leading: const AppIcon(AppIcons.spiralCalendar, color: AppColors.primary),
           title: const Text('My attendance'),
           subtitle: low == 0
               ? null

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/user_role.dart';
@@ -53,7 +54,7 @@ class _ApplicationPaymentsScreenState extends State<ApplicationPaymentsScreen> {
         actions: [
           if (isBursar)
             IconButton(
-              icon: const Icon(Icons.phone_android),
+              icon: const AppIcon(AppIcons.mobilePhone),
               tooltip: 'Numbers to pay to',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const PayToScreen()),
@@ -88,7 +89,7 @@ class _ApplicationPaymentsScreenState extends State<ApplicationPaymentsScreen> {
               children: [
                 TextField(
                   decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
                     labelText: 'Name, reference or transaction ID',
                   ),
                   onChanged: (value) => setState(() => _query = value),

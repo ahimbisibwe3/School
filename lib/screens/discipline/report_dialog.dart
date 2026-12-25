@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/errors/app_failure.dart';
@@ -85,7 +86,7 @@ class _ReportDialogState extends State<ReportDialog> {
               decoration: InputDecoration(
                 labelText: 'Admission number',
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.search),
+                  icon: const AppIcon(AppIcons.magnifyingGlassTiltedLeft),
                   tooltip: 'Find student',
                   onPressed: _busy ? null : _find,
                 ),
@@ -97,7 +98,7 @@ class _ReportDialogState extends State<ReportDialog> {
             if (student != null) ...[
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.person),
+                leading: const AppIcon(AppIcons.businessman),
                 title: Text(student.name),
               ),
               DateField(controller: _date, label: 'Date'),

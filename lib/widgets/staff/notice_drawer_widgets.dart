@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/router/app_routes.dart';
 import '../../data/models/notice.dart';
@@ -60,7 +61,7 @@ class _NoticesDrawerTileState extends State<NoticesDrawerTile> {
       builder: (context, snapshot) {
         final unread = _unread(snapshot.data);
         return ListTile(
-          leading: const Icon(Icons.notifications_outlined),
+          leading: const AppIcon(AppIcons.bell),
           title: const Text('Notices'),
           trailing: unread > 0 ? Badge(label: Text('$unread')) : null,
           onTap: () => widget.onAct(() => context.push(AppRoutes.notices)),

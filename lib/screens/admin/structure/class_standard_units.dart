@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/constants/course_catalogue.dart';
@@ -87,7 +88,7 @@ class _ClassStandardUnitsState extends State<ClassStandardUnits> {
                     }),
             title: Text(_renamed[unit.code] ?? unit.subjectName),
             secondary: IconButton(
-              icon: const Icon(Icons.edit),
+              icon: const AppIcon(AppIcons.pencil),
               tooltip: 'Change before adding',
               onPressed: _adding
                   ? null

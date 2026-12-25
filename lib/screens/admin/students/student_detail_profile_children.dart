@@ -54,7 +54,7 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
           onPressed: _editSetAndHtin,
-          icon: const Icon(Icons.edit),
+          icon: const AppIcon(AppIcons.pencil),
           label: const Text('Edit set and HTIN'),
         ),
       ),
@@ -90,7 +90,7 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
         _row('Secondary school', bio['secondarySchool'] ?? ''),
         OutlinedButton.icon(
           onPressed: _editBio,
-          icon: const Icon(Icons.edit),
+          icon: const AppIcon(AppIcons.pencil),
           label: const Text('Edit bio data'),
         ),
       ],

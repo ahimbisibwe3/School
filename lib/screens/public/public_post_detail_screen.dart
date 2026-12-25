@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/user_role.dart';
@@ -67,7 +68,7 @@ class _PublicPostDetailScreenState extends State<PublicPostDetailScreen> {
           else ...[
             if (post.wasEdited && (isOwner || isLogReader))
               IconButton(
-                icon: const Icon(Icons.history),
+                icon: const AppIcon(AppIcons.overtime),
                 tooltip: 'Earlier versions',
                 onPressed: () => context.push(
                   AppRoutes.publicHistory,
@@ -76,7 +77,7 @@ class _PublicPostDetailScreenState extends State<PublicPostDetailScreen> {
               ),
             if (isOwner && live)
               IconButton(
-                icon: const Icon(Icons.edit),
+                icon: const AppIcon(AppIcons.pencil),
                 tooltip: 'Edit post',
                 onPressed: _edit,
               ),
@@ -94,7 +95,7 @@ class _PublicPostDetailScreenState extends State<PublicPostDetailScreen> {
               ),
             if (canRemove)
               IconButton(
-                icon: const Icon(Icons.block),
+                icon: const AppIcon(AppIcons.prohibited),
                 tooltip: 'Remove post',
                 onPressed: () => _remove(auth.staffAccount!.name),
               ),

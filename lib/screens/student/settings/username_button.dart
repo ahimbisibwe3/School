@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../data/services/student_account_api.dart';
 import 'username_dialog.dart';
@@ -49,7 +50,7 @@ class _UsernameButtonState extends State<UsernameButton> {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
-      icon: const Icon(Icons.person_outline, size: 18),
+      icon: const AppIcon(AppIcons.businessman, size: 18),
       label: Text(_current.isEmpty ? 'Set username' : 'Edit username'),
       onPressed: _open,
     );

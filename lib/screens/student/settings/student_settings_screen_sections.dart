@@ -26,7 +26,7 @@ extension _SettingsSections on StudentSettingsScreen {
               const UsernameButton(),
               const SizedBox(height: 8),
               OutlinedButton.icon(
-                icon: const Icon(Icons.badge_outlined, size: 18),
+                icon: const AppIcon(AppIcons.identificationCard, size: 18),
                 label: const Text('Login details and emails'),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -69,7 +70,7 @@ class _PostAttachmentsState extends State<PostAttachments> {
         for (final name in post.documents)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.description),
+            leading: const AppIcon(AppIcons.pageFacingUp),
             // Without the upload number in front.
             title: Text(name.replaceFirst(RegExp(r'^\d+_'), '')),
             trailing: _opening == name

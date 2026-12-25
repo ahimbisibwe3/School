@@ -29,7 +29,7 @@ extension _StaffHomeUnfinishedChildren on _StaffHomeScreenState {
               if (data.pendingPosts > 0)
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.fact_check,
+                    leading: const AppIcon(AppIcons.checkBoxWithCheck,
                         color: AppColors.primary),
                     title: Text(
                       data.pendingPosts == 1

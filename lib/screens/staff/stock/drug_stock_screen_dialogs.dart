@@ -42,7 +42,7 @@ extension _DrugStockDialogs on _DrugStockScreenState {
               onTap: () => Navigator.pop(sheet, 'in'),
             ),
             ListTile(
-              leading: const Icon(Icons.edit_outlined),
+              leading: const AppIcon(AppIcons.pencil),
               title: const Text('Change name, re-order level or expiry'),
               onTap: () => Navigator.pop(sheet, 'edit'),
             ),

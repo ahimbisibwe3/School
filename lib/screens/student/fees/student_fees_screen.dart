@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/fee_view.dart';
@@ -77,7 +78,7 @@ class _StudentFeesScreenState extends State<StudentFeesScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.description_outlined),
+              leading: const AppIcon(AppIcons.pageFacingUp),
               title: const Text('Semester circular'),
               enabled: !_busy,
               onTap: () {

@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/utils/staff_access.dart';
 import '../../data/services/student_name_guard.dart';
@@ -82,7 +83,7 @@ class _PublicEditScreenState extends State<PublicEditScreen> {
             if (_category == PublicCategory.event)
               OutlinedButton.icon(
                 onPressed: _busy ? null : _pickDate,
-                icon: const Icon(Icons.event),
+                icon: const AppIcon(AppIcons.spiralCalendar),
                 label: Text(_eventDate == null
                     ? 'Pick the event date'
                     : 'Event date: ${formatPostDate(_eventDate)}'),

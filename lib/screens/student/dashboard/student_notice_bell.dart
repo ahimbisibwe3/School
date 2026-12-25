@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/utils/save_file.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -118,7 +119,7 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
                   children: [
                     for (final n in _ordered)
                       ListTile(
-                        leading: _isUpcoming(n) ? const Icon(Icons.event) : null,
+                        leading: _isUpcoming(n) ? const AppIcon(AppIcons.spiralCalendar) : null,
                         title: Text('${n['title']}'),
                         subtitle: Text(
                             '${n['eventDate'] == null ? '' : 'Date: ${n['eventDate']}\n'}'
@@ -127,7 +128,7 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
                             ? null
                             : IconButton(
                                 tooltip: 'Open ${n['fileName']}',
-                                icon: const Icon(Icons.attach_file),
+                                icon: const AppIcon(AppIcons.paperclip),
                                 onPressed: () => _openFile(n),
                               ),
                       ),
@@ -147,7 +148,7 @@ class _StudentNoticeBellState extends State<StudentNoticeBell>
       icon: Badge(
         isLabelVisible: unread > 0,
         label: Text('$unread'),
-        child: const Icon(Icons.notifications_outlined),
+        child: const AppIcon(AppIcons.bell),
       ),
     );
   }

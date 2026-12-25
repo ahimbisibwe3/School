@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 
 /// The one search box for finding a student by any credential. It filters as
 /// the person types; the clear button empties it.
@@ -35,7 +36,7 @@ class _StudentSearchBarState extends State<StudentSearchBar> {
         decoration: InputDecoration(
           labelText: 'Search any detail',
           hintText: 'Name, number, code, parent, phone, set…',
-          prefixIcon: const Icon(Icons.search),
+          prefixIcon: const AppIcon(AppIcons.magnifyingGlassTiltedLeft),
           suffixIcon: _controller.text.isEmpty
               ? null
               : IconButton(

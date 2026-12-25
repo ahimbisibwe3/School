@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/suggestion.dart';
@@ -48,7 +49,7 @@ class _SuggestionBoxScreenState extends State<SuggestionBoxScreen> {
         appBar: AppBar(title: const Text('Suggestion box')),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _write,
-          icon: const Icon(Icons.edit_outlined),
+          icon: const AppIcon(AppIcons.pencil),
           label: const Text('Write'),
         ),
         body: FutureBuilder<List<Suggestion>>(

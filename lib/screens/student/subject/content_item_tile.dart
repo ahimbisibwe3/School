@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/file_size_formatter.dart';
@@ -61,7 +62,7 @@ class ContentItemTile extends StatelessWidget {
         children: [
           if (onAsk != null)
             IconButton(
-              icon: const Icon(Icons.help_outline, size: 20),
+              icon: const AppIcon(AppIcons.faq, size: 20),
               tooltip: 'Ask a question',
               onPressed: onAsk,
             ),

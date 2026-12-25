@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/errors/app_failure.dart';
@@ -102,7 +103,7 @@ class _StudentLoginDetailsScreenState extends State<StudentLoginDetailsScreen> {
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: student == null ? null : _savePdf,
-              icon: const Icon(Icons.picture_as_pdf_outlined),
+              icon: const AppIcon(AppIcons.pageFacingUp),
               label: const Text('Save as PDF'),
             ),
           ],

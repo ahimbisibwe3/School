@@ -72,7 +72,7 @@ extension _PublicComposeFormChildren on _PublicComposeScreenState {
         const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: _submitting ? null : _pickDate,
-          icon: const Icon(Icons.event),
+          icon: const AppIcon(AppIcons.spiralCalendar),
           label: Text(_eventDate == null
               ? 'Pick the event date'
               : 'Event date: ${formatPostDate(_eventDate)}'),

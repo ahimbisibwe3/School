@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/user_role.dart';
@@ -52,7 +53,7 @@ class _PublicHomeScreenState extends State<PublicHomeScreen> {
           title: const Text('CONFIGSCH Public Space'),
           actions: [
             IconButton(
-              icon: const Icon(Icons.bar_chart),
+              icon: const AppIcon(AppIcons.barChart),
               tooltip: 'UHPAB results',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -62,13 +63,13 @@ class _PublicHomeScreenState extends State<PublicHomeScreen> {
             ),
             if (canReadLog)
               IconButton(
-                icon: const Icon(Icons.history),
+                icon: const AppIcon(AppIcons.overtime),
                 tooltip: 'Post log',
                 onPressed: _openLog,
               ),
             if (canReview)
               IconButton(
-                icon: const Icon(Icons.fact_check),
+                icon: const AppIcon(AppIcons.checkBoxWithCheck),
                 tooltip: 'Review tutor posts',
                 onPressed: _review,
               ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 import 'package:intl/intl.dart';
 
 /// A date chosen from a calendar, held in [controller] as YYYY-MM-DD.
@@ -66,7 +67,7 @@ class DateField extends StatelessWidget {
             (v ?? '').isEmpty ? 'Choose the date' : checker?.call(v!),
         decoration: InputDecoration(
           labelText: label,
-          suffixIcon: const Icon(Icons.calendar_today),
+          suffixIcon: const AppIcon(AppIcons.spiralCalendar),
         ),
       );
 }

@@ -1,6 +1,7 @@
 import 'notice_destination.dart';
 import 'student_notice_compose_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -59,7 +60,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                   (role == UserRole.director || role == UserRole.principal))
                 IconButton(
                   tooltip: 'Notice to students',
-                  icon: const Icon(Icons.campaign_outlined),
+                  icon: const AppIcon(AppIcons.advertising),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const StudentNoticeComposeScreen(),

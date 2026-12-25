@@ -44,7 +44,7 @@ extension _ApplyLaterSteps on _ApplyScreenState {
         _heading('Result slips and certificates (3 MB each, 6 MB in total)'),
         for (final document in _form.documents)
           ListTile(
-            leading: const Icon(Icons.description),
+            leading: const AppIcon(AppIcons.pageFacingUp),
             title: Text(document.name),
             trailing: IconButton(
               icon: const Icon(Icons.delete),
@@ -55,7 +55,7 @@ extension _ApplyLaterSteps on _ApplyScreenState {
           ),
         OutlinedButton.icon(
           onPressed: _pickDocument,
-          icon: const Icon(Icons.attach_file),
+          icon: const AppIcon(AppIcons.paperclip),
           label: const Text('Attach a photo or PDF'),
         ),
       ];

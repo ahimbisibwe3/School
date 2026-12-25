@@ -9,8 +9,7 @@ extension _InactiveBody on StudentAccountInactiveScreen {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.block,
+              AppIcon(AppIcons.prohibited,
                 size: 56,
                 color: Colors.grey.shade600,
               ),

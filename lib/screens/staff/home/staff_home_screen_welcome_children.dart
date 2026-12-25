@@ -7,8 +7,7 @@ extension _StaffHomeWelcomeChildren on _StaffHomeScreenState {
         child: Image.asset(
           'assets/icons/app_icon.png',
           height: 120,
-          errorBuilder: (_, __, ___) => const Icon(
-            Icons.local_hospital,
+          errorBuilder: (_, __, ___) => const AppIcon(AppIcons.hospital,
             size: 96,
             color: AppColors.primary,
           ),

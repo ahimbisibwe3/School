@@ -36,7 +36,7 @@ extension _StudentDetailStudyChildren on _StudentDetailScreenState {
     if (StaffAccess.of(context).isRegistrarDuty)
       OutlinedButton.icon(
         onPressed: () => _openResults(context),
-        icon: const Icon(Icons.fact_check),
+        icon: const AppIcon(AppIcons.checkBoxWithCheck),
         label: const Text('Enter results'),
       ),
     // The Registrar and his assistants prepare documents.
@@ -47,7 +47,7 @@ extension _StudentDetailStudyChildren on _StudentDetailScreenState {
           AppRoutes.registrarDocuments,
           extra: _student,
         ),
-        icon: const Icon(Icons.picture_as_pdf),
+        icon: const AppIcon(AppIcons.pageFacingUp),
         label: const Text('Result slip or transcript'),
       ),
     ],
@@ -93,7 +93,7 @@ extension _StudentDetailStudyChildren on _StudentDetailScreenState {
           for (final d in docs)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.description),
+              leading: const AppIcon(AppIcons.pageFacingUp),
               title: Text('${d['title']}'),
               subtitle: Text('${d['fileName']}'
                   '${'${d['fromName'] ?? ''}'.isEmpty ? '' : ' · ${d['fromName']}'}'),

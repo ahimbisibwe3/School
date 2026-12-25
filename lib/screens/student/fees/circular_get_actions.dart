@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/circular_view_pdf.dart';
 import '../../../core/utils/save_file.dart';
@@ -73,7 +74,7 @@ class _CircularGetActionsState extends State<CircularGetActions> {
           ),
           OutlinedButton.icon(
             onPressed: _busy ? null : () => _run(true),
-            icon: const Icon(Icons.print),
+            icon: const AppIcon(AppIcons.print),
             label: const Text('Print'),
           ),
         ],

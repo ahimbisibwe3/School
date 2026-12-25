@@ -24,7 +24,7 @@ extension _StudentDetailRecordChildren on _StudentDetailScreenState {
         AppRoutes.registrarUhpab,
         extra: _student,
       ),
-      icon: const Icon(Icons.workspace_premium),
+      icon: const AppIcon(AppIcons.sportsMedal),
       label: const Text('Open UHPAB results'),
     ),
     OutlinedButton.icon(
@@ -32,7 +32,7 @@ extension _StudentDetailRecordChildren on _StudentDetailScreenState {
         AppRoutes.registrarUhpabSittings,
         extra: _student,
       ),
-      icon: const Icon(Icons.fact_check),
+      icon: const AppIcon(AppIcons.checkBoxWithCheck),
       label: const Text('Open UHPAB sittings and registration'),
     ),
     ];
@@ -46,7 +46,7 @@ extension _StudentDetailRecordChildren on _StudentDetailScreenState {
         AppRoutes.registrarStudentHistory,
         extra: _student,
       ),
-      icon: const Icon(Icons.history),
+      icon: const AppIcon(AppIcons.overtime),
       label: const Text('Open movement history'),
     ),
     ];
@@ -60,7 +60,7 @@ extension _StudentDetailRecordChildren on _StudentDetailScreenState {
         AppRoutes.registrarPlacements,
         extra: _student,
       ),
-      icon: const Icon(Icons.local_hospital),
+      icon: const AppIcon(AppIcons.hospital),
       label: const Text('Open clinical placements'),
     ),
     ];
@@ -74,7 +74,7 @@ extension _StudentDetailRecordChildren on _StudentDetailScreenState {
         AppRoutes.registrarDiscipline,
         extra: _student,
       ),
-      icon: const Icon(Icons.gavel),
+      icon: const AppIcon(AppIcons.balanceScale),
       label: const Text('Open disciplinary cases'),
     ),
     ];

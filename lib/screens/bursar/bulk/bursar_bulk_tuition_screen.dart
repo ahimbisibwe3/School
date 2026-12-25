@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/money.dart';
@@ -111,7 +112,7 @@ class _BursarBulkTuitionScreenState extends State<BursarBulkTuitionScreen> {
                     _note = null;
                     _error = null;
                   }),
-                  icon: const Icon(Icons.edit),
+                  icon: const AppIcon(AppIcons.pencil),
                   label: const Text('Edit'),
                 ),
                 const SizedBox(height: 12),

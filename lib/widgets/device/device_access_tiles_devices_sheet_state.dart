@@ -87,7 +87,7 @@ class _DevicesSheetState extends State<_DevicesSheet> {
                   const ListTile(title: Text('No devices are remembered yet.')),
                 for (final device in devices)
                   ListTile(
-                    leading: const Icon(Icons.smartphone),
+                    leading: const AppIcon(AppIcons.mobilePhone),
                     title: Text(device.current ? '${device.name} (this device)' : device.name),
                     subtitle: Text('Added ${_when(device.createdAt)}'),
                     trailing: IconButton(

@@ -18,12 +18,12 @@ extension _StudentDashboardTopChildren on _StudentDashboardScreenState {
         student: student,
       ),
       IconButton(
-        icon: const Icon(Icons.calendar_month),
+        icon: const AppIcon(AppIcons.spiralCalendar),
         tooltip: 'Timetables',
         onPressed: () => context.push(AppRoutes.studentTimetables),
       ),
       IconButton(
-        icon: const Icon(Icons.settings_outlined),
+        icon: const AppIcon(AppIcons.gear),
         tooltip: 'Settings',
         onPressed: () =>
             context.push(AppRoutes.studentSettings),
@@ -36,14 +36,14 @@ extension _StudentDashboardTopChildren on _StudentDashboardScreenState {
       StudentInfoCard(student: student),
 
       ListTile(
-        leading: const Icon(Icons.grading, color: AppColors.primary),
+        leading: const AppIcon(AppIcons.memo, color: AppColors.primary),
         title: const Text('My coursework results'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push(AppRoutes.studentResults),
       ),
 
       ListTile(
-        leading: const Icon(Icons.workspace_premium,
+        leading: const AppIcon(AppIcons.sportsMedal,
             color: AppColors.primary),
         title: const Text('My UHPAB results'),
         trailing: const Icon(Icons.chevron_right),
@@ -51,7 +51,7 @@ extension _StudentDashboardTopChildren on _StudentDashboardScreenState {
       ),
 
       ListTile(
-        leading: const Icon(Icons.payments, color: AppColors.primary),
+        leading: const AppIcon(AppIcons.moneyWithWings, color: AppColors.primary),
         title: const Text('My fees'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push(AppRoutes.studentFees),

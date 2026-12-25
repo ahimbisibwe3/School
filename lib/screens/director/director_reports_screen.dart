@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../data/models/director_report.dart';
@@ -69,7 +70,7 @@ class _DirectorReportsScreenState extends State<DirectorReportsScreen> {
   ) {
     if (isMissing) {
       return ListTile(
-        leading: Icon(Icons.warning_amber, color: Colors.orange.shade800),
+        leading: AppIcon(AppIcons.highPriority, color: Colors.orange.shade800),
         title: Text(period),
         subtitle: const Text('Not released'),
       );
@@ -80,7 +81,7 @@ class _DirectorReportsScreenState extends State<DirectorReportsScreen> {
     ]..sort((a, b) => b.version.compareTo(a.version));
     final latest = versions.first;
     return ListTile(
-      leading: const Icon(Icons.description_outlined),
+      leading: const AppIcon(AppIcons.pageFacingUp),
       title: Text(latest.title),
       subtitle: Text(
         '$period \u00b7 version ${latest.version}'

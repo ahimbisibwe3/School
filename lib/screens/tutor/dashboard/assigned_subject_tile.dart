@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/academic_structure.dart';
 import '../../../core/router/app_routes.dart';
@@ -27,7 +28,7 @@ class AssignedSubjectTile extends StatelessWidget {
     if (loading) {
       return const ListTile(
         title: Text('Loading...'),
-        leading: Icon(Icons.book_outlined),
+        leading: AppIcon(AppIcons.openBook),
       );
     }
     final subject = this.subject;
@@ -43,7 +44,7 @@ class AssignedSubjectTile extends StatelessWidget {
         subject.programType.name;
 
     return ListTile(
-          leading: const Icon(Icons.book_outlined),
+          leading: const AppIcon(AppIcons.openBook),
           title: Text(subject.name),
           subtitle: Text(
             '$trackLabel · Year ${subject.year}, Sem ${subject.semester}'
@@ -56,7 +57,7 @@ class AssignedSubjectTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(Icons.assignment),
+                icon: const AppIcon(AppIcons.clipboard),
                 tooltip: 'Classwork',
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(

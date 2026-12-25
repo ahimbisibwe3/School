@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/errors/app_failure.dart';
@@ -136,7 +137,7 @@ class _ClassListScreenState extends State<ClassListScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: TextField(
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
+              prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
               hintText: 'Search a class or unit',
             ),
             onChanged: (v) => setState(() => _query = v),

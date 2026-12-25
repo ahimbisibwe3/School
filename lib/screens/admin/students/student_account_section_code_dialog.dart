@@ -137,7 +137,7 @@ class _ActivationCodeDialogState extends State<_ActivationCodeDialog> {
               const SizedBox(height: 8),
               FilledButton.icon(
                 onPressed: _send,
-                icon: const Icon(Icons.sms_outlined),
+                icon: const AppIcon(AppIcons.sms),
                 label: Text(Platform.isWindows ? 'Show QR' : 'Send by SMS'),
               ),
               if (_qr) ...[

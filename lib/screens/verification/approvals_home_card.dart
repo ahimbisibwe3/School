@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/staff_access.dart';
 import '../../data/models/pending_action.dart';
@@ -55,7 +56,7 @@ class _ApprovalsHomeCardState extends State<ApprovalsHomeCard> {
                 leading: Badge(
                   isLabelVisible: count > 0,
                   label: Text('$count'),
-                  child: const Icon(Icons.task_alt, color: AppColors.primary),
+                  child: const AppIcon(AppIcons.checkMarkButton, color: AppColors.primary),
                 ),
                 title: Text(label),
                 trailing: const Icon(Icons.chevron_right),
