@@ -60,4 +60,14 @@ describe('approval events', () => {
     await approvalEvent(post({ event: 'application', id: 'u' }), {}, t);
     assert.deepEqual(t.writes.map((w) => w.data.toUid), ['prin', 'dep']);
   });
+
+  it('tells the Registrar about a new discipline report, not its author', async () => {
+    const report = { reportedBy: 'u', state: 'pending', reportedByName: 'N', studentName: 'S' };
+    const t = tools('u', { 'discipline_reports/r': report });
+    await approvalEvent(post({ event: 'discipline_report', id: 'r' }), {}, t);
+    assert.deepEqual(t.writes.map((w) => w.data.toUid), ['reg']);
+    assert.equal(t.writes[0].data.ref.type, 'discipline_report');
+    const other = tools('x', { 'discipline_reports/r': report });
+    await assert.rejects(approvalEvent(post({ event: 'discipline_report', id: 'r' }), {}, other));
+  });
 });

@@ -1,5 +1,5 @@
-    // --- notices (one recipient) --- Recipient reads and marks read once.
-    // Senders limited by kind; no edits or deletes. Worker-only kinds are not
+    // --- notices (one recipient) --- Recipient reads, marks read/unread, archives and deletes their own.
+    // Senders limited by kind; no edits. Worker-only kinds are not
     // creatable here.
     match /notices/{noticeId} {
       function canSendNotice(kind) {
@@ -40,12 +40,20 @@
 
       allow create: if isNewNotice();
 
+      // The recipient manages their own copy: read or unread, archived or
+      // not. Nothing else about the notice can change.
       allow update: if request.auth != null
         && resource.data.toUid == request.auth.uid
-        && resource.data.readAt == null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
-        && request.resource.data.readAt == request.time;
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['readAt', 'archivedAt'])
+        && (request.resource.data.readAt == null
+            || request.resource.data.readAt == request.time
+            || request.resource.data.readAt == resource.data.get('readAt', null))
+        && (request.resource.data.get('archivedAt', null) == null
+            || request.resource.data.archivedAt == request.time
+            || request.resource.data.archivedAt == resource.data.get('archivedAt', null));
 
-      allow delete: if false;
+      allow delete: if request.auth != null
+        && resource.data.toUid == request.auth.uid;
     }
 

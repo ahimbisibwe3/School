@@ -8,6 +8,7 @@ import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/services/notification_service.dart';
+import '../notices/notice_push_open.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/staff/director_drawer.dart';
 import '../../widgets/staff/staff_drawer.dart';
@@ -39,7 +40,7 @@ class _DirectorHomeScreenState extends State<DirectorHomeScreen> {
     _foregroundMessages =
         _notificationService.onForegroundMessage.listen(_showPushAlert);
     _openedMessages = _notificationService.onMessageOpenedApp.listen(
-      (_) => _openNotices(),
+      _openNotices,
     );
     unawaited(_openInitialNotification());
   }

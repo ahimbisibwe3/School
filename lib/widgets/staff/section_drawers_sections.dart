@@ -79,6 +79,14 @@ List<DrawerSection> _drawerSections(
         selected: current == 'stock',
         onTap: () => go(AppRoutes.drugStock, 'stock'),
       ),
+    // Students' and parents' messages: the Registrar's desk, Principal, Deputy.
+    if (access.canUseSuggestionBox)
+      DrawerSection(
+        icon: Icons.lightbulb_outline,
+        label: 'Suggestion box',
+        selected: current == 'suggestions',
+        onTap: () => go(AppRoutes.suggestionBox, 'suggestions'),
+      ),
     // Open to all staff, including those with no role yet.
     DrawerSection(
       icon: Icons.campaign,

@@ -33,6 +33,11 @@ extension _TutorDrawerLinks on TutorDrawer {
         () => context.push(AppRoutes.myReports),
       ),
       row(
+        Icons.lightbulb_outline,
+        'Suggestion box',
+        () => context.push(AppRoutes.suggestionBox),
+      ),
+      row(
         Icons.person_outline,
         'Profile',
         () => context.push(AppRoutes.tutorProfile),

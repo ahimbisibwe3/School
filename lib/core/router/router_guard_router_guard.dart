@@ -73,7 +73,8 @@ String? routerGuard(
   // --- Notices ---
   if (path == AppRoutes.notices ||
       path == AppRoutes.notificationCompose ||
-      path == AppRoutes.myReports) {
+      path == AppRoutes.myReports ||
+      path == AppRoutes.suggestionBox) {
     return _noticesGuard(auth);
   }
 

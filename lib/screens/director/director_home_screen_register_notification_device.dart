@@ -17,13 +17,13 @@ extension _DirectorHomeScreenStateRegisterNotificationDevice on _DirectorHomeScr
       ..showSnackBar(SnackBar(content: Text(title)));
   }
 
-  void _openNotices() {
-    if (mounted) context.push(AppRoutes.notices);
+  void _openNotices(RemoteMessage? message) {
+    if (mounted) openNoticeFromPush(context, message);
   }
 
   Future<void> _openInitialNotification() async {
     final message = await _notificationService.getInitialMessage();
     if (message == null || !mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _openNotices());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openNotices(message));
   }
 }

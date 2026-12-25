@@ -1,0 +1,28 @@
+    // --- suggestions: the suggestion box. A student or parent writes to the
+    // Registrar, the Principal, the Deputy or a tutor of the class. Only the
+    // Worker creates, answers and changes them. The app may only read, and only
+    // the person it was written to (the Registrar's desk is shared with an
+    // assistant while the Registrar's Auto-verify is on). Directors, the
+    // Bursar and every other position read nothing here. ---
+
+    function suggestionIsMine(d) {
+      return request.auth != null
+        && ((d.toRole == 'registrar'
+              && (isRegistrar()
+                  || (hasAssignedRole('registrarAssistant') && autoVerify('registrar'))))
+            || (d.toRole == 'principal' && d.toUid == request.auth.uid && isPrincipal())
+            || (d.toRole == 'deputyPrincipal' && d.toUid == request.auth.uid && isDeputy())
+            || (d.toRole == 'tutor' && d.toUid == request.auth.uid && isActiveTutor()));
+    }
+
+    match /suggestions/{suggestionId} {
+      allow read: if suggestionIsMine(resource.data);
+      allow write: if false;
+
+      match /replies/{replyId} {
+        allow read: if suggestionIsMine(
+          get(/databases/$(database)/documents/suggestions/$(suggestionId)).data);
+        allow write: if false;
+      }
+    }
+

@@ -11,6 +11,7 @@ import '../../../screens/student/start/student_start_screen.dart';
 import '../../../screens/student/dashboard/student_dashboard_screen.dart';
 import '../../../screens/student/subject/student_subject_screen.dart';
 import '../../../screens/student/settings/student_settings_screen.dart';
+import '../../../screens/student/suggestions/suggestion_box_screen.dart';
 import '../../../screens/student/account_inactive/student_account_inactive_screen.dart';
 
 List<RouteBase> studentRoutes() => [
@@ -50,6 +51,10 @@ List<RouteBase> studentRoutes() => [
   GoRoute(
     path: AppRoutes.studentAttendance,
     builder: (_, __) => const StudentAttendanceScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.studentSuggestions,
+    builder: (_, __) => const SuggestionBoxScreen(),
   ),
   GoRoute(
     path: AppRoutes.studentSettings,

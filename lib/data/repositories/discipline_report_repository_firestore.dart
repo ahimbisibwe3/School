@@ -29,7 +29,8 @@ extension DisciplineReportRepositoryFirestore on DisciplineReportRepository {
       _watch(_reports.where('state', isEqualTo: ReportState.pending.name));
 
   /// [role] is the stored staff role, or 'tutor'.
-  Future<void> submit({
+  /// Returns the new report's id, so the Registrar can be told about it.
+  Future<String> submit({
     required String admissionNumber,
     required String studentName,
     required String date,
@@ -37,8 +38,9 @@ extension DisciplineReportRepositoryFirestore on DisciplineReportRepository {
     required String action,
     required String name,
     required String role,
-  }) =>
-      _commit(() => _reports.add({
+  }) async {
+    final ref = _reports.doc();
+    await _commit(() => ref.set({
             'admissionNumber': admissionNumber,
             'studentName': studentName,
             'date': date,
@@ -53,6 +55,8 @@ extension DisciplineReportRepositoryFirestore on DisciplineReportRepository {
             'decidedBy': null,
             'decidedAt': null,
           }));
+    return ref.id;
+  }
 
   /// Verifies a report that is still waiting, as it is now: used when the
   /// Registrar approves an assistant's request.

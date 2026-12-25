@@ -75,3 +75,10 @@ extension StaffAccessCanApproveTutors on StaffAccess {
     }
   }
 }
+
+extension StaffAccessSuggestionBox on StaffAccess {
+  /// Receives the suggestion box: the Registrar and assistants, the Principal
+  /// and the Deputy. (Tutors are checked separately; Directors never.)
+  bool get canUseSuggestionBox =>
+      role != UserRole.director && (isRegistrarDuty || isPrincipalLevel);
+}

@@ -1,3 +1,4 @@
+import 'notice_destination.dart';
 import 'student_notice_compose_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +27,7 @@ class NoticesScreen extends StatefulWidget {
 class _NoticesScreenState extends State<NoticesScreen> {
   final _repository = NoticeRepository();
   late final _notices = _repository.watchMine();
+  bool _showArchived = false;
 
   @override
   Widget build(BuildContext context) {
@@ -45,11 +47,13 @@ class _NoticesScreenState extends State<NoticesScreen> {
     return StreamBuilder<List<Notice>>(
       stream: _notices,
       builder: (context, snapshot) {
-        final notices = snapshot.data ?? const <Notice>[];
+        final all = snapshot.data ?? const <Notice>[];
+        final notices =
+            all.where((n) => n.isArchived == _showArchived).toList();
         final unread = notices.where((n) => !n.isRead).toList();
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Notices'),
+            title: Text(_showArchived ? 'Archived' : 'Notices'),
             actions: [
               if (auth.isUsableStaffSession &&
                   (role == UserRole.director || role == UserRole.principal))
@@ -68,7 +72,14 @@ class _NoticesScreenState extends State<NoticesScreen> {
                   icon: const Icon(Icons.edit_notifications_outlined),
                   onPressed: () => context.push(AppRoutes.notificationCompose),
                 ),
-              if (unread.isNotEmpty)
+              IconButton(
+                tooltip: _showArchived ? 'Back to notices' : 'Archived',
+                icon: Icon(
+                  _showArchived ? Icons.inbox_outlined : Icons.archive_outlined,
+                ),
+                onPressed: () => setState(() => _showArchived = !_showArchived),
+              ),
+              if (unread.isNotEmpty && !_showArchived)
                 TextButton(
                   onPressed: () => _repository.markAllRead(unread),
                   child: const Text('Mark all read'),
