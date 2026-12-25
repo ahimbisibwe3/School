@@ -31,6 +31,12 @@ extension _CourseworkFormBuildRow on _CourseworkScreenState {
                     ],
                   ),
                 ),
+                if (_tutorAll[row.admissionNumber] != null)
+                  IconButton(
+                    icon: const Icon(Icons.history),
+                    tooltip: 'Corrections to the tutor\'s marks',
+                    onPressed: () => _showEdits(row),
+                  ),
                 if (_canEdit && row.fromTutor)
                   IconButton(
                     icon: const Icon(Icons.reply),
