@@ -8,28 +8,28 @@ List<DrawerEntry> _academicEntries(
   // Everything about academics.
   return <DrawerEntry>[
     if (access.isRegistrarDuty)
-      entry(Icons.fact_check, 'Results', 'results',
+      entry(AppIcons.checkBoxWithCheck, 'Results', 'results',
           AppRoutes.registrarResults),
     if (access.canSeeAcademic)
       entry(Icons.account_tree, 'Structure', 'structure',
           AppRoutes.registrarStructure),
     if (access.canSeeAcademic)
-      entry(Icons.calendar_month, 'Timetables', 'timetables',
+      entry(AppIcons.alarmClock, 'Timetables', 'timetables',
           AppRoutes.registrarTimetables),
     if (access.canRecordAttendance)
-      entry(Icons.event_available, 'Attendance', 'attendance',
+      entry(AppIcons.checkMarkButton, 'Attendance', 'attendance',
           AppRoutes.registrarAttendance),
     if (access.isRegistrarDuty)
-      entry(Icons.event, 'Semester calendar', 'semester-calendar',
+      entry(AppIcons.spiralCalendar, 'Semester calendar', 'semester-calendar',
           AppRoutes.registrarSemesterCalendar),
     if (access.isRegistrarDuty)
-      entry(Icons.event_available, 'Circular dates', 'circular-dates',
+      entry(AppIcons.memo, 'Circular dates', 'circular-dates',
           AppRoutes.registrarCircularDates),
     if (access.canPrepareDocuments || access.isPrincipalLevel)
       entry(Icons.draw, 'Signed documents', 'signed-documents',
           AppRoutes.signedDocuments),
     if (access.canSeeTeachingProgress)
-      entry(Icons.trending_up, 'Teaching progress', 'progress',
+      entry(AppIcons.barChart, 'Teaching progress', 'progress',
           AppRoutes.teachingProgress),
   ];
 }

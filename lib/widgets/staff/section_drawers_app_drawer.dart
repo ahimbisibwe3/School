@@ -28,7 +28,7 @@ StaffDrawer appDrawer(
     go(route, id);
   }
 
-  DrawerEntry entry(IconData icon, String label, String id, String route) =>
+  DrawerEntry entry(Object icon, String label, String id, String route) =>
       DrawerEntry(
         icon: icon,
         label: label,

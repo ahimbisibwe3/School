@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/router/app_routes.dart';
@@ -101,19 +102,19 @@ class StaffDrawer extends StatelessWidget {
           const Divider(height: 1),
           if (showHome)
             ListTile(
-              leading: const Icon(Icons.home_outlined),
+              leading: const AppIcon(AppIcons.house),
               title: const Text('Home'),
               onTap: () => run(() => context.go(home)),
             ),
           // Directors have their own Profile row above.
           if (auth.resolvedRole != UserRole.director)
             ListTile(
-              leading: const Icon(Icons.person_outline),
+              leading: const AppIcon(AppIcons.businessman),
               title: const Text('Profile'),
               onTap: () => run(() => context.push(AppRoutes.staffProfile)),
             ),
           ListTile(
-            leading: const Icon(Icons.settings_outlined),
+            leading: const AppIcon(AppIcons.gear),
             title: const Text('Settings'),
             onTap: () => run(() => context.push(AppRoutes.staffSettings)),
           ),

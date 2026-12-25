@@ -14,7 +14,7 @@ List<DrawerSection> _drawerSections(
     // The work queue comes first.
     if (access.takesPartInApprovals)
       DrawerSection(
-        icon: Icons.task_alt,
+        icon: AppIcons.checkMarkButton,
         label: access.senior == null && !access.canManageStaff
             ? 'My requests'
             : 'Approvals',
@@ -24,35 +24,35 @@ List<DrawerSection> _drawerSections(
     // The Registrar and the Bursar suspend or reactivate their assistants.
     if (access.canSuspendAssistants)
       DrawerSection(
-        icon: Icons.supervisor_account,
+        icon: AppIcons.officeWorker,
         label: 'My assistants',
         selected: current == 'assistants',
         onTap: () => go(AppRoutes.myAssistants, 'assistants'),
       ),
     if (access.canManageStaff)
       DrawerSection(
-        icon: Icons.badge,
+        icon: AppIcons.identificationCard,
         label: 'All staff',
         selected: current == 'staff',
         onTap: () => go(AppRoutes.principalStaff, 'staff'),
       ),
     if (access.canManageStaff)
       DrawerSection(
-        icon: Icons.assessment_outlined,
+        icon: AppIcons.barChart,
         label: 'Reports to Directors',
         selected: current == 'reports',
         onTap: () => go(AppRoutes.principalReports, 'reports'),
       ),
     if (studentEntries.isNotEmpty)
       DrawerSection(
-        icon: Icons.people,
+        icon: AppIcons.conferenceCall,
         label: 'Students',
         entries: studentEntries,
         selected: holds(studentEntries),
       ),
     if (tutorEntries.isNotEmpty)
       DrawerSection(
-        icon: Icons.school,
+        icon: AppIcons.graduationCap,
         label: 'Tutors',
         entries: tutorEntries,
         selected: holds(tutorEntries),
@@ -67,14 +67,14 @@ List<DrawerSection> _drawerSections(
     // Staff with no Students section still send discipline reports.
     if (!access.canSeeStudents)
       DrawerSection(
-        icon: Icons.gavel,
+        icon: AppIcons.balanceScale,
         label: 'Discipline reports',
         onTap: () => go(AppRoutes.myReports, 'reports'),
       ),
     // The Nurse changes it; the Principal level, Registrar and Bursar read.
     if (access.canSeeDrugStock)
       DrawerSection(
-        icon: Icons.medication_outlined,
+        icon: AppIcons.pill,
         label: 'Drug stock',
         selected: current == 'stock',
         onTap: () => go(AppRoutes.drugStock, 'stock'),
@@ -82,14 +82,14 @@ List<DrawerSection> _drawerSections(
     // Students' and parents' messages: the Registrar's desk, Principal, Deputy.
     if (access.canUseSuggestionBox)
       DrawerSection(
-        icon: Icons.lightbulb_outline,
+        icon: AppIcons.lightBulb,
         label: 'Suggestion box',
         selected: current == 'suggestions',
         onTap: () => go(AppRoutes.suggestionBox, 'suggestions'),
       ),
     // Open to all staff, including those with no role yet.
     DrawerSection(
-      icon: Icons.campaign,
+      icon: AppIcons.advertising,
       label: 'Public Space',
       onTap: () => go(AppRoutes.publicHome, 'public'),
     ),

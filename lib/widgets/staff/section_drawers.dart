@@ -7,6 +7,7 @@ import '../../data/models/office_alert.dart';
 import '../../data/repositories/student_contact_repository.dart';
 import 'office_alerts_screen.dart';
 import 'staff_drawer.dart';
+import '../common/app_icon.dart';
 
 part 'section_drawers_app_drawer.dart';
 part 'section_drawers_staff_entries.dart';

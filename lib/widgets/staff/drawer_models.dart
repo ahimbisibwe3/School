@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// One option inside a drawer section.
 class DrawerEntry {
-  final IconData icon;
+  /// A Material [IconData] or a coloured [AppIconData].
+  final Object icon;
   final String label;
   final VoidCallback onTap;
 
@@ -23,7 +24,8 @@ class DrawerEntry {
 
 /// Accordion section, or direct tap without [entries].
 class DrawerSection {
-  final IconData icon;
+  /// A Material [IconData] or a coloured [AppIconData].
+  final Object icon;
   final String label;
   final VoidCallback? onTap;
   final List<DrawerEntry> entries;

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../common/app_icon.dart';
 import 'drawer_models.dart';
 
 /// One section open at a time.
@@ -43,7 +44,7 @@ class _DrawerAccordionState extends State<DrawerAccordion> {
     if (s.entries.isEmpty) {
       return [
         ListTile(
-          leading: Icon(s.icon),
+          leading: AppIcon(s.icon),
           title: Text(s.label),
           selected: s.selected,
           onTap: s.onTap == null ? null : () => widget.onAct(s.onTap!),
@@ -53,7 +54,7 @@ class _DrawerAccordionState extends State<DrawerAccordion> {
     final isOpen = _open == s.label;
     return [
       ListTile(
-        leading: Icon(s.icon),
+        leading: AppIcon(s.icon),
         title: Text(s.label),
         selected: isOpen || s.selected,
         trailing: AnimatedRotation(
@@ -73,7 +74,7 @@ class _DrawerAccordionState extends State<DrawerAccordion> {
                     ListTile(
                       dense: true,
                       contentPadding: const EdgeInsets.only(left: 40, right: 16),
-                      leading: Icon(e.icon, size: 20),
+                      leading: AppIcon(e.icon, size: 22),
                       title: Text(e.label),
                       trailing: e.unread == null
                           ? null

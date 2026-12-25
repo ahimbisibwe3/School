@@ -12,10 +12,10 @@ List<DrawerEntry> _studentEntries(
   // The Registrar and his assistants decide discipline reports; everyone
   // else sends them.
   final disciplineEntry = access.canDecideDiscipline
-      ? entry(Icons.gavel, 'Discipline inbox', 'discipline-inbox',
+      ? entry(AppIcons.balanceScale, 'Discipline inbox', 'discipline-inbox',
           AppRoutes.disciplineInbox)
       : DrawerEntry(
-          icon: Icons.gavel,
+          icon: AppIcons.balanceScale,
           label: 'Discipline reports',
           onTap: () => go(AppRoutes.myReports, 'reports'),
         );
@@ -25,13 +25,13 @@ List<DrawerEntry> _studentEntries(
       ? <DrawerEntry>[]
       : <DrawerEntry>[
           if (!bursarOnly)
-            entry(Icons.people, 'All students', 'students',
+            entry(AppIcons.conferenceCall, 'All students', 'students',
                 AppRoutes.registrarStudents),
           if (access.canManageIntakes)
-            entry(Icons.assignment_ind, 'Admission applications',
+            entry(AppIcons.identificationCard, 'Admission applications',
                 'admissions', AppRoutes.registrarAdmissions),
           if (access.isBursarDuty)
-            entry(Icons.price_check, 'Application fees', 'application-fees',
+            entry(AppIcons.moneyWithWings, 'Application fees', 'application-fees',
                 AppRoutes.bursarAdmissions),
           if (access.canReenterStudents)
             entry(Icons.login, 'Re-entry', 'reentry',
@@ -61,25 +61,25 @@ List<DrawerEntry> _studentEntries(
               ),
             ),
           if (access.canSeeFees && !access.isBursar)
-            entry(Icons.payments, 'Student fees', 'fees',
+            entry(AppIcons.moneyWithWings, 'Student fees', 'fees',
                 AppRoutes.principalFees),
           if (access.isBursarDuty)
-            entry(Icons.payments, 'Student fees', 'fees',
+            entry(AppIcons.moneyWithWings, 'Student fees', 'fees',
                 AppRoutes.bursarFees),
           // The Bursar and assistants; an assistant's change goes for approval.
           if (access.isBursarDuty)
-            entry(Icons.description, 'Circulars', 'circulars',
+            entry(AppIcons.pageFacingUp, 'Circulars', 'circulars',
                 AppRoutes.bursarCirculars),
           if (access.isBursar)
-            entry(Icons.groups, 'Class tuition', 'class-tuition',
+            entry(AppIcons.conferenceCall, 'Class tuition', 'class-tuition',
                 AppRoutes.bursarBulk),
           if (access.canManageResultAccess)
-            entry(Icons.fact_check, 'UHPAB result access', 'results-access',
+            entry(AppIcons.checkBoxWithCheck, 'UHPAB result access', 'results-access',
                 AppRoutes.bursarResultAccess),
           disciplineEntry,
           if (access.isRegistrarDuty || access.isPrincipalLevel)
             DrawerEntry(
-              icon: Icons.forum,
+              icon: AppIcons.comments,
               label: 'Student questions',
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/router/app_routes.dart';
 import 'staff_drawer.dart';
+import '../common/app_icon.dart';
 
 /// The Director drawer's rows, in order: Profile, School profile, Directors,
 /// Principal, Staff and tutors, Reports. Notices is added after them
@@ -11,7 +12,7 @@ List<DrawerSection> directorSections({
   String? current,
   required void Function(String route) onGo,
 }) {
-  DrawerSection section(IconData icon, String label, String id, String route) =>
+  DrawerSection section(Object icon, String label, String id, String route) =>
       DrawerSection(
         icon: icon,
         label: label,
@@ -22,17 +23,17 @@ List<DrawerSection> directorSections({
       );
 
   return [
-    section(Icons.person_outline, 'Profile', 'profile',
+    section(AppIcons.businessman, 'Profile', 'profile',
         AppRoutes.directorProfile),
-    section(Icons.apartment, 'School profile', 'school',
+    section(AppIcons.graduationCap, 'School profile', 'school',
         AppRoutes.directorSchool),
-    section(Icons.group_outlined, 'Directors', 'directors',
+    section(AppIcons.conferenceCall, 'Directors', 'directors',
         AppRoutes.directorDirectors),
-    section(Icons.badge_outlined, 'Principal', 'principal-info',
+    section(AppIcons.identificationCard, 'Principal', 'principal-info',
         AppRoutes.directorPrincipalInfo),
-    section(Icons.groups_outlined, 'Staff and tutors', 'staff',
+    section(AppIcons.officeWorker, 'Staff and tutors', 'staff',
         AppRoutes.directorStaff),
-    section(Icons.assessment_outlined, 'Reports', 'reports',
+    section(AppIcons.barChart, 'Reports', 'reports',
         AppRoutes.directorReports),
   ];
 }
