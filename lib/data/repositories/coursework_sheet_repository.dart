@@ -237,4 +237,74 @@ class CourseworkSheetRepository {
 
   static bool _same(Map<String, double> a, Map<String, double> b) =>
       a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
+
+  /// Every sheet, for the Registrar's overview.
+  Future<List<CourseworkSheet>> allSheets() async {
+    final snap = await _sheets.get();
+    return snap.docs.map(CourseworkSheet.fromFirestore).toList();
+  }
+
+  /// Every mark a tutor has saved, grouped by sheet then admission number.
+  Future<Map<String, Map<String, TutorMark>>> allMarksBySheet() async {
+    final snap = await _marks.get();
+    final out = <String, Map<String, TutorMark>>{};
+    for (final d in snap.docs) {
+      final mark = TutorMark.fromMap(d.data());
+      (out[mark.sheet] ??= {})[mark.admissionNumber] = mark;
+    }
+    return out;
+  }
+
+  /// One sheet's marks, read once (the tutor's class list).
+  Future<Map<String, TutorMark>> marksOnce(CourseworkSheet sheet) async {
+    final snap = await _marks
+        .where('subjectId', isEqualTo: sheet.subjectId)
+        .where('sheet', isEqualTo: sheet.id)
+        .get();
+    return {
+      for (final d in snap.docs)
+        d.data()['admissionNumber'] as String: TutorMark.fromMap(d.data()),
+    };
+  }
+
+  /// The corrections the Registrar made to one student's marks, newest first.
+  Future<List<MarkEdit>> editsFor(TutorMark mark) async {
+    final snap = await _marks
+        .doc(CourseworkSheet.markId(mark.subjectId, mark.admissionNumber))
+        .collection('edits')
+        .get();
+    final edits = [
+      for (final d in snap.docs)
+        MarkEdit(
+          before: _doubles(d.data()['before']),
+          after: _doubles(d.data()['after']),
+          reason: d.data()['reason'] as String? ?? '',
+          at: (d.data()['updatedAt'] as Timestamp?)?.toDate(),
+          by: d.data()['updatedBy'] as String? ?? '',
+        ),
+    ]..sort((a, b) => (b.at ?? DateTime(0)).compareTo(a.at ?? DateTime(0)));
+    return edits;
+  }
+
+  static Map<String, double> _doubles(Object? raw) => {
+        if (raw is Map)
+          for (final e in raw.entries)
+            if (e.value is num) e.key as String: (e.value as num).toDouble(),
+      };
+}
+
+/// One logged correction.
+class MarkEdit {
+  final Map<String, double> before;
+  final Map<String, double> after;
+  final String reason;
+  final DateTime? at;
+  final String by;
+  const MarkEdit({
+    required this.before,
+    required this.after,
+    required this.reason,
+    required this.at,
+    required this.by,
+  });
 }

@@ -18,6 +18,7 @@ extension _CourseworkLoading on _CourseworkScreenState {
       var tutorMarks = <String, TutorMark>{};
       try {
         tutorMarks = await _sheets.marksForSubject(subject.id);
+        _tutorAll = tutorMarks;
       } catch (_) {
         // The coursework still opens without the tutors' marks.
       }

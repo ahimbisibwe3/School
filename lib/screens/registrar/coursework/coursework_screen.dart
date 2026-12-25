@@ -16,6 +16,7 @@ import '../../../providers/auth_provider.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import 'coursework_row.dart';
+import 'subject_parts_screen.dart';
 
 part 'coursework_form.dart';
 part 'coursework_actions.dart';
@@ -51,6 +52,9 @@ class _CourseworkScreenState extends State<CourseworkScreen> {
   final _repository = CourseworkRepository();
   final _sheets = CourseworkSheetRepository();
   CourseworkSettings _settings = CourseworkSettings.defaults;
+
+  /// Every tutor record of this subject, whatever its status.
+  Map<String, TutorMark> _tutorAll = {};
 
   /// Principal level may look; only the Registrar and assistants change.
   late final bool _canEdit = context.read<AuthProvider>().hasRegistrarDuty;
@@ -91,6 +95,25 @@ class _CourseworkScreenState extends State<CourseworkScreen> {
         appBar: AppBar(
           title: const Text('Coursework'),
           actions: [
+            if (_canEdit && _subject != null)
+              IconButton(
+                tooltip: 'Parts for this subject',
+                icon: const Icon(Icons.tune),
+                onPressed: _busy || _dirty
+                    ? null
+                    : () async {
+                        final subject = _subject!;
+                        final changed = await Navigator.of(context).push<bool>(
+                          MaterialPageRoute<bool>(
+                            builder: (_) => SubjectPartsScreen(
+                              subjectId: subject.id,
+                              subjectName: subject.name,
+                            ),
+                          ),
+                        );
+                        if (changed == true && mounted) _loadClass(subject);
+                      },
+              ),
             if (_canEdit && rows != null && rows.isNotEmpty)
               PopupMenuButton<String>(
                 enabled: !_busy,

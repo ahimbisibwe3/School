@@ -17,22 +17,27 @@ class TutorCourseworkScreen extends StatefulWidget {
 }
 
 class _TutorCourseworkScreenState extends State<TutorCourseworkScreen> {
-  late Future<List<CourseworkSheet>> _sheets = _load();
+  late Future<List<(CourseworkSheet, MarkProgress)>> _sheets = _load();
 
-  Future<List<CourseworkSheet>> _load() async {
+  Future<List<(CourseworkSheet, MarkProgress)>> _load() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return const [];
     final assignments =
         await TutorRepository().watchAssignmentsForTutor(uid).first;
-    return CourseworkSheetRepository()
-        .sheetsForSubjects({for (final a in assignments) a.subjectId});
+    final repo = CourseworkSheetRepository();
+    final sheets =
+        await repo.sheetsForSubjects({for (final a in assignments) a.subjectId});
+    return [
+      for (final sheet in sheets)
+        (sheet, MarkProgress.of(sheet, await repo.marksOnce(sheet))),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Coursework marks')),
-      body: FutureBuilder<List<CourseworkSheet>>(
+      body: FutureBuilder<List<(CourseworkSheet, MarkProgress)>>(
         future: _sheets,
         builder: (context, snap) {
           if (snap.hasError) {
@@ -58,18 +63,21 @@ class _TutorCourseworkScreenState extends State<TutorCourseworkScreen> {
               itemCount: sheets.length,
               separatorBuilder: (_, __) => const Divider(height: 1),
               itemBuilder: (context, i) {
-                final sheet = sheets[i];
+                final (sheet, progress) = sheets[i];
                 return ListTile(
                   leading: const Icon(Icons.edit_note),
                   title: Text(sheet.title),
                   subtitle: Text('Year ${sheet.year} Semester '
-                      '${sheet.semester} · ${sheet.roster.length} students'),
+                      '${sheet.semester} · ${progress.line}'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => TutorMarksScreen(sheet: sheet),
-                    ),
-                  ),
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TutorMarksScreen(sheet: sheet),
+                      ),
+                    );
+                    if (mounted) setState(() => _sheets = _load());
+                  },
                 );
               },
             ),

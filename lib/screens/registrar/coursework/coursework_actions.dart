@@ -189,4 +189,48 @@ extension _CourseworkActions on _CourseworkScreenState {
       if (mounted) _say('Could not send back. Check your connection.');
     }
   }
+
+  /// The corrections made to a student's tutor marks, with the reason.
+  Future<void> _showEdits(CourseworkRow row) async {
+    final tutor = _tutorAll[row.admissionNumber];
+    if (tutor == null) return;
+    List<MarkEdit> edits;
+    try {
+      edits = await _sheets.editsFor(tutor);
+    } catch (_) {
+      if (mounted) _say('Could not load the corrections.');
+      return;
+    }
+    if (!mounted) return;
+    String show(Map<String, double> m) => row.parts
+        .where((p) => m.containsKey(p.key))
+        .map((p) => '${p.label} ${CourseworkMarks.format(m[p.key]!)}')
+        .join(', ');
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Corrections: ${row.name}'),
+        content: SingleChildScrollView(
+          child: edits.isEmpty
+              ? const Text('The tutor\'s marks were not changed.')
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final e in edits)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text('${e.at == null ? '' : '${e.at!.toLocal().toString().substring(0, 16)}\n'}'
+                            'Was: ${show(e.before)}\nNow: ${show(e.after)}\n'
+                            'Reason: ${e.reason}'),
+                      ),
+                  ],
+                ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+        ],
+      ),
+    );
+  }
 }

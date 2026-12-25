@@ -11,6 +11,7 @@ import '../../common/class_list_screen.dart';
 import '../../common/class_units_screen.dart';
 import 'coursework_screen.dart';
 import 'coursework_settings_screen.dart';
+import 'coursework_status_screen.dart';
 
 /// Coursework starts from the classes that exist, then the unit, then the
 /// students, as Attendance does. Replaces the Program, Year and Semester
@@ -55,6 +56,15 @@ class _CourseworkClassesScreenState extends State<CourseworkClassesScreen> {
     return ClassListScreen(
       title: 'Coursework',
       actions: [
+        IconButton(
+          tooltip: 'Marks from tutors',
+          icon: const Icon(Icons.fact_check_outlined),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const CourseworkStatusScreen(),
+            ),
+          ),
+        ),
         IconButton(
           tooltip: 'Pass mark, grades and parts',
           icon: const Icon(Icons.tune),
