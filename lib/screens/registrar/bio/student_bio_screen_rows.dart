@@ -11,7 +11,7 @@ extension _StudentBioRows on _StudentBioScreenState {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: _findingApplication ? null : _openApplication,
-            icon: const Icon(Icons.description_outlined),
+            icon: const AppIcon(AppIcons.pageFacingUp),
             label: const Text('Admission application and documents'),
           ),
         ),

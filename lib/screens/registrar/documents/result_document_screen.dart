@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
@@ -116,7 +117,7 @@ class _ResultDocumentScreenState extends State<ResultDocumentScreen> {
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: _savePdf,
-                          icon: const Icon(Icons.picture_as_pdf),
+                          icon: const AppIcon(AppIcons.pageFacingUp),
                           label: const Text('Save PDF'),
                         ),
                       ),

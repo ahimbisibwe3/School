@@ -14,7 +14,7 @@ extension _UhpabDocuments on _UhpabScreenState {
       for (final document in results.documents)
         Card(
           child: ListTile(
-            leading: const Icon(Icons.description),
+            leading: const AppIcon(AppIcons.pageFacingUp),
             title: Text(document.title),
             subtitle: Text(document.published ? 'Published' : 'Draft'),
             onTap: () => openResultDocument(context, _admissionNumber, document),
@@ -36,7 +36,7 @@ extension _UhpabDocuments on _UhpabScreenState {
         const SizedBox(height: 24),
         TextButton.icon(
           onPressed: _busy ? null : _postPublicly,
-          icon: const Icon(Icons.campaign),
+          icon: const AppIcon(AppIcons.advertising),
           label: const Text('Post results publicly'),
         ),
       ],

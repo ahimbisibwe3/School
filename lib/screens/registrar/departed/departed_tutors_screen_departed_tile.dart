@@ -21,8 +21,8 @@ class _DepartedTile extends StatelessWidget {
       title: Text(tutor.name),
       subtitle: Text('${ending?.reason.label ?? 'Left'}$when'),
       trailing: tutor.isAuditReviewed
-          ? const Icon(Icons.check_circle, color: Colors.green)
-          : const Icon(Icons.pending_outlined, color: Colors.orange),
+          ? const AppIcon(AppIcons.checkMarkButton, color: Colors.green)
+          : const AppIcon(AppIcons.hourglassNotDone, color: Colors.orange),
       children: [
         _WorkPanel(tutor: tutor, exits: exits, onSignOff: onSignOff),
       ],

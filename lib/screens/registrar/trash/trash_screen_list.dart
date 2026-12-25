@@ -10,7 +10,7 @@ extension _TrashScreenStateList on _TrashScreenState {
         const SizedBox(height: 16),
         TextField(
           decoration: const InputDecoration(
-            prefixIcon: Icon(Icons.search),
+            prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
             labelText: 'Search by type, name or date (2026-12)',
           ),
           onChanged: (v) => setState(() => _query = v),

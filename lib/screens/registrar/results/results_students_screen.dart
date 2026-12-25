@@ -119,7 +119,7 @@ class _ResultsStudentsScreenState extends State<ResultsStudentsScreen> {
               title: Text(subject.name),
               subtitle: const Text('Enter coursework for the whole class'),
               trailing: IconButton(
-                icon: const Icon(Icons.assignment),
+                icon: const AppIcon(AppIcons.clipboard),
                 tooltip: 'View classwork',
                 onPressed: () => _open(
                   SubjectClassworkScreen(

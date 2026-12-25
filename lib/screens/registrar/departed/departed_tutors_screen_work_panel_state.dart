@@ -54,7 +54,7 @@ class _WorkPanelState extends State<_WorkPanel> {
                 ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.description_outlined, size: 20),
+                  leading: const AppIcon(AppIcons.pageFacingUp, size: 20),
                   title: Text(f.name, maxLines: 1),
                   trailing: f.held
                       ? TextButton(

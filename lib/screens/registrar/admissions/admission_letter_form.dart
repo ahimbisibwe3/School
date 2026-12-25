@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 part 'admission_letter_form_admission_letter_controllers.dart';
 
@@ -60,7 +61,7 @@ class AdmissionLetterForm extends StatelessWidget {
             onTap: () => _pickDate(context),
             decoration: const InputDecoration(
               labelText: 'Starting date',
-              suffixIcon: Icon(Icons.calendar_today),
+              suffixIcon: AppIcon(AppIcons.spiralCalendar),
             ),
           ),
           const SizedBox(height: 12),

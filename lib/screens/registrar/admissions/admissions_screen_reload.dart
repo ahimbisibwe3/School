@@ -25,7 +25,7 @@ extension _AdmissionsScreenStateReload on _AdmissionsScreenState {
         children: [
           TextField(
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
+              prefixIcon: AppIcon(AppIcons.magnifyingGlassTiltedLeft),
               labelText: 'Name or reference',
             ),
             onChanged: (value) => setState(() => _query = value),

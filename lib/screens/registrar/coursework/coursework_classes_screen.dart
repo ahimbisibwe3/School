@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/coursework_settings_repository.dart';
@@ -58,7 +59,7 @@ class _CourseworkClassesScreenState extends State<CourseworkClassesScreen> {
       actions: [
         IconButton(
           tooltip: 'Marks from tutors',
-          icon: const Icon(Icons.fact_check_outlined),
+          icon: const AppIcon(AppIcons.checkBoxWithCheck),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const CourseworkStatusScreen(),

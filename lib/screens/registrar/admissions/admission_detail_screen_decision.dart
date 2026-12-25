@@ -16,7 +16,7 @@ extension _AdmissionDecisionButtons on _AdmissionDetailScreenState {
             if (_stage != 'rejected')
               OutlinedButton.icon(
                 onPressed: _busy ? null : _reject,
-                icon: const Icon(Icons.block),
+                icon: const AppIcon(AppIcons.prohibited),
                 label: const Text('Reject'),
               ),
             if (_stage != 'new')

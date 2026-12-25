@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/admission.dart';
@@ -41,7 +42,7 @@ class _AdmissionsScreenState extends State<AdmissionsScreen> {
           actions: [
             IconButton(
               tooltip: 'Report',
-              icon: const Icon(Icons.bar_chart),
+              icon: const AppIcon(AppIcons.barChart),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => AdmissionReportScreen(records: _loaded),

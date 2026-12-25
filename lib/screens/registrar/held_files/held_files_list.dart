@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/content_item.dart';
 import '../../../data/repositories/account_exit_repository.dart';
@@ -73,7 +74,7 @@ class _HeldFilesListState extends State<HeldFilesList> {
             children: [
               for (final file in files)
                 ListTile(
-                  leading: const Icon(Icons.description),
+                  leading: const AppIcon(AppIcons.pageFacingUp),
                   title: Text(file.fileName),
                   subtitle: Text(
                     'From ${file.formerTutorName ?? 'a former tutor'}',

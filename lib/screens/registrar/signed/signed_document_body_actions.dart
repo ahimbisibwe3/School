@@ -39,7 +39,7 @@ extension _SignedDocumentButtons on _SignedDocumentScreenState {
         if (canEdit)
           OutlinedButton.icon(
             onPressed: _busy ? null : () => _edit(d),
-            icon: const Icon(Icons.edit),
+            icon: const AppIcon(AppIcons.pencil),
             label: const Text('Edit'),
           ),
         if (access.isRegistrar && open)
@@ -47,7 +47,7 @@ extension _SignedDocumentButtons on _SignedDocumentScreenState {
         if (d.isReleased && (access.isRegistrar || access.isPrincipalLevel))
           FilledButton.icon(
             onPressed: _busy ? null : () => _savePdf(d, document),
-            icon: const Icon(Icons.picture_as_pdf),
+            icon: const AppIcon(AppIcons.pageFacingUp),
             label: const Text('Save PDF'),
           ),
       ],

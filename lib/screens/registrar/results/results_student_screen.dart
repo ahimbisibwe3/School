@@ -52,7 +52,7 @@ class _ResultsStudentScreenState extends State<ResultsStudentScreen> {
             children: [
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.fact_check),
+                  leading: const AppIcon(AppIcons.checkBoxWithCheck),
                   title: const Text('UHPAB marks'),
                   subtitle: const Text('Pass, fail or missed, with the mark'),
                   trailing: const Icon(Icons.chevron_right),

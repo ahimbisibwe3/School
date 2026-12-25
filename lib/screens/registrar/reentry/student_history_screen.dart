@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/router/app_routes.dart';
@@ -101,7 +102,7 @@ class _StudentHistoryScreenState extends State<StudentHistoryScreen> {
             AppRoutes.registrarDocuments,
             extra: widget.student,
           ),
-          icon: const Icon(Icons.description),
+          icon: const AppIcon(AppIcons.pageFacingUp),
           label: const Text('Open transcript to print'),
         ),
       ],

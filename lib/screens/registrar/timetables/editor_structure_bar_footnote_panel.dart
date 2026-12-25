@@ -42,7 +42,7 @@ extension _EditorStructureBarFootnotePanel on _TimetableEditorScreenState {
                           dense: true,
                           leading: Text('${i + 1}.'),
                           title: Text(tt.footnotes[i]),
-                          trailing: const Icon(Icons.edit_outlined, size: 18),
+                          trailing: const AppIcon(AppIcons.pencil, size: 18),
                           onTap: () => Navigator.of(ctx).pop(i),
                         ),
                     ],

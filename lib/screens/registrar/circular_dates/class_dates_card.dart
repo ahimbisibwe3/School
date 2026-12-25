@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../data/models/circular_class.dart';
 import '../../../data/models/circular_dates.dart';
@@ -137,7 +138,7 @@ class _ClassDatesCardState extends State<ClassDatesCard> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _busy ? null : _pickDate,
-                    icon: const Icon(Icons.event),
+                    icon: const AppIcon(AppIcons.spiralCalendar),
                     label: Text(_date.isEmpty ? 'Choose the date' : _date),
                   ),
                 ),
@@ -145,7 +146,7 @@ class _ClassDatesCardState extends State<ClassDatesCard> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _busy ? null : _pickTime,
-                    icon: const Icon(Icons.schedule),
+                    icon: const AppIcon(AppIcons.alarmClock),
                     label: Text(
                       _time.isEmpty ? 'Before what time?' : 'Before $_time',
                     ),
