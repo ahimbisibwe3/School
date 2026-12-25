@@ -63,6 +63,7 @@ class CourseworkSheet {
         'year': year,
         'semester': semester,
         'setNumber': setNumber == setNumber.truncate() ? setNumber.toInt() : setNumber,
+        'setKey': setLabel(setNumber).replaceAll('.', '_'),
         'roster': [
           for (final s in roster)
             {'admissionNumber': s.admissionNumber, 'name': s.name},

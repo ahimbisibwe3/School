@@ -9,11 +9,11 @@
       allow create, update: if isRegistrarWriter()
         && request.resource.data.keys().hasOnly(
              ['subjectId', 'subjectName', 'programType', 'year', 'semester',
-              'setNumber', 'roster', 'admissionNumbers', 'components',
+              'setNumber', 'setKey', 'roster', 'admissionNumbers', 'components',
               'updatedBy', 'updatedAt'])
         && request.resource.data.subjectId is string
-        && sheetId == request.resource.data.subjectId + '_'
-             + string(request.resource.data.setNumber).replace('.', '_')
+        && request.resource.data.setKey is string
+        && sheetId == request.resource.data.subjectId + '_' + request.resource.data.setKey
         && request.resource.data.roster is list
         && request.resource.data.roster.size() <= 400
         && request.resource.data.admissionNumbers is list

@@ -318,7 +318,7 @@ describe('tutor coursework marks', () => {
   const markPath = 'tutor_marks/s1_KSNM_2026_001';
   const sheet = (uid, extra = {}) => ({
     subjectId: 's1', subjectName: 'Anatomy', programType: 'certificateNursing',
-    year: 1, semester: 1, setNumber: 34,
+    year: 1, semester: 1, setNumber: 34, setKey: '34',
     roster: [{ admissionNumber: 'KSNM/2026/001', name: 'A' }],
     admissionNumbers: ['KSNM/2026/001'],
     components: [{ key: 'test', label: 'Test', max: 100 }],
