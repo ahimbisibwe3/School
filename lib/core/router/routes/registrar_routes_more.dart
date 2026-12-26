@@ -20,6 +20,10 @@ List<RouteBase> _registrarMoreRoutes() => [
     },
   ),
   GoRoute(
+    path: AppRoutes.registrarPlaceStudents,
+    builder: (_, __) => const BulkPlacementsScreen(),
+  ),
+  GoRoute(
     path: AppRoutes.registrarPlacements,
     builder: (_, state) {
       final extra = state.extra;

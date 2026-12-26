@@ -114,6 +114,7 @@ class AppRoutes {
   static const String registrarAttendance = '/registrar/attendance';
   static const String registrarDocuments = '/registrar/students/documents';
   static const String registrarPlacements = '/registrar/students/placements';
+  static const String registrarPlaceStudents = '/registrar/students/place';
   static const String registrarDiscipline = '/registrar/students/discipline';
   static const String disciplineInbox = '/registrar/discipline-inbox';
   static const String registrarTrash = '/registrar/trash';

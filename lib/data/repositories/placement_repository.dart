@@ -35,6 +35,11 @@ class PlacementRepository {
     // Checked here too, so a request approved later cannot slip through.
     final dates = Placement.dateError(placement.startDate, placement.endDate);
     if (dates != null) throw CourseworkFailure(dates);
+    // The rules check the dates and the semester; only the app can see the
+    // student's other placements, so the overlap is checked here (and again by
+    // the Worker when many students are placed at once).
+    final overlap = Placement.overlapProblem(placement, await _existing(admissionNumber));
+    if (overlap != null) throw CourseworkFailure(overlap);
     await _gate.hold(
       PendingType.placementSave,
       target: 'student_placements',
@@ -46,6 +51,17 @@ class PlacementRepository {
       },
     );
     await _write(admissionNumber, placement.id, placement.toMap());
+  }
+
+  Future<List<Placement>> _existing(String admissionNumber) async {
+    try {
+      final snapshot = await _items(admissionNumber).get();
+      return [for (final d in snapshot.docs) Placement.fromMap(d.id, d.data())];
+    } on FirebaseException {
+      throw const CourseworkFailure(
+        'Could not check the other placements. Check your connection.',
+      );
+    }
   }
 
   Future<void> delete(String admissionNumber, String id) async {

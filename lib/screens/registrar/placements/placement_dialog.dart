@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../data/models/placement.dart';
+import '../../../data/models/semester_calendar.dart';
+import '../../../data/repositories/semester_calendar_repository.dart';
 import '../../../data/repositories/placement_repository.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/forms/date_field.dart';
@@ -37,6 +39,19 @@ class _PlacementDialogState extends State<PlacementDialog> {
   late final _end = TextEditingController(text: widget.placement?.endDate);
   bool _busy = false;
   AppFailure? _error;
+
+  /// The semester dates, once loaded; a placement must lie inside one.
+  SemesterCalendar? _calendar;
+
+  @override
+  void initState() {
+    super.initState();
+    SemesterCalendarRepository().watch().first.then((c) {
+      if (mounted) setState(() => _calendar = c);
+    }).catchError((_) {
+      // The rules make the same check when the placement is saved.
+    });
+  }
 
   @override
   void dispose() {
@@ -80,6 +95,7 @@ class _PlacementDialogState extends State<PlacementDialog> {
               'Experience to gain',
               'Enter the experience to gain',
             ),
+            _semesterNote(),
             if (_error != null) AppInlineError(failure: _error!),
           ],
         ),

@@ -27,6 +27,10 @@ List<DrawerEntry> _studentEntries(
           if (!bursarOnly)
             entry(AppIcons.conferenceCall, 'All students', 'students',
                 AppRoutes.registrarStudents),
+          // Many students to one hospital at once.
+          if (access.isRegistrarDuty)
+            entry(AppIcons.hospital, 'Place students',
+                'place-students', AppRoutes.registrarPlaceStudents),
           if (access.canManageIntakes)
             entry(AppIcons.identificationCard, 'Admission applications',
                 'admissions', AppRoutes.registrarAdmissions),

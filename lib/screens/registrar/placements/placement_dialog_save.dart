@@ -9,6 +9,14 @@ extension _PlacementDialogStateSave on _PlacementDialogState {
       setState(() => _error = CourseworkFailure(dates));
       return;
     }
+    final calendar = _calendar;
+    final window = calendar == null
+        ? null
+        : Placement.windowProblem(_start.text, _end.text, calendar);
+    if (window != null) {
+      setState(() => _error = CourseworkFailure(window));
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -57,12 +65,20 @@ extension _PlacementDialogStateSave on _PlacementDialogState {
     bool isEnd = false,
   }) {
     final now = DateTime.now();
+    // The calendar offers only the semesters, from the first start to the last
+    // end; Save says which of the two the placement must be in.
+    final windows =
+        _calendar == null ? <PlacementWindow>[] : Placement.windowsOf(_calendar!);
     return DateField(
       controller: controller,
       label: label,
       initialDate: now,
-      firstDate: DateTime(now.year - 5),
-      lastDate: DateTime(now.year + 5, 12, 31),
+      firstDate: windows.isEmpty
+          ? DateTime(now.year - 5)
+          : DateTime.parse(windows.first.start),
+      lastDate: windows.isEmpty
+          ? DateTime(now.year + 5, 12, 31)
+          : DateTime.parse(windows.last.end),
       // The end date cannot be chosen before the start date.
       notBefore: isEnd ? () => DateTime.tryParse(_start.text) : null,
       checker: isEnd ? (v) => Placement.dateError(_start.text, v) : null,
@@ -72,6 +88,22 @@ extension _PlacementDialogStateSave on _PlacementDialogState {
           _end.clear();
         }
       }),
+    );
+  }
+
+  /// Which dates are open, so the Registrar sees the limits before picking.
+  Widget _semesterNote() {
+    final calendar = _calendar;
+    if (calendar == null) return const SizedBox.shrink();
+    final windows = Placement.windowsOf(calendar);
+    final text = windows.isEmpty
+        ? 'The semester dates are not set. Set them in the Semester calendar '
+            'before placing students.'
+        : 'A placement must lie inside one semester: '
+            '${windows.map((w) => '${w.name} ${w.start} to ${w.end}').join(', ')}.';
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(text, style: Theme.of(context).textTheme.bodySmall),
     );
   }
 }

@@ -1314,6 +1314,13 @@ describe('clinical placements', () => {
     setDoc(doc(as(uid), path(id)), { admissionNumber: 'ABC/1', ...value, updatedBy: uid, updatedAt: serverTimestamp() });
   const place = { hospital: 'Mulago', activities: 'Rounds', experience: 'Triage', startDate: '2026-12-01', endDate: '2026-12-14' };
 
+  const calendar = { startsOn: '2026-08-03', endsOn: '2026-12-18', nextStartsOn: '2027-01-11', nextEndsOn: '2027-05-28' };
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'settings/semester'), calendar);
+    });
+  });
+
   it('the registrar adds, changes and removes one placement at a time', async () => {
     await assertSucceeds(item('registrar1', 'p1', place));
     await assertSucceeds(item('registrar1', 'p2', place));
@@ -1321,6 +1328,31 @@ describe('clinical placements', () => {
     await assertSucceeds(deleteDoc(doc(as('registrar1'), path('p1'))));
     const left = await getDocs(collection(as('registrar1'), 'student_placements/ABC_1/items'));
     assert.deepStrictEqual(left.docs.map((d) => d.id), ['p2']);
+  });
+
+  it('a placement lies inside one semester: this one or the next, edges included', async () => {
+    await assertSucceeds(item('registrar1', 'p1', { ...place, startDate: '2026-08-03', endDate: '2026-12-18' }));
+    await assertSucceeds(item('registrar1', 'p2', { ...place, startDate: '2027-01-11', endDate: '2027-03-01' }));
+  });
+
+  it('not before, after or across the semesters, nor through the break', async () => {
+    await assertFails(item('registrar1', 'p1', { ...place, startDate: '2026-07-01', endDate: '2026-09-01' }));
+    await assertFails(item('registrar1', 'p1', { ...place, startDate: '2026-12-01', endDate: '2026-12-30' }));
+    await assertFails(item('registrar1', 'p1', { ...place, startDate: '2026-12-20', endDate: '2027-01-05' }));
+    await assertFails(item('registrar1', 'p1', { ...place, startDate: '2027-05-01', endDate: '2027-06-30' }));
+    await assertFails(item('registrar1', 'p1', { ...place, startDate: '2026-12-01', endDate: '2027-02-01' }));
+  });
+
+  it('no placement while the semester dates are not set, or only this semester is', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'settings/semester'), { startsOn: '2026-08-03', endsOn: '2026-12-18', nextStartsOn: null, nextEndsOn: null });
+    });
+    await assertSucceeds(item('registrar1', 'p1', place));
+    await assertFails(item('registrar1', 'p2', { ...place, startDate: '2027-02-01', endDate: '2027-03-01' }));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await deleteDoc(doc(ctx.firestore(), 'settings/semester'));
+    });
+    await assertFails(item('registrar1', 'p3', place));
   });
 
   it('a placement may last one day but never end before it starts', async () => {

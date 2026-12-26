@@ -2524,6 +2524,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // A placement lies wholly inside one semester: the one in progress or the
+    // next, as the Registrar set them in settings/semester. Never across the
+    // break between them, and none while the dates are unset. (Dates are
+    // YYYY-MM-DD, so strings compare as days.)
+    function placementInSemester(start, end) {
+      let path = /databases/$(database)/documents/settings/semester;
+      return exists(path)
+        && ((get(path).data.get('startsOn', null) is string
+             && get(path).data.get('endsOn', null) is string
+             && start >= get(path).data.startsOn
+             && end <= get(path).data.endsOn)
+            || (get(path).data.get('nextStartsOn', null) is string
+                && get(path).data.get('nextEndsOn', null) is string
+                && start >= get(path).data.nextStartsOn
+                && end <= get(path).data.nextEndsOn));
+    }
+
     // One document per placement under the student's key, so the rules can
     // check each one's dates. Staff and the student's own linked account read;
     // only the Registrar writes. The old `placements` map on the key document
@@ -2549,6 +2566,8 @@ service cloud.firestore {
           && request.resource.data.endDate is string
           && request.resource.data.endDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
           && request.resource.data.endDate >= request.resource.data.startDate
+          && placementInSemester(request.resource.data.startDate,
+                                 request.resource.data.endDate)
           && isFeeStamp();
         allow delete: if isRegistrarWriter();
       }
