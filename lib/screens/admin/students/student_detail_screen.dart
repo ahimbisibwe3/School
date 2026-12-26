@@ -9,6 +9,10 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/save_file.dart';
 import '../../../core/utils/admission_number.dart';
+import '../../../core/errors/app_failure.dart';
+import '../../../data/models/admission.dart';
+import '../../../data/services/admission_api.dart';
+import '../../registrar/admissions/admission_detail_screen.dart';
 import '../../../data/services/student_account_api.dart';
 import '../../../data/models/attendance.dart';
 import '../../../data/models/coursework.dart';
@@ -58,6 +62,9 @@ class StudentDetailScreen extends StatefulWidget {
 class _StudentDetailScreenState extends State<StudentDetailScreen> {
   /// The set and HTIN after an edit here (the record itself is fixed).
   bool _setEdited = false;
+
+  /// Looking up this student's application (View application).
+  bool _findingApplication = false;
   num? _editedSet;
   String? _editedHtin;
 

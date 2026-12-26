@@ -10,6 +10,7 @@ import '../../../data/services/admission_api.dart';
 import '../../../widgets/common/app_error_display.dart';
 import 'admit_applicant_screen.dart';
 import 'interview_section.dart';
+import 'open_student.dart';
 
 part 'admission_detail_screen_load.dart';
 part 'admission_detail_screen_reject.dart';
@@ -21,7 +22,15 @@ part 'admission_detail_screen_documents.dart';
 class AdmissionDetailScreen extends StatefulWidget {
   final AdmissionRecord record;
 
-  const AdmissionDetailScreen({super.key, required this.record});
+  /// Opened from the student's own screen: "Admitted as" is then plain text,
+  /// so the two screens cannot be opened from each other without end.
+  final bool openedFromStudent;
+
+  const AdmissionDetailScreen({
+    super.key,
+    required this.record,
+    this.openedFromStudent = false,
+  });
 
   @override
   State<AdmissionDetailScreen> createState() => _AdmissionDetailScreenState();

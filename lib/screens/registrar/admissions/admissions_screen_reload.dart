@@ -76,6 +76,13 @@ extension _AdmissionsScreenStateReload on _AdmissionsScreenState {
                     : const Icon(Icons.hourglass_empty,
                         semanticLabel: 'Fee not confirmed'),
                 onTap: () async {
+                  // Admitted: go straight to the student. The application is
+                  // one tap away from there (View application).
+                  if (record.admittedNumber.isNotEmpty &&
+                      await openStudentOf(context, record.admittedNumber)) {
+                    return;
+                  }
+                  if (!mounted) return;
                   final admitted = await Navigator.of(context).push<bool>(
                     MaterialPageRoute<bool>(
                       builder: (_) => AdmissionDetailScreen(record: record),

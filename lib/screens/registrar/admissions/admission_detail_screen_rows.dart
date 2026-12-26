@@ -18,8 +18,36 @@ extension _AdmissionRows on _AdmissionDetailScreenState {
       ),
       _row('Stage', stageLabel(_stage)),
       _row('Reason', _stage == 'rejected' ? _reason : ''),
-      _row('Admitted as', r.admittedNumber),
+      _admittedRow(r),
     ];
+  }
+
+  /// The number the applicant was admitted under; opens that student unless
+  /// this screen was itself opened from the student.
+  Widget _admittedRow(AdmissionRecord r) {
+    if (r.admittedNumber.isEmpty) return const SizedBox.shrink();
+    if (widget.openedFromStudent) return _row('Admitted as', r.admittedNumber);
+    return InkWell(
+      onTap: () => openStudentOf(context, r.admittedNumber),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          children: [
+            const SizedBox(width: 130, child: Text('Admitted as')),
+            Expanded(
+              child: Text(
+                r.admittedNumber,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+            ),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+      ),
+    );
   }
 
   List<Widget> _applicantRows(AdmissionRecord r) {

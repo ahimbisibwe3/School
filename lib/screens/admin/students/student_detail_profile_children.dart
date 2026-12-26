@@ -1,3 +1,4 @@
+// ignore_for_file: invalid_use_of_protected_member
 part of 'student_detail_screen.dart';
 
 extension _StudentDetailProfileChildren on _StudentDetailScreenState {
@@ -59,7 +60,52 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
         ),
       ),
     _row('Admitted', DateFormat('d MMM y').format(_student.admittedAt)),
+    if (StaffAccess.of(context).isRegistrarDuty)
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: _findingApplication ? null : _viewApplication,
+          icon: const AppIcon(AppIcons.pageFacingUp),
+          label: const Text('View application'),
+        ),
+      ),
     ];
+  }
+
+  /// Opens the application this student was admitted from. The application
+  /// list is the one the Applications screen uses; the match is on the number.
+  Future<void> _viewApplication() async {
+    setState(() => _findingApplication = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final api = AdmissionApi();
+    try {
+      final number = AdmissionNumber.normalize(_student.admissionNumber);
+      AdmissionRecord? found;
+      for (final r in await api.applications()) {
+        if (r.admittedNumber.isNotEmpty &&
+            AdmissionNumber.normalize(r.admittedNumber) == number) {
+          found = r;
+          break;
+        }
+      }
+      final record = found;
+      if (record == null) {
+        messenger.showSnackBar(const SnackBar(
+          content: Text('No application on file for this student.'),
+        ));
+      } else {
+        await navigator.push(MaterialPageRoute<void>(
+          builder: (_) =>
+              AdmissionDetailScreen(record: record, openedFromStudent: true),
+        ));
+      }
+    } on AppFailure catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      api.close();
+      if (mounted) setState(() => _findingApplication = false);
+    }
   }
 
   /// The sign-in controls, now behind the menu in the app bar.
