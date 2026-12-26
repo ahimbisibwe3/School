@@ -137,20 +137,16 @@ extension _StudentDetailActions on _StudentDetailScreenState {
 
   Widget _actionsMenu(BuildContext context) {
     final canSetStatus = StaffAccess.of(context).canSetStudentStatus;
-    if (!_canManageAccount && !canSetStatus) return const SizedBox.shrink();
+    if (!canSetStatus) return const SizedBox.shrink();
     return PopupMenuButton<Object>(
       tooltip: 'More',
       onSelected: (choice) async {
-        if (choice == 'account') {
-          _openAccountSheet();
-        } else if (choice is StudentStatus) {
+        if (choice is StudentStatus) {
           final changed = await changeStudentStatus(context, _student, choice);
           if (changed && mounted) Navigator.of(context).pop();
         }
       },
       itemBuilder: (_) => [
-        if (_canManageAccount)
-          const PopupMenuItem(value: 'account', child: Text('Student account')),
         if (canSetStatus)
           for (final status in _manualStatuses)
             PopupMenuItem(value: status, child: Text(status.action)),

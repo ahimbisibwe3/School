@@ -90,6 +90,12 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
     // Tuition stays with Principal level only; nothing else changes by role.
     final tabs = <(String, List<Widget> Function())>[
       ('Bio data', () => _bioChildren(context)),
+      // Sign-in controls: activation code, block, move to another number.
+      if (_canManageAccount)
+        ('Account', () => [
+              const SizedBox(height: 16),
+              StudentAccountSection(admissionNumber: _student.admissionNumber),
+            ]),
       ('Admission', () => _admissionChildren(context, status)),
       ('Subjects', () => _subjectsChildren(context)),
       ('Coursework', () => [

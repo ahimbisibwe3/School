@@ -108,20 +108,11 @@ extension _StudentDetailProfileChildren on _StudentDetailScreenState {
     }
   }
 
-  /// The sign-in controls, now behind the menu in the app bar.
+  /// The sign-in controls (the Account tab).
   bool get _canManageAccount => switch (context.read<AuthProvider>().resolvedRole) {
         final role? => role == UserRole.registrar || role.isPrincipalLevel,
         _ => false,
       };
-
-  void _openAccountSheet() => showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (_) => Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          child: StudentAccountSection(admissionNumber: _student.admissionNumber),
-        ),
-      );
 
   List<Widget> _bioChildren(BuildContext context) {
     return [
