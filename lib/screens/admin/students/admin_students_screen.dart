@@ -104,7 +104,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
         actions: [
           if (canRegisterStudents)
             IconButton(
-              icon: const Icon(Icons.person_add),
+              icon: const AppIcon(AppIcons.studentAdd),
               tooltip: 'Register student',
               onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
             ),

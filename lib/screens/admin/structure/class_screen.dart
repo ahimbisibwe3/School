@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 
 import '../../../core/errors/app_failure.dart';
 import '../../../core/utils/class_catalogue.dart';
@@ -226,7 +227,7 @@ class _ClassScreenState extends State<ClassScreen> {
                     ),
                   if (canAssign)
                     TextButton.icon(
-                      icon: const Icon(Icons.person_add),
+                      icon: const AppIcon(AppIcons.teacherAdd),
                       label: const Text('Assign tutor'),
                       onPressed: act.assignTutor,
                     ),

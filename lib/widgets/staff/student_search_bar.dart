@@ -36,7 +36,9 @@ class _StudentSearchBarState extends State<StudentSearchBar> {
         decoration: InputDecoration(
           labelText: 'Search any detail',
           hintText: 'Name, number, code, parent, phone, set…',
-          prefixIcon: const AppIcon(AppIcons.magnifyingGlassTiltedLeft),
+          prefixIcon: _controller.text.isEmpty
+              ? const AppIcon(AppIcons.magnifyingGlassTiltedLeft)
+              : null,
           suffixIcon: _controller.text.isEmpty
               ? null
               : IconButton(

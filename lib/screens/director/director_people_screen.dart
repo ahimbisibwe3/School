@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/app_icon.dart';
 import '../../widgets/common/confirm_identity.dart';
 import 'package:provider/provider.dart';
 
@@ -111,7 +112,7 @@ class _DirectorPeopleScreenState extends State<DirectorPeopleScreen> {
               canInvite && snapshot.hasData && invitable.isNotEmpty
               ? FloatingActionButton.extended(
                   onPressed: () => _invite(invitable),
-                  icon: const Icon(Icons.person_add),
+                  icon: const AppIcon(AppIcons.personAdd),
                   label: const Text('Invite'),
                 )
               : null,

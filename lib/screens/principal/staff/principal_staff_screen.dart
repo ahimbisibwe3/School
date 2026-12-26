@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../widgets/common/confirm_identity.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/user_role.dart';
 import '../../../core/errors/app_failure.dart';
@@ -59,7 +60,7 @@ class _PrincipalStaffScreenState extends State<PrincipalStaffScreen> {
       floatingActionButton: _viewerIsPrincipal
           ? FloatingActionButton.extended(
               onPressed: _addStaff,
-              icon: const Icon(Icons.person_add),
+              icon: const AppIcon(AppIcons.staffAdd),
               label: const Text('Add staff'),
             )
           : null,

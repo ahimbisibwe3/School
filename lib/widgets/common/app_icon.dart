@@ -65,6 +65,11 @@ class AppIcons {
   static const magnifyingGlassTiltedLeft = AppIconData('assets/icons/ic_magnifying_glass_tilted_left.png');
   static const pencil = AppIconData('assets/icons/ic_pencil.png');
   static const globeShowingEuropeAfrica = AppIconData('assets/icons/ic_globe_showing_europe_africa.png');
+  // Person icons with a green plus badge, for the add / register / invite buttons.
+  static const studentAdd = AppIconData('assets/icons/ic_student_add.png');
+  static const staffAdd = AppIconData('assets/icons/ic_office_worker_add.png');
+  static const teacherAdd = AppIconData('assets/icons/ic_teacher_add.png');
+  static const personAdd = AppIconData('assets/icons/ic_businessman_add.png');
 }
 
 /// Draws either a coloured [AppIconData] or a plain Material [IconData], so
@@ -81,13 +86,21 @@ class AppIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final i = icon;
     if (i is AppIconData) {
-      return Image.asset(
-        i.asset,
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.medium,
-        excludeFromSemantics: true,
+      // Align loosens the parent's minimum size (a TextField prefix, an
+      // IconButton) so the picture stays [size] and is centred, as a Material
+      // Icon is, instead of being stretched to fill the slot.
+      return Align(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: SizedBox.square(
+          dimension: size,
+          child: Image.asset(
+            i.asset,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+          ),
+        ),
       );
     }
     return Icon(i as IconData, size: size, color: color);

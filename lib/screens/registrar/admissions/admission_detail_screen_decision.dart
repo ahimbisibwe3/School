@@ -35,7 +35,7 @@ extension _AdmissionDecisionButtons on _AdmissionDetailScreenState {
             // opens once the interview is passed.
             onPressed:
                 _loading || _interview != 'passed' ? null : _admit,
-            icon: const Icon(Icons.person_add),
+            icon: const AppIcon(AppIcons.studentAdd),
             label: const Text('Admit as student'),
           ),
         ),

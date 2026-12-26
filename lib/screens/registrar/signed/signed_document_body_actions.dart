@@ -64,7 +64,7 @@ extension _SignedDocumentButtons on _SignedDocumentScreenState {
       if (!signerSigned)
         OutlinedButton.icon(
           onPressed: _busy ? null : () => _addSigner(d, account),
-          icon: const Icon(Icons.person_add),
+          icon: const AppIcon(AppIcons.personAdd),
           label: Text(d.signerUid == null
               ? 'Add signer'
               : 'Change signer'),
