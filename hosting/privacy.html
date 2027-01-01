@@ -8,7 +8,7 @@
   :root { color-scheme: light dark; --bg:#fff; --text:#1c2430; --muted:#5b6675; --accent:#0b5cad; }
   @media (prefers-color-scheme: dark) { :root { --bg:#111418; --text:#e8ecf1; --muted:#9aa5b3; --accent:#6aa8ee; } }
   body { margin:0 auto; max-width:680px; padding:20px; font:16px/1.55 system-ui,sans-serif; background:var(--bg); color:var(--text); }
-  h1 { font-size:1.5rem; } h2 { font-size:1.15rem; margin-top:28px; } a { color:var(--accent); } .muted { color:var(--muted); }
+  h1 { font-size:1.5rem; } h2 { font-size:1.15rem; margin-top:28px; } a { color:var(--accent); } .email:has(a[href="mailto:"]) { display:none; } .muted { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -37,5 +37,6 @@
 <p>You can ask the school to show you, correct or erase information about you. Some records may have to be kept. To remove your app account, see <a href="delete-account.html">Delete your account</a>.</p>
 <h2>Contact the school</h2>
 <p>configsch<br>@@SCHOOL_ADDRESS@@<br>Website: @@SCHOOL_WEBSITE@@</p>
+<p class="email">Email: <a href="mailto:@@SCHOOL_EMAIL@@">@@SCHOOL_EMAIL@@</a></p>
 </body>
 </html>

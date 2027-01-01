@@ -9,6 +9,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/admission_number.dart';
 import '../../../providers/student_provider.dart';
 import '../../../widgets/common/app_error_display.dart';
+import '../../../widgets/common/privacy_tile.dart';
 import '../../../widgets/device/biometric_tile.dart';
 import 'settings_section_label.dart';
 import 'student_login_details_screen.dart';
@@ -84,6 +85,8 @@ class StudentSettingsScreen extends StatelessWidget {
             const SizedBox(height: 32),
           ],
 
+          const Card(child: PrivacyTile()),
+          const SizedBox(height: 16),
           ..._sessionSection(context),
         ],
       ),

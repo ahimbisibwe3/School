@@ -6,6 +6,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/tutor_provider.dart';
 import '../../../widgets/staff/notice_drawer_widgets.dart' show DrawerMenuButton;
+import '../../../widgets/common/privacy_tile.dart';
 import '../../../widgets/device/biometric_tile.dart';
 import '../../../widgets/device/delete_account_tile.dart';
 import '../../../widgets/device/device_access_tiles.dart';
@@ -58,6 +59,7 @@ class _TutorSettingsScreenState extends State<TutorSettingsScreen> {
           const DeviceAccessTiles(),
           const BiometricTile(),
           const Divider(),
+          const PrivacyTile(),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Log out'),

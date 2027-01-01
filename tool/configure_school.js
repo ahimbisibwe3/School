@@ -11,6 +11,7 @@
 //   CONFIGSCH                       -> shortName    (short name and reference prefix, e.g. KSNM-2026-000001)
 //   Configsch                       -> appName      (the name under the launcher icon)
 //   @@SCHOOL_MOTTO@@ / _ADDRESS@@ / _WEBSITE@@ -> motto, address, website
+//   @@SCHOOL_EMAIL@@                -> email (optional; contact on the privacy pages)
 //
 // It also sets the brand colour (lib/core/theme/app_colors.dart and the splash
 // colour). It changes the working copy only: undo with `git restore .`
@@ -51,12 +52,15 @@ const appName = cfg.appName ? text('appName', { min: 1, max: 30 }) : shortName;
 const motto = text('motto', { max: 120, required: false });
 const address = text('address', { max: 120, required: false });
 const website = text('website', { max: 80, required: false });
+// Optional. Checked on its own: an address needs the @ that other text refuses.
+const email = String(cfg.email || '').trim();
+if (email && !/^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(email)) fail('"email" must be an email address');
 const brand = cfg.brandColor;
 if (!/^#[0-9a-fA-F]{6}$/.test(brand || '')) fail('"brandColor" must look like #1F4E5F');
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'build', '.dart_tool', '.gradle', 'schools', 'rules-tests', 'docs', 'tool', '.github', 'dist']);
 const TOKENS = [
-  ['@@SCHOOL_MOTTO@@', motto], ['@@SCHOOL_ADDRESS@@', address], ['@@SCHOOL_WEBSITE@@', website],
+  ['@@SCHOOL_MOTTO@@', motto], ['@@SCHOOL_ADDRESS@@', address], ['@@SCHOOL_WEBSITE@@', website], ['@@SCHOOL_EMAIL@@', email],
   ['CONFIGSCH', shortName], ['Configsch', appName], ['configsch', schoolName],
 ];
 

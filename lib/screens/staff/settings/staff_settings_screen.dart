@@ -7,6 +7,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/staff_access.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../widgets/common/privacy_tile.dart';
 import '../../../widgets/device/biometric_tile.dart';
 import '../../../widgets/device/delete_account_tile.dart';
 import '../../../widgets/device/device_access_tiles.dart';
@@ -112,6 +113,7 @@ class StaffSettingsScreen extends StatelessWidget {
                   staff.role.isPrincipalLevel))
             const ResetDeviceTile(),
           const Divider(),
+          const PrivacyTile(),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Log out'),
