@@ -30,7 +30,8 @@ part 'staff_home_screen_register_notification_device.dart';
 part 'staff_home_screen_welcome_children.dart';
 part 'staff_home_screen_unfinished_children.dart';
 
-/// Staff home: logo, welcome, unfinished work.
+/// Staff home: logo, welcome, and reminders of waiting work. The options
+/// themselves are in the side drawer.
 class StaffHomeScreen extends StatefulWidget {
   const StaffHomeScreen({super.key});
 
@@ -100,11 +101,7 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
             ),
             const StaffResultsFeed(),
             if (access.hasNoRoles || access.isNurse)
-              ..._customStaffActions(
-                context,
-                access,
-                position: staff?.positionLabel,
-              )
+              ..._customStaffWelcome(context, staff?.positionLabel)
             else
               ..._unfinishedChildren(context, access),
           ],

@@ -28,59 +28,16 @@ extension _StaffHomeWelcomeChildren on _StaffHomeScreenState {
     ];
   }
 
-  /// A custom position with no role: what they can do. Send a notice to
-  /// students, or post to the Public Space as every staff member can.
-  List<Widget> _customStaffActions(
-    BuildContext context,
-    StaffAccess access, {
-    String? position,
-  }) {
-    Widget action(IconData icon, String title, String subtitle, String route) {
-      return Card(
-        child: ListTile(
-          leading: Icon(icon, color: AppColors.primary),
-          title: Text(title),
-          subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _open(route),
+  /// A custom position with no role: a line on what they usually send. The
+  /// options themselves are in the side drawer only.
+  List<Widget> _customStaffWelcome(BuildContext context, String? position) => [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            positionWelcome(position),
+            textAlign: TextAlign.center,
+            style: AppTypography.bodyMuted(context),
+          ),
         ),
-      );
-    }
-
-    return [
-      Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(
-          positionWelcome(position),
-          textAlign: TextAlign.center,
-          style: AppTypography.bodyMuted(context),
-        ),
-      ),
-      action(
-        Icons.campaign_outlined,
-        'Notice to students',
-        'To a class, a set or one student. Type it or upload a file.',
-        AppRoutes.staffStudentNotice,
-      ),
-      if (access.isNurse)
-        action(
-          Icons.medication_outlined,
-          'Drug stock',
-          'Keep the stock; the Principal, Deputy and Bursar are told of stock-outs.',
-          AppRoutes.drugStock,
-        ),
-      action(
-        Icons.mail_outline,
-        'Message the office',
-        'To the Principal, the Deputy, the Registrar or the Bursar.',
-        AppRoutes.notificationCompose,
-      ),
-      action(
-        Icons.public,
-        'Public Space',
-        'Post for everyone, as usual.',
-        AppRoutes.publicHome,
-      ),
-    ];
-  }
+      ];
 }

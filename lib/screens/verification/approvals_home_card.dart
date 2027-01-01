@@ -7,8 +7,9 @@ import '../../data/models/staff_application.dart';
 import '../../data/repositories/staff_application_repository.dart';
 import '../../data/repositories/verification_repository.dart';
 
-/// Waiting requests (senior) or own (assistant). For the Principal and the
-/// Deputy the count also includes staff applications waiting to be approved.
+/// A reminder of requests waiting for a senior, shown only when there are
+/// some. For the Principal and the Deputy the count also includes staff
+/// applications waiting to be approved.
 class ApprovalsHomeCard extends StatefulWidget {
   final StaffAccess access;
   final VoidCallback onTap;
@@ -46,19 +47,15 @@ class _ApprovalsHomeCardState extends State<ApprovalsHomeCard> {
           stream: _applications,
           builder: (context, applications) {
             final count = requests + (applications.data?.length ?? 0);
-            final label = widget.access.senior == null && !both
-                ? 'My requests'
-                : count == 0
-                    ? 'Approvals'
-                    : '$count waiting for your approval';
+            // A reminder only: with nothing waiting, the side drawer is the way in.
+            if (count == 0) return const SizedBox.shrink();
             return Card(
               child: ListTile(
                 leading: Badge(
-                  isLabelVisible: count > 0,
                   label: Text('$count'),
                   child: const AppIcon(AppIcons.checkMarkButton, color: AppColors.primary),
                 ),
-                title: Text(label),
+                title: Text('$count waiting for your approval'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: widget.onTap,
               ),

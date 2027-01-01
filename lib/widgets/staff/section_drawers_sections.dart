@@ -11,6 +11,19 @@ List<DrawerSection> _drawerSections(
   bool holds(List<DrawerEntry> entries) => entries.any((e) => e.selected);
 
   return <DrawerSection>[
+    // A custom position's own sending, the Nurse's included.
+    if (access.hasNoRoles || access.isNurse) ...[
+      DrawerSection(
+        icon: Icons.campaign_outlined,
+        label: 'Notice to students',
+        onTap: () => go(AppRoutes.staffStudentNotice, 'studentNotice'),
+      ),
+      DrawerSection(
+        icon: Icons.mail_outline,
+        label: 'Message the office',
+        onTap: () => go(AppRoutes.notificationCompose, 'officeMessage'),
+      ),
+    ],
     // The work queue comes first.
     if (access.takesPartInApprovals)
       DrawerSection(
