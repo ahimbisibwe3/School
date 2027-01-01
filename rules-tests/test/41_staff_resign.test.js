@@ -32,6 +32,14 @@ describe('custom staff resigning', () => {
     }
   });
 
+  it('needs a sign-in from the last five minutes', async () => {
+    const old = env.authenticatedContext('askari1', {
+      auth_time: Math.floor(Date.now() / 1000) - 3600,
+    }).firestore();
+    await assertFails(updateDoc(doc(old, 'staff/askari1'), resign('askari1')));
+    await assertSucceeds(own('askari1', resign('askari1')));
+  });
+
   it('a note up to 500 letters is allowed, more is not', async () => {
     await assertFails(own('askari1', resign('askari1', { terminationNote: 'x'.repeat(501) })));
     await assertSucceeds(own('askari1', resign('askari1', { terminationNote: 'Moving away' })));

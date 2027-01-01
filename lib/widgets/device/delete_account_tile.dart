@@ -83,7 +83,8 @@ class _DeleteAccountTileState extends State<DeleteAccountTile> {
       ),
     );
     if (sure != true || !mounted) return;
-    if (!await confirmIdentity(context, action: 'delete your account')) return;
+    if (!await confirmIdentity(context,
+        action: 'delete your account', allowBiometric: true)) return;
     await _run(() async {
       final due = await _api.requestAccountDeletion();
       if (mounted) setState(() => _dueAt = due);

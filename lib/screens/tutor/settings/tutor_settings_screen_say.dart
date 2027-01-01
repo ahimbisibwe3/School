@@ -50,7 +50,11 @@ extension _TutorSettingsScreenStateSay on _TutorSettingsScreenState {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
+    if (!await confirmIdentity(context,
+        action: 'terminate your account', allowBiometric: true)) {
+      return;
+    }
     try {
       await _tutorProvider.selfTerminate(tutorId);
       // The router redirects.

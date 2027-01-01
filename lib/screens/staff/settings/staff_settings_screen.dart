@@ -7,6 +7,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/staff_access.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../widgets/common/confirm_identity.dart';
 import '../../../widgets/common/privacy_tile.dart';
 import '../../../widgets/device/biometric_tile.dart';
 import '../../../widgets/device/delete_account_tile.dart';
@@ -70,6 +71,11 @@ class StaffSettingsScreen extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    if (!await confirmIdentity(context,
+        action: 'terminate your account', allowBiometric: true)) {
+      return;
+    }
+    if (!context.mounted) return;
     final auth = context.read<AuthProvider>();
     final messenger = ScaffoldMessenger.of(context);
     try {

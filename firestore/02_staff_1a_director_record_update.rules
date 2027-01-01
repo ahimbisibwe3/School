@@ -56,7 +56,7 @@
 
       allow update: if request.auth != null
         && (!stopsAccess() || recentSignIn() || isRegistrarTutorSuspension()
-            || isBossSuspension() || isOwnResignation(staffId))
+            || isBossSuspension())
         && (isOwnPhoneEdit(staffId)
             || (resource.data.role == 'director'
                 ? directorRecordUpdate(staffId, get(staffPath(request.auth.uid)).data)
