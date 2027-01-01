@@ -5,7 +5,7 @@ import 'staff_drawer.dart';
 import '../common/app_icon.dart';
 
 /// The Director drawer's rows, in order: Profile, School profile, Directors,
-/// Staff, Reports. Notices is added after them
+/// All staff, Reports. Notices is added after them
 /// by [StaffDrawer]. [current] highlights its row and tapping it does
 /// nothing; any other row calls [onGo] with its route.
 List<DrawerSection> directorSections({
@@ -29,7 +29,7 @@ List<DrawerSection> directorSections({
         AppRoutes.directorSchool),
     section(AppIcons.conferenceCall, 'Directors', 'directors',
         AppRoutes.directorDirectors),
-    section(AppIcons.officeWorker, 'Staff', 'staff',
+    section(AppIcons.officeWorker, 'All staff', 'staff',
         AppRoutes.directorStaff),
     section(AppIcons.barChart, 'Reports', 'reports',
         AppRoutes.directorReports),

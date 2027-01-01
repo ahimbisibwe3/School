@@ -88,7 +88,7 @@ class _PrincipalStaffScreenState extends State<PrincipalStaffScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const DrawerMenuButton(),
-        title: const Text('Staff'),
+        title: const Text('All staff'),
         bottom: tabs,
         actions: [
           IconButton(

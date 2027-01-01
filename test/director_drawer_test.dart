@@ -59,7 +59,7 @@ void main() {
       'Profile',
       'School profile',
       'Directors',
-      'Staff',
+      'All staff',
       'Reports',
     ]);
     expect(sections.every((s) => s.entries.isEmpty), isTrue);
