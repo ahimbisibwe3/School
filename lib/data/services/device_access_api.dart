@@ -10,6 +10,7 @@ import 'device_identity.dart';
 part 'device_access_api_remembered_device.dart';
 part 'device_access_api_close.dart';
 part 'device_access_api_send.dart';
+part 'device_access_api_delete.dart';
 
 /// The Worker refused or could not do a device or access-code request.
 /// [status] is the HTTP status: 403 means a wrong or missing code, 429 a lockout.

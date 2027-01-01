@@ -32,6 +32,21 @@ export async function deleteUser(env, uid) {
   await call(env, '/accounts:delete', { localId: uid });
 }
 
+// Like deleteUser, but an account that is already gone counts as deleted, so
+// a repeated erasure does not fail for good.
+export async function deleteUserIfExists(env, uid) {
+  const token = await serviceToken(env, SCOPE);
+  const res = await fetch(`${base(env)}/accounts:delete`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ localId: uid }),
+  });
+  if (res.ok) return;
+  const error = await res.json().catch(() => ({}));
+  if (res.status === 400 && /USER_NOT_FOUND/.test(error?.error?.message ?? '')) return;
+  throw new HttpError(503, 'This service is unavailable. Try again.');
+}
+
 // A disabled account cannot sign in and its sessions stop refreshing.
 export async function disableUser(env, uid, disabled) {
   await call(env, '/accounts:update', { localId: uid, disableUser: disabled });

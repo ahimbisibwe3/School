@@ -13,8 +13,17 @@ import {
   removeDevice,
 } from './devices.js';
 import { checkKind, recordKind, resetDevice } from './account_kind.js';
-import { deleteDocument, query, read, writeDocument } from './service_account.js';
+import {
+  deleteDocument,
+  mergeDocument,
+  query,
+  read,
+  updateDocuments,
+  writeDocument,
+} from './service_account.js';
+import { requestDeletion } from './account_deletion.js';
 
+const deletionTools = { verifyIdTokenClaims, read, query, mergeDocument, updateDocuments };
 const deviceTools = { verifyIdTokenClaims, read, query, writeDocument, deleteDocument };
 
 export function deviceRoute(request, env, pathname) {
@@ -54,6 +63,10 @@ export function deviceRoute(request, env, pathname) {
   if (pathname === '/access-code/confirm') {
     only('POST');
     return confirmCode(request, env, deviceTools);
+  }
+  if (pathname === '/account/delete-request') {
+    only('POST');
+    return requestDeletion(request, env, deletionTools);
   }
   if (pathname === '/account/kind/check') {
     only('POST');

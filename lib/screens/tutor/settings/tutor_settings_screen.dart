@@ -7,6 +7,7 @@ import '../../../providers/auth_provider.dart';
 import '../../../providers/tutor_provider.dart';
 import '../../../widgets/staff/notice_drawer_widgets.dart' show DrawerMenuButton;
 import '../../../widgets/device/biometric_tile.dart';
+import '../../../widgets/device/delete_account_tile.dart';
 import '../../../widgets/device/device_access_tiles.dart';
 import '../../../widgets/tutor/tutor_drawer.dart';
 import '../../../widgets/profile/profile_avatar.dart';
@@ -73,6 +74,7 @@ class _TutorSettingsScreenState extends State<TutorSettingsScreen> {
               subtitle: const Text('Resign. Your files pass to the school.'),
               onTap: () => _resign(tutorId),
             ),
+          if (tutorId != null) const DeleteAccountTile(),
         ],
       ),
     );

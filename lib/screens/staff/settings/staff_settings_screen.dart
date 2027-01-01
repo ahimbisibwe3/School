@@ -8,6 +8,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/staff_access.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../widgets/device/biometric_tile.dart';
+import '../../../widgets/device/delete_account_tile.dart';
 import '../../../widgets/device/device_access_tiles.dart';
 import '../../../widgets/device/reset_device_tile.dart';
 import '../../verification/auto_verify_tile.dart';
@@ -128,6 +129,8 @@ class StaffSettingsScreen extends StatelessWidget {
               subtitle: const Text('Resign. You lose access to the app.'),
               onTap: () => _resign(context),
             ),
+          if (staff != null && staff.role == UserRole.staffMember)
+            const DeleteAccountTile(),
           const Divider(),
           Padding(
             padding: const EdgeInsets.all(20),

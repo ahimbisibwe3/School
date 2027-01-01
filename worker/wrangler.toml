@@ -24,6 +24,7 @@ ALLOWED_ORIGINS = ""
 # the second entry in step with ROLLOVER_CRON in src/index.js. 03:20 UTC: clears
 # the access codes and devices of suspended or terminated accounts
 # (ACCESS_CLEANUP_CRON in src/index.js), and removes admission applications
-# left unsubmitted for a day.
+# left unsubmitted for a day, and erases the login and personal details of
+# staff and tutors whose 30 days after asking to delete their account are up.
 [triggers]
 crons = ["0 3 * * *", "10 3 * * *", "20 3 * * *"]
