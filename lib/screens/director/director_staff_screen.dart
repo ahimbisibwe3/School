@@ -60,7 +60,7 @@ class _DirectorStaffScreenState extends State<DirectorStaffScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: const DrawerMenuButton(),
-          title: const Text('Staff and tutors'),
+          title: const Text('Staff'),
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Staff'),

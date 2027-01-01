@@ -62,7 +62,7 @@ class _RegistrationSwitchTileState extends State<RegistrationSwitchTile> {
           title: Text(open ? 'Registration is open' : 'Registration is closed'),
           subtitle: Text(
             open
-                ? 'Staff and tutors can register themselves.'
+                ? 'Staff can register themselves.'
                 : 'Nobody can register until you reopen it.',
           ),
           value: open,

@@ -21,7 +21,7 @@ enum TimetableType {
 enum TimetableAudience {
   everyone('everyone', 'Everyone (public)'),
   students('students', 'Students'),
-  staff('staff', 'Staff and tutors');
+  staff('staff', 'Staff');
 
   final String value;
   final String label;
