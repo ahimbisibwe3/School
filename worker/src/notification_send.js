@@ -36,7 +36,7 @@ export async function sendNotification(request, env, tools) {
     readAt: null,
   };
   const created = await tools.createDocument(env, 'notices', requestId, notice);
-  if (!created) throw new HttpError(409, 'This notification request was already submitted.');
+  if (!created) throw new HttpError(409, 'This memo was already sent.');
 
   let tokens = [];
   try {

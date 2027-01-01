@@ -30,7 +30,7 @@ extension _NotificationComposeScreenStateRequestId on _NotificationComposeScreen
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Notification sent.')),
+        const SnackBar(content: Text('Memo sent.')),
       );
       context.pop(true);
     } on AppFailure catch (error) {

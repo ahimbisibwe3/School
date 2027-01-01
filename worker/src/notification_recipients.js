@@ -60,7 +60,7 @@ export async function senderFor(request, env, tools) {
   const uid = await tools.verifyIdToken(bearerToken(request), env.FIREBASE_PROJECT_ID);
   const sender = await activeAccount(env, uid, tools);
   if (!sender || !sender.allowedToSend) {
-    throw new HttpError(403, 'Your account cannot send notifications.');
+    throw new HttpError(403, 'Your account cannot send memos.');
   }
   return sender;
 }

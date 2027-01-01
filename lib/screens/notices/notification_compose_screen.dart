@@ -55,7 +55,7 @@ class _NotificationComposeScreenState extends State<NotificationComposeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('New notification')),
+      appBar: AppBar(title: const Text('New memo')),
       body: FutureBuilder<List<NotificationRecipient>>(
         future: _recipients,
         builder: (context, snapshot) {

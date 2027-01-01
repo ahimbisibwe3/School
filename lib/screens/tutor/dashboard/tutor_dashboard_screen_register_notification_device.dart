@@ -11,7 +11,7 @@ extension _TutorDashboardScreenStateRegisterNotificationDevice on _TutorDashboar
 
   void _showPushAlert(RemoteMessage message) {
     if (!mounted) return;
-    final title = message.notification?.title ?? 'New notification';
+    final title = message.notification?.title ?? 'New memo';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(title)));

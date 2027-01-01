@@ -91,7 +91,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
                   if (canSend)
                     const PopupMenuItem(
                       value: 'new',
-                      child: Text('New notification'),
+                      child: Text('New memo'),
                     ),
                   PopupMenuItem(
                     value: 'archived',

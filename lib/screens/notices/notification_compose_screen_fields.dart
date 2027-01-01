@@ -64,7 +64,7 @@ extension _ComposeFields on _NotificationComposeScreenState {
               ),
             )
           : const Icon(Icons.send),
-      label: Text(_sending ? 'Sending…' : 'Send notification'),
+      label: Text(_sending ? 'Sending…' : 'Send memo'),
     );
   }
 }

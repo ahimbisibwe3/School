@@ -9,7 +9,7 @@ enum NoticeKind {
   trashCleaned('trash_cleaned', 'Trash cleaned'),
   semesterRollover('semester_rollover', 'Students moved up'),
   calendarMissing('calendar_missing', 'Semester dates'),
-  directMessage('direct_message', 'Message'),
+  directMessage('direct_message', 'Memo'),
   directorEvent('director_event', 'Director update'),
   studentClaimRequest('student_claim_request', 'Student verification'),
   signatureRequest('signature_request', 'Signature needed'),
