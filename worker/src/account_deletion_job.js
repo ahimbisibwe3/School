@@ -1,12 +1,12 @@
-// Daily: erases the login and personal details of people whose deletion date
-// (30 days after they asked, see account_deletion.js) has passed.
+// Daily: ends and erases the accounts whose deletion date (30 days after the
+// person asked, see account_deletion.js) has passed.
 //
 // Erased: the sign-in (Firebase Auth), profile photo, access code, remembered
 // devices, push tokens, and the name, email and phone on the staff record.
 // Kept for the school: the staff record itself (role, position, status), the
 // files, assignments, marks and reports, which now read "Former staff member".
 
-import { FORMER_NAME } from './account_deletion.js';
+import { FORMER_NAME, holdFiles } from './account_deletion.js';
 
 // A few a day keeps the run inside the Worker's subrequest limit.
 const MAX_PER_RUN = 5;
@@ -15,17 +15,20 @@ const equals = (field, value) => ({
   fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { stringValue: value } },
 });
 
-// Only a request this Worker made and nobody has undone: still terminated, by
-// the same stamp. A reinstated person (status active), or one terminated again
-// later (new stamp), is left alone.
-function isDue(row) {
-  return (
-    row.role === 'staffMember' &&
-    row.status === 'terminated' &&
-    !row.erasedAt &&
-    Boolean(row.deletionRequestedAt) &&
-    row.terminatedAt === row.deletionRequestedAt
-  );
+// Ends the account first, so a person still signed in loses access even if the
+// erasing below has to be tried again. An account the school already ended
+// keeps the school's reason.
+async function endAccount(env, tools, uid, record, now) {
+  await holdFiles(env, tools, uid, record.name ?? '', now);
+  if (record.status === 'terminated') return;
+  await tools.mergeDocument(env, `staff/${uid}`, {
+    status: 'terminated',
+    terminationReason: 'resigned',
+    terminatedAt: now,
+    terminatedBy: uid,
+    updatedAt: now,
+    updatedBy: uid,
+  });
 }
 
 async function eraseOne(env, tools, uid, now) {
@@ -63,40 +66,42 @@ async function eraseOne(env, tools, uid, now) {
   }
 
   await tools.deleteUser(env, uid);
-  // Last, so a failed run is tried again tomorrow.
   await tools.mergeDocument(env, `staff/${uid}`, {
     name: FORMER_NAME,
     email: '',
     phone: '',
     erasedAt: now,
-    // Out of the daily query, so old rows never fill its limit.
-    deletionDueAt: null,
   });
+  // Last, so a failed run is tried again tomorrow.
+  await tools.deleteDocuments(env, [`staff_deletions/${uid}`]);
 }
 
 export async function runDeletionJob(env, tools, now = new Date()) {
-  const rows = await tools.query(env, '', {
-    from: [{ collectionId: 'staff' }],
+  const due = await tools.query(env, '', {
+    from: [{ collectionId: 'staff_deletions' }],
     where: {
       fieldFilter: {
-        field: { fieldPath: 'deletionDueAt' },
+        field: { fieldPath: 'dueAt' },
         op: 'LESS_THAN_OR_EQUAL',
         value: { timestampValue: now.toISOString() },
       },
     },
-    limit: 50,
+    limit: MAX_PER_RUN,
   });
-  // A withdrawn request (reinstated, terminated again) leaves the query too.
-  for (const row of rows.filter((r) => !isDue(r))) {
-    await tools.mergeDocument(env, `staff/${row.id}`, { deletionDueAt: null });
-  }
   let erased = 0;
-  for (const row of rows.filter(isDue).slice(0, MAX_PER_RUN)) {
+  for (const { id } of due) {
     try {
-      await eraseOne(env, tools, row.id, now);
+      const record = await tools.read(env, `staff/${id}`);
+      // Gone, already erased, or moved to a senior role since asking.
+      if (!record || record.erasedAt || record.role !== 'staffMember') {
+        await tools.deleteDocuments(env, [`staff_deletions/${id}`]);
+        continue;
+      }
+      await endAccount(env, tools, id, record, now);
+      await eraseOne(env, tools, id, now);
       erased += 1;
     } catch (e) {
-      console.error(`Erasing account ${row.id} failed; will retry`, e);
+      console.error(`Erasing account ${id} failed; will retry`, e);
     }
   }
   return { erased };

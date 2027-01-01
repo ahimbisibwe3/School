@@ -33,7 +33,7 @@ export async function scheduled(event, env, ctx) {
               query, read, deleteDocuments, deleteUser: deleteUserIfExists,
             });
             await runDeletionJob(env, {
-              query, deleteDocuments, updateDocuments, mergeDocument,
+              query, read, deleteDocuments, updateDocuments, mergeDocument,
               deleteUser: deleteUserIfExists,
             });
           }]

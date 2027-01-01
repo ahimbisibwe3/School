@@ -1,10 +1,13 @@
-// Deleting your own staff or tutor account, in two steps.
+// Deleting your own staff or tutor account, with 30 days to change your mind.
 //
 // POST /account/delete-request (signed in, password or Google entered in the
-// last five minutes) ends the account now, the way a tutor's resignation does:
-// files first (held by the school), then the account is terminated and given
-// a date, 30 days on. The daily job in account_deletion_job.js then erases the
-// person's login and personal details. The school's records stay.
+// last five minutes) gives the account an erase date 30 days on. Until then it
+// works as usual and POST /account/delete-cancel keeps it. POST
+// /account/delete-status returns the date. On that date the daily job in
+// account_deletion_job.js ends the account and erases the login and personal
+// details. The school's records stay.
+//
+// Collection (this Worker only): staff_deletions/{uid}  requestedAt, dueAt.
 //
 // Only a plain staff member or tutor can ask. The Principal, Deputy,
 // Registrar, Bursar and Directors hold the school's data and are handed over
@@ -24,7 +27,7 @@ const equals = (field, value) => ({
 });
 
 // Marks every file the person uploaded as held by the school. Safe to repeat.
-async function holdFiles(env, tools, uid, name, now) {
+export async function holdFiles(env, tools, uid, name, now) {
   const rows = await tools.query(env, '', {
     from: [{ collectionId: 'content_items' }],
     where: equals('uploadedByTutorId', uid),
@@ -54,21 +57,23 @@ export async function requestDeletion(request, env, tools) {
   if (Math.floor(Date.now() / 1000) - authTime > REAUTH_SECONDS) {
     throw new HttpError(403, 'Enter your password again to delete your account.');
   }
-  const { uid } = account;
-  const record = await tools.read(env, `staff/${uid}`);
   const now = new Date();
   const dueAt = new Date(now.getTime() + DELETION_DAYS * DAY_MS);
-
-  await holdFiles(env, tools, uid, record?.name ?? '', now);
-  await tools.mergeDocument(env, `staff/${uid}`, {
-    status: 'terminated',
-    terminationReason: 'resigned',
-    terminatedAt: now,
-    terminatedBy: uid,
-    deletionRequestedAt: now,
-    deletionDueAt: dueAt,
-    updatedAt: now,
-    updatedBy: uid,
+  await tools.writeDocument(env, `staff_deletions/${account.uid}`, {
+    requestedAt: now,
+    dueAt,
   });
   return Response.json({ dueAt: dueAt.toISOString() });
+}
+
+export async function cancelDeletion(request, env, tools) {
+  const { uid } = await signedInAccount(request, env, tools);
+  await tools.deleteDocument(env, `staff_deletions/${uid}`);
+  return Response.json({ cancelled: true });
+}
+
+export async function deletionStatus(request, env, tools) {
+  const { uid } = await signedInAccount(request, env, tools);
+  const pending = await tools.read(env, `staff_deletions/${uid}`);
+  return Response.json({ dueAt: pending?.dueAt ?? null });
 }

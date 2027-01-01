@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { requestDeletion, DELETION_DAYS, FORMER_NAME } from '../src/account_deletion.js';
+import { requestDeletion, cancelDeletion, deletionStatus, DELETION_DAYS, FORMER_NAME } from '../src/account_deletion.js';
 import { runDeletionJob } from '../src/account_deletion_job.js';
 
 const env = { FIREBASE_PROJECT_ID: 'test-project' };
@@ -27,6 +27,8 @@ function toolsFor(docs, { authTime = nowSeconds(), failAuth = false } = {}) {
       for (const { path, data } of items) store.set(path, { ...store.get(path), ...plain(data) });
     },
     deleteDocuments: async (_e, paths) => paths.forEach((p) => store.delete(p)),
+    writeDocument: async (_e, path, data) => store.set(path, plain(data)),
+    deleteDocument: async (_e, path) => store.delete(path),
     deleteUser: async (_e, uid) => {
       if (failAuth) throw new Error('auth down');
       deletedUsers.push(uid);
@@ -59,20 +61,26 @@ const files = {
 };
 
 describe('POST /account/delete-request', () => {
-  it('holds the files, ends the account and sets a date 30 days on', async () => {
+  it('keeps the account working and sets a date 30 days on', async () => {
     const tools = toolsFor({ 'staff/uid-1': member, ...files });
     const res = await requestDeletion(ask(), env, tools);
     const { dueAt } = await res.json();
-    const staff = tools.store.get('staff/uid-1');
-    assert.equal(staff.status, 'terminated');
-    assert.equal(staff.terminationReason, 'resigned');
-    assert.equal(staff.terminatedAt, staff.deletionRequestedAt);
-    assert.equal(dueAt, staff.deletionDueAt);
-    const days = (Date.parse(dueAt) - Date.parse(staff.deletionRequestedAt)) / DAY;
-    assert.equal(days, DELETION_DAYS);
-    assert.equal(tools.store.get('content_items/f1').heldBySchool, true);
-    assert.equal(tools.store.get('content_items/f1').formerTutorName, 'Amina K');
-    assert.equal(tools.store.get('content_items/f2').heldBySchool, undefined);
+    const pending = tools.store.get('staff_deletions/uid-1');
+    assert.equal(dueAt, pending.dueAt);
+    assert.equal((Date.parse(dueAt) - Date.parse(pending.requestedAt)) / DAY, DELETION_DAYS);
+    assert.equal(tools.store.get('staff/uid-1').status, 'active');
+    assert.equal(tools.store.get('content_items/f1').heldBySchool, undefined);
+    assert.equal((await (await deletionStatus(ask(), env, tools)).json()).dueAt, dueAt);
+  });
+
+  it('can be kept within the 30 days', async () => {
+    const tools = toolsFor({ 'staff/uid-1': member });
+    await requestDeletion(ask(), env, tools);
+    await cancelDeletion(ask(), env, tools);
+    assert.equal((await (await deletionStatus(ask(), env, tools)).json()).dueAt, null);
+    const later = new Date(Date.now() + (DELETION_DAYS + 1) * DAY);
+    assert.deepEqual(await runDeletionJob(env, tools, later), { erased: 0 });
+    assert.deepEqual(tools.deletedUsers, []);
   });
 
   it('refuses the senior roles', async () => {
@@ -130,6 +138,8 @@ describe('the daily erasure job', () => {
     assert.equal(staff.phone, '');
     assert.ok(staff.erasedAt);
     assert.equal(staff.role, 'staffMember');
+    assert.equal(staff.status, 'terminated');
+    assert.equal(tools.store.has('staff_deletions/uid-1'), false);
     assert.deepEqual(tools.deletedUsers, ['uid-1']);
     for (const gone of ['access_codes/uid-1', 'access_attempts/uid_uid-1', 'profiles/uid-1',
       'staff_devices/d1', 'notification_devices/uid-1/tokens/t1']) {
@@ -148,18 +158,12 @@ describe('the daily erasure job', () => {
     assert.equal(tools.deletedUsers.length, 1);
   });
 
-  it('skips a reinstated person', async () => {
+  it('drops the request of someone since moved to a senior role', async () => {
     const tools = await requested();
-    tools.store.set('staff/uid-1', { ...tools.store.get('staff/uid-1'), status: 'active' });
+    tools.store.set('staff/uid-1', { ...member, role: 'bursar' });
     assert.deepEqual(await runDeletionJob(env, tools, later), { erased: 0 });
+    assert.equal(tools.store.has('staff_deletions/uid-1'), false);
     assert.equal(tools.store.get('staff/uid-1').email, 'a@x.org');
-  });
-
-  it('skips someone terminated again after the request', async () => {
-    const tools = await requested();
-    const staff = tools.store.get('staff/uid-1');
-    tools.store.set('staff/uid-1', { ...staff, terminatedAt: '2099-01-01T00:00:00.000Z' });
-    assert.deepEqual(await runDeletionJob(env, tools, later), { erased: 0 });
   });
 
   it('keeps the personal details and tries again when the sign-in cannot be removed', async () => {
@@ -167,6 +171,7 @@ describe('the daily erasure job', () => {
     const failing = { ...tools, deleteUser: async () => { throw new Error('auth down'); } };
     assert.deepEqual(await runDeletionJob(env, failing, later), { erased: 0 });
     assert.equal(tools.store.get('staff/uid-1').email, 'a@x.org');
+    assert.equal(tools.store.has('staff_deletions/uid-1'), true);
     assert.deepEqual(await runDeletionJob(env, tools, later), { erased: 1 });
   });
 });
