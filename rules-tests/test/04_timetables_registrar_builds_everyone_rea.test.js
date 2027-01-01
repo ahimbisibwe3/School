@@ -23,10 +23,27 @@ const {
 } = require('./_helpers');
 
 describe('timetables (Registrar builds, everyone reads published)', () => {
-  const publishedQuery = (db) =>
-    query(collection(db, 'timetables'), where('status', '==', 'published'));
+  const publishedQuery = (db, audiences = ['everyone']) =>
+    query(collection(db, 'timetables'), where('status', '==', 'published'),
+      where('audience', 'in', audiences));
 
-  it('anyone can read a published timetable, signed in or not', async () => {
+  const seed = (id, audience) => env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), `timetables/${id}`),
+      { status: 'published', audience }));
+
+  it('staff and student timetables are not public', async () => {
+    await seed('tt_staff', 'staff');
+    await seed('tt_students', 'students');
+    await assertFails(getDoc(doc(anon(), 'timetables/tt_staff')));
+    await assertFails(getDoc(doc(anon(), 'timetables/tt_students')));
+    await assertFails(getDocs(publishedQuery(anon(), ['everyone', 'staff'])));
+    await assertSucceeds(getDoc(doc(as('tutor1'), 'timetables/tt_staff')));
+    await assertSucceeds(getDocs(publishedQuery(as('tutor1'), ['everyone', 'students', 'staff'])));
+    await assertFails(getDoc(doc(as('registrar2'), 'timetables/tt_staff')));
+  });
+
+  it('anyone can read a published public timetable, signed in or not', async () => {
+    await seed('tt_pub', 'everyone');
     await assertSucceeds(getDoc(doc(anon(), 'timetables/tt_pub')));
     await assertSucceeds(getDocs(publishedQuery(anon())));
     await assertSucceeds(getDoc(doc(as('tutor1'), 'timetables/tt_pub')));

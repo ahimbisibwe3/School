@@ -1470,7 +1470,9 @@ service cloud.firestore {
     }
 
     // --- timetables --- Registrar edits; Principal level reads drafts; others
-    // read published. `audience` only controls listing.
+    // read published, within its `audience`: everyone (no sign-in), students
+    // (students, guardians and staff) or staff (active staff only). A query
+    // must filter on audience to match.
 
     match /timetables/{timetableId} {
       function validTimetable(d) {
@@ -1503,7 +1505,11 @@ service cloud.firestore {
           && (!('publishedAt' in d) || d.publishedAt is timestamp);
       }
 
-      allow read: if resource.data.status == 'published'
+      allow read: if (resource.data.status == 'published'
+          && (resource.data.audience == 'everyone'
+            || (resource.data.audience == 'students'
+              && (isActiveStaffRecord() || hasStudentView()))
+            || (resource.data.audience == 'staff' && isActiveStaffRecord())))
         || isRegistrarDuty()
         || isPrincipalLevel();
 
