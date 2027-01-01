@@ -1,17 +1,30 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/utils/seen_reports.dart';
 import '../../data/models/director_report.dart';
 
 /// One released report. Older versions stay readable below the newest.
-class DirectorReportScreen extends StatelessWidget {
+class DirectorReportScreen extends StatefulWidget {
   /// Every version of the report, newest first.
   final List<DirectorReport> versions;
 
   const DirectorReportScreen({super.key, required this.versions});
 
   @override
+  State<DirectorReportScreen> createState() => _DirectorReportScreenState();
+}
+
+class _DirectorReportScreenState extends State<DirectorReportScreen> {
+  @override
+  void initState() {
+    super.initState();
+    SeenReports.mark(widget.versions.first.id);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final versions = widget.versions;
     final latest = versions.first;
     return Scaffold(
       appBar: AppBar(title: Text(latest.title)),

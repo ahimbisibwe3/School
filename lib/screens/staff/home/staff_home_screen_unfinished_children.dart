@@ -2,28 +2,13 @@ part of 'staff_home_screen.dart';
 
 extension _StaffHomeUnfinishedChildren on _StaffHomeScreenState {
   List<Widget> _unfinishedChildren(BuildContext context, StaffAccess access) {
+    // Nothing at all unless something is unfinished: no heading, no spinner.
     return [
-      Text('Unfinished', style: AppTypography.heading3(context)),
-      const SizedBox(height: 8),
       FutureBuilder<_Unfinished>(
         future: _future,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-          final data = snapshot.data ?? const _Unfinished([], 0);
-          if (data.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'Nothing unfinished. You are all caught up.',
-                style: AppTypography.bodyMuted(context),
-              ),
-            );
-          }
+          final data = snapshot.data;
+          if (data == null || data.isEmpty) return const SizedBox.shrink();
           return Column(
             children: [
               if (data.pendingPosts > 0)
