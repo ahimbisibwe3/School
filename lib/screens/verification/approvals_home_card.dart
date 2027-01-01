@@ -38,7 +38,6 @@ class _ApprovalsHomeCardState extends State<ApprovalsHomeCard> {
   @override
   Widget build(BuildContext context) {
     if (!widget.access.takesPartInApprovals) return const SizedBox.shrink();
-    final both = widget.access.canManageStaff;
     return StreamBuilder<List<PendingAction>>(
       stream: _waiting,
       builder: (context, snapshot) {
