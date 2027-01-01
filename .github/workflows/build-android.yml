@@ -158,7 +158,7 @@ jobs:
           flutter build appbundle --release --dart-define="STORAGE_URL=$STORAGE_URL" -v 2>&1 | tee build.log
 
       - name: Build release APKs (one per ABI)
-        if: ${{ inputs.build_type == 'release-split-per-abi' }}
+        if: ${{ inputs.build_type != 'debug' && inputs.build_type != 'release-arm64-v8a' && inputs.build_type != 'release-aab-play' }}
         shell: bash
         env:
           # Repository variable: the storage Worker's address.
