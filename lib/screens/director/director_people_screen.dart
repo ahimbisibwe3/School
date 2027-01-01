@@ -10,6 +10,7 @@ import '../../core/errors/app_failure.dart';
 import '../../data/models/principal_termination.dart';
 import '../../data/models/staff_account.dart';
 import '../../data/models/termination.dart';
+import '../../data/repositories/deputy_action_repository.dart';
 import '../../data/repositories/leadership_repository.dart';
 import '../../data/repositories/principal_action_repository.dart';
 import '../../data/repositories/staff_repository.dart';
@@ -66,6 +67,7 @@ class _DirectorPeopleScreenState extends State<DirectorPeopleScreen> {
   final _leadership = LeadershipRepository();
   final _terminations = StaffTerminationRepository();
   final _actions = PrincipalActionRepository();
+  final _deputyActions = DeputyActionRepository();
   late final _proposal = _actions.watchOpen();
   late final _roster = _actions.watchRoster();
   bool _busy = false;

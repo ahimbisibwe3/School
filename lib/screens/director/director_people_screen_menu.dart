@@ -8,7 +8,9 @@ extension _DirectorPeopleScreenStateMenu on _DirectorPeopleScreenState {
           'handOver' => _handOver(s),
           'code' => issueAccessCodeFor(context, uid: s.id, name: s.name),
           'toggle' => _toggle(s),
-          'terminate' => _propose(s),
+          'terminate' => s.role == UserRole.deputyPrincipal
+              ? _proposeDeputy(s)
+              : _propose(s),
           _ => _remove(s),
         },
         itemBuilder: (_) => [
@@ -37,6 +39,8 @@ extension _DirectorPeopleScreenStateMenu on _DirectorPeopleScreenState {
               value: 'toggle',
               child: Text(s.isActive ? 'Suspend' : 'Reinstate'),
             ),
+          if (s.role == UserRole.deputyPrincipal)
+            const PopupMenuItem(value: 'terminate', child: Text('Terminate')),
           // The Leading Director issues codes for the other Directors.
           if (s.role == UserRole.director &&
               s.isActive &&

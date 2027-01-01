@@ -34,22 +34,6 @@ extension _DeputyTerminationCardStateRun on _DeputyTerminationCardState {
       ) ??
       false;
 
-  Future<void> _propose(StaffAccount deputy) async {
-    final termination = await showDialog<Termination>(
-      context: context,
-      builder: (_) => TerminateDialog(
-        name: deputy.name,
-        consequence: 'They lose all access once every Director has approved.',
-      ),
-    );
-    if (termination == null || !mounted) return;
-    if (!await confirmIdentity(context)) return;
-    await _run(() async {
-      await _actions.propose(deputyUid: deputy.id, termination: termination);
-      return 'Sent to the Directors for approval.';
-    });
-  }
-
   Future<void> _execute(DeputyTermination proposal) async {
     if (!await _confirm('Terminate the Deputy? This cannot be undone.')) {
       return;
