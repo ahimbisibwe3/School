@@ -14,6 +14,7 @@ import 'settings_section_label.dart';
 import 'student_login_details_screen.dart';
 import 'username_button.dart';
 import 'settings_info_row.dart';
+import 'student_delete_account_card.dart';
 import 'student_photo_card.dart';
 import '../../../data/models/student_record.dart';
 
@@ -78,6 +79,8 @@ class StudentSettingsScreen extends StatelessWidget {
 
           if (!readOnly) ...[
             ..._securitySection(context),
+            const SizedBox(height: 32),
+            const StudentDeleteAccountCard(),
             const SizedBox(height: 32),
           ],
 

@@ -5,5 +5,6 @@ export async function studentStatus(request, env, tools) {
   const { sub } = await signedIn(request, env, tools);
   const link = await followReentry(
     env, tools, sub, await tools.read(env, `student_links/${sub}`));
-  return json({ linked: !!link });
+  const deletion = link ? await tools.read(env, `student_deletions/${sub}`) : null;
+  return json({ linked: !!link, deletionDueAt: deletion?.dueAt ?? null });
 }

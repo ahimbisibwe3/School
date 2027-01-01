@@ -16,5 +16,8 @@ class StudentAccountFailure extends AppFailure {
 
 class StudentAccountStatus {
   final bool linked;
-  const StudentAccountStatus({required this.linked});
+
+  /// When the student's account will be erased, if they asked for that.
+  final DateTime? deletionDueAt;
+  const StudentAccountStatus({required this.linked, this.deletionDueAt});
 }

@@ -43,7 +43,11 @@ class StudentAccountApi {
 
   Future<StudentAccountStatus> status() async {
     final data = await _send('GET', '/student/status');
-    return StudentAccountStatus(linked: data['linked'] == true);
+    final due = data['deletionDueAt'];
+    return StudentAccountStatus(
+      linked: data['linked'] == true,
+      deletionDueAt: due is String ? DateTime.tryParse(due)?.toLocal() : null,
+    );
   }
 
   /// Ends the session on the server. Call as the student signs out.

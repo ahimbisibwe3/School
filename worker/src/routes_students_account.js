@@ -10,6 +10,7 @@ import { redeemForm } from './form_link.js';
 import { formPage } from './form_page.js';
 import { addEmail, ownEmails, removeEmail, syncRegistrarEmail } from './student_email.js';
 import { guardianSession } from './guardian_session.js';
+import { cancelStudentDeletion, requestStudentDeletion } from './student_deletion.js';
 
 export function accountRoute(request, env, pathname, only) {
   if (pathname === '/student/status') {
@@ -19,6 +20,14 @@ export function accountRoute(request, env, pathname, only) {
   if (pathname === '/student/activate') {
     only('POST');
     return activate(request, env, studentTools);
+  }
+  if (pathname === '/student/delete-request') {
+    only('POST');
+    return requestStudentDeletion(request, env, studentTools);
+  }
+  if (pathname === '/student/delete-cancel') {
+    only('POST');
+    return cancelStudentDeletion(request, env, studentTools);
   }
   if (pathname === '/student/emails') {
     only('GET');

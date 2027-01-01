@@ -10,10 +10,12 @@ import {
   deleteDocuments,
   mergeDocument,
   query,
+  read,
   updateDocuments,
 } from './service_account.js';
 import { deleteUserIfExists } from './auth_admin.js';
 import { runDeletionJob } from './account_deletion_job.js';
+import { runStudentDeletionJob } from './student_deletion_job.js';
 
 // Daily crons (wrangler.toml), each a separate run with its own subrequest
 // budget: the semester clean of Trash at 03:00 UTC, then the semester
@@ -27,6 +29,9 @@ export async function scheduled(event, env, ctx) {
             await runAccessCleanup(env, { query, deleteDocuments });
             await cleanDraftApplications(env, { query, deleteDocument });
             await cleanRejectedApplications(env, { query, deleteDocument });
+            await runStudentDeletionJob(env, {
+              query, read, deleteDocuments, deleteUser: deleteUserIfExists,
+            });
             await runDeletionJob(env, {
               query, deleteDocuments, updateDocuments, mergeDocument,
               deleteUser: deleteUserIfExists,
