@@ -17,17 +17,16 @@ extension _StudentDashboardTopChildren on _StudentDashboardScreenState {
         key: ValueKey('notices ${student.admissionNumber}'),
         student: student,
       ),
-      IconButton(
-        icon: const AppIcon(AppIcons.spiralCalendar),
-        tooltip: 'Timetables',
-        onPressed: () => context.push(AppRoutes.studentTimetables),
-      ),
-      IconButton(
-        icon: const AppIcon(AppIcons.gear),
-        tooltip: 'Settings',
-        onPressed: () =>
-            context.push(AppRoutes.studentSettings),
-      ),
+      OverflowMenu([
+        OverflowAction(
+          'Timetables',
+          () => context.push(AppRoutes.studentTimetables),
+        ),
+        OverflowAction(
+          'Settings',
+          () => context.push(AppRoutes.studentSettings),
+        ),
+      ]),
     ];
   }
 

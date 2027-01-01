@@ -5,21 +5,20 @@ part of 'tutor_subject_screen.dart';
 extension _TutorSubjectTopChildren on _TutorSubjectScreenState {
   List<Widget> _appBarActions(BuildContext context, Subject subject) {
     return [
-      IconButton(
-        icon: const AppIcon(AppIcons.comments),
-        tooltip: 'Student questions',
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => TutorQuestionsScreen(subject: subject),
+      OverflowMenu([
+        OverflowAction(
+          'Student questions',
+          () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => TutorQuestionsScreen(subject: subject),
+            ),
           ),
         ),
-      ),
-      IconButton(
-        icon: const Icon(Icons.upload_file),
-        tooltip: 'Upload content',
-        onPressed: () =>
-            context.push('/tutor/upload', extra: subject),
-      ),
+        OverflowAction(
+          'Upload content',
+          () => context.push('/tutor/upload', extra: subject),
+        ),
+      ]),
     ];
   }
 

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import '../../widgets/common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/user_role.dart';
@@ -9,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../registrar/timetables/timetable_list_screen.dart';
 import 'public_feed.dart';
 import 'public_results_screen.dart';
+import '../../widgets/common/overflow_menu.dart';
 
 part 'public_home_screen_new_post.dart';
 
@@ -52,27 +52,18 @@ class _PublicHomeScreenState extends State<PublicHomeScreen> {
         appBar: AppBar(
           title: const Text('CONFIGSCH Public Space'),
           actions: [
-            IconButton(
-              icon: const AppIcon(AppIcons.barChart),
-              tooltip: 'UHPAB results',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const PublicResultsScreen(),
+            OverflowMenu([
+              OverflowAction(
+                'UHPAB results',
+                () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PublicResultsScreen(),
+                  ),
                 ),
               ),
-            ),
-            if (canReadLog)
-              IconButton(
-                icon: const AppIcon(AppIcons.overtime),
-                tooltip: 'Post log',
-                onPressed: _openLog,
-              ),
-            if (canReview)
-              IconButton(
-                icon: const AppIcon(AppIcons.checkBoxWithCheck),
-                tooltip: 'Review tutor posts',
-                onPressed: _review,
-              ),
+              if (canReadLog) OverflowAction('Post log', _openLog),
+              if (canReview) OverflowAction('Review tutor posts', _review),
+            ]),
           ],
           bottom: TabBar(
             isScrollable: true,

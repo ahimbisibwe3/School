@@ -15,6 +15,7 @@ import 'post_attachments.dart';
 import 'post_status_note.dart';
 import 'public_post_widgets.dart';
 import 'remove_post_dialog.dart';
+import '../../widgets/common/overflow_menu.dart';
 
 part 'public_post_detail_screen_edit.dart';
 part 'public_post_detail_screen_content.dart';
@@ -65,41 +66,22 @@ class _PublicPostDetailScreenState extends State<PublicPostDetailScreen> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
             )
-          else ...[
-            if (post.wasEdited && (isOwner || isLogReader))
-              IconButton(
-                icon: const AppIcon(AppIcons.overtime),
-                tooltip: 'Earlier versions',
-                onPressed: () => context.push(
-                  AppRoutes.publicHistory,
-                  extra: post,
+          else
+            OverflowMenu([
+              if (post.wasEdited && (isOwner || isLogReader))
+                OverflowAction(
+                  'Earlier versions',
+                  () => context.push(AppRoutes.publicHistory, extra: post),
                 ),
-              ),
-            if (isOwner && live)
-              IconButton(
-                icon: const AppIcon(AppIcons.pencil),
-                tooltip: 'Edit post',
-                onPressed: _edit,
-              ),
-            if (isOwner && live)
-              IconButton(
-                icon: const Icon(Icons.archive_outlined),
-                tooltip: 'Withdraw post',
-                onPressed: _withdraw,
-              ),
-            if (canDelete)
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: 'Delete post',
-                onPressed: _delete,
-              ),
-            if (canRemove)
-              IconButton(
-                icon: const AppIcon(AppIcons.prohibited),
-                tooltip: 'Remove post',
-                onPressed: () => _remove(auth.staffAccount!.name),
-              ),
-          ],
+              if (isOwner && live) OverflowAction('Edit post', _edit),
+              if (isOwner && live) OverflowAction('Withdraw post', _withdraw),
+              if (canDelete) OverflowAction('Delete post', _delete),
+              if (canRemove)
+                OverflowAction(
+                  'Remove post',
+                  () => _remove(auth.staffAccount!.name),
+                ),
+            ]),
         ],
       ),
       body: ListView(

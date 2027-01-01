@@ -20,6 +20,7 @@ import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import 'coursework_row.dart';
 import 'subject_parts_screen.dart';
+import '../../../widgets/common/overflow_menu.dart';
 
 part 'coursework_form.dart';
 part 'coursework_actions.dart';
@@ -78,36 +79,31 @@ class _CourseworkScreenState extends State<CourseworkScreen> {
         appBar: AppBar(
           title: const Text('Coursework'),
           actions: [
-            if (_canEdit && _subject != null)
-              IconButton(
-                tooltip: 'Parts for this subject',
-                icon: const Icon(Icons.tune),
-                onPressed: _busy || _dirty
-                    ? null
-                    : () async {
-                        final subject = _subject!;
-                        final changed = await Navigator.of(context).push<bool>(
-                          MaterialPageRoute<bool>(
-                            builder: (_) => SubjectPartsScreen(
-                              subjectId: subject.id,
-                              subjectName: subject.name,
-                            ),
-                          ),
-                        );
-                        if (changed == true && mounted) _loadClass(subject);
-                      },
-              ),
-            if (_canEdit && rows != null && rows.isNotEmpty)
-              PopupMenuButton<String>(
-                enabled: !_busy,
-                onSelected: (_) => _recall(rows),
-                itemBuilder: (context) => const [
-                  PopupMenuItem(
-                    value: 'recall',
-                    child: Text('Recall all published'),
-                  ),
-                ],
-              ),
+            OverflowMenu([
+              if (_canEdit && _subject != null)
+                OverflowAction(
+                  'Parts for this subject',
+                  () async {
+                    final subject = _subject!;
+                    final changed = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute<bool>(
+                        builder: (_) => SubjectPartsScreen(
+                          subjectId: subject.id,
+                          subjectName: subject.name,
+                        ),
+                      ),
+                    );
+                    if (changed == true && mounted) _loadClass(subject);
+                  },
+                  enabled: !_busy && !_dirty,
+                ),
+              if (_canEdit && rows != null && rows.isNotEmpty)
+                OverflowAction(
+                  'Recall all published',
+                  () => _recall(rows),
+                  enabled: !_busy,
+                ),
+            ]),
           ],
         ),
         body: ListView.builder(

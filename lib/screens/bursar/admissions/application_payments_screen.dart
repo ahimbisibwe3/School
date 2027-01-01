@@ -13,6 +13,7 @@ import 'letters_to_confirm_screen.dart';
 import 'pay_to_screen.dart';
 import 'payment_dialogs.dart';
 import '../../../widgets/common/action_stack.dart';
+import '../../../widgets/common/overflow_menu.dart';
 
 part 'application_payments_screen_reload.dart';
 
@@ -54,23 +55,23 @@ class _ApplicationPaymentsScreenState extends State<ApplicationPaymentsScreen> {
       appBar: AppBar(
         title: const Text('Application fees'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.mail_outline),
-            tooltip: 'Admission letters',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => LettersToConfirmScreen(canConfirm: isBursar),
+          OverflowMenu([
+            OverflowAction(
+              'Admission letters',
+              () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => LettersToConfirmScreen(canConfirm: isBursar),
+                ),
               ),
             ),
-          ),
-          if (isBursar)
-            IconButton(
-              icon: const AppIcon(AppIcons.mobilePhone),
-              tooltip: 'Numbers to pay to',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const PayToScreen()),
+            if (isBursar)
+              OverflowAction(
+                'Numbers to pay to',
+                () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const PayToScreen()),
+                ),
               ),
-            ),
+          ]),
         ],
       ),
       body: FutureBuilder<List<AdmissionRecord>>(

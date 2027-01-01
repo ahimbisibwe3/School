@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../widgets/common/app_icon.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/coursework_settings_repository.dart';
@@ -13,6 +12,7 @@ import '../../common/class_units_screen.dart';
 import 'coursework_screen.dart';
 import 'coursework_settings_screen.dart';
 import 'coursework_status_screen.dart';
+import '../../../widgets/common/overflow_menu.dart';
 
 /// Coursework starts from the classes that exist, then the unit, then the
 /// students, as Attendance does. Replaces the Program, Year and Semester
@@ -57,24 +57,20 @@ class _CourseworkClassesScreenState extends State<CourseworkClassesScreen> {
     return ClassListScreen(
       title: 'Coursework',
       actions: [
-        IconButton(
-          tooltip: 'Marks from tutors',
-          icon: const AppIcon(AppIcons.checkBoxWithCheck),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const CourseworkStatusScreen(),
-            ),
+        OverflowMenu([
+          OverflowAction(
+            'Marks from tutors',
+            () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const CourseworkStatusScreen()),
           ),
-        ),
-        IconButton(
-          tooltip: 'Pass mark, grades and parts',
-          icon: const Icon(Icons.tune),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const CourseworkSettingsScreen(),
-            ),
           ),
-        ),
+          OverflowAction(
+            'Pass mark, grades and parts',
+            () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const CourseworkSettingsScreen()),
+          ),
+          ),
+        ]),
       ],
       onOpen: (context, group) => Navigator.of(context).push(
         MaterialPageRoute<void>(
