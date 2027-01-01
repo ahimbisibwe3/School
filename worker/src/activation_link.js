@@ -20,6 +20,8 @@ export async function linkAccount(request, env, tools) {
     uid: sub, linkedAt: new Date(),
   });
   if (!reserved) throw new HttpError(409, 'This student already has an account. Contact the Registrar.');
+  // A request left from an earlier link must not erase this one.
+  await tools.deleteDocument(env, `student_deletions/${sub}`);
   await tools.writeDocument(env, `student_links/${sub}`, {
     studentId: student.id, admissionNumber: student.admissionNumber, admissionKey: key,
     linkedAt: new Date(),

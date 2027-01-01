@@ -12,6 +12,7 @@ export async function cutOff(env, tools, key, admin) {
   const link = await tools.read(env, `student_links/${owner.uid}`);
   if (link?.username) await tools.deleteDocument(env, `student_usernames/${link.username}`);
   await tools.deleteDocument(env, `student_links/${owner.uid}`);
+  await tools.deleteDocument(env, `student_deletions/${owner.uid}`);
   await tools.deleteDocument(env, `student_link_owners/${key}`);
   await tools.deleteDocument(env, `activation_codes/${key}`);
   await (tools.deleteUser ?? deleteUser)(env, owner.uid);

@@ -55,6 +55,8 @@ export async function unlink(request, env, tools) {
   }
   await tools.deleteDocument(env, `student_links/${owner.uid}`);
   await tools.deleteDocument(env, `student_pins/${owner.uid}`);
+  // The sign-in stays, so an old request to delete it must not.
+  await tools.deleteDocument(env, `student_deletions/${owner.uid}`);
   await tools.deleteDocument(env, `student_link_owners/${key}`);
   await tools.setPinClaim(env, owner.uid, 0);
   console.log(`student unlinked ${key} by ${sub}`);

@@ -44,6 +44,7 @@ async function eraseOne(env, tools, uid, now) {
     `access_codes/${uid}`,
     `access_attempts/uid_${uid}`,
     `profiles/${uid}`,
+    `staff_applications/${uid}`,
   ]);
 
   const files = await tools.query(env, '', {
@@ -68,6 +69,8 @@ async function eraseOne(env, tools, uid, now) {
     email: '',
     phone: '',
     erasedAt: now,
+    // Out of the daily query, so old rows never fill its limit.
+    deletionDueAt: null,
   });
 }
 
@@ -83,6 +86,10 @@ export async function runDeletionJob(env, tools, now = new Date()) {
     },
     limit: 50,
   });
+  // A withdrawn request (reinstated, terminated again) leaves the query too.
+  for (const row of rows.filter((r) => !isDue(r))) {
+    await tools.mergeDocument(env, `staff/${row.id}`, { deletionDueAt: null });
+  }
   let erased = 0;
   for (const row of rows.filter(isDue).slice(0, MAX_PER_RUN)) {
     try {
