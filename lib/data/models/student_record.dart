@@ -1,0 +1,111 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'suspension.dart';
+import '../../core/constants/academic_structure.dart';
+import 'student_status.dart';
+
+part 'student_record_is_active.dart';
+part 'student_record_read.dart';
+
+/// Admission record, created by the Registrar. ACADEMIC DATA ONLY: never add
+/// fee data here, since it is readable by admission number alone. `admissionNumber` is kept
+/// unparsed.
+class StudentRecord {
+  final String id;
+  final String admissionNumber;
+  final String name;
+  final ProgramType programType;
+  final int year;
+  final int semester;
+  final StudentStatus status;
+  final DateTime admittedAt;
+
+  /// UHPAB letter reference; only for [StudentStatus.transferredOut].
+  final String? transferLetter;
+
+  /// Why, and for how many semesters; only for [StudentStatus.onLeave].
+  final String? leaveReason;
+  final int? leaveSemesters;
+
+  /// The admission intake label (e.g. `JULY26`); null for students admitted
+  /// before intakes existed.
+  final String? intake;
+
+  /// The set within the track's series, typed by the Registrar or secretary.
+  /// A number, since a pushback makes it x.5 (15 becomes 15.5).
+  final num? setNumber;
+
+  /// The number UHPAB issues later; separate from [admissionNumber].
+  final String? htin;
+
+  /// Shared by all of one person's records: a pushback or a return from leave
+  /// gives a new record and a new admission number, and this stays. A new
+  /// person's is their first record's ID. Null on a record made before this
+  /// existed; use [personKey].
+  final String? personId;
+
+  /// On a record made by a re-entry: the record it replaces.
+  final String? reentryOf;
+
+  /// On a record that was re-entered: the admission number the person has now,
+  /// so the old number still leads somewhere.
+  final String? movedTo;
+
+  /// The record that took its place, with [movedTo].
+  final String? movedToId;
+
+  /// On an archived record: why it was archived, what status it left, when and
+  /// by whom. A terminated course is archived with these kept.
+  final String? archivedReason;
+  final String? archivedFrom;
+  final DateTime? archivedAt;
+  final String? archivedBy;
+
+  /// Set while the student is sent home; they stay Active (see [Suspension]).
+  final Suspension? suspension;
+
+  const StudentRecord({
+    required this.id,
+    required this.admissionNumber,
+    required this.name,
+    required this.programType,
+    required this.year,
+    required this.semester,
+    required this.status,
+    required this.admittedAt,
+    this.transferLetter,
+    this.leaveReason,
+    this.leaveSemesters,
+    this.intake,
+    this.setNumber,
+    this.htin,
+    this.personId,
+    this.reentryOf,
+    this.movedTo,
+    this.movedToId,
+    this.archivedReason,
+    this.archivedFrom,
+    this.archivedAt,
+    this.archivedBy,
+    this.suspension,
+  });
+
+  /// What is written with the status 'archived' when a course is terminated:
+  /// the reason, the status it left, and who did it. The date is the server's.
+  static Map<String, Object?> archiveFields({
+    required String uid,
+    required String reason,
+    required StudentStatus from,
+  }) =>
+      _studentArchiveFields(uid, reason, from);
+
+  /// Who this record is about, across admission numbers.
+  String get personKey => personId ?? id;
+
+  /// May sign in and take part in classes (see [StudentStatus.isEnrolled]).
+  bool get isEnrolled => status.isEnrolled;
+
+  factory StudentRecord.fromFirestore(
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) =>
+      _studentFromFirestore(doc);
+}

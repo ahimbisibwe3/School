@@ -1,0 +1,73 @@
+    match /student_fees/{feeId} {
+      allow read: if isBursarDuty() || isPrincipalLevel();
+
+      allow create: if isBursarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['paymentNumber', 'admissionNumber', 'name', 'programType', 'year', 'semester',
+              'tuition', 'broughtForward', 'paid', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasAll(
+             ['paymentNumber', 'admissionNumber', 'name', 'programType', 'year', 'semester',
+              'tuition', 'paid', 'updatedBy', 'updatedAt'])
+        && isAdmissionNumberOrEmpty(request.resource.data.admissionNumber)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.programType in
+             ['certificateMidwifery', 'certificateNursing',
+              'diplomaDirectMidwifery', 'diplomaDirectNursing',
+              'diplomaExtensionMidwifery', 'diplomaExtensionNursing']
+        && request.resource.data.year in [1, 2, 3]
+        && request.resource.data.semester in [1, 2]
+        && request.resource.data.paymentNumber is string
+        && getAfter(/databases/$(database)/documents/fee_numbers/$(request.resource.data.paymentNumber))
+             .data.admissionNumber == request.resource.data.admissionNumber
+        && feeId == request.resource.data.paymentNumber
+             + '_Y' + string(request.resource.data.year)
+             + 'S' + string(request.resource.data.semester)
+        && isTuition(request.resource.data.tuition)
+        // An opening balance from before the app; fixed once the record exists.
+        && (!request.resource.data.keys().hasAny(['broughtForward'])
+            || (request.resource.data.broughtForward is int
+                && request.resource.data.broughtForward > 0
+                && request.resource.data.broughtForward <= 1000000000))
+        && request.resource.data.paid is int
+        && request.resource.data.paid == 0
+        && isFeeStamp();
+
+      allow update: if isBursarWriter()
+        && isFeeStamp()
+        && (
+          // Fill in a missing admission number, matching the payment number's owner.
+          (resource.data.admissionNumber == ''
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['admissionNumber', 'updatedBy', 'updatedAt'])
+            && request.resource.data.admissionNumber
+                 == getAfter(/databases/$(database)/documents/fee_numbers/$(resource.data.paymentNumber))
+                      .data.admissionNumber)
+          ||
+          // Change the tuition: one log entry (old amount, new amount, why)
+          // in the same write, so no change is ever made in silence.
+          (request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['tuition', 'lastTuitionChangeId', 'updatedBy', 'updatedAt'])
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAll(['tuition', 'lastTuitionChangeId'])
+            && isTuition(request.resource.data.tuition)
+            && request.resource.data.lastTuitionChangeId is string
+            && getAfter(tuitionChangePath(feeId, request.resource.data.lastTuitionChangeId))
+                 .data.from == resource.data.tuition
+            && getAfter(tuitionChangePath(feeId, request.resource.data.lastTuitionChangeId))
+                 .data.to == request.resource.data.tuition)
+          ||
+          // Record a payment: a new entry in the same write, same amount.
+          (request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['paid', 'lastPaymentId', 'updatedBy', 'updatedAt'])
+            && !exists(paymentPath(feeId, request.resource.data.lastPaymentId))
+            && existsAfter(paymentPath(feeId, request.resource.data.lastPaymentId))
+            && request.resource.data.paid == resource.data.paid
+                 + getAfter(paymentPath(feeId, request.resource.data.lastPaymentId))
+                     .data.amount
+            && request.resource.data.paid >= 0)
+        );
+
+      allow delete: if false;
+

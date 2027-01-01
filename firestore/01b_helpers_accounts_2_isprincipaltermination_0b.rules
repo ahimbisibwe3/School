@@ -1,0 +1,16 @@
+    /// Only the Leading Director terminates other (custom-position) staff. The
+    /// Principal, Deputy, Registrar, Bursar and Directors are terminated only
+    /// with every Director's approval (their own flows).
+    function isStaffTerminationByLeader() {
+      return resource.data.role == 'staffMember'
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && isLeadingDirector();
+    }
+

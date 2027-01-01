@@ -1,0 +1,15 @@
+    // Tuition status only, no amounts, so the Registrar can show a badge
+    // without seeing balances, plus the parent names so the Registrar can
+    // search by them. Never the payment code: code and parent name together
+    // are what lets a parent see the fees. ID: the bio key of the student
+    // number, else the payment code. Kept in step by the Bursar's app.
+    match /fee_status/{key} {
+      allow read: if isRegistrarDuty() || isBursarDuty() || isPrincipalLevel();
+      allow create, update: if isBursarWriter()
+        && request.resource.data.keys().hasOnly(['statuses', 'updatedBy', 'updatedAt'])
+        && request.resource.data.statuses is map
+        && request.resource.data.statuses.size() <= 12
+        && isFeeStamp();
+      allow delete: if false;
+    }
+

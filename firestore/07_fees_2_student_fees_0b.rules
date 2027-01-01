@@ -1,0 +1,61 @@
+      match /payments/{paymentId} {
+        allow read: if isBursarDuty() || isPrincipalLevel();
+
+        // The parent must point here in the same write, so its rule checks the
+        // amount.
+        allow create: if isBursarWriter()
+          && request.resource.data.keys().hasOnly(
+               ['amount', 'method', 'reference', 'paidAt', 'preparedBy', 'recordedBy',
+                'createdAt'])
+          && request.resource.data.keys().hasAll(
+               ['amount', 'method', 'reference', 'paidAt', 'recordedBy', 'createdAt'])
+          && request.resource.data.amount is int
+          && request.resource.data.amount != 0
+          && request.resource.data.amount >= -1000000000
+          && request.resource.data.amount <= 1000000000
+          && request.resource.data.method in
+               ['bank', 'schoolPay', 'correction']
+          && (request.resource.data.amount > 0
+              || request.resource.data.method == 'correction')
+          && request.resource.data.reference is string
+          && request.resource.data.reference.size() >= 1
+          && request.resource.data.reference.size() <= 100
+          && request.resource.data.paidAt is timestamp
+          // The app refuses future dates; a day of slack covers a fast clock.
+          && request.resource.data.paidAt <= request.time + duration.value(1, 'd')
+          // The assistant who entered it, when a senior approved it.
+          && (!request.resource.data.keys().hasAny(['preparedBy'])
+              || (request.resource.data.preparedBy is string
+                  && request.resource.data.preparedBy.size() <= 128
+                  && request.resource.data.preparedBy != request.auth.uid))
+          && request.resource.data.recordedBy == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && getAfter(/databases/$(database)/documents/student_fees/$(feeId))
+               .data.lastPaymentId == paymentId;
+
+        allow update, delete: if false;
+      }
+
+      // The tuition log. The fee must point here in the same write, and its
+      // rule checks the old and new amounts. Never edited, never deleted.
+      match /tuition_changes/{changeId} {
+        allow read: if isBursarDuty() || isPrincipalLevel();
+        allow create: if isBursarWriter()
+          && request.resource.data.keys().hasOnly(
+               ['from', 'to', 'reason', 'recordedBy', 'createdAt'])
+          && request.resource.data.keys().hasAll(
+               ['from', 'to', 'reason', 'recordedBy', 'createdAt'])
+          && isTuition(request.resource.data.from)
+          && isTuition(request.resource.data.to)
+          && request.resource.data.from != request.resource.data.to
+          && request.resource.data.reason is string
+          && request.resource.data.reason.size() >= 3
+          && request.resource.data.reason.size() <= 200
+          && request.resource.data.recordedBy == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && getAfter(/databases/$(database)/documents/student_fees/$(feeId))
+               .data.lastTuitionChangeId == changeId;
+        allow update, delete: if false;
+      }
+    }
+

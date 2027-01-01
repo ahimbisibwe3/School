@@ -1,0 +1,43 @@
+    // --- Suspension log --- Each time the Registrar sends a student home or
+    // ends it, one line: the terms, who and when. Written once with the change
+    // on the student's record and never edited or deleted. The Registrar,
+    // assistants and Principal level read.
+    match /student_suspensions/{studentId}/events/{eventId} {
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+
+      allow create: if isRegistrar()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() >= 1
+        && request.resource.data.studentName.size() <= 150
+        && request.resource.data.admissionNumber is string
+        && request.resource.data.admissionNumber.size() <= 30
+        && ((request.resource.data.kind == 'suspended'
+             && request.resource.data.keys().hasOnly(['kind', 'studentName',
+                  'admissionNumber', 'reason', 'days', 'returnDate',
+                  'accompaniedBy', 'bring', 'createdBy', 'createdAt'])
+             && request.resource.data.keys().hasAll(['kind', 'studentName',
+                  'admissionNumber', 'reason', 'days', 'returnDate',
+                  'accompaniedBy', 'bring', 'createdBy', 'createdAt'])
+             && request.resource.data.reason is string
+             && request.resource.data.reason.size() >= 2
+             && request.resource.data.reason.size() <= 300
+             && request.resource.data.days is int
+             && request.resource.data.days >= 1
+             && request.resource.data.days <= 365
+             && request.resource.data.returnDate is string
+             && request.resource.data.returnDate.size() == 10
+             && request.resource.data.accompaniedBy is string
+             && request.resource.data.accompaniedBy.size() >= 2
+             && request.resource.data.accompaniedBy.size() <= 200
+             && request.resource.data.bring is string
+             && request.resource.data.bring.size() >= 2
+             && request.resource.data.bring.size() <= 500)
+            || (request.resource.data.kind == 'ended'
+                && request.resource.data.keys().hasOnly(['kind', 'studentName',
+                     'admissionNumber', 'createdBy', 'createdAt'])));
+
+      allow update, delete: if false;
+    }
+

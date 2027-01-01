@@ -1,0 +1,9 @@
+    // --- account_moves --- Who moved a student's sign-in account to another
+    // admission number, and when. Written only by the Worker; the Registrar and
+    // the Principal level read it. ---
+
+    match /account_moves/{moveId} {
+      allow read: if request.auth != null
+        && (isRegistrar() || isPrincipalLevel());
+      allow write: if false;
+    }

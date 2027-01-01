@@ -1,0 +1,73 @@
+    // --- leader_replacements: the Leading Director's account is lost. Another
+    // Director proposes a new leader; every Director except the old leader
+    // must approve; then any approving Director executes it. The old leader
+    // (if they come back) can cancel while it is open. ---
+
+    match /leader_replacements/{proposalId} {
+      function changesOnly(keys) {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(keys);
+      }
+      function newProposal() {
+        let d = request.resource.data;
+        let leader = get(staffPath(d.leaderUid)).data;
+        let cand = get(staffPath(d.candidateUid)).data;
+        return d.keys().hasOnly(['leaderUid', 'candidateUid', 'note',
+                 'approvals', 'state', 'createdBy', 'createdAt'])
+          && d.keys().hasAll(['leaderUid', 'candidateUid', 'note',
+               'approvals', 'state', 'createdBy', 'createdAt'])
+          && leader.role == 'director'
+          && leader.get('leading', false) == true
+          && d.candidateUid != d.leaderUid
+          && cand.role == 'director'
+          && cand.status == 'active'
+          && cand.get('leading', false) == false
+          && d.note is string && d.note.size() <= 500
+          && d.approvals == [request.auth.uid]
+          && d.state == 'open'
+          && d.createdBy == request.auth.uid
+          && d.createdAt == request.time;
+      }
+      function approves() {
+        return isDirector()
+          && request.auth.uid != resource.data.leaderUid
+          && changesOnly(['approvals'])
+          && !(request.auth.uid in resource.data.approvals)
+          && request.resource.data.approvals
+               == resource.data.approvals.concat([request.auth.uid]);
+      }
+      /// The old leader or the proposer withdraws it.
+      function cancels() {
+        return isDirector()
+          && (request.auth.uid == resource.data.leaderUid
+              || request.auth.uid == resource.data.createdBy)
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'cancelled'
+          && request.resource.data.closedAt == request.time;
+      }
+      /// The two staff records change in the same batch.
+      function executes() {
+        let old = staffPath(resource.data.leaderUid);
+        let next = staffPath(resource.data.candidateUid);
+        return isDirector()
+          && request.auth.uid != resource.data.leaderUid
+          && changesOnly(['state', 'closedAt'])
+          && request.resource.data.state == 'executed'
+          && request.resource.data.closedAt == request.time
+          && replacementApproved(
+               /databases/$(database)/documents/leader_replacements/$(proposalId),
+               resource.data.leaderUid)
+          && get(old).data.get('leading', false) == true
+          && getAfter(old).data.get('leading', false) == false
+          && getAfter(old).data.get('replacementProposal', '') == proposalId
+          && getAfter(next).data.get('leading', false) == true
+          && getAfter(next).data.get('replacementProposal', '') == proposalId;
+      }
+
+      allow read: if isDirector();
+      allow create: if isDirector() && !isLeadingDirector() && newProposal();
+      allow update: if resource.data.state == 'open'
+        && (approves() || cancels() || executes());
+      allow delete: if false;
+    }
+

@@ -1,0 +1,9 @@
+    // --- admins: retired, locked ---
+
+    match /admins/{adminId} {
+      allow read, write: if false;
+    }
+
+    // --- tutor_assignments --- IDs must be `{tutorId}_{subjectId}` (never auto
+    // IDs) so isAssignedToSubject() works.
+

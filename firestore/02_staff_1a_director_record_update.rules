@@ -1,0 +1,75 @@
+      /// A Director's record: own name, handover, replacing a lost leader,
+      /// or removal and return by the Leading Director.
+      function directorRecordUpdate(staffId, me) {
+        return (staffId == request.auth.uid && isOwnDirectorNameEdit(staffId))
+          || isHandoverGive(staffId, me)
+          || isHandoverReceive(staffId, me)
+          || isReplacedLeader(staffId, me)
+          || isReplacementLeader(staffId, me)
+          || isDirectorRemoval(staffId, me)
+          || isDirectorReinstatement(staffId, me);
+      }
+
+      /// Anyone else's record. Suspending: Principal level (the Deputy only
+      /// by the Principal), any Director, or the boss of an assistant.
+      /// Terminating and reinstating: the Leading Director alone; the Principal
+      /// and the Deputy go through their Directors' flows.
+      function otherRecordUpdate(staffId) {
+        return isOwnResignation(staffId)
+        // A tutor's record: the Registrar side's suspension and audit sign-off
+        // come first, but only for a tutor, so every other record skips them
+        // after one cheap test (the rules stop after 1000 expressions).
+        || (isTutorRecord()
+            && (isRegistrarTutorSuspension() || isTutorAuditSignOff()))
+        || isUnanimousStaffTermination(staffId)
+        || (isPrincipalWriter()
+          && staffId != request.auth.uid
+          && resource.data.role != 'principal'
+          && resource.data.role != 'director'
+          // The Deputy is suspended only by the Directors (see
+          // isDirectorStaffSuspension), never by the Principal.
+          && resource.data.role != 'deputyPrincipal'
+          && request.resource.data.updatedBy == request.auth.uid
+          && request.resource.data.updatedAt == request.time
+          && resource.data.status in ['active', 'suspended']
+          && request.resource.data.status in ['active', 'suspended']
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'updatedAt', 'updatedBy']))
+        || isDirectorStaffSuspension()
+        || isBossSuspension()
+        || isStaffTerminationByLeader()
+        || isStaffReinstatementByLeader()
+        || isStaffDetailsEdit(staffId)
+        || isRolesEdit(staffId)
+        || isPrincipalSuspension()
+        || isPrincipalTermination(staffId)
+        || isDeputyTermination(staffId);
+      }
+
+      // Suspending or terminating someone needs a sign-in from the last five
+      // minutes (the app asks for the password or Google again first). An
+      // assistant's own boss is exempt: that flow has no such prompt.
+      function stopsAccess() {
+        return request.resource.data.status in ['suspended', 'terminated']
+          && resource.data.status != request.resource.data.status;
+      }
+
+      allow update: if request.auth != null
+        && (!stopsAccess() || recentSignIn() || isRegistrarTutorSuspension()
+            || isBossSuspension() || isOwnResignation(staffId))
+        && (isOwnPhoneEdit(staffId)
+            || (resource.data.role == 'director'
+                ? directorRecordUpdate(staffId, get(staffPath(request.auth.uid)).data)
+                : otherRecordUpdate(staffId)));
+
+      // Clear the Archive: terminated records only; never self or the
+      // Principal.
+      allow delete: if isPrincipalWriter()
+        && staffId != request.auth.uid
+        && resource.data.role != 'principal'
+        && resource.data.role != 'director'
+        && (resource.data.role != 'deputyPrincipal' || isPrincipal())
+        && resource.data.status == 'terminated';
+    }
+
+

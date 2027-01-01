@@ -1,0 +1,74 @@
+// ignore_for_file: unused_import
+import 'dart:convert';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:school_app/core/utils/result_pdf.dart';
+import 'package:school_app/data/models/result_document.dart';
+import 'package:school_app/data/models/result_document_json.dart';
+import 'package:school_app/data/models/signed_document.dart';
+import 'signed_document_helpers.dart';
+
+void main() {
+  group('document text round trip', () {
+    test('keeps wording, details, rows and summary', () {
+      final back = ResultDocumentJson.fromJsonText(sample().toJsonText());
+      expect(back.title, 'Semester Result Slip');
+      expect(back.wording['schoolName'], 'CONFIGSCH');
+      expect(back.details.map((d) => '${d.label}=${d.value}'),
+          ['Name=Mary', 'Date issued=1 Jan']);
+      expect(back.sections.single.heading, 'Year 1, Semester 1');
+      expect(back.sections.single.summary, 'GPA: 3.50');
+      expect(back.sections.single.rows.single.unit, 'Anatomy');
+      expect(back.sections.single.rows.single.points, '4.0');
+    });
+
+    test('missing parts come back empty', () {
+      final back = ResultDocumentJson.fromJsonText('{}');
+      expect(back.title, '');
+      expect(back.sections, isEmpty);
+    });
+  });
+  group('who has signed', () {
+    test('registrar alone: release needs the registrar\'s signature', () {
+      expect(doc().isFullySigned('reg'), isFalse);
+      expect(doc(signedBy: ['reg']).isFullySigned('reg'), isTrue);
+    });
+
+    test('with a signer, both must sign', () {
+      expect(doc(signerUid: 'p', signedBy: ['reg']).isFullySigned('reg'),
+          isFalse);
+      expect(doc(signerUid: 'p', signedBy: ['p']).isFullySigned('reg'),
+          isFalse);
+      expect(doc(signerUid: 'p', signedBy: ['reg', 'p']).isFullySigned('reg'),
+          isTrue);
+    });
+
+    test('statuses read from their wire names', () {
+      expect(SignedDocumentStatus.fromWire('awaiting_signature'),
+          SignedDocumentStatus.awaitingSignature);
+      expect(SignedDocumentStatus.fromWire('released').label, 'Released');
+      expect(SignedDocumentStatus.fromWire('nonsense'),
+          SignedDocumentStatus.draft);
+    });
+  });
+  group('printed signatures', () {
+    String pdf({List<PrintedSignature>? signatures}) =>
+        latin1.decode(resultPdf(sample(), signatures: signatures));
+
+    test('without signatures the page keeps the lines to sign by hand', () {
+      expect(pdf(), contains('______'));
+    });
+
+    test('with signatures it prints name, position and date, no lines', () {
+      final text = pdf(signatures: [
+        (name: 'Ann Reg', position: 'Academic Registrar', date: DateTime(2026, 12, 6)),
+        (name: 'Pat Principal', position: 'Principal', date: DateTime(2026, 12, 7)),
+      ]);
+      expect(text, contains('Signed by: Ann Reg'));
+      expect(text, contains('Position: Academic Registrar'));
+      expect(text, contains('Date signed: 6 December 2026'));
+      expect(text, contains('Signed by: Pat Principal'));
+      expect(text, isNot(contains('______')));
+      expect(text, contains('Not valid without stamp.'));
+    });
+  });
+}

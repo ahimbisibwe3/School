@@ -1,0 +1,22 @@
+    // The wording on result slips and transcripts.
+    match /settings/documents {
+      allow get: if isRegistrar() || isPrincipalLevel();
+      allow create, update: if isRegistrar()
+        && request.resource.data.keys().hasOnly(
+             ['schoolName', 'motto', 'address', 'contact', 'accreditation',
+              'slipTitle', 'transcriptTitle', 'signatory1', 'signatory2',
+              'footer', 'updatedBy', 'updatedAt'])
+        && isLine(request.resource.data.schoolName)
+        && isLine(request.resource.data.motto)
+        && isLine(request.resource.data.address)
+        && isLine(request.resource.data.contact)
+        && isLine(request.resource.data.accreditation)
+        && isLine(request.resource.data.slipTitle)
+        && isLine(request.resource.data.transcriptTitle)
+        && isLine(request.resource.data.signatory1)
+        && isLine(request.resource.data.signatory2)
+        && isLine(request.resource.data.footer)
+        && isFeeStamp();
+      allow delete: if false;
+    }
+

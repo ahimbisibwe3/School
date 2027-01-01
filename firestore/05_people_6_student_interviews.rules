@@ -1,0 +1,25 @@
+    // The interview result of a student the Registrar registered first. It is
+    // recorded afterwards, once the administration has marked the interview and
+    // brought the result. Same stages as an applicant: the Registrar or an
+    // assistant ticks "passed" and enters the score out of 100 (one decimal at
+    // most). ID: the admission number as in student_bio (/ as _). Only a pass
+    // is kept: a student who did not pass is closed with the status instead.
+    match /student_interviews/{key} {
+      function interviewShapeOk() {
+        return request.resource.data.keys().hasOnly(
+             ['result', 'score', 'date', 'updatedBy', 'updatedAt'])
+          && request.resource.data.result == 'passed'
+          && request.resource.data.score is number
+          && request.resource.data.score >= 0
+          && request.resource.data.score <= 100
+          && request.resource.data.score * 10 == int(request.resource.data.score * 10)
+          && request.resource.data.get('date', '') is string
+          && request.resource.data.get('date', '').size() <= 10
+          && isFeeStamp();
+      }
+
+      allow read: if isRegistrarDuty() || isPrincipalLevel();
+      allow create, update: if isRegistrarDuty() && interviewShapeOk();
+      allow delete: if false;
+    }
+

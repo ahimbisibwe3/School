@@ -1,0 +1,49 @@
+    // fee_attempts (the Worker's guess counter) has no rule: apps are denied.
+
+    // --- system/setup --- Public get, no list; created once, never changed.
+    // --- system/registration --- Public get. Only the Principal or Deputy
+    // close or reopen self-registration. Closing refuses new tutor records
+    // and new staff applications (see 05_people, 02a_staff_applications).
+
+    match /system/{docId} {
+      function isRegistrationSwitch() {
+        let d = request.resource.data;
+        return docId == 'registration'
+          && isPrincipalWriter()
+          && d.keys().hasOnly(['open', 'changedBy', 'changedAt'])
+          && d.keys().hasAll(['open', 'changedBy', 'changedAt'])
+          && d.open is bool
+          && d.changedBy == request.auth.uid
+          && d.changedAt == request.time;
+      }
+
+      allow get: if docId in ['setup', 'registration'];
+      allow list: if false;
+
+      allow create: if (docId == 'setup'
+        && request.auth != null
+        && request.resource.data.createdAt == request.time
+        // The first Director, who becomes the Leading Director.
+        && request.resource.data.keys().hasAll(['directorUid', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['directorUid', 'createdAt'])
+        && request.resource.data.directorUid == request.auth.uid
+        && existsAfter(
+             /databases/$(database)/documents/staff/$(request.auth.uid))
+        && getAfter(
+             /databases/$(database)/documents/staff/$(request.auth.uid))
+             .data.role == 'director')
+        || isRegistrationSwitch();
+
+      allow update: if isRegistrationSwitch();
+
+      allow delete: if false;
+    }
+
+    // --- Default deny ---
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+  }
+}

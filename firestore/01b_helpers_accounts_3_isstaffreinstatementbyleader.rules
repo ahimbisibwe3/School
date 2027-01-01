@@ -1,0 +1,96 @@
+    /// Only the Leading Director brings a terminated staff member back.
+    function isStaffReinstatementByLeader() {
+      return resource.data.role in ['registrar', 'bursar', 'staffMember']
+        && resource.data.status == 'terminated'
+        && isReinstatement()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy',
+                       'terminatedAt', 'terminatedBy',
+                       'terminationReason', 'terminationNote',
+                       'reinstatedAt', 'reinstatedBy',
+                       // A reinstated tutor starts fresh: the audit sign-off
+                       // of the earlier departure is cleared.
+                       'auditReviewedAt', 'auditReviewedBy', 'auditNote'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && isLeadingDirector();
+    }
+
+    /// The Registrar (or an assistant) suspends or reactivates a tutor, who is
+    /// a staff member holding the tutor role, as the tutors rules allowed.
+    /// The record being updated is a custom-position staff member who holds
+    /// the tutor role.
+    function isTutorRecord() {
+      return resource.data.role == 'staffMember'
+        && 'tutor' in resource.data.get('roles', []);
+    }
+
+    // The cheap checks on the record come first and isRegistrarWriter() last:
+    // it reads the caller's staff record, and the rules stop after 1000
+    // evaluated expressions, so a record that is not a tutor must fail early.
+    function isRegistrarTutorSuspension() {
+      return resource.data.role == 'staffMember'
+        && 'tutor' in resource.data.get('roles', [])
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status in ['active', 'suspended']
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && isRegistrarWriter();
+    }
+
+    /// The Registrar (or an assistant) signs off the audit of a departed
+    /// tutor's work, on the tutor's staff record.
+    function isTutorAuditSignOff() {
+      return resource.data.role == 'staffMember'
+        && 'tutor' in resource.data.get('roles', [])
+        && resource.data.status == 'terminated'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['auditReviewedAt', 'auditReviewedBy', 'auditNote'])
+        && request.resource.data.auditReviewedAt == request.time
+        && request.resource.data.auditReviewedBy == request.auth.uid
+        && (!('auditNote' in request.resource.data)
+            || (request.resource.data.auditNote is string
+                && request.resource.data.auditNote.size() <= 500))
+        && isRegistrarWriter();
+    }
+
+    /// Active tutor: an active staff member who holds the `tutor` role.
+    /// Suspended, terminated or resigned tutors lose access at once, because
+    /// the status is read live.
+    function isActiveTutor() {
+      return request.auth != null && hasAssignedRole('tutor');
+    }
+
+    /// Assignment IDs are `{tutorId}_{subjectId}`. The ID must be concatenated
+    /// inside one `$()`, or rules fail to compile.
+    function isAssignedToSubject(tutorId, subjectId) {
+      return exists(
+        /databases/$(database)/documents/tutor_assignments/$(tutorId + '_' + subjectId)
+      );
+    }
+
+    /// Topics the tutor covers; empty means all. Call only for an assigned
+    /// tutor.
+    function assignmentTopics(tutorId, subjectId) {
+      return get(
+        /databases/$(database)/documents/tutor_assignments/$(tutorId + '_' + subjectId)
+      ).data.get('topics', []);
+    }
+
+    /// Whole-subject tutors may use any topic or none; others must name one of
+    /// theirs.
+    function coversTopic(tutorId, subjectId, topic) {
+      return assignmentTopics(tutorId, subjectId).size() == 0
+        || (topic != null && topic in assignmentTopics(tutorId, subjectId));
+    }
+
+    /// A list of topics that all belong to the subject's own `topics` list.
+    function topicsInSubject(subjectId, topics) {
+      return topics is list && topics.size() <= 30
+        && topics.hasOnly(
+             get(/databases/$(database)/documents/subjects/$(subjectId))
+               .data.get('topics', []));
+    }
+

@@ -1,0 +1,98 @@
+    /// Only in the batch that executes a fully approved proposal.
+    function isPrincipalTermination(staffId) {
+      let proposalId = request.resource.data.get('terminationProposal', '-');
+      let path = /databases/$(database)/documents/principal_terminations/$(proposalId);
+      return isLeadingDirector()
+        && resource.data.role == 'principal'
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote',
+                       'terminationProposal'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && get(path).data.state == 'open'
+        && get(path).data.principalUid == staffId
+        && get(path).data.reason == request.resource.data.terminationReason
+        && getAfter(path).data.state == 'executed';
+    }
+
+    /// Only in the batch that executes a fully approved proposal to terminate
+    /// the Deputy. Unlike the Principal, no replacement is named.
+    function isDeputyTermination(staffId) {
+      let proposalId = request.resource.data.get('terminationProposal', '-');
+      let path = /databases/$(database)/documents/deputy_terminations/$(proposalId);
+      return isLeadingDirector()
+        && resource.data.role == 'deputyPrincipal'
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status == 'terminated'
+        && isTerminationStamp()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote',
+                       'terminationProposal'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && get(path).data.state == 'open'
+        && get(path).data.deputyUid == staffId
+        && get(path).data.reason == request.resource.data.terminationReason
+        && getAfter(path).data.state == 'executed';
+    }
+
+    /// Registrar and Bursar: only in the batch that executes a proposal every
+    /// Director approved (staff_terminations checks the approvals).
+    function isUnanimousStaffTermination(staffId) {
+      let proposalId = request.resource.data.get('terminationProposal', '-');
+      let path = /databases/$(database)/documents/staff_terminations/$(proposalId);
+      // Cheap checks first, so every other kind of update stops early and
+      // the 1000-expression limit is kept for the reads at the end.
+      return resource.data.role in ['registrar', 'bursar']
+        && request.resource.data.status == 'terminated'
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'terminatedAt',
+                       'terminatedBy', 'terminationReason', 'terminationNote',
+                       'terminationProposal'])
+        && resource.data.status in ['active', 'suspended']
+        && isTerminationStamp()
+        && get(path).data.state == 'open'
+        && get(path).data.staffUid == staffId
+        && get(path).data.role == resource.data.role
+        && get(path).data.reason == request.resource.data.terminationReason
+        && isLeadingDirector()
+        && getAfter(path).data.state == 'executed';
+    }
+
+    /// The Leading Director alone suspends or reactivates the Deputy, Registrar,
+    /// Bursar and other staff, and (isPrincipalSuspension) the Principal. The
+    /// Principal and the Deputy also suspend staff other than the Deputy.
+    function isDirectorStaffSuspension() {
+      return resource.data.role in
+               ['deputyPrincipal', 'registrar', 'bursar', 'staffMember']
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status in ['active', 'suspended']
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && isLeadingDirector();
+    }
+
+    /// A Registrar suspends or reactivates his own assistants; a Bursar his.
+    function isBossSuspension() {
+      return resource.data.role == 'staffMember'
+        && resource.data.status in ['active', 'suspended']
+        && request.resource.data.status in ['active', 'suspended']
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && ((isRegistrar()
+             && 'registrarAssistant' in resource.data.get('roles', []))
+            || (isBursar()
+                && 'bursarAssistant' in resource.data.get('roles', [])));
+    }
+

@@ -1,0 +1,97 @@
+    /// Owners: Principal level: staff, tutors, Public
+    /// Space removal. Registrar: academics and students. Bursar: fees.
+
+    /// Student statuses. Students are never deleted; 'terminated' is the old
+    /// 'courseTerminated'.
+    function isStudentStatus(status) {
+      return status in ['active', 'suspended', 'courseTerminated',
+                        'pushedBack', 'retake', 'graduated', 'archived',
+                        'onLeave', 'completedCourse', 'transferredOut'];
+    }
+
+    /// A transfer out records the UHPAB letter reference; leave records why and
+    /// for how many semesters (a dead semester).
+    function studentDetailsOk() {
+      let d = request.resource.data;
+      let status = d.get('status', 'active');
+      return (status != 'transferredOut'
+              || (d.get('transferLetter', null) is string
+                  && d.transferLetter.size() >= 2
+                  && d.transferLetter.size() <= 100))
+        && (status != 'onLeave'
+            || (d.get('leaveReason', null) is string
+                && d.leaveReason.size() >= 2
+                && d.leaveReason.size() <= 300
+                && d.get('leaveSemesters', null) is int
+                && d.leaveSemesters >= 1
+                && d.leaveSemesters <= 8))
+        // A student sent home keeps the status; the terms ride on the record.
+        && (!('suspension' in d.keys()) || suspensionOk(d.suspension))
+        // Intake label, set (x.5 after a pushback) and the HTIN typed
+        // later; each is optional here.
+        && d.get('intake', 'AA') is string
+        && d.get('intake', 'AA').size() <= 20
+        && d.get('setNumber', 1) is number
+        && d.get('setNumber', 1) >= 1
+        && d.get('setNumber', 1) <= 999
+        && d.get('htin', 'AAA') is string
+        && d.get('movedTo', 'AAA') is string
+        && d.get('movedTo', 'AAA').size() <= 30
+        && d.get('movedToId', 'AAA') is string
+        && d.get('reentryOf', 'AAA') is string
+        && d.get('htin', 'AAA').size() >= 3
+        && d.get('htin', 'AAA').size() <= 30;
+    }
+
+    /// When a student update touches the archive details (why a course was
+    /// terminated, when, by whom), they must be honest: the signed-in person,
+    /// the server time, the reason, and the status they came from. An update
+    /// that leaves them alone (a later edit of an archived record) is not
+    /// affected. Used by updates only.
+    function archiveStampOk() {
+      let d = request.resource.data;
+      return !d.diff(resource.data).affectedKeys()
+                 .hasAny(['archivedReason', 'archivedFrom', 'archivedAt',
+                          'archivedBy'])
+        || (d.status == 'archived'
+            && d.get('archivedFrom', null) == 'courseTerminated'
+            && d.get('archivedBy', null) == request.auth.uid
+            && d.get('archivedReason', null) is string
+            && d.archivedReason.size() >= 2
+            && d.archivedReason.size() <= 500
+            && d.get('archivedAt', null) == request.time);
+    }
+
+    /// The terms of a suspension: why, days at home, the return date, who comes
+    /// with the student and what to bring. The student stays Active.
+    function suspensionOk(x) {
+      return x is map
+        && x.keys().hasOnly(['reason', 'days', 'returnDate', 'accompaniedBy',
+                             'bring', 'at'])
+        && x.keys().hasAll(['reason', 'days', 'returnDate', 'accompaniedBy',
+                            'bring'])
+        && x.reason is string && x.reason.size() >= 2 && x.reason.size() <= 300
+        && x.days is int && x.days >= 1 && x.days <= 365
+        && x.returnDate is string && x.returnDate.size() == 10
+        && x.accompaniedBy is string && x.accompaniedBy.size() >= 2
+        && x.accompaniedBy.size() <= 200
+        && x.bring is string && x.bring.size() >= 2 && x.bring.size() <= 500;
+    }
+
+    /// A student record belongs to a person. A new person's ID is the ID of
+    /// their first record; a returning person (pushed back, back from leave)
+    /// gets a new record that keeps it, and it must be the first record's ID.
+    function personLinkOk(studentId) {
+      let pid = request.resource.data.get('personId', null);
+      return pid is string
+        && (pid == studentId
+            || (exists(/databases/$(database)/documents/students/$(pid))
+                && get(/databases/$(database)/documents/students/$(pid))
+                     .data.get('personId', pid) == pid));
+    }
+
+    function personUnchanged() {
+      return request.resource.data.get('personId', null)
+               == resource.data.get('personId', null);
+    }
+

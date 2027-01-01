@@ -1,0 +1,86 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'timetable_cell.dart';
+import 'timetable_enums.dart';
+
+export 'timetable_cell.dart';
+export 'timetable_enums.dart';
+
+part 'timetable_grid_edits.dart';
+part 'timetable_maps.dart';
+part 'timetable_is_published.dart';
+part 'timetable_from_map.dart';
+
+/// Grid timetable stored in ONE document (under 1 MiB). Immutable.
+class Timetable {
+  static const int maxRows = 60;
+  static const int maxCols = 20;
+  static const int minColWidth = 60;
+  static const int maxColWidth = 320;
+  static const int defaultColWidth = 120;
+  static const int maxFootnotes = 12;
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final String academicYear;
+
+  /// ProgramType name, or '' for "all programs".
+  final String programType;
+
+  /// 0 means "all years" / "all semesters".
+  final int year;
+  final int semester;
+
+  final TimetableType type;
+  final TimetableAudience audience;
+  final TimetableStatus status;
+  final int rows;
+  final int cols;
+  final List<int> colWidths;
+
+  /// Keyed "r{row}c{col}", zero-based. Missing key = plain empty box.
+  final Map<String, TimetableCell> cells;
+  final List<String> footnotes;
+  final String createdBy;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final DateTime? publishedAt;
+
+  const Timetable({
+    this.id = '',
+    required this.title,
+    this.subtitle = '',
+    this.academicYear = '',
+    this.programType = '',
+    this.year = 0,
+    this.semester = 0,
+    required this.type,
+    this.audience = TimetableAudience.staff,
+    this.status = TimetableStatus.draft,
+    required this.rows,
+    required this.cols,
+    required this.colWidths,
+    required this.cells,
+    this.footnotes = const [],
+    this.createdBy = '',
+    this.createdAt,
+    this.updatedAt,
+    this.publishedAt,
+  });
+
+  static final RegExp _keyPattern = RegExp(r'^r(\d+)c(\d+)$');
+  static String key(int row, int col) => 'r${row}c$col';
+
+  TimetableCell cell(int row, int col) =>
+      cells[key(row, col)] ?? const TimetableCell();
+
+  // ---- grid editing helpers (each returns a new Timetable) -------------
+
+  // ---- Firestore -------------------------------------------------------
+
+  factory Timetable.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) =>
+      Timetable.fromMap(doc.id, doc.data()!);
+
+  factory Timetable.fromMap(String id, Map<String, dynamic> data) =>
+      _timetableFromMap(id, data);
+}

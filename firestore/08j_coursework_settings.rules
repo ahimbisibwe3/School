@@ -1,0 +1,24 @@
+    // --- settings/coursework: the pass mark, the grade bands and the parts a
+    // subject is marked in. Records staff and tutors read them (tutors need the
+    // parts and maximums); only the Registrar edits. ---
+
+    match /settings/coursework {
+      allow get: if isRecordsStaff() || isActiveTutor();
+      allow create, update: if isRegistrar()
+        && request.resource.data.keys().hasOnly(
+             ['passPercent', 'bands', 'defaultComponents',
+              'subjectComponents', 'updatedBy', 'updatedAt'])
+        && request.resource.data.passPercent is number
+        && request.resource.data.passPercent > 0
+        && request.resource.data.passPercent <= 100
+        && request.resource.data.bands is list
+        && request.resource.data.bands.size() >= 1
+        && request.resource.data.bands.size() <= 15
+        && request.resource.data.defaultComponents is list
+        && request.resource.data.defaultComponents.size() >= 1
+        && request.resource.data.defaultComponents.size() <= 10
+        && request.resource.data.subjectComponents is map
+        && request.resource.data.subjectComponents.size() <= 200
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }

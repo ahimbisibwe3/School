@@ -1,0 +1,79 @@
+    // --- student_fees --- Private. Parents use the Worker (POST /fees). Never
+    // deleted; `paid` moves only with a matching payment.
+
+    // Payment number owner; an empty admission number may be set once.
+    match /fee_numbers/{number} {
+      allow read: if isBursarDuty();
+      allow create: if isBursarWriter()
+        && number.matches('[A-Z0-9]{4,10}')
+        && request.resource.data.keys().hasOnly(['admissionNumber', 'updatedBy', 'updatedAt'])
+        && isAdmissionNumberOrEmpty(request.resource.data.admissionNumber)
+        && isFeeStamp();
+      allow update: if isBursarWriter()
+        && resource.data.admissionNumber == ''
+        && request.resource.data.admissionNumber != ''
+        && isAdmissionNumberOrEmpty(request.resource.data.admissionNumber)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['admissionNumber', 'updatedBy', 'updatedAt'])
+        && isFeeStamp();
+      allow delete: if false;
+    }
+
+    // Saved class tuition; applied separately.
+    // Tuition promised in a new student's admission letter; Worker writes it.
+    match /letter_tuition/{id} {
+      allow read: if isBursarDuty();
+      allow write: if false;
+    }
+
+    match /class_tuition/{id} {
+      allow read: if isBursarDuty() || isRecordsStaff();
+      allow create, update: if isBursarWriter()
+        && request.resource.data.keys().hasOnly(
+             ['programType', 'year', 'semester', 'tuition', 'lines',
+              'requirements', 'autoConfirm', 'newStudentItems',
+              'updatedBy', 'updatedAt'])
+        && (!request.resource.data.keys().hasAny(['lines'])
+            || (request.resource.data.lines is list
+                && request.resource.data.lines.size() >= 1
+                && request.resource.data.lines.size() <= 30))
+        && (!request.resource.data.keys().hasAny(['requirements'])
+            || (request.resource.data.requirements is list
+                && request.resource.data.requirements.size() <= 60))
+        && (!request.resource.data.keys().hasAny(['newStudentItems'])
+            || (request.resource.data.newStudentItems is list
+                && request.resource.data.newStudentItems.size() <= 60))
+        && (!request.resource.data.keys().hasAny(['autoConfirm'])
+            || request.resource.data.autoConfirm is bool)
+        && request.resource.data.programType in
+             ['certificateMidwifery', 'certificateNursing',
+              'diplomaDirectMidwifery', 'diplomaDirectNursing',
+              'diplomaExtensionMidwifery', 'diplomaExtensionNursing']
+        && request.resource.data.year in [1, 2, 3]
+        && request.resource.data.semester in [1, 2]
+        && id == request.resource.data.programType
+             + '_Y' + string(request.resource.data.year)
+             + 'S' + string(request.resource.data.semester)
+        && isTuition(request.resource.data.tuition)
+        && isFeeStamp();
+      allow delete: if false;
+
+      // What each save changed, for the Bursar's side, the Principal and the
+      // Deputy only. Written with the save, never edited or removed.
+      match /changes/{changeId} {
+        allow read: if isBursarDuty() || isPrincipalLevel();
+        allow create: if isBursarWriter()
+          && request.resource.data.keys().hasOnly(
+               ['before', 'after', 'changedBy', 'changedByName', 'changedAt'])
+          && request.resource.data.after is map
+          && (!request.resource.data.keys().hasAny(['changedByName'])
+              || (request.resource.data.changedByName is string
+                  && request.resource.data.changedByName.size() <= 100))
+          && (request.resource.data.before == null
+              || request.resource.data.before is map)
+          && request.resource.data.changedBy == request.auth.uid
+          && request.resource.data.changedAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
