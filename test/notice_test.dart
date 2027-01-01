@@ -50,7 +50,7 @@ void main() {
         'createdAt': Timestamp.fromDate(sent),
         'readAt': null,
       });
-      expect(notice.kindLabel, 'Message');
+      expect(notice.kindLabel, 'Memo');
       expect(notice.sensitive, isTrue);
     });
 
