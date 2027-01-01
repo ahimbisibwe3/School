@@ -10,6 +10,7 @@ import '../../../widgets/common/privacy_tile.dart';
 import '../../../widgets/device/biometric_tile.dart';
 import '../../../widgets/device/delete_account_tile.dart';
 import '../../../widgets/device/device_access_tiles.dart';
+import '../../../widgets/device/my_account_tile.dart';
 import '../../../widgets/tutor/tutor_drawer.dart';
 import '../../../widgets/profile/profile_avatar.dart';
 
@@ -67,16 +68,21 @@ class _TutorSettingsScreenState extends State<TutorSettingsScreen> {
           ),
           const Divider(),
           if (tutorId != null)
-            ListTile(
-              leading: const Icon(Icons.exit_to_app, color: Colors.red),
-              title: const Text(
-                'Terminate my account',
-                style: TextStyle(color: Colors.red),
-              ),
-              subtitle: const Text('Resign. Your files pass to the school.'),
-              onTap: () => _resign(tutorId),
+            MyAccountTile(
+              actions: [
+                ListTile(
+                  leading: const Icon(Icons.exit_to_app, color: Colors.red),
+                  title: const Text(
+                    'Terminate my account',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                  subtitle:
+                      const Text('Resign. Your files pass to the school.'),
+                  onTap: () => _resign(tutorId),
+                ),
+                const DeleteAccountTile(),
+              ],
             ),
-          if (tutorId != null) const DeleteAccountTile(),
         ],
       ),
     );

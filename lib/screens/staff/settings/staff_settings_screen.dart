@@ -11,6 +11,7 @@ import '../../../widgets/common/privacy_tile.dart';
 import '../../../widgets/device/biometric_tile.dart';
 import '../../../widgets/device/delete_account_tile.dart';
 import '../../../widgets/device/device_access_tiles.dart';
+import '../../../widgets/device/my_account_tile.dart';
 import '../../../widgets/device/reset_device_tile.dart';
 import '../../verification/auto_verify_tile.dart';
 import '../../../widgets/profile/profile_avatar.dart';
@@ -122,17 +123,20 @@ class StaffSettingsScreen extends StatelessWidget {
           // Everyone on the staff but the Directors, Principal, Deputy,
           // Registrar and Bursar can resign here; the rules agree.
           if (staff != null && staff.role == UserRole.staffMember)
-            ListTile(
-              leading: const Icon(Icons.exit_to_app, color: Colors.red),
-              title: const Text(
-                'Terminate my account',
-                style: TextStyle(color: Colors.red),
-              ),
-              subtitle: const Text('Resign. You lose access to the app.'),
-              onTap: () => _resign(context),
+            MyAccountTile(
+              actions: [
+                ListTile(
+                  leading: const Icon(Icons.exit_to_app, color: Colors.red),
+                  title: const Text(
+                    'Terminate my account',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                  subtitle: const Text('Resign. You lose access to the app.'),
+                  onTap: () => _resign(context),
+                ),
+                const DeleteAccountTile(),
+              ],
             ),
-          if (staff != null && staff.role == UserRole.staffMember)
-            const DeleteAccountTile(),
           const Divider(),
           Padding(
             padding: const EdgeInsets.all(20),
