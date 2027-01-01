@@ -34,21 +34,4 @@ extension _StaffNoticeScreenStateSend on _StaffNoticeScreenState {
       if (mounted) setState(() => _busy = false);
     }
   }
-
-  Widget _choice({
-    required bool chosen,
-    required VoidCallback onTap,
-    required String title,
-    String? subtitle,
-  }) =>
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        selected: chosen,
-        onTap: _busy ? null : onTap,
-        leading: Icon(
-          chosen ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-        ),
-        title: Text(title),
-        subtitle: subtitle == null ? null : Text(subtitle),
-      );
 }

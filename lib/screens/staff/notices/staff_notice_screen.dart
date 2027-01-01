@@ -53,6 +53,15 @@ class _StaffNoticeScreenState extends State<StaffNoticeScreen> {
   @override
   void initState() {
     super.initState();
+    // Typing over a chosen name drops the choice, so a notice never goes to a
+    // student other than the one shown.
+    _search.addListener(() {
+      if (_student != null &&
+          !_studentOnly &&
+          _search.text != _student!.name) {
+        setState(() => _student = null);
+      }
+    });
     _load();
   }
 
