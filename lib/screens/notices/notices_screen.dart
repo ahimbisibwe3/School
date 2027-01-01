@@ -1,7 +1,6 @@
 import 'notice_destination.dart';
 import 'student_notice_compose_screen.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../widgets/common/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -58,42 +57,54 @@ class _NoticesScreenState extends State<NoticesScreen> {
           appBar: AppBar(
             title: Text(_showArchived ? 'Archived' : 'Notices'),
             actions: [
-              if (auth.isUsableStaffSession &&
-                  (role == UserRole.principal ||
-                      role == UserRole.deputyPrincipal))
-                IconButton(
-                  tooltip: 'Notice to students',
-                  icon: const AppIcon(AppIcons.advertising),
-                  onPressed: () => context.push(AppRoutes.staffStudentNotice),
-                ),
-              if (auth.isUsableStaffSession && role == UserRole.director)
-                IconButton(
-                  tooltip: 'Notice to students',
-                  icon: const AppIcon(AppIcons.advertising),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const StudentNoticeComposeScreen(),
+              PopupMenuButton<String>(
+                tooltip: 'More',
+                onSelected: (choice) {
+                  switch (choice) {
+                    case 'students':
+                      if (role == UserRole.director) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const StudentNoticeComposeScreen(),
+                          ),
+                        );
+                      } else {
+                        context.push(AppRoutes.staffStudentNotice);
+                      }
+                    case 'new':
+                      context.push(AppRoutes.notificationCompose);
+                    case 'archived':
+                      setState(() => _showArchived = !_showArchived);
+                    case 'readAll':
+                      _run(() => _repository.markAllRead(unread));
+                  }
+                },
+                itemBuilder: (_) => [
+                  if (auth.isUsableStaffSession &&
+                      (role == UserRole.principal ||
+                          role == UserRole.deputyPrincipal ||
+                          role == UserRole.director))
+                    const PopupMenuItem(
+                      value: 'students',
+                      child: Text('Notice to students'),
                     ),
+                  if (canSend)
+                    const PopupMenuItem(
+                      value: 'new',
+                      child: Text('New notification'),
+                    ),
+                  PopupMenuItem(
+                    value: 'archived',
+                    child:
+                        Text(_showArchived ? 'Back to notices' : 'Archived'),
                   ),
-                ),
-              if (canSend)
-                IconButton(
-                  tooltip: 'New notification',
-                  icon: const Icon(Icons.edit_notifications_outlined),
-                  onPressed: () => context.push(AppRoutes.notificationCompose),
-                ),
-              IconButton(
-                tooltip: _showArchived ? 'Back to notices' : 'Archived',
-                icon: Icon(
-                  _showArchived ? Icons.inbox_outlined : Icons.archive_outlined,
-                ),
-                onPressed: () => setState(() => _showArchived = !_showArchived),
+                  if (unread.isNotEmpty && !_showArchived)
+                    const PopupMenuItem(
+                      value: 'readAll',
+                      child: Text('Mark all read'),
+                    ),
+                ],
               ),
-              if (unread.isNotEmpty && !_showArchived)
-                TextButton(
-                  onPressed: () => _repository.markAllRead(unread),
-                  child: const Text('Mark all read'),
-                ),
             ],
           ),
           body: _body(snapshot, notices),
