@@ -1,7 +1,7 @@
 // ignore_for_file: invalid_use_of_protected_member
 part of 'director_staff_screen.dart';
 
-/// One tutor's row, shown on both tabs so the actions are the same.
+/// A tutor's row, with the tutor actions.
 extension _DirectorStaffScreenStateTutorRows on _DirectorStaffScreenState {
   Widget _tutorRow(TutorAccount t, bool leading) => ListTile(
         leading: ProfileAvatar(uid: t.id, name: t.name),

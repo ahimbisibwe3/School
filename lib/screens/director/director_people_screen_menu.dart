@@ -32,6 +32,11 @@ extension _DirectorPeopleScreenStateMenu on _DirectorPeopleScreenState {
                 child: Text('Terminate and replace'),
               ),
           ],
+          if (s.role == UserRole.deputyPrincipal)
+            PopupMenuItem(
+              value: 'toggle',
+              child: Text(s.isActive ? 'Suspend' : 'Reinstate'),
+            ),
           // The Leading Director issues codes for the other Directors.
           if (s.role == UserRole.director &&
               s.isActive &&

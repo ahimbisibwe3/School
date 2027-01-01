@@ -56,7 +56,6 @@ class AppRoutes {
   static const String directorProfile = '/director/profile';
   static const String directorSchool = '/director/school';
   static const String directorDirectors = '/director/directors';
-  static const String directorPrincipalInfo = '/director/principal-info';
   static const String directorStaff = '/director/staff';
   static const String directorReports = '/director/reports';
 

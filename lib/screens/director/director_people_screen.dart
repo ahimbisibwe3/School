@@ -47,7 +47,15 @@ part 'director_people_screen_invite_more.dart';
 class DirectorPeopleScreen extends StatefulWidget {
   final bool principal;
 
-  const DirectorPeopleScreen({super.key, required this.principal});
+  /// True when shown as a tab of the staff screen, which already has the app
+  /// bar and drawer.
+  final bool embedded;
+
+  const DirectorPeopleScreen({
+    super.key,
+    required this.principal,
+    this.embedded = false,
+  });
 
   @override
   State<DirectorPeopleScreen> createState() => _DirectorPeopleScreenState();
@@ -101,17 +109,20 @@ class _DirectorPeopleScreenState extends State<DirectorPeopleScreen> {
             if ((s.role != UserRole.director) == widget.principal) s,
         ];
         return Scaffold(
-          appBar: AppBar(
-            leading: const DrawerMenuButton(),
-            title: Text(widget.principal ? 'Principal' : 'Directors'),
-          ),
-          drawer: directorDrawer(
-            context,
-            current: widget.principal ? 'principal-info' : 'directors',
-          ),
+          appBar: widget.embedded
+              ? null
+              : AppBar(
+                  leading: const DrawerMenuButton(),
+                  title: Text(widget.principal ? 'Principal' : 'Directors'),
+                ),
+          drawer: widget.embedded
+              ? null
+              : directorDrawer(context, current: 'directors'),
           floatingActionButton:
               canInvite && snapshot.hasData && invitable.isNotEmpty
               ? FloatingActionButton.extended(
+                  // Two of these can be on screen while a tab is swiped.
+                  heroTag: widget.principal ? 'invitePrincipal' : 'inviteDirector',
                   onPressed: () => _invite(invitable),
                   icon: const AppIcon(AppIcons.personAdd),
                   label: const Text('Invite'),

@@ -58,7 +58,9 @@ extension _DirectorPeopleScreenStatePrincipalTell on _DirectorPeopleScreenState 
         status: suspend ? StaffStatus.suspended : StaffStatus.active,
       );
       if (suspend) unawaited(AccessCleanup.cancel(principal.id));
-      return suspend ? 'Principal suspended.' : 'Principal reinstated.';
+      return suspend
+          ? '${principal.name} suspended.'
+          : '${principal.name} reinstated.';
     });
   }
 

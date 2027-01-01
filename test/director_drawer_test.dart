@@ -59,7 +59,6 @@ void main() {
       'Profile',
       'School profile',
       'Directors',
-      'Principal',
       'Staff',
       'Reports',
     ]);
@@ -80,7 +79,6 @@ void main() {
       AppRoutes.directorProfile,
       AppRoutes.directorSchool,
       AppRoutes.directorDirectors,
-      AppRoutes.directorPrincipalInfo,
       AppRoutes.directorStaff,
     ]);
   });

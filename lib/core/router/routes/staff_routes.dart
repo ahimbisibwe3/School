@@ -49,7 +49,6 @@ List<RouteBase> staffRoutes() => [
   GoRoute(path: AppRoutes.directorStaff, builder: (_, __) => const DirectorStaffScreen()),
   GoRoute(path: AppRoutes.directorReports, builder: (_, __) => const DirectorReportsScreen()),
   GoRoute(path: AppRoutes.directorDirectors, builder: (_, __) => const DirectorPeopleScreen(principal: false)),
-  GoRoute(path: AppRoutes.directorPrincipalInfo, builder: (_, __) => const DirectorPeopleScreen(principal: true)),
 
   // Principal
   GoRoute(path: AppRoutes.principalDashboard, builder: (_, __) => const StaffHomeScreen()),

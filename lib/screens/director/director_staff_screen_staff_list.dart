@@ -1,31 +1,30 @@
 part of 'director_staff_screen.dart';
 
 extension _DirectorStaffScreenStateStaffList on _DirectorStaffScreenState {
-  Widget _staffList(List<StaffAccount> all, bool leading, String? myId) {
-    // The Principal and the Directors have their own pages.
-    final people = [
-      for (final s in all)
-        if (s.role != UserRole.director && s.role != UserRole.principal) s,
-    ];
-    final current = [
-      for (final s in people)
-        if (s.status != StaffStatus.terminated) s,
-    ];
-    final gone = [
-      for (final s in people)
-        if (s.status == StaffStatus.terminated) s,
-    ];
-    if (people.isEmpty) {
-      return const Center(child: Text('No staff yet.'));
-    }
+  Widget _groupList(
+    StaffGroup group,
+    List<StaffAccount> all,
+    List<StaffAccount> current,
+    List<StaffAccount> gone,
+    bool leading,
+  ) {
+    // Only the Registrar and Bursar terminations wait for approval here.
+    final approvals =
+        group == StaffGroup.registrar || group == StaffGroup.bursar;
     return ListView(
       children: [
-        StaffTerminationsCard(
-          people: all,
-          me: context.watch<AuthProvider>().staffAccount,
-          leading: leading,
-          forDirectors: false,
-        ),
+        if (approvals)
+          StaffTerminationsCard(
+            people: all,
+            me: context.watch<AuthProvider>().staffAccount,
+            leading: leading,
+            forDirectors: false,
+          ),
+        if (current.isEmpty && gone.isEmpty)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: Text('Nobody here yet.')),
+          ),
         for (final s in current)
           // Tutors keep their own actions (suspend, terminate).
           if (s.isTutorOnly)
@@ -48,8 +47,7 @@ extension _DirectorStaffScreenStateStaffList on _DirectorStaffScreenState {
                     value: 'toggle',
                     child: Text(s.isActive ? 'Suspend' : 'Reactivate'),
                   ),
-                // The Deputy goes through all the Directors, not one.
-                if (leading && s.role != UserRole.deputyPrincipal)
+                if (leading)
                   const PopupMenuItem(
                     value: 'terminate',
                     child: Text('Terminate'),
@@ -69,7 +67,7 @@ extension _DirectorStaffScreenStateStaffList on _DirectorStaffScreenState {
             title: Text(s.name),
             subtitle: Text('${s.positionLabel}\n${s.email}'),
             isThreeLine: true,
-            trailing: leading && s.role != UserRole.deputyPrincipal
+            trailing: leading
                 ? TextButton(
                     onPressed: _busyId == s.id
                         ? null
