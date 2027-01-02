@@ -106,8 +106,21 @@ class _ResultAccessScreenState extends State<ResultAccessScreen> {
           // On means the student sees results: cleared students always do,
           // others only when the Bursar allows it despite the fees.
           value: hold == null || isAllowed,
-          onChanged:
-              hold == null ? null : (value) => _set(student, value),
+          // Cleared rows stay enabled so they are not greyed out.
+          activeTrackColor: Colors.green,
+          tileColor:
+              hold == null ? Colors.green.withValues(alpha: 0.15) : null,
+          onChanged: (value) {
+            if (hold != null) {
+              _set(student, value);
+              return;
+            }
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(const SnackBar(
+                content: Text('Fees are cleared, so results stay on.'),
+              ));
+          },
         );
       },
     );
