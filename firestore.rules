@@ -1335,7 +1335,8 @@ service cloud.firestore {
       }
 
       function isOwner() {
-        return request.auth != null && resource.data.authorId == request.auth.uid;
+        // A suspended or terminated author is no longer the owner.
+        return isActiveStaffRecord() && resource.data.authorId == request.auth.uid;
       }
 
       // Public queries must filter status == 'published'.
@@ -1445,7 +1446,7 @@ service cloud.firestore {
 
         allow read: if request.auth != null
           && (isPrincipalLevel() || isRegistrar()
-              || parent().authorId == request.auth.uid);
+              || (isActiveStaffRecord() && parent().authorId == request.auth.uid));
 
         allow create: if canPost()
           && parent().authorId == request.auth.uid
@@ -1543,8 +1544,9 @@ service cloud.firestore {
       // A tutor reads their own assignments (by id for one document, by the
       // tutorId field for a query); active staff read them all.
       allow read: if request.auth != null
-        && (assignmentId.matches(request.auth.uid + '_.*')
-            || resource.data.tutorId == request.auth.uid
+        && ((isActiveStaffRecord()
+              && (assignmentId.matches(request.auth.uid + '_.*')
+                || resource.data.tutorId == request.auth.uid))
             || isRecordsStaff() || isDirector());
 
       // Registrar or an assistant; ID must match the fields.
@@ -2891,14 +2893,14 @@ service cloud.firestore {
                   && d.ref.id is string && d.ref.id.size() <= 200));
       }
 
-      allow read: if request.auth != null
+      allow read: if isActiveStaffRecord()
         && resource.data.toUid == request.auth.uid;
 
       allow create: if isNewNotice();
 
       // The recipient manages their own copy: read or unread, archived or
       // not. Nothing else about the notice can change.
-      allow update: if request.auth != null
+      allow update: if isActiveStaffRecord()
         && resource.data.toUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['readAt', 'archivedAt'])
@@ -2909,7 +2911,7 @@ service cloud.firestore {
             || request.resource.data.archivedAt == request.time
             || request.resource.data.archivedAt == resource.data.get('archivedAt', null));
 
-      allow delete: if request.auth != null
+      allow delete: if isActiveStaffRecord()
         && resource.data.toUid == request.auth.uid;
     }
 

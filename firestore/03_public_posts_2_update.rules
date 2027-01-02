@@ -65,7 +65,7 @@
 
         allow read: if request.auth != null
           && (isPrincipalLevel() || isRegistrar()
-              || parent().authorId == request.auth.uid);
+              || (isActiveStaffRecord() && parent().authorId == request.auth.uid));
 
         allow create: if canPost()
           && parent().authorId == request.auth.uid

@@ -24,7 +24,8 @@
       }
 
       function isOwner() {
-        return request.auth != null && resource.data.authorId == request.auth.uid;
+        // A suspended or terminated author is no longer the owner.
+        return isActiveStaffRecord() && resource.data.authorId == request.auth.uid;
       }
 
       // Public queries must filter status == 'published'.

@@ -2,8 +2,9 @@
       // A tutor reads their own assignments (by id for one document, by the
       // tutorId field for a query); active staff read them all.
       allow read: if request.auth != null
-        && (assignmentId.matches(request.auth.uid + '_.*')
-            || resource.data.tutorId == request.auth.uid
+        && ((isActiveStaffRecord()
+              && (assignmentId.matches(request.auth.uid + '_.*')
+                || resource.data.tutorId == request.auth.uid))
             || isRecordsStaff() || isDirector());
 
       // Registrar or an assistant; ID must match the fields.

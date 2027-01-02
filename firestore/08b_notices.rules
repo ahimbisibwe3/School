@@ -35,14 +35,14 @@
                   && d.ref.id is string && d.ref.id.size() <= 200));
       }
 
-      allow read: if request.auth != null
+      allow read: if isActiveStaffRecord()
         && resource.data.toUid == request.auth.uid;
 
       allow create: if isNewNotice();
 
       // The recipient manages their own copy: read or unread, archived or
       // not. Nothing else about the notice can change.
-      allow update: if request.auth != null
+      allow update: if isActiveStaffRecord()
         && resource.data.toUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['readAt', 'archivedAt'])
@@ -53,7 +53,7 @@
             || request.resource.data.archivedAt == request.time
             || request.resource.data.archivedAt == resource.data.get('archivedAt', null));
 
-      allow delete: if request.auth != null
+      allow delete: if isActiveStaffRecord()
         && resource.data.toUid == request.auth.uid;
     }
 
