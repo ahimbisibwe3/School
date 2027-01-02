@@ -25,8 +25,11 @@ describe('managing a tutor on the staff record', () => {
   });
 
   it('the Registrar, an active assistant, Principal and any Director suspend and reactivate a tutor', async () => {
+    const ranks = { registrar1: 1, regasst1: 1, principal1: 2, director1: 3 };
     for (const uid of ['registrar1', 'regasst1', 'principal1', 'director1']) {
-      await assertSucceeds(updateDoc(doc(as(uid), 'staff/tut1'), { status: 'suspended', ...stamp(uid) }));
+      await assertSucceeds(updateDoc(doc(as(uid), 'staff/tut1'), { status: 'suspended', suspendedRank: ranks[uid], ...stamp(uid) }));
+      // Lifted again, so the next person starts from an active record.
+      await assertSucceeds(updateDoc(doc(as(uid), 'staff/tut1'), { status: 'active', ...stamp(uid) }));
       await assertSucceeds(updateDoc(doc(as(uid), 'staff/tut2'), { status: 'active', ...stamp(uid) }));
     }
   });

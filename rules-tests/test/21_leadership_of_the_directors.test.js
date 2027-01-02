@@ -46,7 +46,7 @@ describe('leadership of the Directors', () => {
       await seed();
       await assertSucceeds(handover());
       // The new leader can now do leader-only work; the old one cannot.
-      await assertSucceeds(updateDoc(doc(as('director2'), 'staff/principal1'), stamp('director2', { status: 'suspended' })));
+      await assertSucceeds(updateDoc(doc(as('director2'), 'staff/principal1'), stamp('director2', { status: 'suspended', suspendedRank: 3 })));
       await assertFails(updateDoc(doc(as('director1'), 'staff/principal1'), stamp('director1', { status: 'active' })));
     });
 
@@ -140,7 +140,7 @@ describe('leadership of the Directors', () => {
       await assertFails(execute());
       await seedProposal(['director2', 'director3']);
       await assertSucceeds(execute());
-      await assertSucceeds(updateDoc(doc(as('director2'), 'staff/principal1'), stamp('director2', { status: 'suspended' })));
+      await assertSucceeds(updateDoc(doc(as('director2'), 'staff/principal1'), stamp('director2', { status: 'suspended', suspendedRank: 3 })));
     });
 
     it('only the named candidate becomes the leader, and not by the old leader', async () => {

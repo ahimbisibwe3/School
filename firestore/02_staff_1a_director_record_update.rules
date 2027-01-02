@@ -34,7 +34,7 @@
           && resource.data.status in ['active', 'suspended']
           && request.resource.data.status in ['active', 'suspended']
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['status', 'updatedAt', 'updatedBy']))
+               .hasOnly(['status', 'updatedAt', 'updatedBy', 'suspendedRank']))
         || isDirectorStaffSuspension()
         || isBossSuspension()
         || isStaffTerminationByLeader()
@@ -54,7 +54,28 @@
           && resource.data.status != request.resource.data.status;
       }
 
+      // A suspension is lifted only by its own rank or higher. Suspending
+      // records the caller's rank: 3 Leading Director, 2 Principal or Deputy,
+      // 1 anyone else. A record suspended before this has none (0).
+      function suspenderRank(me) {
+        return me.role == 'director' ? 3
+          : me.role in ['principal', 'deputyPrincipal'] ? 2 : 1;
+      }
+      function suspensionRankKept() {
+        return request.resource.data.status == resource.data.status
+          ? !request.resource.data.diff(resource.data).affectedKeys()
+               .hasAny(['suspendedRank'])
+          : request.resource.data.status == 'suspended'
+            ? request.resource.data.get('suspendedRank', 0)
+                == suspenderRank(get(staffPath(request.auth.uid)).data)
+            : !(resource.data.status == 'suspended'
+                && request.resource.data.status == 'active')
+              || suspenderRank(get(staffPath(request.auth.uid)).data)
+                   >= resource.data.get('suspendedRank', 0);
+      }
+
       allow update: if request.auth != null
+        && suspensionRankKept()
         && (!stopsAccess() || recentSignIn() || isRegistrarTutorSuspension()
             || isBossSuspension())
         && (isOwnPhoneEdit(staffId)

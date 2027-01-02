@@ -29,8 +29,8 @@ describe('Phase A: ownership split', () => {
   const stamp = (uid) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
   const newStudent = (extra = {}) => ({ admissionNumber: 'N1', name: 'New', status: 'active', intake: 'JULY26', ...extra });
   it('the principal, deputy and registrar (or an assistant, see Phase 5) suspend tutors; nobody else does', async () => {
-    await assertSucceeds(updateDoc(doc(as('principal1'), 'staff/tutor1'), { status: 'suspended', ...stamp('principal1') }));
-    await assertSucceeds(updateDoc(doc(as('deputy1'), 'staff/tutor3'), { status: 'suspended', ...stamp('deputy1') }));
+    await assertSucceeds(updateDoc(doc(as('principal1'), 'staff/tutor1'), { status: 'suspended', suspendedRank: 2, ...stamp('principal1') }));
+    await assertSucceeds(updateDoc(doc(as('deputy1'), 'staff/tutor3'), { status: 'suspended', suspendedRank: 2, ...stamp('deputy1') }));
     await assertSucceeds(updateDoc(doc(as('registrar1'), 'staff/tutor2'), { status: 'active', ...stamp('registrar1') }));
     await assertFails(updateDoc(doc(as('bursar1'), 'staff/tutor1'), { status: 'suspended', ...stamp('bursar1') }));
     await assertFails(updateDoc(doc(as('bursarasst1'), 'staff/tutor1'), { status: 'suspended', ...stamp('bursarasst1') }));

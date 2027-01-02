@@ -28,6 +28,8 @@ extension TutorRepositoryStatus on TutorRepository {
     );
     await _staff.doc(tutorId).update({
       'status': status.name,
+      if (status != AccountStatus.active)
+        'suspendedRank': await suspensionRank(_firestore, uid!),
       'updatedAt': FieldValue.serverTimestamp(),
       'updatedBy': uid,
     });

@@ -92,7 +92,7 @@
         && resource.data.status in ['active', 'suspended']
         && request.resource.data.status in ['active', 'suspended']
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status', 'updatedAt', 'updatedBy'])
+             .hasOnly(['status', 'updatedAt', 'updatedBy', 'suspendedRank'])
         && request.resource.data.updatedBy == request.auth.uid
         && request.resource.data.updatedAt == request.time;
     }

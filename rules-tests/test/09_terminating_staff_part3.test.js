@@ -34,7 +34,7 @@ const staffTutorTerminate = (uid, reason, extra = {}) =>
 describe('who suspends whom', () => {
   it('the Leading Director suspends and reactivates a tutor; another Director does not', async () => {
     await assertFails(updateDoc(doc(as('director2'), 'staff/tutor1'), { status: 'suspended', updatedAt: serverTimestamp(), updatedBy: 'director2' }));
-    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/tutor1'), { status: 'suspended', updatedAt: serverTimestamp(), updatedBy: 'director1' }));
+    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/tutor1'), { status: 'suspended', suspendedRank: 3, updatedAt: serverTimestamp(), updatedBy: 'director1' }));
     await assertSucceeds(updateDoc(doc(as('director1'), 'staff/tutor2'), { status: 'active', updatedAt: serverTimestamp(), updatedBy: 'director1' }));
   });
 });

@@ -35,7 +35,7 @@ describe('terminating, reinstating and clearing tutors', () => {
   it('the registrar suspends and reactivates a tutor but cannot terminate, reinstate or clear', async () => {
     await seedTerminated();
     const db = as('registrar1');
-    await assertSucceeds(updateDoc(doc(db, 'staff/tutor1'), { status: 'suspended', updatedAt: serverTimestamp(), updatedBy: 'registrar1' }));
+    await assertSucceeds(updateDoc(doc(db, 'staff/tutor1'), { status: 'suspended', suspendedRank: 1, updatedAt: serverTimestamp(), updatedBy: 'registrar1' }));
     await assertSucceeds(updateDoc(doc(db, 'staff/tutor2'), { status: 'active', updatedAt: serverTimestamp(), updatedBy: 'registrar1' }));
     await assertFails(updateDoc(doc(db, 'staff/tutor3'), staffTutorTerminate('registrar1')));
     await assertFails(updateDoc(doc(db, 'staff/tutor2'), staffTutorTerminate('registrar1')));

@@ -111,8 +111,13 @@ const newStaff = (createdBy, role) => ({
   createdBy,
 });
 
+// The rank a suspension must record for this caller.
+const rankOf = (uid) =>
+  uid.startsWith('director') ? 3 : /^(principal|deputy)/.test(uid) ? 2 : 1;
+
 const statusChange = (updatedBy, status) => ({
   status,
+  ...(status === 'suspended' ? { suspendedRank: rankOf(updatedBy) } : {}),
   updatedAt: serverTimestamp(),
   updatedBy,
 });

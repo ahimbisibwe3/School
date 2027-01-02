@@ -11,6 +11,7 @@ import '../models/subject.dart';
 import 'account_exit_repository.dart';
 import 'trash_repository.dart';
 import '../services/connectivity_guard.dart';
+import '../services/suspension_rank.dart';
 
 part 'tutor_repository_assignments.dart';
 part 'tutor_repository_assignments_watch_for_subject.dart';

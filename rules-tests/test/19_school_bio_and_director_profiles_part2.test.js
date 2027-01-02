@@ -56,7 +56,7 @@ describe('the Directors and the Principal', () => {
     return batch.commit();
   };
   it('the Leading Director alone suspends and reinstates the Principal', async () => {
-    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/principal1'), stamp('director1', { status: 'suspended' })));
+    await assertSucceeds(updateDoc(doc(as('director1'), 'staff/principal1'), stamp('director1', { status: 'suspended', suspendedRank: 3 })));
     await assertFails(updateDoc(doc(as('director2'), 'staff/principal1'), stamp('director2', { status: 'active' })));
     await assertSucceeds(updateDoc(doc(as('director1'), 'staff/principal1'), stamp('director1', { status: 'active' })));
   });

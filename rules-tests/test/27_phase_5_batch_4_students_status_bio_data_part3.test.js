@@ -41,7 +41,7 @@ describe('Phase 5, tutors: the Registrar\'s assistants', () => {
 
   it('an assistant suspends, reactivates and assigns tutors and signs off an audit while Auto-verify is on', async () => {
     const a = as('regasst1');
-    await assertSucceeds(updateDoc(doc(a, 'staff/tutor1'), { status: 'suspended', updatedAt: serverTimestamp(), updatedBy: 'regasst1' }));
+    await assertSucceeds(updateDoc(doc(a, 'staff/tutor1'), { status: 'suspended', suspendedRank: 1, updatedAt: serverTimestamp(), updatedBy: 'regasst1' }));
     await assertSucceeds(updateDoc(doc(a, 'staff/tutor2'), { status: 'active', updatedAt: serverTimestamp(), updatedBy: 'regasst1' }));
     await assertSucceeds(setDoc(doc(a, 'tutor_assignments/tutor3_s1'), { tutorId: 'tutor3', subjectId: 's1' }));
     await assertSucceeds(updateDoc(doc(a, 'staff/gone_tutor'), signOff('regasst1')));
@@ -54,7 +54,7 @@ describe('Phase 5, tutors: the Registrar\'s assistants', () => {
     await assertFails(setDoc(doc(a, 'tutor_assignments/tutor3_s1'), { tutorId: 'tutor3', subjectId: 's1' }));
     await assertFails(updateDoc(doc(a, 'staff/gone_tutor'), signOff('regasst1')));
     // The Registrar himself is unaffected.
-    await assertSucceeds(updateDoc(doc(as('registrar1'), 'staff/tutor1'), { status: 'suspended', updatedAt: serverTimestamp(), updatedBy: 'registrar1' }));
+    await assertSucceeds(updateDoc(doc(as('registrar1'), 'staff/tutor1'), { status: 'suspended', suspendedRank: 1, updatedAt: serverTimestamp(), updatedBy: 'registrar1' }));
   });
 
   it('an assistant still cannot terminate, reinstate, approve or clear a tutor (it can remove assignments)', async () => {

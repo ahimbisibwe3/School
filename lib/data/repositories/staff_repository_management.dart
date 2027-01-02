@@ -37,6 +37,8 @@ extension StaffManagement on StaffRepository {
     try {
       await _staff.doc(staffId).update({
         'status': status.name,
+        if (status == StaffStatus.suspended)
+          'suspendedRank': await suspensionRank(_firestore, uid),
         'updatedAt': FieldValue.serverTimestamp(),
         'updatedBy': uid,
       });
