@@ -16,6 +16,8 @@ dependencies:
   google_sign_in: ^6.2.2      # Continue with Google (staff + tutors)
   cloud_firestore: ^6.7.0     # real-time structure, assignments, content sync
   firebase_messaging: ^16.4.2 # push notification on new tutor upload
+  flutter_local_notifications: ^18.0.1 # lesson, exam and activity alarms the phone sets itself
+  timezone: ^0.10.0            # the alarm plugin takes times in this type
 
   # --- File storage (Cloudflare R2 behind the Worker in worker/) ---
   http: ^1.2.0

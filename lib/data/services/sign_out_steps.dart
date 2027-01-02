@@ -1,4 +1,5 @@
 import 'auth_service.dart';
+import 'lesson_alarm_service.dart';
 import 'local_data_cleaner.dart';
 import 'notification_service.dart';
 import 'student_topics.dart';
@@ -8,6 +9,12 @@ import 'student_topics.dart';
 Future<void> signOutSteps(AuthService authService, {String? uid}) async {
   try {
     await StudentTopics.clear().timeout(const Duration(seconds: 5));
+  } catch (_) {
+    // Sign-out must still succeed.
+  }
+  try {
+    // A borrowed phone keeps no lesson alarms of the person who left.
+    await LessonAlarmService.cancelAll().timeout(const Duration(seconds: 5));
   } catch (_) {
     // Sign-out must still succeed.
   }

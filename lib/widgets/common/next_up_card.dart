@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/utils/lesson_alarm_plan.dart';
 import '../../core/utils/next_lesson.dart';
+import '../../data/models/calendar_event.dart';
 import '../../data/models/semester_calendar.dart';
 import '../../data/models/student_record.dart';
 import '../../data/models/timetable.dart';
 import '../../data/repositories/semester_calendar_repository.dart';
 import '../../data/repositories/timetable_repository.dart';
 import '../../data/repositories/tutor_repository.dart';
+import '../../data/services/reminder_sync.dart';
 
 part 'next_up_load.dart';
 
@@ -31,30 +34,47 @@ class NextUpCard extends StatefulWidget {
 
 class _NextUpCardState extends State<NextUpCard> {
   List<Lesson> _lessons = const [];
+  List<CalendarEvent> _events = const [];
   Timer? _tick;
+
+  bool get _isStudent => widget.student != null;
 
   @override
   void initState() {
     super.initState();
     _load();
+    ReminderSync.refresh.addListener(_plan);
   }
 
   Future<void> _load() async {
     try {
       final lessons = await _lessonsFor(widget.student, widget.tutorId);
-      if (!mounted || lessons.isEmpty) return;
-      setState(() => _lessons = lessons);
+      final events = await ReminderSync.events();
+      if (!mounted) return;
+      _lessons = lessons;
+      _events = events;
+      unawaited(_plan());
+      if (lessons.isEmpty) return;
+      setState(() {});
       // Moves on to the following lesson while the screen stays open.
-      _tick = Timer.periodic(const Duration(minutes: 1), (_) {
+      _tick ??= Timer.periodic(const Duration(minutes: 1), (_) {
         if (mounted) setState(() {});
       });
     } catch (_) {
-      // Offline or nothing readable: no card.
+      // Offline or nothing readable: no card, and the alarms stay as they were.
     }
   }
 
+  /// Sets this phone's alarms from what was just read.
+  Future<void> _plan() => ReminderSync.apply(
+        lessons: _lessons,
+        events: _events,
+        student: _isStudent,
+      );
+
   @override
   void dispose() {
+    ReminderSync.refresh.removeListener(_plan);
     _tick?.cancel();
     super.dispose();
   }
@@ -62,7 +82,11 @@ class _NextUpCardState extends State<NextUpCard> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final next = nextLesson(_lessons, now);
+    final next = nextLesson(
+      _lessons,
+      now,
+      skipDay: (day) => isHoliday(_events, day, student: _isStudent),
+    );
     if (next == null) return const SizedBox.shrink();
     final lesson = next.lesson;
     final today = DateUtils.isSameDay(next.day, now);

@@ -47,13 +47,16 @@ List<Lesson> lessonsIn(Timetable table) {
 }
 
 /// The lesson going on now, or else the next one within a week, with its day.
+/// A day for which [skipDay] is true (a holiday) has no lessons.
 ({Lesson lesson, DateTime day})? nextLesson(
   List<Lesson> lessons,
-  DateTime now,
-) {
+  DateTime now, {
+  bool Function(DateTime day)? skipDay,
+}) {
   final minute = now.hour * 60 + now.minute;
   for (var ahead = 0; ahead <= 7; ahead++) {
     final day = DateTime(now.year, now.month, now.day + ahead);
+    if (skipDay != null && skipDay(day)) continue;
     final open = [
       for (final l in lessons)
         if (l.weekday == day.weekday &&

@@ -9,6 +9,7 @@ import '../../../widgets/staff/notice_drawer_widgets.dart' show DrawerMenuButton
 import '../../../widgets/common/confirm_identity.dart';
 import '../../../widgets/common/privacy_tile.dart';
 import '../../../widgets/device/biometric_tile.dart';
+import '../../../widgets/device/reminder_settings_tile.dart';
 import '../../../widgets/device/delete_account_tile.dart';
 import '../../../widgets/device/device_access_tiles.dart';
 import '../../../widgets/device/my_account_tile.dart';
@@ -59,6 +60,7 @@ class _TutorSettingsScreenState extends State<TutorSettingsScreen> {
             ),
           const Divider(),
           const DeviceAccessTiles(),
+          const ReminderSettingsTile(),
           const BiometricTile(),
           const Divider(),
           const PrivacyTile(),

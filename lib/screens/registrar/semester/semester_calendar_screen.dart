@@ -8,6 +8,7 @@ import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/staff/section_drawers.dart';
 import '../../../data/models/semester_calendar.dart';
+import 'calendar_events_card.dart';
 import 'rollover_preview_card.dart';
 import 'semester_calendar_card.dart';
 
@@ -46,6 +47,8 @@ class _SemesterCalendarScreenState extends State<SemesterCalendarScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               SemesterCalendarCard(repository: _calendar, calendar: calendar),
+              const SizedBox(height: 16),
+              const CalendarEventsCard(),
               const SizedBox(height: 16),
               StreamBuilder<List<StudentRecord>>(
                 stream: _students,

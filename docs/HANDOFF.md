@@ -34,7 +34,7 @@
   reinstatement restores roles, termination history can be deleted, Directors read tutor
   assignments, debug signing fallback in release builds).
 
-## Feature in progress: timetable reminders
+## Feature: timetable reminders (built, awaiting first build)
 Owner's decisions: on by default and can be turned off; each user chooses how early; students,
 parents and the concerned tutor; Registrar picks subjects in the grid; only the Registrar cancels
 or moves lessons.
@@ -43,17 +43,34 @@ Done
 - Class timetable cells keep `subjectId` (`u`); first-column boxes keep start/end minutes (`F`, `T`).
 - `lib/core/utils/next_lesson.dart`, `lib/widgets/common/next_up_card.dart` (student and tutor homes).
 
+Decision (2 January 2027, approved by the owner): each phone sets its own alarms from the
+published timetable instead of the Worker sending lesson pushes (the free Cloudflare plan allows
+50 outgoing calls per run). A moved or cancelled lesson reaches a phone when the app is next opened.
+
+Built (not compiled or run here: no Flutter SDK, no emulator)
+- `lib/core/utils/lesson_alarm_plan.dart` plans the next 7 days of alarms (lessons, exams,
+  activities; holidays skip lessons); `test/lesson_alarm_plan_test.dart`.
+- `lib/data/services/lesson_alarm_service.dart` (flutter_local_notifications, inexact alarms,
+  Android only), `reminder_sync.dart`, wired into `NextUpCard` (it re-plans whenever the welcome
+  screen loads or the settings change). Sign-out clears every alarm.
+- Settings: `lib/widgets/device/reminder_settings_tile.dart` in the student (and parent) and tutor
+  settings: switches for lessons, exams, activities; lead time 5, 10, 15, 30 or 60 minutes. On by
+  default, kept on the phone (`reminder_settings.dart`).
+- Dated exams, activities and holidays: `calendar_events` collection (`firestore/08t_calendar_events.rules`,
+  `rules-tests/test/51_calendar_events.test.js`, never run), `CalendarEventsCard` on the Registrar's
+  Semester calendar screen. Next up and alarms skip holidays.
+- Android: `RECEIVE_BOOT_COMPLETED`, the plugin's two receivers, core library desugaring,
+  `proguard-rules.pro`.
+
 Remaining
-1. Push notifications for lessons. Suggested: extend the Worker's 5-minute job
-   (`worker/src/reminders_job.js`), East Africa Time (UTC+3), send to class FCM topics
-   (see `lib/data/services/student_topics.dart`) and to tutors' tokens (`tutor_assignments`,
-   `notification_devices`). A user-chosen lead time needs a topic per lead time or per-device sends.
-   Send each lesson once; mind the Worker's subrequest limit.
-2. Phones must register for push (today staff/tutor homes, suggestion box and timed reminders do).
-3. Settings: lead time; switches for lessons, exams, activities.
-4. Dated exams and calendar activities (timetable grids are free text, so they need real date,
-   time and audience fields); skip holidays in Next up and notifications.
-5. In-app notices only for changes (a moved or cancelled lesson), not for every lesson.
+1. In-app notices only for changes (a moved or cancelled lesson): not built. Alarms already
+   follow the published timetable, so a change reaches phones on next open.
+2. Events are whole-school by audience (everyone, students, staff); no per-class targeting.
+3. Registrar assistants need Auto-verify on to add events (no pending-action type for them).
+4. Exact alarm times (needs `USE_EXACT_ALARM`, restricted by Google Play) are not used, so an
+   alarm can be a few minutes late.
+5. If the build fails on `flutter_local_notifications`, check the version: the code is written for
+   18.x (`uiLocalNotificationDateInterpretation` is required there and gone in 19).
 
 ## Owner's checks still open
 - Existing class timetables: tap subjects again and set row times, then publish.
