@@ -33,9 +33,12 @@ test('a student sees the Registrar email and can add one more, which signs in to
   assert.equal(own.phone, '0771234567');
   assert.equal(own.username, '');
   await addEmail(post({ email: 'Mary.Other@Mail.com' }), env, w.tools);
-  const resolve = async (identifier) => (await resolveLogin(post({ identifier }), env, w.tools)).json();
+  w.tools.verifyPassword = async (_e, email, p) => email === 'mary@mail.com' && p === 'right';
+  const resolve = async (identifier, password = 'right') =>
+    (await resolveLogin(post({ identifier, password }), env, w.tools)).json();
   assert.equal((await resolve('mary.other@mail.com')).email, 'mary@mail.com');
   assert.equal((await resolve('someone@else.com')).email, 'someone@else.com');
+  assert.equal((await resolve('mary.other@mail.com', 'wrong')).email, 'mary.other@mail.com');
   // A second add replaces the first; the Registrar's stays.
   await addEmail(post({ email: 'third@mail.com' }), env, w.tools);
   assert.equal((await resolve('mary.other@mail.com')).email, 'mary.other@mail.com');

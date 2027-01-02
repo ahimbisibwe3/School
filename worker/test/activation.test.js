@@ -83,12 +83,21 @@ test('login resolves an admission number and a username, never revealing unknown
   const { email } = await (await attempt(w, (await issue(w)).code)).json();
   w.state.who = 'u-1';
   await setUsername(post({ username: 'Mary.Banda' }), env, w.tools);
-  const resolve = async (identifier) =>
-    (await resolveLogin(post({ identifier }), env, w.tools)).json();
+  w.tools.verifyPassword = async (_e, to, p) => to === email && p === 'longenough1';
+  const resolve = async (identifier, password = 'longenough1') =>
+    (await resolveLogin(post({ identifier, password }), env, w.tools)).json();
   assert.equal((await resolve(NUMBER.toLowerCase())).email, email);
   assert.equal((await resolve('mary.banda')).email, email);
   assert.equal((await resolve('real@mail.com')).email, 'real@mail.com');
   const unknown = (await resolve('nobody.here')).email;
   assert.match(unknown, /@students\.school\.invalid$/);
   assert.equal((await resolve('nobody.here')).email, unknown, 'stable, so it cannot be told apart by repeating');
+  // Without the right password a real account answers like an unknown name.
+  for (const password of ['', 'wrong-password']) {
+    for (const identifier of [NUMBER, 'mary.banda']) {
+      const got = (await resolve(identifier, password)).email;
+      assert.notEqual(got, email);
+      assert.match(got, /^[0-9a-f]{20}@students\.school\.invalid$/);
+    }
+  }
 });

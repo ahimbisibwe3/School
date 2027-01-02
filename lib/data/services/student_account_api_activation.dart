@@ -46,12 +46,12 @@ extension StudentAccountActivationCalls on StudentAccountApi {
   }
 
   /// Turns a username or an admission number into the email to sign in with.
-  /// An email comes back unchanged.
-  Future<String> resolveLogin(String identifier) async {
+  /// The account's email comes back only when [password] is right for it.
+  Future<String> resolveLogin(String identifier, String password) async {
     final data = await _send(
       'POST',
       '/student/login/resolve',
-      body: {'identifier': identifier},
+      body: {'identifier': identifier, 'password': password},
       signedIn: false,
     );
     return data['email'] as String;

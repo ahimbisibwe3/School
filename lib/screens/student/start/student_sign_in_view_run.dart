@@ -15,11 +15,11 @@ extension _StudentSignInViewStateRun on _StudentSignInViewState {
 
   /// The email to sign in with: an email as typed, or the one the school
   /// holds for a username or admission number.
-  Future<String?> _signInEmail(String identifier) async {
+  Future<String?> _signInEmail(String identifier, String password) async {
     if (identifier.contains('@')) return identifier;
     final api = StudentAccountApi();
     try {
-      return await api.resolveLogin(identifier);
+      return await api.resolveLogin(identifier, password);
     } on AppFailure catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -37,7 +37,7 @@ extension _StudentSignInViewStateRun on _StudentSignInViewState {
     final password = _password.text;
     if (_guardian) return _submitGuardian(identifier, password);
     await _run((auth) async {
-      final email = await _signInEmail(identifier);
+      final email = await _signInEmail(identifier, password);
       if (email == null) return;
       await auth.signIn(
         email: email,
