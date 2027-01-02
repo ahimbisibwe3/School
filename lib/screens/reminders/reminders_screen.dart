@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/models/reminder.dart';
 import '../../data/repositories/reminder_repository.dart';
 import '../../data/services/notification_service.dart';
+import '../../data/services/phone_reminder.dart';
 import '../../widgets/common/reminders_card.dart';
 
 part 'reminder_dialog.dart';
@@ -27,7 +28,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
 
   Future<void> _add() async {
     final messenger = ScaffoldMessenger.of(context);
-    final made = await showDialog<({String text, DateTime? at})>(
+    final made = await showDialog<({String text, DateTime? at, bool calendar})>(
       context: context,
       builder: (_) => const _ReminderDialog(),
     );
@@ -40,7 +41,19 @@ class _RemindersScreenState extends State<RemindersScreen> {
         );
       }),
     );
-    if (made.at != null) unawaited(_allowNotifications());
+    final at = made.at;
+    if (at == null) return;
+    // The server's notification stays as a backup.
+    unawaited(_allowNotifications());
+    if (!PhoneReminder.isSupported) return;
+    final added =
+        await PhoneReminder.add(made.text, at, calendar: made.calendar);
+    if (!added) {
+      messenger.showSnackBar(SnackBar(
+        content: Text('No ${made.calendar ? 'calendar' : 'clock'} app '
+            'could take the reminder.'),
+      ));
+    }
   }
 
   /// This phone must be registered to be notified.

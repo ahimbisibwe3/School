@@ -11,6 +11,7 @@ class _ReminderDialog extends StatefulWidget {
 class _ReminderDialogState extends State<_ReminderDialog> {
   final _text = TextEditingController();
   DateTime? _at;
+  bool _calendar = false;
   String? _problem;
 
   @override
@@ -46,7 +47,10 @@ class _ReminderDialogState extends State<_ReminderDialog> {
       setState(() => _problem = 'Choose a time that is still to come.');
       return;
     }
-    Navigator.of(context).pop((text: text, at: _at));
+    final at = _at;
+    final calendar =
+        at != null && (_calendar || !PhoneReminder.canAlarm(at));
+    Navigator.of(context).pop((text: text, at: at, calendar: calendar));
   }
 
   @override
@@ -70,16 +74,35 @@ class _ReminderDialogState extends State<_ReminderDialog> {
               onPressed: _pickTime,
               icon: const Icon(Icons.schedule),
               label: Text(
-                _at == null ? 'Notify me at... (optional)' : reminderTime(_at!),
+                _at == null ? 'Set date and time (optional)' : reminderTime(_at!),
               ),
             ),
+            if (_at != null && PhoneReminder.isSupported)
+              Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Phone alarm'),
+                    selected: !_calendar && PhoneReminder.canAlarm(_at!),
+                    // Alarms carry no date: the next 24 hours only.
+                    onSelected: PhoneReminder.canAlarm(_at!)
+                        ? (_) => setState(() => _calendar = false)
+                        : null,
+                  ),
+                  ChoiceChip(
+                    label: const Text('Calendar'),
+                    selected: _calendar || !PhoneReminder.canAlarm(_at!),
+                    onSelected: (_) => setState(() => _calendar = true),
+                  ),
+                ],
+              ),
             if (_at != null)
               TextButton(
                 onPressed: () => setState(() {
                   _at = null;
                   _problem = null;
                 }),
-                child: const Text('No notification'),
+                child: const Text('Remove time'),
               ),
             if (_problem != null)
               Text(_problem!, style: const TextStyle(color: Colors.red)),
