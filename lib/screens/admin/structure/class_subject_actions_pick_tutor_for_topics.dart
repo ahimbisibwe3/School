@@ -30,23 +30,14 @@ extension SubjectActionsPickTutorForTopics on SubjectActions {
   /// Swap the tutor, keeping his topics.
   Future<void> replaceTutor(TutorAssignment assignment) async {
     final free = _free;
-    final tutor = await showDialog<TutorAccount>(
-      context: context,
-      builder: (c) => SimpleDialog(
-        title: Text('Replace ${_name(assignment.tutorId)}'),
-        children: [
-          if (free.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('No other active tutors.'),
-            ),
-          for (final t in free)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(c, t),
-              child: Text(t.name),
-            ),
-        ],
-      ),
+    if (free.isEmpty) {
+      _say('No other active tutors.');
+      return;
+    }
+    final tutor = await TutorDirectory.pick(
+      context,
+      title: 'Replace ${_name(assignment.tutorId)}',
+      tutors: free,
     );
     if (tutor == null) return;
     await _run(

@@ -11,6 +11,7 @@ import '../../../widgets/common/app_empty_state.dart';
 import '../../../widgets/common/app_error_display.dart';
 import '../../../widgets/common/app_loading_indicator.dart';
 import 'tutor_tile.dart';
+import '../../../widgets/staff/tutor_directory.dart';
 import '../../../widgets/common/overflow_menu.dart';
 
 /// Tutor list: Principal level approves new registrations; the
@@ -73,15 +74,22 @@ class _AdminTutorsScreenState extends State<AdminTutorsScreen> {
             );
           }
 
-          return ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            itemCount: tutors.length,
-            itemBuilder: (context, index) {
-              return TutorTile(
-                tutor: tutors[index],
-                tutorProvider: _tutorProvider,
-              );
-            },
+          return TutorDirectory(
+            tutors: tutors,
+            rowBuilder: (row) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TutorTile(tutor: row.tutor, tutorProvider: _tutorProvider),
+                if (row.subjects.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      row.subjects,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       ),

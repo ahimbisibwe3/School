@@ -36,18 +36,10 @@ extension SubjectActionsName on SubjectActions {
       _say('No other active tutors.');
       return;
     }
-    final tutor = await showDialog<TutorAccount>(
-      context: context,
-      builder: (c) => SimpleDialog(
-        title: Text('Tutor for ${subject.name}'),
-        children: [
-          for (final t in free)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(c, t),
-              child: Text(t.name),
-            ),
-        ],
-      ),
+    final tutor = await TutorDirectory.pick(
+      context,
+      title: 'Tutor for ${subject.name}',
+      tutors: free,
     );
     if (tutor == null || !context.mounted) return;
     final shares =
