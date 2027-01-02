@@ -6,6 +6,7 @@ import '../../../data/repositories/structure_repository.dart';
 part 'cell_text_dialog_cell_text_dialog.dart';
 part 'cell_text_dialog_program.dart';
 part 'cell_text_dialog_subject_section.dart';
+part 'cell_text_dialog_times.dart';
 
 /// Common non-subject slots, offered whatever the timetable's program.
 const List<String> kCommonSlots = ['Break', 'Lunch', 'Chapel', 'Free period'];
@@ -15,6 +16,12 @@ class _CellTextDialogState extends State<CellTextDialog> {
   List<Subject> _subjects = const [];
   bool _loading = false;
   bool _failed = false;
+
+  // The subject picked, kept only while the box still shows its name.
+  late String _subjectId = widget.initialSubjectId;
+  late String _subjectName = widget.initialText;
+  late int? _start = widget.initialStart;
+  late int? _end = widget.initialEnd;
 
   @override
   void initState() {
@@ -51,13 +58,13 @@ class _CellTextDialogState extends State<CellTextDialog> {
                   border: OutlineInputBorder(),
                 ),
               ),
-              Padding(
+              if (!widget.isTimeBox) Padding(
                 padding: const EdgeInsets.only(top: 14, bottom: 6),
                 child: Text('Common slots',
                     style: const TextStyle(
                         fontSize: 12, fontWeight: FontWeight.w600)),
               ),
-              Wrap(
+              if (!widget.isTimeBox) Wrap(
                 spacing: 8,
                 runSpacing: 4,
                 children: [
@@ -65,7 +72,7 @@ class _CellTextDialogState extends State<CellTextDialog> {
                     ActionChip(label: Text(slot), onPressed: () => _pick(slot)),
                 ],
               ),
-              _subjectSection(),
+              if (widget.isTimeBox) _timesSection() else _subjectSection(),
             ],
           ),
         ),
@@ -76,7 +83,7 @@ class _CellTextDialogState extends State<CellTextDialog> {
           child: const Text('Cancel'),
         ),
         TextButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
+          onPressed: _done,
           child: const Text('Done'),
         ),
       ],

@@ -4,20 +4,36 @@ extension _EditorCellFormat on _TimetableEditorScreenState {
   Future<void> _editText() async {
     final tt = _tt!;
     final range = _range;
-    final text = await showDialog<String>(
+    final before = tt.cell(range.r1, range.c1);
+    final edit = await showDialog<CellEdit>(
       context: context,
       builder: (_) => CellTextDialog(
         boxLabel: '${columnLabel(range.c1)}${range.r1 + 1}',
-        initialText: tt.cell(range.r1, range.c1).text,
+        initialText: before.text,
+        initialSubjectId: before.subjectId,
+        initialStart: before.start,
+        initialEnd: before.end,
+        isTimeBox: tt.type == TimetableType.classTimetable &&
+            range.c1 == 0 &&
+            range.r1 > 0,
         programType: tt.programType,
         year: tt.year,
         semester: tt.semester,
       ),
     );
-    if (text != null && mounted) {
+    if (edit != null && mounted) {
       final r = range.r1;
       final c = range.c1;
-      _apply(_tt!.withCell(r, c, _tt!.cell(r, c).copyWith(text: text)));
+      _apply(_tt!.withCell(
+        r,
+        c,
+        _tt!.cell(r, c).copyWith(
+              text: edit.text,
+              subjectId: edit.subjectId,
+              start: edit.start,
+              end: edit.end,
+            ),
+      ));
     }
     _focus.requestFocus();
   }

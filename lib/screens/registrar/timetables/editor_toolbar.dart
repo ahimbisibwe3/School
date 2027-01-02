@@ -61,7 +61,12 @@ extension _EditorToolbar on _TimetableEditorScreenState {
                 () => _updateSelection((c) => c.copyWith(align: 2)),
                 active: first.align == 2),
             _tool(Icons.format_clear, 'Clear formatting',
-                () => _updateSelection((c) => TimetableCell(text: c.text))),
+                () => _updateSelection((c) => TimetableCell(
+                    text: c.text,
+                    subjectId: c.subjectId,
+                    start: c.start,
+                    end: c.end,
+                  ))),
             _divider(),
             _tool(Icons.unfold_less, 'Narrower column', () => _resizeCols(-20)),
             _tool(Icons.unfold_more, 'Wider column', () => _resizeCols(20)),

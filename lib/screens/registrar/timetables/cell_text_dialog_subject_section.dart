@@ -52,7 +52,10 @@ extension _CellTextDialogStateSubjectSection on _CellTextDialogState {
           runSpacing: 4,
           children: [
             for (final s in _subjects)
-              ActionChip(label: Text(s.name), onPressed: () => _pick(s.name)),
+              ActionChip(
+                label: Text(s.name),
+                onPressed: () => _pick(s.name, subjectId: s.id),
+              ),
           ],
         ),
       ],

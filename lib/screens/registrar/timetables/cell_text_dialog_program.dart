@@ -27,7 +27,9 @@ extension _CellTextDialogStateProgram on _CellTextDialogState {
     }
   }
 
-  void _pick(String name) {
+  void _pick(String name, {String subjectId = ''}) {
+    _subjectId = subjectId;
+    _subjectName = name;
     _controller.text = name;
     _controller.selection = TextSelection.collapsed(offset: name.length);
   }
