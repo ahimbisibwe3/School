@@ -26,7 +26,7 @@ describe('the Principal\'s Auto-verify and the Deputy', () => {
   const turn = (by, on) => setDoc(doc(as(by), 'settings/autoVerify'),
     { principal: on, updatedBy: by, updatedAt: serverTimestamp() }, { merge: true });
   const suspend = (by) => updateDoc(doc(as(by), 'staff/bursar1'),
-    { status: 'suspended', updatedBy: by, updatedAt: serverTimestamp() });
+    { status: 'suspended', suspendedRank: 2, updatedBy: by, updatedAt: serverTimestamp() });
   const request = (by, senior = 'principal') => setDoc(doc(as(by), 'pending_actions/dep1'), {
     senior, type: 'staff.status', target: 'bursar1', summary: 'Suspend Bursar',
     payload: { staffId: 'bursar1', status: 'suspended' }, requestedBy: by,

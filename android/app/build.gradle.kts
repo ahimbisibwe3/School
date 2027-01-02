@@ -54,7 +54,7 @@ android {
         release {
             // Keeps the notification plugin's classes when the release build shrinks.
             proguardFiles(
-                getDefaultProguardFile("proguard-android.txt"),
+                getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
             signingConfig = if (keystorePropertiesFile.exists()) {
