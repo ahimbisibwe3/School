@@ -27,5 +27,7 @@ ALLOWED_ORIGINS = ""
 # left unsubmitted for a day, and erases the login and personal details of
 # staff, tutors and students whose 30 days after asking to delete their
 # account are up.
+# The last runs every five minutes: notifications for people's reminders
+# (REMINDER_CRON in src/reminders_job.js).
 [triggers]
-crons = ["0 3 * * *", "10 3 * * *", "20 3 * * *"]
+crons = ["0 3 * * *", "10 3 * * *", "20 3 * * *", "*/5 * * * *"]

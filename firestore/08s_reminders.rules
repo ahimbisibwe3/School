@@ -1,0 +1,23 @@
+    // --- A person's own reminders ---
+    //
+    // Added and marked done (deleted) by their owner only; never a guardian,
+    // whose session only reads. The Worker notifies at `notifyAt`.
+    match /reminders/{reminderId} {
+      function ownReminder(data) {
+        return request.auth != null && data.uid == request.auth.uid
+          && request.auth.token.get('guardianOf', '') == '';
+      }
+
+      function isReminder() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['uid', 'text', 'createdAt', 'remindAt', 'notifyAt'])
+          && d.text is string && d.text.size() > 0 && d.text.size() <= 200
+          && d.createdAt == request.time
+          && (d.remindAt == null || d.remindAt is timestamp)
+          && d.notifyAt == d.remindAt;
+      }
+
+      allow read, delete: if ownReminder(resource.data);
+      allow create: if ownReminder(request.resource.data) && isReminder();
+    }
+

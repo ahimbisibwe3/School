@@ -3,6 +3,8 @@
 import { ACCESS_CLEANUP_CRON, runAccessCleanup } from './recovery.js';
 import { ROLLOVER_CRON, runRolloverJob } from './rollover.js';
 import { runTrashJob } from './trash.js';
+import { REMINDER_CRON, runReminderJob } from './reminders_job.js';
+import { sendPush } from './fcm.js';
 import { cleanDraftApplications } from './admissions.js';
 import { cleanRejectedApplications } from './admissions_decision.js';
 import {
@@ -21,6 +23,13 @@ import { runStudentDeletionJob } from './student_deletion_job.js';
 // budget: the semester clean of Trash at 03:00 UTC, then the semester
 // rollover at 03:10 so Trash is clean before the calendar moves on.
 export async function scheduled(event, env, ctx) {
+  if (event.cron === REMINDER_CRON) {
+    ctx.waitUntil(
+      runReminderJob(env, { query, sendPush, mergeDocument, deleteDocument })
+        .catch((e) => console.error('Reminder job failed', e)),
+    );
+    return;
+  }
   const job =
     event.cron === ROLLOVER_CRON
       ? ['Rollover', () => runRolloverJob(env)]

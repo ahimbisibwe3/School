@@ -42,6 +42,13 @@ extension _TutorDrawerLinks on TutorDrawer {
         'Profile',
         () => context.push(AppRoutes.tutorProfile),
       ),
+      row(
+        Icons.alarm,
+        'Reminders',
+        () => Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute<void>(builder: (_) => const RemindersScreen()),
+        ),
+      ),
       NoticesDrawerTile(onAct: run),
     ];
   }

@@ -21,6 +21,7 @@ import '../../../widgets/staff/section_drawers.dart';
 import '../../../widgets/staff/staff_drawer.dart';
 import '../../public/public_post_widgets.dart';
 import '../../verification/approvals_home_card.dart';
+import '../../../widgets/common/reminders_card.dart';
 import 'staff_results_feed.dart';
 import 'unread_notices_card.dart';
 import '../../../widgets/device/device_access_flow.dart';
@@ -96,6 +97,7 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
           padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
           children: [
             ..._welcomeChildren(context, staff),
+            const RemindersCard(),
             const UnreadNoticesCard(),
             ApprovalsHomeCard(
               access: access,

@@ -16,6 +16,7 @@ import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/common/notice_bell_button.dart';
 import '../../../widgets/staff/notice_drawer_widgets.dart' show DrawerMenuButton;
 import '../../../widgets/tutor/tutor_drawer.dart';
+import '../../../widgets/common/reminders_card.dart';
 import 'assigned_subject_list.dart';
 import '../../../widgets/device/device_access_flow.dart';
 
@@ -72,7 +73,7 @@ class _TutorDashboardScreenState extends State<TutorDashboardScreen> {
         actions: const [NoticeBellButton()],
       ),
       drawer: const TutorDrawer(current: TutorDrawerPage.subjects),
-      body: tutorId == null
+      body: _withReminders(tutorId == null
           ? const AppLoadingIndicator()
           : StreamBuilder<List<TutorAssignment>>(
               stream: _tutorProvider.watchOwnAssignments(tutorId),
@@ -103,7 +104,18 @@ class _TutorDashboardScreenState extends State<TutorDashboardScreen> {
                   structureRepository: _structureRepository,
                 );
               },
-            ),
+            )),
     );
   }
+
+  /// Reminders above the subjects, scrolling on their own when there are many.
+  Widget _withReminders(Widget child) => Column(
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 220),
+            child: const SingleChildScrollView(child: RemindersCard()),
+          ),
+          Expanded(child: child),
+        ],
+      );
 }

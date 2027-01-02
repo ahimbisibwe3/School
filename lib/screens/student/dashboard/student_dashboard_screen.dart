@@ -25,6 +25,8 @@ import 'student_notice_bell.dart';
 import 'suggestion_box_tile.dart';
 import 'student_subject_tile.dart';
 import '../../../widgets/common/overflow_menu.dart';
+import '../../../widgets/common/reminders_card.dart';
+import '../../reminders/reminders_screen.dart';
 
 part 'student_dashboard_screen_top_children.dart';
 part 'student_dashboard_screen_subject_children.dart';
@@ -56,6 +58,26 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     }
 
     return Scaffold(
+      // A parent or guardian only reads, so has no reminders.
+      drawer: context.read<StudentProvider>().isGuardian
+          ? null
+          : Drawer(
+              child: SafeArea(
+                child: ListView(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.alarm),
+                      title: const Text('Reminders'),
+                      onTap: () {
+                        final navigator = Navigator.of(context);
+                        navigator.pop();
+                        RemindersScreen.open(navigator.context);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
       appBar: AppBar(
         title: Text(_greeting(context, student)),
         actions: _appBarActions(context, student),
@@ -70,6 +92,8 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
             if (student.suspension != null &&
                 student.suspension!.isCurrent(DateTime.now()))
               SuspensionNotice(suspension: student.suspension!),
+            if (!context.read<StudentProvider>().isGuardian)
+              const RemindersCard(),
             const SuggestionBoxTile(),
             ..._linkChildren(context, student),
             ..._subjectChildren(context, student),

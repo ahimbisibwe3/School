@@ -41,12 +41,19 @@ async function eraseOne(env, tools, uid, now) {
     where: equals('uid', uid),
     limit: 500,
   });
+  const reminders = await tools.query(env, '', {
+    from: [{ collectionId: 'reminders' }],
+    where: equals('uid', uid),
+    limit: 400,
+  });
   await tools.deleteDocuments(env, [
+    ...reminders.map((r) => `reminders/${r.id}`),
     ...tokens.map((t) => `notification_devices/${uid}/tokens/${t.id}`),
     ...devices.map((d) => `staff_devices/${d.id}`),
     `access_codes/${uid}`,
     `access_attempts/uid_${uid}`,
     `profiles/${uid}`,
+    `user_blocks/${uid}`,
     `staff_applications/${uid}`,
   ]);
 

@@ -6,6 +6,7 @@ import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/staff_access.dart';
 import '../../providers/auth_provider.dart';
+import '../../screens/reminders/reminders_screen.dart';
 import 'drawer_accordion.dart';
 import 'drawer_models.dart';
 import 'notice_drawer_widgets.dart';
@@ -113,6 +114,15 @@ class StaffDrawer extends StatelessWidget {
               title: const Text('Profile'),
               onTap: () => run(() => context.push(AppRoutes.staffProfile)),
             ),
+          ListTile(
+            leading: const Icon(Icons.alarm),
+            title: const Text('Reminders'),
+            onTap: () {
+              final navigator = Navigator.of(context);
+              navigator.pop();
+              RemindersScreen.open(navigator.context);
+            },
+          ),
           ListTile(
             leading: const AppIcon(AppIcons.gear),
             title: const Text('Settings'),

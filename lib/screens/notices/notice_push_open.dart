@@ -15,6 +15,8 @@ Future<void> openNoticeFromPush(
   BuildContext context,
   RemoteMessage? message,
 ) async {
+  // A reminder only needs the app open: it is on the welcome screen.
+  if (message?.data['reminder'] == '1') return;
   final router = GoRouter.of(context);
   final role = context.read<AuthProvider>().resolvedRole;
   final id = message?.data['noticeId'];

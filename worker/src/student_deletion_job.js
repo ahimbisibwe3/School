@@ -39,7 +39,13 @@ async function eraseOne(env, tools, uid) {
     from: [{ collectionId: 'tokens' }],
     limit: 500,
   });
+  const reminders = await tools.query(env, '', {
+    from: [{ collectionId: 'reminders' }],
+    where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: uid } } },
+    limit: 400,
+  });
   const paths = [
+    ...reminders.map((r) => `reminders/${r.id}`),
     ...tokens.map((t) => `notification_devices/${uid}/tokens/${t.id}`),
     ...[...keys].map((key) => `student_profiles/${key}`),
     ...(link.username ? [`student_usernames/${link.username}`] : []),
@@ -47,6 +53,7 @@ async function eraseOne(env, tools, uid) {
     ...owned,
     `student_pins/${uid}`,
     `account_kinds/${uid}`,
+    `user_blocks/${uid}`,
     `student_links/${uid}`,
     `student_deletions/${uid}`,
   ];

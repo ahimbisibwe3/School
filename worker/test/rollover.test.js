@@ -9,6 +9,7 @@ import {
   student,
 } from './_rollover_helpers.js';
 
+import { REMINDER_CRON } from '../src/reminders_job.js';
 describe('track table', () => {
   it('matches the six tracks of the app', () => {
     const total = (k) => SEMESTERS_PER_YEAR[k].reduce((a, b) => a + b, 0);
@@ -45,6 +46,7 @@ describe('cron wiring', () => {
     const toml = fs.readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
     const crons = /crons\s*=\s*\[([^\]]*)\]/.exec(toml)[1]
       .split(',').map((c) => c.trim().replace(/"/g, ''));
-    assert.deepEqual(crons, ['0 3 * * *', ROLLOVER_CRON, ACCESS_CLEANUP_CRON]);
+    assert.deepEqual(
+      crons, ['0 3 * * *', ROLLOVER_CRON, ACCESS_CLEANUP_CRON, REMINDER_CRON]);
   });
 });

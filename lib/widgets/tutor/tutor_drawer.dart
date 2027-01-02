@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
+import '../../screens/reminders/reminders_screen.dart';
 import '../staff/notice_drawer_widgets.dart';
 import '../profile/profile_avatar.dart';
 

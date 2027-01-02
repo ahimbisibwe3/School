@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../widgets/common/app_icon.dart';
@@ -8,6 +10,8 @@ import '../../data/models/director_report.dart';
 import '../../data/models/notice.dart';
 import '../../data/repositories/director_report_repository.dart';
 import '../../data/repositories/notice_repository.dart';
+import '../../data/repositories/safety_repository.dart';
+import '../staff/home/unread_notices_card.dart';
 import 'director_report_screen.dart';
 
 part 'director_updates_recent_report_groups.dart';
@@ -24,11 +28,23 @@ class DirectorUpdates extends StatefulWidget {
 class _DirectorUpdatesState extends State<DirectorUpdates> {
   late final _reports = DirectorReportRepository().watchAll();
   late final _notices = NoticeRepository().watchMine();
+  Map<String, String> _blocked = const {};
+  StreamSubscription<Map<String, String>>? _blockedSub;
 
   @override
   void initState() {
     super.initState();
     SeenReports.load();
+    _blockedSub = SafetyRepository().watchBlocked().listen(
+      (blocked) => setState(() => _blocked = blocked),
+      onError: (_) {},
+    );
+  }
+
+  @override
+  void dispose() {
+    _blockedSub?.cancel();
+    super.dispose();
   }
 
   @override
@@ -48,7 +64,7 @@ class _DirectorUpdatesState extends State<DirectorUpdates> {
                     .take(3)
                     .toList();
             final unread = (notices.data ?? const <Notice>[])
-                .where((n) => !n.isRead && !n.isArchived)
+                .where((n) => isWaitingNotice(n, _blocked))
                 .take(3)
                 .toList();
             if (groups.isEmpty && unread.isEmpty) {

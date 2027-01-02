@@ -11,6 +11,7 @@ import '../notices/notice_push_open.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/staff/director_drawer.dart';
 import '../../widgets/staff/staff_drawer.dart';
+import '../../widgets/common/reminders_card.dart';
 import 'director_updates.dart';
 import '../../widgets/device/device_access_flow.dart';
 import '../../data/models/staff_account.dart';
@@ -87,6 +88,7 @@ class _DirectorHomeScreenState extends State<DirectorHomeScreen> {
               style: AppTypography.heading2(context),
             ),
             const SizedBox(height: 32),
+            const RemindersCard(),
             const DirectorUpdates(),
           ],
         ),

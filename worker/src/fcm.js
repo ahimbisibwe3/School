@@ -25,7 +25,7 @@ export async function sendPush(env, to, notice) {
           },
           // Never put message text in the data payload. The app fetches the
           // recipient-only Firestore notice after the user opens the alert.
-          data: { noticeId: notice.id },
+          data: { noticeId: notice.id, ...notice.data },
           // High priority so Android delivers promptly, even in Doze mode.
           // The channel is created by MainActivity.kt; keep the id in step.
           android: {
