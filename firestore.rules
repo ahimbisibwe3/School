@@ -3942,7 +3942,10 @@ service cloud.firestore {
         && request.resource.data.tutorId == request.auth.uid
         && request.resource.data.status in ['draft', 'submitted']
         && request.resource.data.get('note', '') == ''
-        && tutorShapeOk() && onSheet();
+        && tutorShapeOk() && onSheet()
+        // Only at its own ID, so one subject cannot take another's place.
+        && markId == request.resource.data.subjectId + '_'
+             + admissionNumberKey(request.resource.data.admissionNumber);
       allow update: if isActiveTutor()
         && isAssignedToSubject(request.auth.uid, resource.data.subjectId)
         && resource.data.status in ['draft', 'returned']

@@ -75,6 +75,13 @@ describe('tutor coursework marks', () => {
       mark('tutor1', { admissionNumber: 'KSNM/2026/999' })));
     await assertFails(setDoc(doc(as('tutor1'), markPath), mark('tutor1', { status: 'accepted' })));
   });
+  it('a mark is created only at the ID of its own subject and student', async () => {
+    await seed(null);
+    for (const id of ['s2_KSNM_2026_001', 's1_KSNM_2026_002', 'anything']) {
+      await assertFails(setDoc(doc(as('tutor1'), `tutor_marks/${id}`), mark('tutor1')));
+    }
+    await assertSucceeds(setDoc(doc(as('tutor1'), markPath), mark('tutor1')));
+  });
   it('a submitted mark is locked for the tutor until it is sent back', async () => {
     await seed('submitted');
     await assertFails(setDoc(doc(as('tutor1'), markPath), mark('tutor1', { marks: { test: 99 } })));
