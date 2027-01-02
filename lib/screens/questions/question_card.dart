@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_typography.dart';
 import '../../data/models/student_question.dart';
+import '../../widgets/common/report_dialog.dart';
 
 part 'question_card_question_list.dart';
 
@@ -51,6 +52,17 @@ class QuestionCard extends StatelessWidget {
                   ),
                 ),
                 if (q.removed) const Chip(label: Text('Removed')),
+                IconButton(
+                  tooltip: 'Report',
+                  icon: const Icon(Icons.flag_outlined),
+                  onPressed: () => reportContent(
+                    context,
+                    kind: 'question',
+                    targetId: q.id,
+                    excerpt: [q.text, if (q.answer != null) q.answer].join(' / '),
+                    authorName: q.studentName,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),

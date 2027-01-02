@@ -24,6 +24,11 @@ export async function sendNotification(request, env, tools) {
     throw new HttpError(403, 'You can send messages to the Principal, Deputy, Registrar and Bursar.');
   }
 
+  const blocks = await tools.read(env, `user_blocks/${toUid}`);
+  if (blocks?.uids?.includes(sender.uid)) {
+    throw new HttpError(403, 'This person is not accepting memos from you.');
+  }
+
   const notice = {
     toUid,
     kind: 'direct_message',

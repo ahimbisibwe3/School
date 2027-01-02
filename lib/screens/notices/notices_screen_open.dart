@@ -66,6 +66,22 @@ extension _NoticesScreenStateOpen on _NoticesScreenState {
         return _run(() => _repository.unarchive(n.id), 'Moved back to notices.');
       case 'delete':
         return _delete(n);
+      case 'report':
+        return reportContent(
+          context,
+          kind: 'memo',
+          targetId: n.id,
+          excerpt: '${n.title}: ${n.body}',
+          authorName: n.fromName,
+        );
+      case 'block':
+        try {
+          await _safety.block(n.fromUid, n.fromName);
+        } on Exception {
+          return _run(() async =>
+              throw const UnknownFailure('Could not block. Try again.'));
+        }
+        return _run(() => _repository.markRead(n.id), '${n.fromName} blocked.');
     }
   }
 }

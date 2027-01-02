@@ -4559,6 +4559,35 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // --- Reports and blocked memo senders ---
+
+    match /content_reports/{reportId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['byUid', 'byName', 'kind',
+             'targetId', 'authorName', 'excerpt', 'reason', 'status',
+             'createdAt'])
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.kind in ['post', 'question', 'memo']
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.excerpt.size() <= 500
+        && request.resource.data.reason.size() <= 500;
+      allow read: if isPrincipalLevel() || isDirector();
+      allow update: if (isPrincipalLevel() || isDirector())
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status'])
+        && request.resource.data.status == 'resolved';
+      allow delete: if false;
+    }
+
+    match /user_blocks/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uids', 'names'])
+        && request.resource.data.uids.size() <= 200;
+      allow delete: if false;
+    }
+
     // --- Default deny ---
 
     match /{document=**} {

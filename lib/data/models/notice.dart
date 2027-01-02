@@ -12,6 +12,9 @@ class Notice {
   final String title;
   final String body;
   final String fromName;
+
+  /// The sender, empty for notices the system wrote.
+  final String fromUid;
   final DateTime createdAt;
 
   /// Push previews hide content when true; the recipient can still read it in-app.
@@ -33,6 +36,7 @@ class Notice {
     required this.title,
     required this.body,
     required this.fromName,
+    this.fromUid = '',
     required this.createdAt,
     this.sensitive = false,
     this.readAt,
@@ -55,6 +59,7 @@ class Notice {
       title: data['title'] as String? ?? '',
       body: data['body'] as String? ?? '',
       fromName: data['fromName'] as String? ?? '',
+      fromUid: data['fromUid'] as String? ?? '',
       // A notice just written on this device has no server time yet.
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       sensitive: data['sensitive'] == true,

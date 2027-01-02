@@ -16,6 +16,7 @@ import 'post_status_note.dart';
 import 'public_post_widgets.dart';
 import 'remove_post_dialog.dart';
 import '../../widgets/common/overflow_menu.dart';
+import '../../widgets/common/report_dialog.dart';
 
 part 'public_post_detail_screen_edit.dart';
 part 'public_post_detail_screen_content.dart';
@@ -68,6 +69,17 @@ class _PublicPostDetailScreenState extends State<PublicPostDetailScreen> {
             )
           else
             OverflowMenu([
+              if (!isOwner)
+                OverflowAction(
+                  'Report post',
+                  () => reportContent(
+                    context,
+                    kind: 'post',
+                    targetId: post.id,
+                    excerpt: '${post.title}: ${post.body}',
+                    authorName: post.authorName,
+                  ),
+                ),
               if (post.wasEdited && (isOwner || isLogReader))
                 OverflowAction(
                   'Earlier versions',

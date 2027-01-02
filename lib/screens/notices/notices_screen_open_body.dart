@@ -63,6 +63,12 @@ extension _NoticesScreenStateOpenBody on _NoticesScreenState {
                     child: Text(n.isArchived ? 'Move to notices' : 'Archive'),
                   ),
                   const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                  if (n.kind == NoticeKind.directMessage.wire) ...[
+                    const PopupMenuItem(value: 'report', child: Text('Report')),
+                    if (n.fromUid.isNotEmpty)
+                      const PopupMenuItem(
+                          value: 'block', child: Text('Block sender')),
+                  ],
                 ],
               ),
             ],
