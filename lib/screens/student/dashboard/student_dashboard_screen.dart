@@ -25,6 +25,7 @@ import 'student_notice_bell.dart';
 import 'suggestion_box_tile.dart';
 import 'student_subject_tile.dart';
 import '../../../widgets/common/overflow_menu.dart';
+import '../../../widgets/common/next_up_card.dart';
 import '../../../widgets/common/reminders_card.dart';
 import '../../reminders/reminders_screen.dart';
 
@@ -94,6 +95,10 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
               SuspensionNotice(suspension: student.suspension!),
             if (!context.read<StudentProvider>().isGuardian)
               const RemindersCard(),
+            NextUpCard.student(
+              student,
+              key: ValueKey('next ${student.admissionNumber}'),
+            ),
             const SuggestionBoxTile(),
             ..._linkChildren(context, student),
             ..._subjectChildren(context, student),

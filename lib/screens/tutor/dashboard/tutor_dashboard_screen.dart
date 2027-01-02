@@ -16,6 +16,7 @@ import '../../../widgets/common/app_loading_indicator.dart';
 import '../../../widgets/common/notice_bell_button.dart';
 import '../../../widgets/staff/notice_drawer_widgets.dart' show DrawerMenuButton;
 import '../../../widgets/tutor/tutor_drawer.dart';
+import '../../../widgets/common/next_up_card.dart';
 import '../../../widgets/common/reminders_card.dart';
 import 'assigned_subject_list.dart';
 import '../../../widgets/device/device_access_flow.dart';
@@ -111,6 +112,8 @@ class _TutorDashboardScreenState extends State<TutorDashboardScreen> {
   /// Reminders above the subjects, scrolling on their own when there are many.
   Widget _withReminders(Widget child) => Column(
         children: [
+          if (context.read<AuthProvider>().firebaseUser?.uid case final uid?)
+            NextUpCard.tutor(uid, key: ValueKey('next $uid')),
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 220),
             child: const SingleChildScrollView(child: RemindersCard()),
