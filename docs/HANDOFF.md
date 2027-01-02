@@ -8,6 +8,8 @@
 - `firestore.rules` is generated: edit `firestore/*.rules`, run `bash tool/build_rules.sh`.
 
 ## State
+- CI green on 0ba7559 (ksnm arm64, artifact `ksnm-apks`); Deploy Firebase succeeded on it, so the
+  rules are live. The Worker was not deployed in that step. Lines below about "not yet built" are older.
 - Last green CI on `main`: d7c8733. NOT yet built: e454ef7 (reports/blocking), 9fafd26 (reminders),
   6dbbc5d (timetable subject ids and times), 106f68f (Next up card).
 - Rules tests for `rules-tests/test/50_reminders.test.js` have never run.
@@ -34,7 +36,7 @@
   reinstatement restores roles, termination history can be deleted, Directors read tutor
   assignments, debug signing fallback in release builds).
 
-## Feature: timetable reminders (built, awaiting first build)
+## Feature: timetable reminders (built; ksnm arm64 build green)
 Owner's decisions: on by default and can be turned off; each user chooses how early; students,
 parents and the concerned tutor; Registrar picks subjects in the grid; only the Registrar cancels
 or moves lessons.
@@ -47,7 +49,7 @@ Decision (2 January 2027, approved by the owner): each phone sets its own alarms
 published timetable instead of the Worker sending lesson pushes (the free Cloudflare plan allows
 50 outgoing calls per run). A moved or cancelled lesson reaches a phone when the app is next opened.
 
-Built (not compiled or run here: no Flutter SDK, no emulator)
+Built (compiles, Flutter and rules tests pass in CI; not yet tried on a phone)
 - `lib/core/utils/lesson_alarm_plan.dart` plans the next 7 days of alarms (lessons, exams,
   activities; holidays skip lessons); `test/lesson_alarm_plan_test.dart`.
 - `lib/data/services/lesson_alarm_service.dart` (flutter_local_notifications, inexact alarms,
