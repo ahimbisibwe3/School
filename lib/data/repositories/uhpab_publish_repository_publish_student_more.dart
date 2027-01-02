@@ -70,7 +70,7 @@ extension UhpabPublishRepositoryPublishStudentPublishStudent on UhpabPublishRepo
       {
         'admissionNumber': admissionNumber,
         'units': {a.subjectId: unit.toMap()},
-        // What the student sees: only the Registrar can add to this list.
+        // What the student sees: only those who may publish can add to this list.
         'publishedUnits': FieldValue.arrayUnion([a.subjectId]),
         'updatedBy': uid,
         'updatedAt': FieldValue.serverTimestamp(),

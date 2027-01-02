@@ -4,9 +4,10 @@
     // is a pass, a fail or a missed paper. A pass or fail uses an attempt (it
     // carries `attempt`, 1 or more) and a mark; a missed paper uses none and
     // has neither. The entry's ID is `<subjectId>_<sitting>`, where `sitting`
-    // counts this paper's entries from 1. Only the Registrar writes. A mark can
+    // counts this paper's entries from 1. The Registrar writes, and assistants
+    // while Auto-verify is on. A mark can
     // be corrected (pass or fail only); entries are never deleted. Publishing
-    // an entry (`published`) is the Registrar's alone. The
+    // an entry (`published`) is for the same people. The
     // Registrar, assistants and Principal read; students do not.
     match /uhpab_attempts/{personId}/sittings/{entryId} {
       function sittingKeysOk(d) {
@@ -79,7 +80,7 @@
           && isFeeStamp();
       }
 
-      // Publishing is the Registrar's alone and final: an entry is published
+      // Publishing (Registrar, or an assistant while Auto-verify is on) is final: an entry is published
       // once and never taken back.
       function isPublishing() {
         return isRegistrarWriter()

@@ -21,7 +21,8 @@ const String kPublishWord = 'PUBLISH';
 
 enum _Stage { pick, loading, summary, confirm, publishing, done }
 
-/// Publishing a semester's UHPAB results, the Registrar's alone and final:
+/// Publishing a semester's UHPAB results (Registrar, or an assistant while
+/// Auto-verify is on), which is final:
 /// pick the semester, read what the rules would do (with names), then a
 /// warning, a tick that the marks were verified, and typing PUBLISH. Students
 /// see results only after this.

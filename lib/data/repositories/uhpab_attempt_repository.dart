@@ -16,8 +16,8 @@ part 'uhpab_attempt_repository_registration.dart';
 /// The attempts ledger and the per-paper registration. The Registrar writes. A
 /// Registrar assistant writes while Auto-verify is on; with it off the change
 /// is sent to the Registrar for approval ([VerificationGate]) and carried out
-/// by this same method when approved. Publishing is not here: it is the
-/// Registrar's alone. Read by staff only.
+/// by this same method when approved. Publishing is not here; the same
+/// people may publish. Read by staff only.
 ///
 /// The ledger is kept under the person's ID, so a pushback or a return from
 /// leave (a new admission number) keeps the attempts already used. A
