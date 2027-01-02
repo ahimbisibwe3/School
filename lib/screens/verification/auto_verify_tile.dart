@@ -35,7 +35,9 @@ class _AutoVerifyTileState extends State<AutoVerifyTile> {
           title: Text(
             widget.senior == Senior.principal
                 ? 'Auto-verify the Deputy'
-                : 'Auto-verify assistants',
+                : widget.senior == Senior.registrar
+                    ? 'Auto-verify Deputy Registrars'
+                    : 'Auto-verify assistants',
           ),
           subtitle: Text(
             snapshot.data == false

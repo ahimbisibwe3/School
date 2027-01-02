@@ -34,15 +34,16 @@ class _MyAssistantsScreenState extends State<MyAssistantsScreen> {
   @override
   Widget build(BuildContext context) {
     final role = context.watch<AuthProvider>().staffAccount?.role;
+    final bursar = role == UserRole.bursar;
     _assistants ??= _repository.watchAssistants(
-      role == UserRole.bursar
+      bursar
           ? StaffRole.bursarAssistant
           : StaffRole.registrarAssistant,
     );
     return Scaffold(
       appBar: AppBar(
         leading: const DrawerMenuButton(),
-        title: const Text('My assistants'),
+        title: Text(bursar ? 'My assistants' : 'My deputies'),
       ),
       drawer: appDrawer(context, current: 'assistants'),
       body: StreamBuilder<List<StaffAccount>>(
@@ -57,12 +58,15 @@ class _MyAssistantsScreenState extends State<MyAssistantsScreen> {
               if (s.status != StaffStatus.terminated) s,
           ]..sort((a, b) => a.name.compareTo(b.name));
           if (people.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
                 child: Text(
-                  'You have no assistants yet. The Principal gives a staff '
-                  'member the assistant role.',
+                  bursar
+                      ? 'You have no assistants yet. The Principal gives a '
+                          'staff member the assistant role.'
+                      : 'You have no Deputy Registrars yet. The Principal gives '
+                          'a staff member the Deputy Registrar role.',
                   textAlign: TextAlign.center,
                 ),
               ),

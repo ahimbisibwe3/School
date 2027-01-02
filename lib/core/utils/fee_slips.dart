@@ -4,6 +4,7 @@ import '../../data/models/school_bio.dart';
 import '../../data/models/student_fee.dart';
 import '../constants/academic_structure.dart';
 import '../constants/user_role.dart';
+import '../constants/staff_roles.dart';
 import 'fee_slip_pdf.dart';
 import 'initials.dart';
 import 'money.dart';
@@ -33,7 +34,9 @@ String _position(String raw) {
   for (final role in UserRole.values) {
     if (role.name == raw) return role.label;
   }
-  // e.g. bursarAssistant -> Bursar assistant
+  final staffRole = StaffRole.fromId(raw);
+  if (staffRole != null) return staffRole.label;
+  // Any other stored id, split into words.
   final words = raw.replaceAllMapped(RegExp(r'(?<=[a-z])(?=[A-Z])'), (_) => ' ');
   return words.isEmpty
       ? words

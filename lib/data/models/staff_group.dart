@@ -7,7 +7,7 @@ enum StaffGroup {
   directors('Directors'),
   principal('Principal'),
   tutors('Tutors'),
-  registrar('Registrar and assistants'),
+  registrar('Registrar and deputies'),
   bursar('Bursar and assistants'),
   other('Other staff');
 

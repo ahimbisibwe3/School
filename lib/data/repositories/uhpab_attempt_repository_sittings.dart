@@ -47,7 +47,7 @@ extension UhpabAttemptRepositorySittings on UhpabAttemptRepository {
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
         throw const CourseworkFailure(
-          'Not allowed. Assistants need Auto-verify on to type results, '
+          'Not allowed. Deputy Registrars need Auto-verify on to type results, '
           'register papers or publish.',
         );
       }

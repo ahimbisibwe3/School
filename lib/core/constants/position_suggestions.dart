@@ -15,7 +15,6 @@ const List<String> suggestedPositions = [
   'Cook',
   'Cleaner',
   'Driver',
-  'Secretary',
   'Receptionist',
   'Records Officer',
   'ICT Officer',

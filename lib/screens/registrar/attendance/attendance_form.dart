@@ -12,7 +12,7 @@ extension _AttendanceForm on _AttendanceScreenState {
           const Padding(
             padding: EdgeInsets.only(bottom: 12),
             child: Text(
-              'View only. The Registrar and assistants make changes here.',
+              'View only. The Registrar and Deputy Registrars make changes here.',
             ),
           ),
         if (widget.unit != null)

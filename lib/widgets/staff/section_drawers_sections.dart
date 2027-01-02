@@ -38,7 +38,7 @@ List<DrawerSection> _drawerSections(
     if (access.canSuspendAssistants)
       DrawerSection(
         icon: AppIcons.officeWorker,
-        label: 'My assistants',
+        label: access.isRegistrar ? 'My deputies' : 'My assistants',
         selected: current == 'assistants',
         onTap: () => go(AppRoutes.myAssistants, 'assistants'),
       ),

@@ -3,7 +3,7 @@
 enum StaffRole {
   registrarAssistant(
     'registrarAssistant',
-    'Registrar assistant',
+    'Deputy Registrar',
     'Day-to-day Registrar work: attendance, coursework, discipline, '
         'placements and UHPAB results.',
   ),

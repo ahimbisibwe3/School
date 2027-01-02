@@ -215,7 +215,7 @@ function buildMockSchool({ password = '@Staff2026', studentPassword = '@Student2
   addStaff('mock_registrar', asPosition(person('Annet', 'Nabukenya'), 'Registrar'), 'registrar');
   addStaff('mock_bursar', asPosition(person('Moses', 'Rwakaikara'), 'Bursar'), 'bursar');
   addStaff('mock_librarian', asPosition(person('Lilian', 'Kobusingye'), 'Librarian'), 'staffMember', { position: 'Librarian', fields: { position: 'Librarian', roles: [] } });
-  addStaff('mock_secretary', asPosition(person('Brian', 'Ssebunya'), 'Registrar Assistant'), 'staffMember', { position: 'Registrar assistant', fields: { position: 'Secretary', roles: ['registrarAssistant'] } });
+  addStaff('mock_secretary', asPosition(person('Brian', 'Ssebunya'), 'Registrar Assistant'), 'staffMember', { position: 'Deputy Registrar', fields: { position: 'Deputy Registrar', roles: ['registrarAssistant'] } });
   addStaff('mock_accounts_clerk', asPosition(person('Prossy', 'Namatovu'), 'Bursar Assistant'), 'staffMember', { position: 'Bursar assistant', fields: { position: 'Accounts clerk', roles: ['bursarAssistant'] } });
 
   // --- tutors ---
