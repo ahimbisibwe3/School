@@ -15,7 +15,7 @@ export async function linkAccount(request, env, tools) {
   if (await tools.read(env, `student_links/${sub}`)) {
     throw new HttpError(409, 'This account is already linked to a student.');
   }
-  const { key, student, record } = await checkActivation(env, tools, await jsonBody(request));
+  const { key, student, record } = await checkActivation(env, tools, await jsonBody(request), request);
   const reserved = await tools.createDocument(env, 'student_link_owners', key, {
     uid: sub, linkedAt: new Date(),
   });

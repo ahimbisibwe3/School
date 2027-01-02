@@ -14,7 +14,7 @@ import { HttpError } from './common.js';
 import { jsonBody } from './device_common.js';
 import { verifyPassword } from './auth_admin.js';
 import { address } from './admissions_common.js';
-import { NUMBER_LIMIT, cleanNumber, countAttempt, hmac, json, signedIn, admissionKey } from './student_account.js';
+import { NUMBER_LIMIT, cleanNumber, countAttempt, countGuess, hmac, json, signedIn, admissionKey } from './student_account.js';
 import { aliasId, cleanEmail } from './student_email.js';
 
 export const USERNAME = /^[a-z0-9.]{4,20}$/;
@@ -38,7 +38,7 @@ export async function resolveLogin(request, env, tools) {
     ? body.password : '';
   await countAttempt(env, tools, `login_ip_${await address(request)}`, ADDRESS_LOOKUP_LIMIT);
   const name = raw.toLowerCase();
-  await countAttempt(env, tools, `login_${await hmac(env, 'login', name)}`, NUMBER_LIMIT * 3);
+  await countGuess(env, tools, request, `login_${await hmac(env, 'login', name)}`, NUMBER_LIMIT * 3);
   const passwordOk = async (email) => !!password &&
     (tools.verifyPassword ?? verifyPassword)(env, email, password);
 

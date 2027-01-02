@@ -15,6 +15,7 @@
 // have activated.
 
 import { HttpError } from './common.js';
+import { address } from './admissions_common.js';
 
 const WINDOW_MS = 15 * 60 * 1000;
 
@@ -60,6 +61,14 @@ export async function hmac(env, purpose, value) {
 export async function countAttempt(env, tools, key, limit) {
   const used = await tools.increment(env, counterPath(key), 'failures', 1);
   if (used > limit) throw new HttpError(429, 'Too many tries. Try again in 15 minutes.');
+}
+
+// Guesses at one student's sign-in: [limit] from each caller address, so one
+// stranger cannot lock the student out, and five times that from everywhere
+// together. A refused address adds nothing to the shared count.
+export async function countGuess(env, tools, request, key, limit = NUMBER_LIMIT) {
+  await countAttempt(env, tools, `${key}_from_${await address(request)}`, limit);
+  await countAttempt(env, tools, key, limit * 5);
 }
 
 export async function signedIn(request, env, tools) {

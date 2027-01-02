@@ -1,18 +1,18 @@
 // The check shared by activation (new sign-in) and linking (an account the
 // student already has): admission number, full names and the one-time code must
 // all match. Every failure is the same message, and guesses are limited per
-// admission number. Returns { key, student, record }.
+// admission number and caller. Returns { key, student, record }.
 
 import { HttpError } from './common.js';
 import { sameHash } from './device_common.js';
-import { NO_MATCH, NUMBER_LIMIT, cleanNumber, countAttempt, findStudent, admissionKey, words } from './student_account.js';
+import { NO_MATCH, cleanNumber, countGuess, findStudent, admissionKey, words } from './student_account.js';
 import { cleanActivationCode, codeHash } from './activation.js';
 
-export async function checkActivation(env, tools, body) {
+export async function checkActivation(env, tools, body, request) {
   const number = cleanNumber(body.admissionNumber);
   if (!number || number.length > 80) throw new HttpError(400, 'Enter your admission number.');
   const key = admissionKey(number);
-  await countAttempt(env, tools, `act_${key}`, NUMBER_LIMIT);
+  await countGuess(env, tools, request, `act_${key}`);
 
   const student = await findStudent(env, tools, number);
   const record = await tools.read(env, `activation_codes/${key}`);

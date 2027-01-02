@@ -24,7 +24,7 @@ export async function activate(request, env, tools) {
   if (password.length < MIN_PASSWORD || password.length > 100) {
     throw new HttpError(400, `Choose a password of at least ${MIN_PASSWORD} characters.`);
   }
-  const { key, student, record } = await checkActivation(env, tools, body);
+  const { key, student, record } = await checkActivation(env, tools, body, request);
 
   const create = tools.createUser ?? createUser;
   const remove = tools.deleteUser ?? deleteUser;

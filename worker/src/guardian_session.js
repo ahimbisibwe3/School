@@ -12,7 +12,7 @@
 
 import { HttpError } from './common.js';
 import { jsonBody } from './device_common.js';
-import { NO_MATCH, NUMBER_LIMIT, cleanNumber, countAttempt, findStudent, json, admissionKey, words } from './student_account.js';
+import { NO_MATCH, cleanNumber, countGuess, findStudent, json, admissionKey, words } from './student_account.js';
 import { createCustomToken } from './custom_token.js';
 import { verifyPassword } from './auth_admin.js';
 import { BLOCKED, isTerminated } from './student_session.js';
@@ -24,7 +24,7 @@ export async function guardianSession(request, env, tools) {
   const password = typeof body.password === 'string' ? body.password : '';
   if (!password || password.length > 100) throw new HttpError(400, 'Enter the student\u2019s password.');
   const key = admissionKey(number);
-  await countAttempt(env, tools, `guard_${key}`, NUMBER_LIMIT);
+  await countGuess(env, tools, request, `guard_${key}`);
 
   const student = await findStudent(env, tools, number);
   const owner = await tools.read(env, `student_link_owners/${key}`);

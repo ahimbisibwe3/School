@@ -20,6 +20,20 @@
 - Worker: 30-day staff self-recovery (if not already deployed), reminders job and its
   `*/5 * * * *` cron, erasure of reminders and blocked lists. Last Worker deploy this agent ran: beac0c4.
 
+## Security fixes (2 January 2027, not yet built or deployed)
+- Release the new app build, the Worker and the Firestore rules together: the old app cannot
+  sign students in by username or admission number with the new Worker, nor suspend anyone
+  under the new rules.
+- Rules and Dart changes have not been run or compiled. Worker tests: 420 passed.
+- Topic pushes now say only "New notice": lesson pushes that should name the lesson must go to
+  device tokens, not topics.
+- Left as is by the owner: the Bursar side can read whole student records.
+- Open: Registrar assistants can save interview scores with Auto-verify off; a student's extra
+  email is not looked up at sign-in; low-severity audit items (subject and content metadata
+  visible across programmes, downloads of unlisted files, Trash can forge a discipline report,
+  reinstatement restores roles, termination history can be deleted, Directors read tutor
+  assignments, debug signing fallback in release builds).
+
 ## Feature in progress: timetable reminders
 Owner's decisions: on by default and can be turned off; each user chooses how early; students,
 parents and the concerned tutor; Registrar picks subjects in the grid; only the Registrar cancels
