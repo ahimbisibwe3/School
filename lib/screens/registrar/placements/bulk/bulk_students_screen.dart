@@ -50,6 +50,9 @@ class _BulkStudentsScreenState extends State<BulkStudentsScreen> {
   late final _students = context.read<EnrolledStudentsProvider>().watch();
   late final _tuition = FeeRepository().watchStatusSummaries();
   final _selected = <String>{};
+
+  /// Whether the tuition-cleared students have been marked to begin with.
+  bool _premarked = false;
   _Sort _sort = _Sort.name;
   FeeStatus? _only;
   String _query = '';

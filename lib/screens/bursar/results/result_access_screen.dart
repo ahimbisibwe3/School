@@ -103,11 +103,11 @@ class _ResultAccessScreenState extends State<ResultAccessScreen> {
             '${hold == null ? 'Fees cleared' : '$hold · ${isAllowed ? 'Allowed by Bursar' : 'Results held'}'}',
           ),
           isThreeLine: true,
-          // On means "allowed despite the fees".
-          value: isAllowed,
-          onChanged: hold == null && !isAllowed
-              ? null
-              : (value) => _set(student, value),
+          // On means the student sees results: cleared students always do,
+          // others only when the Bursar allows it despite the fees.
+          value: hold == null || isAllowed,
+          onChanged:
+              hold == null ? null : (value) => _set(student, value),
         );
       },
     );

@@ -1,3 +1,4 @@
+// ignore_for_file: invalid_use_of_protected_member
 part of 'bulk_students_screen.dart';
 
 extension _BulkStudentsScreenStateInScope on _BulkStudentsScreenState {
@@ -33,6 +34,18 @@ extension _BulkStudentsScreenStateInScope on _BulkStudentsScreenState {
       contacts: const {},
       feeStatuses: tuition,
     ).where((e) => e.student != null && e.student!.isEnrolled).toList();
+    // Cleared students start marked; done once, so unmarking them sticks.
+    if (!_premarked && _everyone.isNotEmpty && tuition.isNotEmpty) {
+      _premarked = true;
+      _selected.addAll([
+        for (final e in _everyone)
+          if (e.currentFeeStatus == FeeStatus.cleared) e.student!.id,
+      ]);
+      // The button below was built before these marks were made.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    }
     final query = _query.trim().toLowerCase();
     final narrowed = [
       for (final e in _everyone)
