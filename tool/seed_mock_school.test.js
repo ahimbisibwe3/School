@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { buildMockSchool, checkSchool, TRACKS } = require('./seed_mock_school');
 
-const school = buildMockSchool({ password: 'MockSchool#2027', codes: true });
+const school = buildMockSchool({ password: '@Staff2026', codes: true });
 
 test('the school is whole: 10+ students per class, a tutor for every subject and topic', () => {
   assert.deepStrictEqual(checkSchool(school), []);
@@ -115,7 +115,7 @@ test('adding the extra staff did not change anyone else', () => {
 });
 
 test('a bigger school: 43 a class makes 1,204 students with no clash of names, numbers or paths', () => {
-  const school = buildMockSchool({ password: 'MockSchool#2027', perClass: 43 });
+  const school = buildMockSchool({ password: '@Staff2026', perClass: 43 });
   assert.equal(school.students.length, 28 * 43);
   assert.deepEqual(checkSchool(school), []);
   assert.equal(new Set(school.students.map((s) => s.number)).size, school.students.length);
@@ -123,11 +123,17 @@ test('a bigger school: 43 a class makes 1,204 students with no clash of names, n
 });
 
 test('a staff-only school has all the staff, tutors and classes but no students or applicants', () => {
-  const s = buildMockSchool({ password: 'MockSchool#2027', perClass: 0 });
+  const s = buildMockSchool({ password: '@Staff2026', perClass: 0 });
   assert.equal(s.students.length, 0);
   assert.deepEqual(checkSchool(s), []);
   assert.equal(s.docs.filter((d) => d.path.startsWith('admission_applications/')).length, 0);
   assert.equal(s.docs.filter((d) => d.path.startsWith('student')).length, 0);
   assert.ok(s.users.some((u) => u.email === 'principal@mock.principal.test'));
   assert.equal(s.users.filter((u) => u.email.endsWith('@mock.tutor.test')).length, 30);
+});
+
+test('staff and students get their own passwords', () => {
+  for (const u of school.users) {
+    assert.equal(u.password, u.uid.startsWith('mock_student_') ? '@Student2026' : '@Staff2026', u.uid);
+  }
 });

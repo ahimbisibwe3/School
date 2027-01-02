@@ -8,8 +8,8 @@ name: Seed mock school
 # "Reset Firebase data". It does not touch Storage or the R2 bucket.
 # Every staff and tutor account is named for its position (principal@mock.principal.test,
 # tutor1@mock.tutor.test); students and applicants keep name-based @mock.school.test
-# addresses. All use the password
-# below. Use a password that is not used anywhere else.
+# addresses. Staff and tutors use the
+# staff password below, students the student password.
 on:
   workflow_dispatch:
     inputs:
@@ -18,9 +18,14 @@ on:
         required: true
         type: string
       password:
-        description: "Password for every mock account (8 or more characters)"
+        description: "Password for mock staff and tutors (8 or more characters)"
         required: true
-        default: "MockSchool#2027"
+        default: "@Staff2026"
+        type: string
+      student_password:
+        description: "Password for mock students (8 or more characters)"
+        required: true
+        default: "@Student2026"
         type: string
       no_students:
         description: "Staff only: no mock students or applicants, so you add them yourself"
@@ -63,6 +68,7 @@ jobs:
       - name: Push the mock school
         env:
           MOCK_PASSWORD: ${{ github.event.inputs.password }}
+          MOCK_STUDENT_PASSWORD: ${{ github.event.inputs.student_password }}
           ACCESS_CODE_KEY: ${{ github.event.inputs.issue_access_codes == 'true' && secrets.ACCESS_CODE_KEY || '' }}
         run: |
           npm install -g firebase-admin

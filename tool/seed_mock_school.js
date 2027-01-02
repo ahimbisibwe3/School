@@ -11,8 +11,10 @@
 //
 // Environment:
 //   GOOGLE_APPLICATION_CREDENTIALS  service account JSON (push only)
-//   MOCK_PASSWORD                   password of every mock account
-//                                   (default MockSchool#2027)
+//   MOCK_PASSWORD                   password of the mock staff and tutor accounts
+//                                   (default @Staff2026)
+//   MOCK_STUDENT_PASSWORD           password of the mock student accounts
+//                                   (default @Student2026)
 //   ACCESS_CODE_KEY                 optional: the Worker's secret. When set, each
 //                                   staff member and tutor also gets a confirmed
 //                                   access code, so they can sign in on a new
@@ -30,7 +32,7 @@
 //     tutor
 //   - class tuition, a payment number, a fee record and payments per student
 //   - student 001 of every class (28) with a sign-in already activated: sign
-//     in with the admission number (e.g. ADM-JULY26-CN-001) and the mock password.
+//     in with the admission number (e.g. ADM-JULY26-CN-001) and the student password.
 //     The other 11 of each class are left for the Registrar to activate.
 //   - a Nurse (Hellen Namuli), a Clinical Instructor and a Sports Master, and
 //     the Nurse's drug stock: 12 drugs (one out, one low, one expiring soon,
@@ -113,7 +115,7 @@ const TUTOR_COUNT = 30;
 
 // ------------------------------------------------------------- the builder
 
-function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), codes = false, perClass = STUDENTS_PER_CLASS } = {}) {
+function buildMockSchool({ password = '@Staff2026', studentPassword = '@Student2026', now = new Date('2026-12-22T08:00:00Z'), codes = false, perClass = STUDENTS_PER_CLASS } = {}) {
   const rand = rng(256);
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const users = [];   // Firebase Auth accounts
@@ -321,12 +323,12 @@ function buildMockSchool({ password, now = new Date('2026-12-22T08:00:00Z'), cod
       // Student 001 of every class already has a sign-in (as if activated), so
       // the student app can be tried at once. The others are left to be
       // activated by the Registrar. Sign in with the admission number and the
-      // mock password; the app asks the Worker for the account's email, which
+      // student password; the app asks the Worker for the account's email, which
       // is this hidden address.
       if (n === 1) {
         const uid = `mock_student_${slug(number)}`;
         const loginEmail = `${key.toLowerCase()}@students.school.invalid`;
-        users.push({ uid, email: loginEmail, password, displayName: p.name });
+        users.push({ uid, email: loginEmail, password: studentPassword, displayName: p.name });
         logins.push({ role: 'Student', name: p.name, email: number });
         put(`student_link_owners/${key}`, { uid, linkedAt: addDays(now, -60) });
         put(`student_links/${uid}`, {
@@ -596,15 +598,16 @@ async function main() {
   const args = process.argv.slice(2);
   const dry = args.includes('--dry-run');
   const projectId = args.find((a) => !a.startsWith('--'));
-  const password = process.env.MOCK_PASSWORD || 'MockSchool#2027';
-  if (password.length < 8) { console.error('MOCK_PASSWORD must be at least 8 characters.'); process.exit(1); }
+  const password = process.env.MOCK_PASSWORD || '@Staff2026';
+  const studentPassword = process.env.MOCK_STUDENT_PASSWORD || '@Student2026';
+  if (password.length < 8 || studentPassword.length < 8) { console.error('Mock passwords must be at least 8 characters.'); process.exit(1); }
   const key = process.env.ACCESS_CODE_KEY || '';
   // --per-class=43 makes about 1,200 students, to try the app at a real school's size.
   const perClassArg = args.find((a) => a.startsWith('--per-class='));
   // --no-students: staff, tutors, classes and subjects only, so students can be added by hand.
   const perClass = args.includes('--no-students') ? 0 : perClassArg ? Number(perClassArg.split('=')[1]) : STUDENTS_PER_CLASS;
   if (!Number.isInteger(perClass) || (perClass !== 0 && perClass < 10) || perClass > 120) { console.error('--per-class must be a whole number from 10 to 120 (or use --no-students).'); process.exit(1); }
-  const school = buildMockSchool({ password, codes: Boolean(key), perClass });
+  const school = buildMockSchool({ password, studentPassword, codes: Boolean(key), perClass });
   const problems = checkSchool(school);
   if (problems.length) { console.error('The mock school is not whole:\n' + problems.join('\n')); process.exit(1); }
   report(school);
@@ -616,7 +619,7 @@ async function main() {
   }
   await push(projectId, school, key);
 
-  console.log('\nMock logins (email / password ' + password + '):');
+  console.log('\nMock logins (email / staff password ' + password + ', student password ' + studentPassword + '):');
   for (const l of school.logins.filter((x) => !/^Tutor|applicant|^Student/i.test(x.role))) console.log(`  ${l.role.padEnd(22)} ${l.email}   ${l.name}`);
   const firstStudent = school.logins.find((l) => l.role === 'Student');
   if (firstStudent) console.log('  Students: sign in with the admission number, e.g. ' + firstStudent.email + ' (the first of every class)');
