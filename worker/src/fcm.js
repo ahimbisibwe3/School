@@ -3,6 +3,18 @@ import { serviceToken } from './service_account.js';
 
 const MESSAGING_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 
+// What the phone shows. Anyone with the app's Firebase settings can follow a
+// topic, so a topic push never carries the notice's own words or sender: the
+// app loads those after sign-in.
+function shown(to, notice) {
+  if (typeof to !== 'string') return { title: 'New notice', body: 'Open the app to read it.' };
+  if (!notice.sensitive) return { title: notice.title, body: notice.body };
+  return {
+    title: 'New sensitive message',
+    body: `You have a private message from ${notice.fromName}. Open CONFIGSCH to view it.`,
+  };
+}
+
 export async function sendPush(env, to, notice) {
   const target = typeof to === 'string' ? { token: to } : { topic: to.topic };
   const accessToken = await serviceToken(env, MESSAGING_SCOPE);
@@ -17,12 +29,7 @@ export async function sendPush(env, to, notice) {
       body: JSON.stringify({
         message: {
           ...target,
-          notification: {
-            title: notice.sensitive ? 'New sensitive message' : notice.title,
-            body: notice.sensitive
-              ? `You have a private message from ${notice.fromName}. Open CONFIGSCH to view it.`
-              : notice.body,
-          },
+          notification: shown(to, notice),
           // Never put message text in the data payload. The app fetches the
           // recipient-only Firestore notice after the user opens the alert.
           data: { noticeId: notice.id, ...notice.data },
