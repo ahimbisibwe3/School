@@ -1,7 +1,7 @@
 // The service functions handed to the route handlers.
 
 import { verifyIdToken, verifyIdTokenClaims } from './token.js';
-import { sendPush } from './fcm.js';
+import { sendPush, sendSilent } from './fcm.js';
 import { createUser, deleteUser, setEmail, verifyPassword } from './auth_admin.js';
 import { createCustomToken } from './custom_token.js';
 import {
@@ -39,4 +39,5 @@ export const notificationTools = {
   writeDocument,
   deleteDocument,
   sendPush,
+  sendSilent,
 };

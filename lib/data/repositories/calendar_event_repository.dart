@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -5,6 +7,7 @@ import '../../core/errors/app_failure.dart';
 import '../models/calendar_event.dart';
 import '../models/semester_end.dart';
 import '../services/connectivity_guard.dart';
+import '../services/reminder_refresh.dart';
 
 /// `calendar_events`: dated exams, activities and holidays. Anyone signed in
 /// as staff, a student or a parent reads; the Registrar writes (rules).
@@ -52,6 +55,7 @@ class CalendarEventRepository {
         'createdBy': uid,
         'createdAt': FieldValue.serverTimestamp(),
       });
+      unawaited(ReminderRefresh.announce());
     } on FirebaseException catch (e) {
       throw _failure(e);
     }
@@ -61,6 +65,7 @@ class CalendarEventRepository {
     await ConnectivityGuard.requireOnline();
     try {
       await _col.doc(id).delete();
+      unawaited(ReminderRefresh.announce());
     } on FirebaseException catch (e) {
       throw _failure(e);
     }

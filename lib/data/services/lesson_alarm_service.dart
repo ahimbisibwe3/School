@@ -6,8 +6,7 @@ import '../../core/utils/lesson_alarm_plan.dart';
 
 /// Sets and clears this phone's own alarms for lessons, exams and activities.
 /// Nothing is sent from a server: the phone plans them from the published
-/// timetable and calendar, so a change reaches it when the app is next opened
-/// (or a notice brings the person back).
+/// timetable and calendar, and reads them again when told they changed.
 class LessonAlarmService {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
@@ -18,10 +17,11 @@ class LessonAlarmService {
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
-      // The channel MainActivity creates.
-      'school_alerts',
-      'CONFIGSCH alerts',
-      channelDescription: 'Messages and notices from CONFIGSCH',
+      // Its own category, so muting it in the phone's settings leaves school
+      // notices on.
+      'school_lessons',
+      'Lesson reminders',
+      channelDescription: 'Lessons, exams and activities',
       importance: Importance.high,
       priority: Priority.high,
     ),

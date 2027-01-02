@@ -22,7 +22,7 @@ const allDayAlarmHour = 7;
 
 /// At most this many alarms are kept: the soonest ones. Android holds a few
 /// hundred per app; the rest are planned again when the app is next opened.
-const maxAlarms = 60;
+const maxAlarms = 200;
 
 String _hhmm(int minutes) =>
     '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
@@ -41,8 +41,7 @@ bool isHoliday(List<CalendarEvent> events, DateTime day,
         e.coversDay(day));
 
 /// The alarms for the next [days] days, soonest first, from the published
-/// timetable and the dated events. No lesson alarm on a holiday. Only what is
-/// switched on in [settings] is planned. [student] is true for a student or a
+/// timetable and the dated events. No lesson alarm on a holiday. [student] is true for a student or a
 /// parent, false for a tutor; [showClass] adds the class to a lesson.
 List<PlannedAlarm> planAlarms({
   required List<Lesson> lessons,
@@ -61,7 +60,7 @@ List<PlannedAlarm> planAlarms({
     final day = DateTime(today.year, today.month, today.day + ahead);
     final off = isHoliday(events, day, student: student);
 
-    if (settings.lessons && !off) {
+    if (!off) {
       for (final l in lessons) {
         if (l.weekday != day.weekday) continue;
         final starts = day.add(Duration(minutes: l.start));
@@ -84,10 +83,6 @@ List<PlannedAlarm> planAlarms({
           !e.coversDay(day)) {
         continue;
       }
-      final on = e.kind == CalendarEventKind.exam
-          ? settings.exams
-          : settings.activities;
-      if (!on) continue;
       final start = e.start;
       final DateTime at;
       final String body;

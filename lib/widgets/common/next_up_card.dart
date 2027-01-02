@@ -1,20 +1,16 @@
 import 'dart:async';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/lesson_alarm_plan.dart';
 import '../../core/utils/next_lesson.dart';
 import '../../data/models/calendar_event.dart';
-import '../../data/models/semester_calendar.dart';
 import '../../data/models/student_record.dart';
-import '../../data/models/timetable.dart';
-import '../../data/repositories/semester_calendar_repository.dart';
-import '../../data/repositories/timetable_repository.dart';
-import '../../data/repositories/tutor_repository.dart';
+import '../../data/services/lesson_source.dart';
+import '../../data/services/reminder_refresh.dart';
 import '../../data/services/reminder_sync.dart';
-
-part 'next_up_load.dart';
 
 /// The welcome screen's next lesson, from the published class timetables: a
 /// student's own class, or the subjects a tutor is assigned to. Nothing at all
@@ -36,6 +32,7 @@ class _NextUpCardState extends State<NextUpCard> {
   List<Lesson> _lessons = const [];
   List<CalendarEvent> _events = const [];
   Timer? _tick;
+  StreamSubscription<RemoteMessage>? _changes;
 
   bool get _isStudent => widget.student != null;
 
@@ -44,18 +41,33 @@ class _NextUpCardState extends State<NextUpCard> {
     super.initState();
     _load();
     ReminderSync.refresh.addListener(_plan);
+    // A timetable changed while the app is open.
+    try {
+      _changes = FirebaseMessaging.onMessage.listen((m) {
+        if (m.data['refresh'] == 'timetable') _load();
+      });
+    } catch (_) {}
   }
 
   Future<void> _load() async {
     try {
-      final lessons = await _lessonsFor(widget.student, widget.tutorId);
+      final student = widget.student;
+      final owner = student == null
+          ? LessonOwner.tutor(widget.tutorId!)
+          : LessonOwner.student(
+              programme: student.programType.name,
+              year: student.year,
+              semester: student.semester,
+            );
+      await ReminderRefresh.remember(owner);
+      final lessons = await lessonsFor(owner);
       final events = await ReminderSync.events();
       if (!mounted) return;
       _lessons = lessons;
       _events = events;
       unawaited(_plan());
-      if (lessons.isEmpty) return;
       setState(() {});
+      if (lessons.isEmpty) return;
       // Moves on to the following lesson while the screen stays open.
       _tick ??= Timer.periodic(const Duration(minutes: 1), (_) {
         if (mounted) setState(() {});
@@ -76,6 +88,7 @@ class _NextUpCardState extends State<NextUpCard> {
   void dispose() {
     ReminderSync.refresh.removeListener(_plan);
     _tick?.cancel();
+    _changes?.cancel();
     super.dispose();
   }
 

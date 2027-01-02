@@ -56,3 +56,20 @@ export async function sendPush(env, to, notice) {
   }
   return { sent: false, invalid };
 }
+
+// A data-only push to a topic: nothing is shown; the app acts on it.
+export async function sendSilent(env, topic, data) {
+  const accessToken = await serviceToken(env, MESSAGING_SCOPE);
+  const response = await fetch(
+    `https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message: { topic, data } }),
+    },
+  );
+  return { sent: response.ok };
+}

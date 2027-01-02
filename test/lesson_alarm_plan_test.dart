@@ -88,22 +88,6 @@ void main() {
     expect(plan([monday8], [staffOff], student: false), isEmpty);
   });
 
-  test('each switch turns off its own kind only', () {
-    final exam = event(CalendarEventKind.exam, DateTime(2027, 1, 5), start: 540);
-    final activity =
-        event(CalendarEventKind.activity, DateTime(2027, 1, 6), start: 600);
-    const off = ReminderSettings(lessons: false, exams: false);
-    final alarms = plan([monday8], [exam, activity], settings: off);
-    expect(alarms, hasLength(1));
-    expect(alarms.single.at, DateTime(2027, 1, 6, 9, 45));
-    expect(
-      plan([monday8], [exam, activity],
-          settings: const ReminderSettings(
-              lessons: false, exams: false, activities: false)),
-      isEmpty,
-    );
-  });
-
   test('an all-day entry is announced at 7 in the morning, each day', () {
     final camp = event(
       CalendarEventKind.activity,
@@ -147,7 +131,7 @@ void main() {
       settings: const ReminderSettings(),
       now: now,
       student: true,
-      days: 60,
+      days: 120,
     );
     expect(many, hasLength(maxAlarms));
   });

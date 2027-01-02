@@ -1,9 +1,12 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'app.dart';
 import 'data/services/local_data_cleaner.dart';
+import 'data/services/notification_service.dart';
+import 'data/services/reminder_refresh.dart';
 import 'data/services/session_guard.dart';
 import 'firebase_options.dart';
 import 'widgets/profile/pick_photo.dart';
@@ -16,6 +19,10 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    // Resets lesson alerts when a timetable changes while the app is closed.
+    if (NotificationService.isSupported) {
+      FirebaseMessaging.onBackgroundMessage(reminderBackgroundHandler);
+    }
     // Keep data on the device for offline use (1 GB cache).
     FirebaseFirestore.instance.settings = const Settings(
       persistenceEnabled: true,

@@ -7,11 +7,11 @@ import '../models/calendar_event.dart';
 import '../models/reminder_settings.dart';
 import '../repositories/calendar_event_repository.dart';
 import 'lesson_alarm_service.dart';
+import 'lesson_source.dart';
 
 /// Plans this phone's alarms again from the lessons and events it has just
-/// read. Runs whenever the welcome screen loads and whenever the settings
-/// change, so a moved lesson or a new holiday reaches the phone on its next
-/// opening.
+/// read: when the welcome screen loads, when the lead time changes and when a
+/// silent push says the timetable or calendar changed.
 class ReminderSync {
   /// Bumped by the settings dialog; the welcome screen plans again.
   static final ValueNotifier<int> refresh = ValueNotifier<int>(0);
@@ -33,12 +33,9 @@ class ReminderSync {
     required List<Lesson> lessons,
     required List<CalendarEvent> events,
     required bool student,
+    bool ask = true,
   }) async {
     final settings = await ReminderSettings.load();
-    if (!settings.anyOn) {
-      await LessonAlarmService.cancelAll();
-      return;
-    }
     final alarms = planAlarms(
       lessons: lessons,
       events: events,
@@ -46,8 +43,9 @@ class ReminderSync {
       now: DateTime.now(),
       student: student,
       showClass: !student,
+      days: await daysToPlan(),
     );
-    if (alarms.isNotEmpty) await _askOnce();
+    if (ask && alarms.isNotEmpty) await _askOnce();
     await LessonAlarmService.replaceAll(alarms);
   }
 

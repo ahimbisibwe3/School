@@ -4,8 +4,8 @@ import '../../data/models/reminder_settings.dart';
 import '../../data/services/lesson_alarm_service.dart';
 import '../../data/services/reminder_sync.dart';
 
-/// Settings entry for the alarms this phone sets itself: lessons, exams and
-/// activities, each switchable, and how early to be told. On by default.
+/// Settings entry for the alarms this phone sets itself: how early to be told
+/// of lessons, exams and activities.
 class ReminderSettingsTile extends StatelessWidget {
   const ReminderSettingsTile({super.key});
 
@@ -45,8 +45,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
   Future<void> _change(ReminderSettings next) async {
     setState(() => _settings = next);
     await next.save();
-    // Turning one on needs Android's permission to show notifications.
-    if (next.anyOn) await LessonAlarmService.askPermission();
+    await LessonAlarmService.askPermission();
     // The welcome screen plans the alarms again with the new choices.
     ReminderSync.refresh.value++;
   }
@@ -66,25 +65,6 @@ class _ReminderDialogState extends State<_ReminderDialog> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Lessons'),
-                    value: s.lessons,
-                    onChanged: (v) => _change(s.copyWith(lessons: v)),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Exams'),
-                    value: s.exams,
-                    onChanged: (v) => _change(s.copyWith(exams: v)),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Activities'),
-                    value: s.activities,
-                    onChanged: (v) => _change(s.copyWith(activities: v)),
-                  ),
-                  const SizedBox(height: 8),
                   DropdownButtonFormField<int>(
                     initialValue: s.leadMinutes,
                     decoration: const InputDecoration(
@@ -103,10 +83,10 @@ class _ReminderDialogState extends State<_ReminderDialog> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Reminders are set on this phone from the published '
-                    'timetable. A change the school makes reaches you the '
-                    'next time you open the app. Exams and activities '
-                    'without a time are announced at 7 in the morning.',
+                    'Lesson, exam and activity reminders are always on. To '
+                    'silence them, use your phone\'s notification settings. '
+                    'Exams and activities without a time are announced at 7 '
+                    'in the morning.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

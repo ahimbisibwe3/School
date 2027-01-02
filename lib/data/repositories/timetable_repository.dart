@@ -7,6 +7,8 @@ import '../models/timetable.dart';
 import '../models/trash_item.dart';
 import 'trash_repository.dart';
 import '../services/connectivity_guard.dart';
+import '../services/reminder_refresh.dart';
+import 'dart:async';
 
 part 'timetable_repository_col.dart';
 part 'timetable_repository_save.dart';

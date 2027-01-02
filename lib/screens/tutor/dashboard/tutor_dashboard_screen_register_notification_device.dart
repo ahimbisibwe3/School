@@ -10,7 +10,8 @@ extension _TutorDashboardScreenStateRegisterNotificationDevice on _TutorDashboar
   }
 
   void _showPushAlert(RemoteMessage message) {
-    if (!mounted) return;
+    // A silent timetable refresh is not a memo.
+    if (!mounted || message.data['refresh'] != null) return;
     final title = message.notification?.title ?? 'New memo';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()

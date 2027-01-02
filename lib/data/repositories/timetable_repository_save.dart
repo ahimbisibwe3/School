@@ -21,6 +21,7 @@ extension TimetableRepositorySave on TimetableRepository {
         'updatedAt': FieldValue.serverTimestamp(),
         'updatedBy': uid,
       });
+      unawaited(ReminderRefresh.announce());
     } catch (e) {
       throw _mapError(e);
     }
@@ -46,6 +47,7 @@ extension TimetableRepositorySave on TimetableRepository {
         'updatedAt': FieldValue.serverTimestamp(),
         'updatedBy': uid,
       });
+      unawaited(ReminderRefresh.announce());
     } catch (e) {
       throw _mapError(e);
     }
@@ -56,6 +58,7 @@ extension TimetableRepositorySave on TimetableRepository {
     try {
       await TrashRepository(firestore: _firestore, auth: _auth)
           .moveToTrash(kind: TrashKind.timetable, id: id);
+      unawaited(ReminderRefresh.announce());
     } on AppFailure {
       rethrow;
     } catch (e) {
