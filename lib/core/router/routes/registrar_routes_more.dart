@@ -21,7 +21,7 @@ List<RouteBase> _registrarMoreRoutes() => [
   ),
   GoRoute(
     path: AppRoutes.registrarPlaceStudents,
-    builder: (_, __) => const BulkPlacementsScreen(),
+    builder: (_, __) => const BulkStudentsScreen(),
   ),
   GoRoute(
     path: AppRoutes.registrarPlacements,

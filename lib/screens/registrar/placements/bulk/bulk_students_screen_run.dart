@@ -5,7 +5,7 @@ extension _BulkPlace on _BulkStudentsScreenState {
   /// Asks for the placement, then sends the marked students in rounds the
   /// Worker can take, and reports who was placed and who was left out.
   Future<void> _place() async {
-    final chosen = _chosen(_lastShown);
+    final chosen = _chosen(_everyone);
     if (chosen.isEmpty) return;
     final placement = await showDialog<Map<String, Object>>(
       context: context,

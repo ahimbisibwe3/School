@@ -13,6 +13,7 @@ import '../../../../data/repositories/fee_repository.dart';
 import '../../../../data/repositories/structure_repository.dart';
 import '../../../../data/services/notification_api.dart';
 import '../../../../providers/enrolled_students_provider.dart';
+import '../../../../widgets/staff/section_drawers.dart';
 import '../../../../widgets/common/app_empty_state.dart';
 import '../../../../widgets/common/app_error_display.dart';
 import '../../../../widgets/common/app_loading_indicator.dart';
@@ -24,15 +25,22 @@ part 'bulk_students_screen_load_marks.dart';
 part 'bulk_students_screen_body.dart';
 part 'bulk_students_screen_row.dart';
 
-enum _Sort { name, tuition, performance }
+enum _Sort {
+  name('A to Z'),
+  tuition('Tuition'),
+  set('Set'),
+  course('Course'),
+  performance('Marks');
 
-/// The students of one class or set (or, with no [group], everyone studying)
-/// to mark and place. Sort by name, tuition status or performance; narrow by
-/// tuition status; mark; then send them to a placement.
+  final String label;
+  const _Sort(this.label);
+}
+
+/// Placing many students at one hospital, all from one screen: everyone
+/// studying, A to Z to begin with. Sort or group by tuition, set, course or
+/// marks, narrow by tuition status or a search, mark, then send.
 class BulkStudentsScreen extends StatefulWidget {
-  final ClassGroup? group;
-
-  const BulkStudentsScreen({super.key, this.group});
+  const BulkStudentsScreen({super.key});
 
   @override
   State<BulkStudentsScreen> createState() => _BulkStudentsScreenState();
@@ -44,6 +52,7 @@ class _BulkStudentsScreenState extends State<BulkStudentsScreen> {
   final _selected = <String>{};
   _Sort _sort = _Sort.name;
   FeeStatus? _only;
+  String _query = '';
 
   /// Average coursework total per admission number, loaded when asked for.
   Map<String, double>? _marks;
@@ -56,11 +65,9 @@ class _BulkStudentsScreenState extends State<BulkStudentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final g = widget.group;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(g == null ? 'By tuition status' : '${g.course} · ${g.setTitle}'),
-      ),
+      appBar: AppBar(title: const Text('Place students')),
+      drawer: appDrawer(context, current: 'place-students'),
       body: StreamBuilder<List<StudentRecord>>(
         stream: _students,
         builder: (context, studentSnap) => StreamBuilder<Map<String, FeeSummary>>(
@@ -83,7 +90,8 @@ class _BulkStudentsScreenState extends State<BulkStudentsScreen> {
     );
   }
 
-  List<StudentEntry> _lastShown = const [];
+  /// Everyone studying, so a mark stays when a search or filter hides it.
+  List<StudentEntry> _everyone = const [];
 }
 
 String _newRequestId() {

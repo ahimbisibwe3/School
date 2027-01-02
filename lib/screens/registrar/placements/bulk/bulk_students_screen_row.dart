@@ -4,7 +4,7 @@ part of 'bulk_students_screen.dart';
 extension _BulkStudentsScreenStateRow on _BulkStudentsScreenState {
   Widget _row(StudentEntry e) {
     final s = e.student!;
-    final mark = _marks?[e.admissionNumber];
+    final mark = _markOf(e);
     final status = e.currentFeeStatus?.label ?? 'No fee record';
     return CheckboxListTile(
       controlAffinity: ListTileControlAffinity.leading,
@@ -17,14 +17,14 @@ extension _BulkStudentsScreenStateRow on _BulkStudentsScreenState {
       title: Text(e.name),
       subtitle: Text(
         '${e.admissionNumber} · $status'
-        '${widget.group == null ? ' · ${courseOf(s.programType)} Y${s.year} S${s.semester}' : ''}'
+        ' · ${_classOf(s)}'
         '${_sort == _Sort.performance ? (mark == null ? ' · no marks yet' : ' · ${mark.toStringAsFixed(1)}') : ''}',
       ),
     );
   }
 
   Widget? _bottomBar() {
-    final chosen = _chosen(_lastShown).length;
+    final chosen = _chosen(_everyone).length;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(12),
